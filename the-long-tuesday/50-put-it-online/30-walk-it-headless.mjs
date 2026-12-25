@@ -209,7 +209,7 @@ check('Try again from inside the city finds the ways', await until(q, async () =
 check('outside: no page errors', q.errors.length === 0, q.errors.join('; '));
 
 // ---- a game saved in the old practice mode ----
-const first = 'aisle/1';
+const first = 'papers/1';
 const old = { settings: { pace: 2.2, stretch: 60, source: 'practice', dumbbells: 2, setupPlayers: ['Player 1'] }, muted: false, mode: 'run', session: { mode: 'run', phase: 'effort', round: 1, players: [], nextPlayer: 1, done: [], offer: [first], current: first, last: null, ending: null, flags: [], log: [], arcs: [], startedAt: Date.now() } };
 const o = await newPage({ save: old });
 await o.goto(BASE + '/'); await o.click('[data-act=enter]');
