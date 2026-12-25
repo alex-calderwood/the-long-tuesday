@@ -32,7 +32,7 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 | The nose (written) | hub | 4 | comic, official | food, civic, transit, corner | The Nose |
 | The button (written) | spoke | 3 | comic, formal | transit, square, corner | Exercises in Style |
 | The guest at the ball (written) | spoke | 3 | sly | corner, art, green | The Debutante |
-| The balloon | hub | 4 | light, wonder | square, corner, civic, green | The Balloon |
+| The balloon (written) | hub | 4 | light, wonder | square, corner, civic, green | The Balloon |
 | The city of pipes | spoke | 3 | calm, wet | corner, water, square | Invisible Cities |
 | How to climb the stairs | spoke | 3 | exact, silly | transit, civic, faith | Instructions on How to Climb a Staircase; Letter to a Young Lady in Paris |
 
