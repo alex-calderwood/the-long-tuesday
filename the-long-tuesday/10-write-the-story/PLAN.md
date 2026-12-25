@@ -14,7 +14,7 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 | The seventh aisle (written) | hub | 4 | eerie, gentle | food, corner, civic, square | Cinnamon Shops |
 | The green door (written) | spoke | 3 | wistful | corner, art, green | The Door in the Wall |
 | Eleven o'clock (written) | spoke | 3 | comic, deadpan | food, square, civic | Kentucky meat shower, 1876 |
-| The count | hub | 4 | calm, exact | square, green, water, corner | An Attempt at Exhausting a Place in Paris |
+| The count (written) | hub | 4 | calm, exact | square, green, water, corner | An Attempt at Exhausting a Place in Paris |
 | Three pecks | spoke | 3 | comic | square, civic, green | Project Pigeon |
 | The bus that does not come | spoke | 3 | kind | corner, green, civic | The bus stop at the Benrath care home, Düsseldorf |
 | Car eleven | hub | 4 | eerie | transit, water, corner, transit | A Subway Named Mobius |
