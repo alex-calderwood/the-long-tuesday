@@ -5,7 +5,7 @@ closes: true
 source: A Subway Named Mobius
 by: A. J. Deutsch
 read_more: https://lucinarocketeer.substack.com/p/a-subway-named-mobius
-drawn_from: The professor boards a train and notices that everybody is reading a newspaper from months before, the day the train disappeared. For the passengers no time has passed. By the time he can reach a telephone, another train has gone.
+drawn_from: The mathematician boards a train and notices that everybody is reading a newspaper from months before, the day the train disappeared. For the passengers no time has passed. He phones it in, then learns that another train has already vanished.
 ---
 
 ## promise

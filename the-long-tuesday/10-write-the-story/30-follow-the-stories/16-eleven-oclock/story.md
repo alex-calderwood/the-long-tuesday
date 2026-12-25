@@ -6,7 +6,7 @@ tone: comic, deadpan
 
 ## why it is here
 
-A spoke of The seventh aisle. The can of soup says to open it around eleven o'clock, and that is when it happened. On March 3, 1876, between eleven and noon, pieces of red meat fell on one farm in Kentucky for several minutes. Two men ate some to find out what it was. Scientists wrote to each other about it for months. The best explanation is vultures. Every step of the real thing was reasonable, and that is the joke.
+A spoke of The seventh aisle. The can of soup says to open it around eleven o'clock, and that is when it happened. On March 3, 1876, between eleven and noon, pieces of red meat fell on one farm in Kentucky for several minutes. Two men ate some to find out what it was. Pieces were sent to scientists, who wrote papers about them. The favorite explanation is vultures. Every step of the real thing was reasonable, and that is the joke.
 
 ## what the player should feel
 

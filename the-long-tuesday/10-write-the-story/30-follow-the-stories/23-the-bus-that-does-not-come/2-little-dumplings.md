@@ -2,7 +2,7 @@
 with: []
 lives_at: [green]
 source: The bus stop at the Benrath care home, Düsseldorf
-by: news story, 2008
+by: The Telegraph, 2008
 read_more: https://globalag.igc.org/health/world/2008/fake.htm
 drawn_from: The chairman of the association that helped set up the stop said that the members' short-term memory hardly works, but the long-term memory is still active. They know the sign, and remember that it means going home.
 ---

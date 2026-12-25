@@ -6,7 +6,7 @@ tone: light
 
 ## why it is here
 
-A spoke of Car eleven, by way of the brass pipe. From 1897 to 1953 New York sent mail through pipes under the street, blown along by air at up to 35 miles an hour. On the first day the post offices sent each other a Bible, a wax peach, a suit of clothes, a candlestick and a live black cat. The cat was dazed for a minute and then ran for it. A supervisor wrote that he couldn't see how it had survived, but it had. This arc gives a cat the trip and lets it choose the second one.
+A spoke of Car eleven, by way of the brass pipe. From 1897 to 1953 New York sent mail through pipes under the street, blown along by air at up to 35 miles an hour. On the first day the post offices sent each other a Bible, a large artificial peach, a suit of clothes, a candlestick and a live black cat. The cat was dazed for a minute and then ran for it. A supervisor wrote that he couldn't see how it had survived, but it had. This arc gives a cat the trip and lets it choose the second one.
 
 ## what the player should feel
 

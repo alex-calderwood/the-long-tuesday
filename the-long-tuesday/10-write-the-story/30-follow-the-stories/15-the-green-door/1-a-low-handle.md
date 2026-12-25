@@ -13,11 +13,11 @@ There is a paw under that door
 
 ## glimpse
 
-On the corner is a white wall with a green door in it. A big black paw is feeling around underneath.
+On the corner is a white wall, and in it is a green door. A big black paw is feeling around underneath.
 
 ## scene
 
-You are on the corner, beside a white wall with a green door in it. The handle is low, where a five-year-old would want it. The paint around it is worn off.
+You are on the corner, beside a white wall, and in the wall is a green door. The handle is low, where a five-year-old would want it. The paint around it is worn off.
 
 A man with a briefcase stops so short that a woman walks into him. He bends down and takes hold of the handle. A black paw as wide as a saucer comes out under the door and pats his shoe.
 

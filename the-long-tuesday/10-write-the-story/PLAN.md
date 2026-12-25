@@ -213,7 +213,7 @@ New goals are written with each arc, two for a hub and one or two for a smaller 
 | An Attempt at Exhausting a Place in Paris | Georges Perec | https://complete-review.com/reviews/perecg/attempt.htm | yes |
 | An Attempt at Exhausting a Place in Paris | Georges Perec | https://www.eclectica.org/v27n4/stephenson.html | yes |
 | Project Pigeon | Wikipedia | https://en.wikipedia.org/wiki/Project_Pigeon | yes |
-| The bus stop at the Benrath care home, Düsseldorf | news story, 2008 | https://globalag.igc.org/health/world/2008/fake.htm | yes |
+| The bus stop at the Benrath care home, Düsseldorf | The Telegraph, 2008 | https://globalag.igc.org/health/world/2008/fake.htm | yes |
 | A Subway Named Mobius | A. J. Deutsch | https://en.wikipedia.org/wiki/A_Subway_Named_Mobius | yes |
 | A Subway Named Mobius, the newspapers and the red lights | A. J. Deutsch | https://lucinarocketeer.substack.com/p/a-subway-named-mobius | yes |
 | Pneumatic tube mail in New York City | Wikipedia | https://en.wikipedia.org/wiki/Pneumatic_tube_mail_in_New_York_City | yes |

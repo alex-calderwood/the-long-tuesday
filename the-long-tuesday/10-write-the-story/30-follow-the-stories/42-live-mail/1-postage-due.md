@@ -19,7 +19,7 @@ A brass pipe on the front of the building coughs. Out of it comes a steel can as
 
 You are in front of the building, by a brass pipe as wide as a plate.
 
-It coughs. A steel can shoots out into a basket of straw. A boy in a leather apron unscrews the lid. He takes out a candlestick. He takes out a wax peach. He takes out an orange cat, with a stamp on its forehead.
+It coughs. A steel can shoots out into a basket of straw. A boy in a leather apron unscrews the lid. He takes out a candlestick. He takes out an artificial peach. He takes out an orange cat, with a stamp on its forehead.
 
 The cat gets back into the can.
 
@@ -27,4 +27,4 @@ The cat gets back into the can.
 
 ## recap
 
-A brass pipe delivered a candlestick, a wax peach and an orange cat with a stamp on its forehead.
+A brass pipe delivered a candlestick, an artificial peach and an orange cat with a stamp on its forehead.

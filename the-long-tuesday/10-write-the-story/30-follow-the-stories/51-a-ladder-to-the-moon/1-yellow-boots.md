@@ -4,7 +4,7 @@ lives_at: [water]
 source: The Distance of the Moon
 by: Italo Calvino
 read_more: https://www.ebsco.com/research-starters/literature-and-writing/distance-moon-italo-calvino
-drawn_from: Once a month a crew rowed out to where the moon came closest, held up a ladder and climbed onto it. They dug out moon milk, which was thick like cream cheese, threw it down into the boats off spoons, and had to jump hard to get home again.
+drawn_from: Once a month a crew rowed out to where the moon came closest, held up a ladder and climbed onto it. They dug out moon milk, which was thick like cream cheese, flung it off spoons into the sea, where it was collected, and had to jump hard to get home again.
 ---
 
 ## promise

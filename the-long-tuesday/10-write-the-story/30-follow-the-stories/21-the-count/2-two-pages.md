@@ -5,7 +5,7 @@ opens: [pecks, nobus]
 source: An Attempt at Exhausting a Place in Paris
 by: Georges Perec
 read_more: https://complete-review.com/reviews/perecg/attempt.htm
-drawn_from: Perec wanted to describe what is generally not noticed, and began by sorting it into inventories. His reviewer points out that this can't be finished, because there are hundreds of things happening at the same time. She has the same trouble, on two pages.
+drawn_from: Perec wanted to describe what is generally not noticed, and began with an inventory of the plainly visible things around him. His reviewer points out that this can't be finished, because there are hundreds of things happening at the same time. She has the same trouble, on two pages.
 ---
 
 ## promise
