@@ -6,7 +6,7 @@ tone: light, wonder
 
 ## why it is here
 
-A hub. In Donald Barthelme's story a balloon spreads over most of Manhattan one night and hangs there for 22 days. Officials test it. Everybody has a view of what it means, and children bounce on it. At the end the man who put it there says he missed somebody who was away. It is a city story, about people changing their routes because of a big soft thing overhead. This is written from a critic's account of the story and an encyclopedia article, not from the story itself.
+A hub. In Donald Barthelme's story a balloon spreads over a large part of Manhattan one night and hangs there for 22 days. Officials test it. Everybody has a view of what it means, and children bounce on it. At the end the man who put it there says he missed somebody who was away. It is a city story, about people changing their routes because of a big soft thing overhead. This is written from a critic's account of the story and an encyclopedia article, not from the story itself.
 
 ## what the player should feel
 

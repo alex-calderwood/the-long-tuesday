@@ -19,14 +19,14 @@ A white bus with a horn on the roof is playing ice cream music. The people getti
 
 Ice cream music, loud enough to rattle the parking signs. You are on the corner. Nine very large people in gold sandals are getting off a white bus.
 
-[one of the nine] "I have NEW YORK!"
+[one of the nine] "I have the STREET!"
 
 [another of the nine] "You have GRAVEL!"
 
-[one of the nine] "There's gravel IN New York!"
+[one of the nine] "There's gravel IN the street!"
 
 A boy is standing there with two dollars held up over his head. The biggest one stops shouting and looks at him. Then she reaches into the bus and hands him down a cone. It is snowing on the top of it, very lightly.
 
 ## recap
 
-Nine large people in gold sandals got off a bus, arguing about who has New York. A boy got a cone from them, with its own snow.
+Nine large people in gold sandals got off a bus, arguing about who has the street. A boy got a cone from them, with its own snow.

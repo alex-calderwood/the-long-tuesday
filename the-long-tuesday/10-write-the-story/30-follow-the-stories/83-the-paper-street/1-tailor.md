@@ -4,7 +4,7 @@ lives_at: [corner]
 source: The Street of Crocodiles
 by: Bruno Schulz
 read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Ulica_krokodyli
-drawn_from: The street has cheap houses with odd plaster fronts and gray shops, one after another, with gold letters slanting across the windows. It has no colors, like a photograph in a newspaper, and is as thin as paper. The boy telling the story goes into a tailor's there.
+drawn_from: The street has cheap houses with odd plaster fronts and gray shops, one after another, with gold letters slanting across the windows. It has no colors, like a photograph in a newspaper, and is as thin as paper. The narrator goes into a tailor's there.
 ---
 
 ## promise

@@ -5,7 +5,7 @@ closes: true
 source: The Sugar Frosted Nutsack
 by: Mark Leyner
 read_more: https://www.thecrimson.com/article/2012/4/10/the_sugar_frosted_nutsack_review/
-drawn_from: A great many gods and their duties are listed in the book, and the gods quarrel without end. The bill is ours.
+drawn_from: The gods in the book are each in charge of things, and they split into factions. The bill is ours.
 ---
 
 ## promise

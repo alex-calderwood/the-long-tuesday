@@ -4,7 +4,7 @@ lives_at: [square]
 source: The Balloon
 by: Donald Barthelme
 read_more: https://encyclopedia.com/arts/encyclopedias-almanacs-transcripts-and-maps/balloon-donald-barthelme-1968
-drawn_from: A balloon turns up in New York overnight and covers the city from 14th Street to Central Park. It has no name on it and no purpose anybody can find.
+drawn_from: A balloon suddenly appears in New York and covers the city from 14th Street to Central Park. It has no name on it, and nobody can say what it means.
 ---
 
 ## promise

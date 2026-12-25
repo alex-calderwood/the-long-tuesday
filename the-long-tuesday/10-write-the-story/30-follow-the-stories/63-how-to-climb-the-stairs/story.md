@@ -6,7 +6,7 @@ tone: exact, silly
 
 ## why it is here
 
-A spoke of The balloon. Julio Cortázar wrote a set of instructions for climbing a staircase, so exact that it is hard to see how anybody has ever done it. In another story he has a man who brings up small live rabbits, and keeps clover for them, and is used to it. Here they are the same man. A runner who has met a flight of steps at the end of a hard mile has also gone back to first principles. The rabbit story ends in a death. That is not used. This is written from an essay on the first and an encyclopedia article on the second, not from the pieces themselves.
+A spoke of The balloon. Julio Cortázar wrote a set of instructions for climbing a staircase, so exact that it is hard to see how anybody has ever done it. In another story he has a man who brings up small live rabbits, and keeps food for them, and is used to it. Here they are the same man. A runner who has met a flight of steps at the end of a hard mile has also gone back to first principles. The rabbit story ends in a death. That is not used. This is written from an essay on the first and an encyclopedia article on the second, not from the pieces themselves.
 
 ## what the player should feel
 

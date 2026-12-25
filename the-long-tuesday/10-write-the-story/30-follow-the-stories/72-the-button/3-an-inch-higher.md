@@ -6,7 +6,7 @@ closes: true
 source: Exercises in Style
 by: Raymond Queneau
 read_more: https://en.wikipedia.org/wiki/Exercises_in_Style
-drawn_from: Two hours after the quarrel the same man is seen again, with a friend who is telling him to have a button added to his overcoat.
+drawn_from: Two hours after the quarrel the same man is seen again, getting advice about adding a button to his overcoat. The friend with the needle is ours.
 ---
 
 ## promise

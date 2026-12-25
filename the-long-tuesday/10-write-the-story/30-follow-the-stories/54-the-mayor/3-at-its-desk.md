@@ -4,7 +4,7 @@ lives_at: [square]
 source: Stubbs, the cat who was mayor of Talkeetna
 by: Wikipedia
 read_more: https://en.wikipedia.org/wiki/Stubbs_(cat)
-drawn_from: The mayor once rode to the edge of town on a garbage truck. The mail kept coming the whole time it was in office.
+drawn_from: The mayor once rode to the edge of town on a garbage truck. Cards and letters flooded in.
 ---
 
 ## promise

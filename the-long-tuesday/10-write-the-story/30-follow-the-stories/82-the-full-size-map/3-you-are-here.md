@@ -5,7 +5,7 @@ closes: true
 source: On Exactitude in Science
 by: Jorge Luis Borges
 read_more: https://en.wikipedia.org/wiki/On_Exactitude_in_Science
-drawn_from: Later generations find the great map useless and leave it to fall apart in the weather.
+drawn_from: Later generations stop caring about the great map, and it decays.
 ---
 
 ## promise

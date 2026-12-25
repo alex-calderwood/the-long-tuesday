@@ -3,8 +3,8 @@ with: [graydog, leash]
 lives_at: [corner]
 source: Mason & Dixon
 by: Thomas Pynchon
-read_more: https://www.lrb.co.uk/v19/n14/jenny-turner/when-the-sandwich-was-still-a-new-invention
-drawn_from: The dog announces that this is the Age of Reason and complains about a rude word somebody used of it. In the other reading, it says it has no owner, and it turns out that it has one.
+read_more: https://gravitysrainbow.substack.com/p/mason-and-dixon-part-1-chapter-3
+drawn_from: The dog is said to have no owner, and is very sure of itself. Then it turns out that it has an owner after all. What it says about talking dogs is ours.
 ---
 
 ## promise

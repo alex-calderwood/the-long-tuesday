@@ -6,7 +6,7 @@ tone: absurd
 
 ## why it is here
 
-A spoke of The two streets. Jorge Luis Borges has a very short story about an empire whose mapmakers drew a map the size of the empire. Later generations had no use for it and left it out in the weather. This game is a small map in the hand of somebody running over the real thing, so the joke is at home here. This is written from a summary of the story, not from the story itself.
+A spoke of The two streets. Jorge Luis Borges has a very short story about an empire whose mapmakers drew a map the size of the empire. Later generations stopped caring about it, and it decayed. This game is a small map in the hand of somebody running over the real thing, so the joke is at home here. This is written from a summary of the story, not from the story itself.
 
 ## what the player should feel
 

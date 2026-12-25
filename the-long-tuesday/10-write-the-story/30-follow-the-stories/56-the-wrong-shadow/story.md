@@ -6,7 +6,7 @@ tone: eerie, then funny
 
 ## why it is here
 
-On its own. In Adelbert von Chamisso's book a man in a gray coat, who has already taken a carpet and three horses out of his pocket, buys a poor man's shadow for a purse that is never empty. Nobody will have anything to do with a man who has no shadow. Hans Christian Andersen, later, has a shadow that leaves its owner, does very well for itself, and comes home rich to offer him the job of being its shadow. A runner under streetlights passes their own shadow every hundred feet. Both stories turn out badly. This one doesn't. It is written from the stories themselves, in old translations.
+On its own. In Adelbert von Chamisso's book a man in a gray coat, who has already taken a carpet and three horses out of his pocket, buys a poor man's shadow for a purse that is never empty. People shun a man who has no shadow. Hans Christian Andersen, later, has a shadow that leaves its owner, does very well for itself, and comes home rich to offer him the job of being its shadow. A runner under streetlights passes their own shadow every hundred feet. Both stories turn out badly. This one doesn't. It is written from the stories themselves, in old translations.
 
 ## what the player should feel
 
