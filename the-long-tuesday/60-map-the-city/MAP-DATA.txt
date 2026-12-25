@@ -1,0 +1,9 @@
+Map data
+
+The streets, street corners and places this game points you to come from OpenStreetMap.
+
+© OpenStreetMap contributors. The data is available under the Open Database License (ODbL): https://opendatacommons.org/licenses/odbl/1-0/ . Attribution: https://www.openstreetmap.org/copyright
+
+What we did with it: cut a Geofabrik New York State extract (made 2026-06-02) down to New York City, kept named streets of the kinds people walk or drive, the street corners where two named streets meet, and named places (parks, subway stations, libraries, museums and theaters, houses of worship, cafes, civic buildings, squares, small bodies of water and piers), simplified the street lines to within 2 meters, and wrote them as small static files in tiles of 0.01 degree. If you redistribute these tiles, they are a Derived Database under the ODbL: keep this notice and share them under the same license.
+
+Coverage: New York City only (the five boroughs, roughly 40.48 to 40.93 north, 73.68 to 74.28 west). Elsewhere the game says so and offers practice mode. No live map service is used, no key, and nothing is sent anywhere.

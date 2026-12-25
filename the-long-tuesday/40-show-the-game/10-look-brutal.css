@@ -1,0 +1,93 @@
+/* Brutalist and two-tone: black and electric yellow, nothing else. Big heavy type, thick lines, square corners.
+   The pages swap the two tones (body.dark) so every screen is one of the same two looks. */
+:root { --a: #0a0a0a; --b: #ffe500; }
+body { --ink: var(--a); --paper: var(--b); }
+body.dark { --ink: var(--b); --paper: var(--a); }
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 600; line-height: 1.35; }
+main { max-width: 34rem; margin: 0 auto; padding: 0.8rem 1rem 4rem; }
+h1, h2, .shout { font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.95; }
+h1 { font-size: clamp(2.4rem, 13vw, 4.4rem); margin: 1.4rem 0 0.8rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.5rem; margin: 2rem 0 0.5rem; border-top: 4px solid var(--ink); padding-top: 0.6rem; }
+p { margin: 0 0 0.9rem; }
+small, .small, .meta { font-size: 0.85rem; font-weight: 600; }
+a { color: var(--ink); font-weight: 800; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+header.bar { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 4px solid var(--ink); padding-bottom: 0.4rem; }
+button { font: inherit; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); background: var(--paper); border: 4px solid var(--ink); border-radius: 0; padding: 0.6rem 1rem; min-height: 3.2rem; cursor: pointer; }
+button.primary { background: var(--ink); color: var(--paper); }
+button:disabled { border-style: dashed; cursor: default; text-decoration: line-through; }
+button.link { border: 0; background: none; min-height: 0; padding: 0.1rem 0; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; letter-spacing: 0.04em; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.2rem 0; }
+.stack > * + * { margin-top: 0.8rem; }
+.choice { display: block; width: 100%; text-align: left; text-transform: none; line-height: 1.35; font-weight: 600; }
+.choice strong { display: block; font-weight: 900; text-transform: uppercase; font-size: 1.1rem; }
+.choice span { display: block; font-size: 0.9rem; margin-top: 0.2rem; }
+label { display: block; margin: 0.5rem 0; font-weight: 700; }
+input[type="radio"] { accent-color: var(--ink); width: 1.1rem; height: 1.1rem; vertical-align: -0.15rem; }
+input[type="text"], select { font: inherit; font-weight: 700; padding: 0.5rem; border: 4px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); min-height: 3rem; }
+.big { font-size: 4.4rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 1.2rem 0 0.2rem; }
+.say { font-size: 1.3rem; font-weight: 800; min-height: 5.5rem; }
+.who { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin: 0.8rem 0; }
+.who .name { min-width: 5rem; font-weight: 900; text-transform: uppercase; }
+.who .levels { display: flex; gap: 0.4rem; }
+.who .levels button { padding: 0.5rem 0.7rem; }
+details { margin: 1.6rem 0; border-top: 4px solid var(--ink); padding-top: 0.6rem; }
+summary { cursor: pointer; font-weight: 900; text-transform: uppercase; }
+details ul { padding-left: 1.1rem; margin: 0.6rem 0; }
+details li { margin: 0.1rem 0; font-size: 0.85rem; }
+ul.lines { padding-left: 1.1rem; }
+ul.lines li { margin: 0.35rem 0; }
+hr { border: 0; border-top: 4px solid var(--ink); margin: 1.6rem 0; }
+
+/* Icons: one drawing per thing, in the ink tone, always beside its words. Not found yet is dashed, not faded. */
+.icon { display: inline-block; width: 3.4rem; height: 3.4rem; flex: none; color: var(--ink); }
+.icon svg { display: block; width: 100%; height: 100%; stroke-width: 5; }
+.icon .soft { fill: none; }
+.icon.small { width: 1.9rem; height: 1.9rem; }
+.icon.tiny { width: 1.6rem; height: 1.6rem; }
+.icon.inline { width: 2.6rem; height: 2.6rem; vertical-align: -0.7rem; margin-right: 0.5rem; }
+.choice:has(> .icon) { display: grid; grid-template-columns: 3.4rem 1fr; column-gap: 0.8rem; align-items: start; }
+.choice > .icon { grid-column: 1; grid-row: 1 / span 4; }
+.choice > :not(.icon) { grid-column: 2; }
+.things { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+.thing { display: flex; align-items: center; gap: 0.8rem; border: 4px solid var(--ink); padding: 0.4rem 0.6rem; }
+.thing .label { display: block; line-height: 1.2; }
+.thing .label strong { text-transform: uppercase; font-weight: 900; }
+.thing .label .small { display: block; }
+.thing.missing { border-style: dashed; }
+.thing.missing .icon svg { stroke-dasharray: 3 6; }
+.thing.missing .label strong { font-weight: 700; }
+.matrix { border-collapse: collapse; margin: 0.5rem 0; }
+.matrix th, .matrix td { width: 2rem; height: 2rem; text-align: center; padding: 0; font-size: 1.1rem; font-weight: 900; }
+.matrix td.cell.locked::after { content: '·'; }
+.pairs { list-style: none; padding: 0; }
+.pairs li { display: flex; align-items: center; gap: 0.3rem; margin: 0.5rem 0; }
+.pairs .words { margin-left: 0.4rem; }
+.location ol { padding-left: 1.2rem; }
+.location li { margin: 0.3rem 0; }
+
+/* The opening screen: just the name and the picture. */
+.landing { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; text-align: left; }
+.landing h1 { font-size: clamp(3.2rem, 20vw, 6.5rem); margin: 0.2rem 0 0.6rem; }
+.landing-art { width: 100%; height: auto; max-height: 50vh; color: var(--ink); }
+.big-button { width: 100%; font-size: 1.6rem; min-height: 4.4rem; }
+
+/* Walking: where you are, three ways to go, how far each is. Nothing else. */
+.you { font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; margin: 1.2rem 0 0; }
+.where { font-size: clamp(2.4rem, 12vw, 4rem); font-weight: 900; text-transform: uppercase; line-height: 0.95; letter-spacing: -0.02em; margin: 0.2rem 0 1rem; overflow-wrap: anywhere; min-height: 2.2em; }
+.way { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.2rem 0.9rem; align-items: center; border-top: 4px solid var(--ink); padding: 0.8rem 0; }
+.way .arrow { width: 5.2rem; height: 5.2rem; grid-row: 1 / span 2; }
+.way .arrow svg { width: 100%; height: 100%; transform: rotate(var(--turn, 0deg)); fill: var(--ink); stroke: none; }
+.way .num { font-size: 3rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.way .what { font-size: 0.95rem; font-weight: 800; text-transform: uppercase; line-height: 1.15; overflow-wrap: anywhere; }
+.way .what b { font-weight: 900; }
+.way.here .arrow svg { transform: none; }
+.credit { font-size: 0.75rem; font-weight: 700; margin-top: 2rem; }
+.north-up { font-size: 0.8rem; font-weight: 800; margin: 0.4rem 0; }
+.walk-note { font-size: 1.4rem; font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+
+.way .promise { display: block; text-transform: none; font-weight: 600; }
+.way .what svg { margin-right: 0.3em; }

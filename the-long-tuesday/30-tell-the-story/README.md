@@ -1,0 +1,12 @@
+Keep the rules of one play-through (rounds, which beats are on offer, levels, callbacks, recap, ending) apart from any screen, so they can be tested alone.
+
+## Files
+
+- `05-a-tiny-story.fixture.js`: Three small stories and three people, just big enough to test the engine. Not real writing.
+- `10-judge-the-group.js`: How a group of players becomes one level, and how shared dumbbells are passed round.
+- `20-judge-the-hold.js`: Run mode: did you hold the pace for the stretch?
+- `30-play-the-session.js`: The session: the next beat of each story on offer, played at a level, stories closing, people carrying over.
+- `40-recap-the-story.js`: "So far": the recap line of each beat played, in order.
+- `50-pick-the-ending.js`: Which ending? A rule the writers can read.
+- `60-time-the-narration.js`: When each pre-written line is spoken during a set or a stretch.
+- `70-list-what-i-have.js`: What the player has at a glance: people met, with the last thing that happened with each, and stories started.
