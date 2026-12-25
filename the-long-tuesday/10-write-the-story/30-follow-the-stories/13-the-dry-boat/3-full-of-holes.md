@@ -32,6 +32,10 @@ The man with three watches takes off his shoes and steps in. He sits down the ot
 
 They head out, not very straight. The goose honks twice.
 
+## more
+
+A wave comes in over the side. The water runs down through the floor of the boat and out again, and nobody has to bail. The goose stands in it while it lasts.
+
 ## if fail
 
 Wendell shouts back to you from the boat. "Next time," he says, "we won't hold the doors."

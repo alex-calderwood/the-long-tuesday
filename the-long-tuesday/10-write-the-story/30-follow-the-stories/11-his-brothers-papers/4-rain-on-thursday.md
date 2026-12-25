@@ -26,7 +26,11 @@ You are on the path beside a park bench. Luis has a plastic patch taped over his
 
 "Don't tell me."
 
-He reads page two aloud, with the tire advertisements. Then he folds the paper and hands it over. Teo takes a receipt out of his apron and crosses off a line on the back. He unties the string and gives his brother Friday.
+He reads page two aloud, including the tire advertisements. Then he folds the paper and hands it over. Teo takes a receipt out of his apron and crosses off a line on the back. He unties the string and gives his brother Thursday.
+
+## more
+
+The front page of Thursday's paper has a photograph of people with umbrellas. Luis holds it up for Teo to see. "You were right," he says. He reads the caption aloud, with all the names.
 
 ## if carrying envelope
 

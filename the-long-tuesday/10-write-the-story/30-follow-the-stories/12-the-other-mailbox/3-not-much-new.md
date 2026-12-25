@@ -1,7 +1,7 @@
 ---
 with: [ines, carrier]
 lives_at: [books]
-names: [ines]
+names: [ines, luis]
 closes: true
 source: The Crying of Lot 49
 by: Thomas Pynchon
@@ -23,11 +23,11 @@ You are outside the library, near the door. The mail carrier takes an envelope f
 
 "Ines," she says, and a woman with a clipboard puts up her hand.
 
-Ines opens it with a pencil and reads it out. "Not much new here. You?"
+Ines opens it with a pencil and reads it out. "Not much new here. You? Luis."
 
 She turns the page over and leans it on the clipboard. "Same," she writes. She looks at the sidewalk for a while, and adds, "Pigeons fine."
 
-She puts it back in the same envelope, crosses out her name, and writes "Luis" above it. The mail carrier holds the sack open.
+She puts it back in the same envelope, crosses out her name, and writes his above it. The mail carrier holds the sack open.
 
 ## recap
 

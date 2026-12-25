@@ -16,6 +16,6 @@ Delight at a large stupid object handled with care. Then some fondness for the m
 
 - Everybody aboard is serious. The comedy is in how things work: he rows backward, so he apologizes late.
 - The goose honks once a scene. In the last scene it honks twice.
-- The rent notice is a sheet of paper in storylet 1, a drinking cup in storylet 2 and gone in storylet 3.
+- The rent notice is a sheet of paper in the shop, a drinking cup in storylet 2 and gone in storylet 3.
 - This arc is meant to pull the player to the water.
 - The boat floats for the reason Jarry gives, wax and surface tension, and the player sees it happen.

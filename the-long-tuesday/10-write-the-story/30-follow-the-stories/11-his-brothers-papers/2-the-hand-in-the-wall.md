@@ -30,6 +30,10 @@ The man in the green apron looks at you. The hand comes out again, with an envel
 
 "Throw that away for me," says the voice. "In the can with the bell on it."
 
+## more
+
+Teo holds an orange up to the gap, and the hand takes it. Teo wipes the counter, all of it, in no hurry. The peel comes back out in one piece.
+
 ## if fail
 
 The man with the watches passes you on his way out. He looks at all three, and then at you. "Late," he says, "on two of them."

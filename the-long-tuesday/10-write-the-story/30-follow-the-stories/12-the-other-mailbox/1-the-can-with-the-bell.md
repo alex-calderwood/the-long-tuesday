@@ -26,6 +26,10 @@ A woman in rubber gloves tips the can toward her and lifts the letters out in ha
 
 "This is a mailbox," she tells the block. Then she walks the cup across the street to a different can.
 
+## more
+
+A man in a suit comes up to the can with an envelope in one hand and a sandwich wrapper in the other. He sees the bell. He drops the envelope in, and carries the wrapper across the street.
+
 ## if fail
 
 When she comes back her sack is tied, and there is still one letter in the can. She looks at you. She picks the knot open with her teeth.
