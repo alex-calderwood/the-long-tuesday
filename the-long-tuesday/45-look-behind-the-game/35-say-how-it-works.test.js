@@ -11,9 +11,10 @@ import { tinyHub } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
 const story = readStory(fileURLToPath(new URL('../10-write-the-story', import.meta.url)));
 const all = (parts) => JSON.stringify(parts);
 
-test('the architecture is told in about 400 to 600 words', () => {
-  const n = wordsIn(howItWorks(story));
-  assert.ok(n >= 400 && n <= 620, `${n} words`);
+// The table is left out: it names the storylets that wait on each pattern, so it grows with the writing.
+test('the architecture is told in about 400 words, besides its table', () => {
+  const n = wordsIn(howItWorks(story).filter((x) => !x.table));
+  assert.ok(n >= 300 && n <= 450, `${n} words`);
 });
 test('it covers each part, with every list and number taken from the code', () => {
   const parts = howItWorks(story);
