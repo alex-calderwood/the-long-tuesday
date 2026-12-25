@@ -60,11 +60,14 @@ export function storyletHtml(x, open = false, copy = false) {
 
 export const storyletsHtml = (list, { open = new Set() } = {}) => (list.length ? list.map((x) => storyletHtml(x, open.has(x.key))).join('') : '<p>No storylet matches.</p>');
 
+// A table cell can hold an ending: its source, linked, and what is taken from it.
+const sourceLine = (e) => `${link(e.readMore, e.source)}${e.by ? `, ${esc(e.by)}` : ''}. ${esc(e.drawnFrom)}`;
+
 export function howHtml(parts) {
   return parts.map((x) => {
     if (x.h) return `<h3>${esc(x.h)}</h3>`;
     if (x.p) return `<p>${esc(x.p)}</p>`;
-    const row = (tag, cells) => `<tr>${cells.map((c) => `<${tag}>${esc(c)}</${tag}>`).join('')}</tr>`;
+    const row = (tag, cells) => `<tr>${cells.map((c) => `<${tag}>${c && c.source ? sourceLine(c) : esc(c)}</${tag}>`).join('')}</tr>`;
     return `<div class="wide"><table><thead>${row('th', x.table.head)}</thead><tbody>${x.table.rows.map((r) => row('td', r)).join('')}</tbody></table></div>`;
   }).join('');
 }

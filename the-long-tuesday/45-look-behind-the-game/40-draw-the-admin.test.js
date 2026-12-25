@@ -42,6 +42,15 @@ test('how it works is drawn, each kind of place lists what it could hold, and th
   assert.ok(READING.length >= 8 && READING.length <= 12);
   for (const r of READING) assert.ok(/^https:\/\//.test(r.url) && r.title && r.good);
 });
+test('each ending is listed with when it is told and what it is drawn from, linked', () => {
+  const html = howHtml(howItWorks(story));
+  assert.match(html, /<td>Some<\/td><td>1 or more arcs finished<\/td><td><a href="https:\/\/example\.org\/book"[^>]*>A book<\/a>, A writer\. The door in chapter one\.<\/td>/);
+  assert.match(html, /<td>Both<\/td><td>finished: The left spoke, The right spoke<\/td>/);
+  assert.match(html, /<td>None<\/td><td>nothing else fits<\/td>/);
+  const bad = tinyHub();
+  Object.assign(bad.endings[0], { name: '<b>x', readMore: 'javascript:alert(1)' });
+  assert.doesNotMatch(howHtml(howItWorks(bad)), /<b>x|href="javascript/);
+});
 test('the page asks not to be indexed, has the walk at the top, and the look has the game\'s two tones only', () => {
   const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
   assert.match(page, /<meta name="robots" content="noindex">/);

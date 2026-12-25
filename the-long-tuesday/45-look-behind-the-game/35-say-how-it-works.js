@@ -7,6 +7,13 @@ import { ENDING_RULE } from '../30-tell-the-story/50-pick-the-ending.js';
 import { GLIMPSE_METERS, PAST_METERS } from '../35-find-your-way/65-pass-the-places.js';
 import { PLACE_KINDS } from '../20-check-the-story/20-find-the-gaps.js';
 
+// What an ending asks for, in words.
+function whenTold(e, story) {
+  const arcs = (e.closed || []).map((id) => (story.stories.find((s) => s.id === id) || { name: id }).name);
+  const asks = [arcs.length && `finished: ${arcs.join(', ')}`, e.minClosed && `${e.minClosed} or more arcs finished`, e.minAvg && `an average of ${e.minAvg} or more, where a scene reached at the pace is 2, a bit slower 1 and slowly 0`];
+  return asks.filter(Boolean).join('; ') || 'nothing else fits';
+}
+
 export function howItWorks(story) {
   const beats = story.stories.flatMap((s) => s.beats);
   const opened = story.stories.filter((s) => openersOf(story, s.id).length);
@@ -33,6 +40,7 @@ export function howItWorks(story) {
     { h: 'Names, things, goals, endings' },
     { p: `There are ${story.people.length} people. Each is known by how they look until a storylet teaches the name (${named} names can be learned). A storylet can give the player one of ${(story.things || []).length} things, and another can ask for it and take it. Each walk opens with one of ${(story.goals || []).length} goals: go somewhere, get there in time, or choose between two promises.` },
     { p: `There are ${story.endings.length} endings. ${ENDING_RULE}` },
+    { table: { head: ['Ending', 'Told when', 'Drawn from'], rows: story.endings.map((e) => [e.name, whenTold(e, story), e]) } },
   ];
 }
 
