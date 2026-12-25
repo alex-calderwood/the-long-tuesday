@@ -79,10 +79,12 @@ const folders = (dir) =>
     ? readdirSync(dir).filter((f) => statSync(join(dir, f)).isDirectory()).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     : [];
 
-const ENDING_KEYS = ['id', 'name', 'closed', 'min_closed', 'min_avg'];
+const ENDING_KEYS = ['id', 'name', 'closed', 'min_closed', 'min_avg', 'source', 'by', 'read_more', 'drawn_from'];
 const str = (v) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 const list = (v) => (Array.isArray(v) ? v.map(String).filter((x) => x.trim()) : typeof v === 'string' && v.trim() ? [v.trim()] : []);
 const yes = (v) => v === true || v === 'true' || v === 'yes';
+// The one work or event a storylet or an ending is drawn from.
+const sourceOf = (meta) => ({ source: str(meta.source), by: str(meta.by), readMore: str(meta.read_more), drawnFrom: str(meta.drawn_from) });
 const notesOf = (s) => ({ why: str(s['why it is here']), feel: str(s['what the player should feel']), goals: list(s['goals for the writing']) });
 
 export function readStory(root) {
@@ -130,10 +132,7 @@ export function readStory(root) {
         opens: list(b.meta.opens),
         gives: list(b.meta.gives),
         takes: list(b.meta.takes),
-        source: str(b.meta.source),
-        by: str(b.meta.by),
-        readMore: str(b.meta.read_more),
-        drawnFrom: str(b.meta.drawn_from),
+        ...sourceOf(b.meta),
         with: list(b.meta.with),
         livesAt: list(b.meta.lives_at),
         after: list(b.meta.after),
@@ -168,6 +167,7 @@ export function readStory(root) {
     minClosed: f.meta.min_closed === undefined ? 0 : f.meta.min_closed,
     minAvg: f.meta.min_avg === undefined ? 0 : f.meta.min_avg,
     unknownKeys: Object.keys(f.meta).filter((k) => !ENDING_KEYS.includes(k)),
+    ...sourceOf(f.meta),
     text: str(f.sections.ending),
     file: f.file,
   }));

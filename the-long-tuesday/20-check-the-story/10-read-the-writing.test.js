@@ -42,7 +42,7 @@ test('reads people, stories as folders of beats in file order, callbacks, moves 
   w('30-follow-the-stories/10-one/2-later.md', '---\nwith: [ann]\nlives_at: [food]\ncloses: true\n---\n## scene\nB.\n## if one/1\nAgain.');
   w('30-follow-the-stories/10-one/1-first.md', '---\nwith: [cat, ann]\nlives_at: [green, corner]\nafter: [two/1]\n---\n## scene\nA.\n## recap\nR');
   w('40-choose-moves/10-squat.md', '---\nid: squat\nname: Squats\nseconds: 40\ndo: 5 squats.\n---\n## swap\nChair.\n## lines\n- a\n- b\n- c');
-  w('50-end-the-story/10-a.md', '---\nid: a\nname: A\nclosed: [one]\nmin_closed: 1\nmin_avg: 1.5\nlean: x\n---\n## ending\nEnd.');
+  w('50-end-the-story/10-a.md', '---\nid: a\nname: A\nclosed: [one]\nmin_closed: 1\nmin_avg: 1.5\nsource: A book\nby: A writer\nread_more: https://example.org/book\ndrawn_from: The last page.\nlean: x\n---\n## ending\nEnd.');
   const s = readStory(d);
   assert.deepEqual(s.people.map((p) => [p.id, !!p.icon]), [['cat', true], ['ann', false]]);
   const one = s.stories[0];
@@ -60,6 +60,7 @@ test('reads people, stories as folders of beats in file order, callbacks, moves 
   assert.deepEqual(s.endings[0].closed, ['one']);
   assert.equal(s.endings[0].minClosed, 1);
   assert.deepEqual(s.endings[0].unknownKeys, ['lean']);
+  assert.deepEqual([s.endings[0].source, s.endings[0].by, s.endings[0].readMore, s.endings[0].drawnFrom], ['A book', 'A writer', 'https://example.org/book', 'The last page.']);
   assert.equal(s.opening.opening, 'Hi.');
 });
 

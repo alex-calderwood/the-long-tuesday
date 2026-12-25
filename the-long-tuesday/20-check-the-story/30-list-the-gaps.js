@@ -13,6 +13,7 @@ for (const b of findButtonChoices(readPageSources(fileURLToPath(new URL('../40-s
 
 console.log(`${r.storyCount} arcs, ${r.beatCount} storylets, ${story.people.length} people, ${story.exercises.length} moves, ${story.endings.length} endings, ${(story.goals || []).length} goals.`);
 console.log(`Storylets: ${r.beatCount}, ${r.withSource} with a source and ${r.beatCount - r.withSource} without.`);
+for (const e of story.endings) console.log(`Ending: ${e.name}, from ${e.source || 'nothing yet'}${e.by ? ` by ${e.by}` : ''}.`);
 const waitedOn = new Set(story.stories.flatMap((s) => s.beats.flatMap((b) => b.needs || [])));
 const idle = PATTERNS.filter((p) => !p.name.includes('<') && !waitedOn.has(`noticed ${p.name}`));
 if (idle.length) console.log(`Shapes of a walk that no storylet waits on yet: ${idle.map((p) => p.name).join(', ')}.`);

@@ -238,8 +238,10 @@ Every storylet, arc, person and thing has a drawing beside its file, with the sa
 
 A move for lifting is a file in `40-choose-moves/`: `id`, `name`, `seconds` and `do` at the top, then `## swap` (a version that is easy on the knees) and `## lines` (three or more, as `- ` items). When lifting, the player hears the glimpse, does the move, and then hears the scene.
 
-An ending is a file in `50-end-the-story/`: `id` and `name`, then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions. There has to be at least one.
+An ending is a file in `50-end-the-story/`: `id` and `name`, then the same four lines about its source as a storylet (`source`, `by`, `read_more`, `drawn_from`), then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. `min_closed` is how many arcs were finished. `min_avg` is how close to their own pace the player came to the scenes: 2 for a scene reached at the pace, 1 for a bit slower, 0 for slowly, averaged. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions. There has to be at least one.
+
+An ending is a small scene of coming home or stopping, with one thing in it that can be seen. Everybody has heard the opening, so an ending can use what is in it: the keys, the sink, the refrigerator and the orange cat. Anything else the player may not have met. An ending never says how well they did.
 
 ## Check it
 
-`npm run check` lists everything that is missing or cannot happen: a storylet without its source, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. Every goal needs its `## reached` and `## missed` sentences, and a timed one `## late`. `npm run build` refuses to build a story with gaps.
+`npm run check` lists everything that is missing or cannot happen: a storylet or an ending without its source, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. Every goal needs its `## reached` and `## missed` sentences, and a timed one `## late`. `npm run build` refuses to build a story with gaps.

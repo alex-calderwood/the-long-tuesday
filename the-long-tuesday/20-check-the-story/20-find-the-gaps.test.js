@@ -130,6 +130,14 @@ test('endings: at least one, known stories only, numbers that are numbers, no ty
   assert.ok(has(t, /at least one ending/));
 });
 
+test('an ending says what it is drawn from, as a storylet does', () => {
+  for (const [more, re] of [[{ source: '' }, /"source"/], [{ by: '' }, /"by"/], [{ readMore: '' }, /"read_more"/], [{ readMore: 'http://example.org' }, /https/], [{ drawnFrom: ' ' }, /"drawn_from"/]]) {
+    const s = smallStory();
+    Object.assign(s.endings[1], more);
+    assert.ok(has(s, /ending some/, re), String(re));
+  }
+});
+
 // ---- storylets ----
 const looseStory = () => {
   const s = smallStory();

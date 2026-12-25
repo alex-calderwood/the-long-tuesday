@@ -9,6 +9,13 @@ export const PROMISE_WORDS = 8;
 export const MIN_SCENES = 2;
 const blank = (s) => typeof s !== 'string' || s.trim() === '';
 export const countWords = (s) => String(s || '').split(/\s+/).filter(Boolean).length;
+// What is missing from the four lines that say what a storylet or an ending is drawn from.
+export function sourceProblems(x) {
+  const out = [['source', 'source'], ['by', 'by'], ['drawnFrom', 'drawn_from']].filter(([key]) => blank(x[key])).map(([, label]) => `no "${label}"`);
+  if (blank(x.readMore)) out.push('no "read_more"');
+  else if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(x.readMore.trim())) out.push(`"read_more" must be a whole https address, not "${x.readMore}"`);
+  return out;
+}
 const all = (stories) => stories.flatMap((s) => (s.beats || []).map((b) => ({ s, b })));
 
 // The storylets a player must have been told before `key` can come up: the ones before it in its arc, what it waits for, the storylet that
@@ -114,9 +121,7 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
   for (const { b } of scenes) {
     const w = b.file, k = `storylet ${b.key}`;
     for (const part of ['promise', 'glimpse', 'scene', 'recap']) if (blank(b[part])) gap(w, `${k}: no "${part}"`);
-    for (const [key, label] of [['source', 'source'], ['by', 'by'], ['drawnFrom', 'drawn_from']]) if (blank(b[key])) gap(w, `${k}: no "${label}"`);
-    if (blank(b.readMore)) gap(w, `${k}: no "read_more"`);
-    else if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(b.readMore.trim())) gap(w, `${k}: "read_more" must be a whole https address, not "${b.readMore}"`);
+    for (const p of sourceProblems(b)) gap(w, `${k}: ${p}`);
     if (countWords(b.promise) > PROMISE_WORDS) gap(w, `${k}: the promise is ${countWords(b.promise)} words, at most ${PROMISE_WORDS}`);
     if (countWords(b.glimpse) > GLIMPSE_WORDS) gap(w, `${k}: the glimpse is ${countWords(b.glimpse)} words, at most ${GLIMPSE_WORDS}`);
     const n = countWords(b.scene);
