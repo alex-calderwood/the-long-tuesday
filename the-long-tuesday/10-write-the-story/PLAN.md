@@ -1,6 +1,6 @@
 # Plan for the storylets
 
-Fiction comes first: surreal and magical realist stories, with history and odd facts beside them. A hundred and one storylets are written, marked (written) below. The first table holds 94 storylets and the second 34. The history arcs planned earlier wait in reserve.
+Fiction comes first: surreal and magical realist stories, with history and odd facts beside them. A hundred and fifteen storylets are written, marked (written) below. The first table holds 90 storylets and the second 42. The history arcs planned earlier wait in reserve.
 
 ## Hubs and what they open
 
@@ -86,7 +86,7 @@ How to climb the stairs. A man teaches stairs, one foot at a time. He has a smal
 
 ## On their own
 
-Short arcs that nothing opens, and two sets of loose storylets that play once each when their conditions hold. 34 storylets, for a running total of 124.
+Short arcs that nothing opens, and two sets of loose storylets that play once each when their conditions hold. 42 storylets, for a running total of 132.
 
 | arc | kind | storylets | tone | places | source |
 | --- | --- | --- | --- | --- | --- |
@@ -98,7 +98,7 @@ Short arcs that nothing opens, and two sets of loose storylets that play once ea
 | The staff | alone | 3 | comic, for runners | green, corner, food | Et Tu, Babe |
 | The old bulb | alone | 3 | light | corner, transit, civic | Gravity's Rainbow (Byron the Bulb) |
 | The cat at large | loose | 5 | light | any | The Master and Margarita; Mike, the British Museum cat; Unsinkable Sam; Acoustic Kitty |
-| What the walk noticed | loose | 6 | varies | as the pattern needs | Nadja; Axolotl; The Walk; Rosie Ruiz and the subway; Ferdinand Cheval, the mailman who picked up stones; Dead Horse Bay |
+| What the walk noticed (written) | loose | 14 | deadpan | as the pattern needs | one each, listed below |
 
 The mayor. The orange cat holds office in a café. It keeps hours.
 
@@ -116,11 +116,47 @@ The old bulb. A street lamp has outlasted every man sent to change it.
 
 The cat at large. Single storylets, no order. Two from Bulgakov, one from each of the others.
 
-What the walk noticed. One storylet for each of the six patterns, in this order: the same person in two places, always the water, three goals missed, late twice, the cat after a bad stretch, the water twice.
+What the walk noticed. One storylet for each of the fourteen shapes the game can see in a walk. In each, somebody at the place has noticed the same thing. Any person but the cat can be met at two kinds of place; the one storylet for that waits on the woman with the clipboard, and others could be written.
+
+| shape | storylet | source |
+| --- | --- | --- |
+| water-twice | It was at the last one too | Axolotl |
+| always-water | Bank, dentist | Moby-Dick, chapter 1 |
+| dropped-three | In the middle of a race | Shizo Kanakuri and the 1912 Olympic marathon |
+| late-twice | Which Friday | Wakefield |
+| cat-after-slip | Chapter nine | The Life and Opinions of the Tomcat Murr |
+| ines-twice | One of each of her | The Double |
+| ran-past-three | Three theories | The Runners-By |
+| turned-back | They write a poem | To a Woman Passing By |
+| same-place-again | He'll be back | The Uncanny |
+| one-kind | Only stones | Ferdinand Cheval |
+| stood-still | Since breakfast | Symposium |
+| walked-a-loop | The same bun | Three Men in a Boat, chapter 6 |
+| slow-then-fast | Rubber overshoes | The Man of the Crowd |
+| slow-twice | The turtle is in front | The Paris of the Second Empire in Baudelaire |
+
+## Endings
+
+Four, tried in this order.
+
+| ending | told when | source |
+| --- | --- | --- |
+| Two leaves | two arcs or more were finished | The Odyssey, book 23 |
+| Mind your head | one arc was finished | Gulliver's Travels, part 2, chapter 8 |
+| Your shoes went on | most scenes were reached at the player's own pace | The Red Shoes |
+| Behind the door | anybody | Homecoming |
+
+Two leaves. One bedpost is a tree, and it has grown while you were out.
+
+Mind your head. After a day among larger things you duck at your own front door.
+
+Your shoes went on. You take them off and they keep walking.
+
+Behind the door. You listen at your own door. The orange cat from the opening is listening on the other side.
 
 ## In reserve
 
-50 storylets, for a total of 174 if all of them are written.
+50 storylets, for a total of 182 if all of them are written.
 
 | arc | kind | storylets | tone | places | source |
 | --- | --- | --- | --- | --- | --- |
@@ -173,57 +209,15 @@ The good dog. A place in the trees where people leave things for a dog who was r
 
 Half a bicycle. People who ride long enough trade places, a little at a time, with the bicycle.
 
-## What happens to the old writing
-
-All 48 beats and 48 micro-events go. No old text is kept as it is. Where the idea had a real source behind it, or one was found that fits, it is written again. Otherwise it is dropped.
-
-| old | becomes |
-| --- | --- |
-| The pile (6 micro-events) | His brother's papers, written |
-| The seventh aisle | The seventh aisle, from Schulz |
-| The count | The count, from Perec |
-| Car eleven | Car eleven, from Deutsch |
-| The moon in the fountain | A ladder to the moon, from Calvino. The fountain goes. |
-| Someone else's shadow | The wrong shadow, from Chamisso and Andersen |
-| The door on the sidewalk | The green door, from Wells |
-| The goose at the bus stop | The bus that does not come, from the Benrath stop. The goose is also in The dry boat. |
-| Whose cat | The mayor. Lost gloves is in reserve. |
-| Receipts in advance | Before it happens, in reserve. The umbrella is dropped. |
-| The cat at large (8) | The cat at large, 5 storylets with sources. The regular is in reserve. The red door with the white glove is dropped. |
-| What the walk noticed (5) | What the walk noticed, 6, one for each pattern |
-| The small lot | The small lot, in reserve. The tree on the median is dropped. |
-| The canister | Live mail |
-| The dance | The dance and Catching, both in reserve |
-| The clear sky | Eleven o'clock |
-| The tile | The tile, in reserve |
-| The enlisted | Three pecks. The badge and the promotion are dropped. |
-| The slow flood | The slow flood, in reserve |
-| The two streets | The two streets |
-
-The five endings have the same faults (the player is told about a home, a cat and keys they have not seen) and need sources and a rewrite too. They are not counted here.
-
 ## Goals
 
-A goal has its own sentences for reached, missed and late, each true whatever else happened. Twenty are written: three for the sample (240, 250 and 260) and seventeen for the next twelve arcs (400 to 465). Each arc written after those brings its own. Most of them say `needs:`, so that a goal is only given while the thing in its line can still be found.
+A goal has its own sentences for reached, missed and late, each true whatever else happened. Forty are written. Most of them say `needs:`, so that a goal is only given while the thing in its line can still be found.
 
-Of the 33 older goals, none can stay word for word, because none has a reached or missed sentence. These keep their line or their idea:
-
-| goal | what to do | why |
-| --- | --- | --- |
-| choice-bench, choice-warm, choice-down | keep the promise, rewrite the rest | "Sit a minute", "Get warm" and "Go down the stairs" say what you would do. The payoffs do not say what happened. |
-| green-grass, corner-wait, food-cup, square-across | rewrite | There is a plain sight in each: grass, a person at a light, a cup on a counter, an open space to cross. |
-| goose-opinion, shadow-ahead, moon-early, door-open | rewrite with the new arc | Tie each to what can be seen at the arc's next storylet. |
-| timed-friend, timed-train, timed-book | rewrite | A person waiting, a train leaving and a book due are real reasons to hurry. |
-| choice-cat, choice-water, choice-stamp, choice-quiet, choice-art, choice-across | rewrite | The place is right. The line "Three ways, and each says what it is for" is about the game and goes. |
-| tomorrow-near, staircase-up, key-fits, water-level | drop | The lines do not mean anything. |
-| corner-light, books-place, civic-stamp, art-left, faith-quiet, transit-below | drop | They hint at somebody or something that is never there. |
-| umbrella-rain, choice-hour, timed-moon | drop | Their stories go, or the thing promised cannot be seen. |
-
-New goals are written with each arc, two for a hub and one or two for a smaller arc.
+New goals are written with each arc, two for a hub and one or two for a smaller arc. Loose storylets have none.
 
 ## Sources
 
-"Opened" means the page was loaded and the part the arc uses was found on it, on December 25, 2026. For novels and stories still under copyright the page is usually a summary or a review, not the book. Read in the original, in whole or in the part the arc uses: Faustroll, Cinnamon Shops, The Street of Crocodiles, The Door in the Wall, The Nose, Peter Schlemihl, The Shadow, The Cares of a Family Man and The Debutante. Before a storylet is written its page is read again for the exact detail.
+"Opened" means the page was loaded and the part the arc uses was found on it, on December 25, 2026. For novels and stories still under copyright the page is usually a summary or a review, not the book. Read in the original, in whole or in the part the arc uses: Faustroll, Cinnamon Shops, The Street of Crocodiles, The Door in the Wall, The Nose, Peter Schlemihl, The Shadow, The Cares of a Family Man, The Debutante, and for What the walk noticed and the endings everything but Axolotl, the marathon, Ferdinand Cheval and the turtles. Before a storylet is written its page is read again for the exact detail.
 
 | source | by | page | opened |
 | --- | --- | --- | --- |
@@ -278,12 +272,8 @@ New goals are written with each arc, two for a hub and one or two for a smaller 
 | Mike, the British Museum cat | Wikipedia | https://en.wikipedia.org/wiki/Mike_(cat) | yes |
 | Unsinkable Sam | Wikipedia | https://en.wikipedia.org/wiki/Unsinkable_Sam | yes |
 | Acoustic Kitty | Wikipedia | https://en.wikipedia.org/wiki/Acoustic_Kitty | yes |
-| Nadja | André Breton | https://en.wikipedia.org/wiki/Nadja_(novel) | yes |
 | Axolotl | Julio Cortázar | https://en.wikipedia.org/wiki/Axolotl_(short_story) | yes |
-| The Walk | Robert Walser | https://en.wikipedia.org/wiki/The_Walk_(novella) | yes |
-| Rosie Ruiz and the subway | Wikipedia | https://en.wikipedia.org/wiki/Rosie_Ruiz | yes |
 | Ferdinand Cheval, the mailman who picked up stones | Wikipedia | https://en.wikipedia.org/wiki/Ferdinand_Cheval | yes |
-| Dead Horse Bay | Wikipedia | https://en.wikipedia.org/wiki/Dead_Horse_Bay | yes |
 | The rooster of Basel, 1474 (animal trials) | Wikipedia | https://en.wikipedia.org/wiki/Animal_trial | yes |
 | Pierre Brassau | Wikipedia | https://en.wikipedia.org/wiki/Pierre_Brassau | yes |
 | The Abortion, and the library made after it | Richard Brautigan | https://en.wikipedia.org/wiki/The_Abortion:_An_Historical_Romance_1966 | yes |
@@ -295,6 +285,22 @@ New goals are written with each arc, two for a hub and one or two for a smaller 
 | The Balloon | Donald Barthelme | https://encyclopedia.com/arts/encyclopedias-almanacs-transcripts-and-maps/balloon-donald-barthelme-1968 | yes |
 | The Balloon | Donald Barthelme | https://www.ebsco.com/research-starters/literature-and-writing/balloon-donald-barthelme | yes |
 | The Crying of Lot 49, letters with nothing in them | Thomas Pynchon | https://www.litcharts.com/lit/the-crying-of-lot-49/chapter-3 | yes |
+| Moby-Dick, chapter 1 | Herman Melville | https://www.gutenberg.org/ebooks/2701 | yes |
+| Shizo Kanakuri and the 1912 Olympic marathon | Wikipedia | https://en.wikipedia.org/wiki/Shizo_Kanakuri | yes |
+| Wakefield | Nathaniel Hawthorne | https://www.gutenberg.org/ebooks/13707 | yes |
+| The Life and Opinions of the Tomcat Murr | E. T. A. Hoffmann | https://www.gutenberg.org/ebooks/38780 | yes, in German: the editor's preface |
+| The Double | Fyodor Dostoevsky | https://ru.wikisource.org/wiki/%D0%94%D0%B2%D0%BE%D0%B9%D0%BD%D0%B8%D0%BA_(%D0%94%D0%BE%D1%81%D1%82%D0%BE%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9)/%D0%93%D0%BB%D0%B0%D0%B2%D0%B0_V | yes, in Russian |
+| The Runners-By | Franz Kafka | https://de.wikisource.org/wiki/Die_Vor%C3%BCberlaufenden | yes, in German |
+| To a Woman Passing By | Charles Baudelaire | https://fr.wikisource.org/wiki/Les_Fleurs_du_mal_(1868)/%C3%80_une_passante | yes, in French |
+| The Uncanny | Sigmund Freud | https://www.gutenberg.org/ebooks/34222 | yes, in German: the passage about the street |
+| Symposium | Plato | https://www.gutenberg.org/ebooks/1600 | yes: the speech of Alcibiades |
+| Three Men in a Boat, chapter 6 | Jerome K. Jerome | https://www.gutenberg.org/ebooks/308 | yes |
+| The Man of the Crowd | Edgar Allan Poe | https://www.gutenberg.org/ebooks/2151 | yes |
+| The Paris of the Second Empire in Baudelaire | Walter Benjamin | https://www.othervoices.org/1.1/gpeaker/Flaneur.php | yes, a page of excerpts |
+| The Odyssey, book 23 | Homer | https://www.gutenberg.org/ebooks/1727 | yes |
+| Gulliver's Travels, part 2, chapter 8 | Jonathan Swift | https://www.gutenberg.org/ebooks/829 | yes |
+| The Red Shoes | Hans Christian Andersen | https://www.gutenberg.org/ebooks/1597 | yes |
+| Homecoming | Franz Kafka | https://projekt-gutenberg.org/authors/franz-kafka/books/franz-kafka-erzaehlungen-ii/chapter/6 | yes, in German |
 
 Not opened, or opened without finding what was wanted, so no arc depends on them: the falling old women (Kharms), The Box Man (Abe), The Third Policeman (Flann O'Brien), and the 1904 Olympic marathon.
 
