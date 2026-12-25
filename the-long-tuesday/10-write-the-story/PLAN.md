@@ -22,7 +22,7 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 | The goldfish station (written) | spoke | 3 | wonder | transit, civic, square | Beach Pneumatic Transit |
 | A ladder to the moon (written) | hub | 4 | playful, a little sad | water, square, art, green | The Distance of the Moon |
 | Bats on the moon (written) | spoke | 3 | comic | books, corner, square | Great Moon Hoax, 1835 |
-| The tall man | spoke | 3 | grave, kind | water, corner, faith | The Handsomest Drowned Man in the World |
+| The tall man (written) | spoke | 3 | grave, kind | water, corner, faith | The Handsomest Drowned Man in the World |
 | The mayor | hub | 4 | light | food, civic, square, corner | Stubbs, the cat who was mayor of Talkeetna |
 | Lost gloves | spoke | 3 | practical | corner, food, civic | Dusty the Klepto Kitty |
 | The regular | spoke | 3 | kind | transit, corner, food | Casper, the cat who took the bus |
