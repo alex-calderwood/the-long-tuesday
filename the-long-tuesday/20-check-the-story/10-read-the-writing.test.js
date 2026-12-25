@@ -33,7 +33,7 @@ test('a file with no front matter is still read, with no meta', () => {
 test('reads people, stories as folders of beats in file order, callbacks, moves and endings', () => {
   const d = mkdtempSync(join(tmpdir(), 'story-'));
   const w = (p, t) => { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), t); };
-  w('10-open-the-story/opening.md', '## opening\nHi.\n## recap-intro\nSo far.\n## recap-empty\nNothing.');
+  w('10-open-the-story/opening.md', '## opening\nHi.');
   w('20-meet-the-people/10-cat.md', '---\nid: cat\nname: Cat\nappears_most: true\n---\n');
   w('20-meet-the-people/10-cat.svg', '<svg viewBox="0 0 64 64"></svg>');
   w('20-meet-the-people/20-ann.md', '---\nid: ann\nname: Ann\n---\n');
@@ -60,7 +60,7 @@ test('reads people, stories as folders of beats in file order, callbacks, moves 
   assert.deepEqual(s.endings[0].closed, ['one']);
   assert.equal(s.endings[0].minClosed, 1);
   assert.deepEqual(s.endings[0].unknownKeys, ['lean']);
-  assert.equal(s.opening.recapEmpty, 'Nothing.');
+  assert.equal(s.opening.opening, 'Hi.');
 });
 
 test('reads storylet settings: needs, sets, promise, and a loose story', () => {
@@ -114,4 +114,46 @@ test('with no micro-event folder at all, fragments and arcs are not there (older
   const s = readStory(d);
   assert.equal(s.fragments, undefined);
   assert.equal(s.arcs, undefined);
+});
+
+test('reads the new format: scene, glimpse, more, names, opens, gives, takes and the source; tone and notes; how a person is seen; things', () => {
+  const d = mkdtempSync(join(tmpdir(), 'story-'));
+  const w = (p, t) => { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), t); };
+  w('20-meet-the-people/20-teo.md', "---\nid: teo\nname: Teo\nseen_as: a man in a green apron\n---\n");
+  w('25-carry-the-things/10-envelope.md', '---\nid: envelope\nname: An envelope\n---\n\nA sealed envelope with\na coffee ring.\n');
+  w('25-carry-the-things/10-envelope.svg', '<svg viewBox="0 0 64 64"></svg>');
+  w('25-carry-the-things/README.md', 'Not a thing.');
+  w('30-follow-the-stories/11-papers/story.md', '---\nid: papers\nname: Papers\ntone: kind\n---\n\n## why it is here\n\nBecause.\n\n## what the player should feel\n\nCurious.\n\n## goals for the writing\n\n- One.\n- Two.\n');
+  w('30-follow-the-stories/11-papers/1-a.md', '---\nwith: [teo]\nlives_at: [food]\nopens: [mailbox, boat]\nnames: [teo]\ngives: [envelope]\ntakes: [key]\nsource: Collyer brothers\nby: Wikipedia\nread_more: https://en.wikipedia.org/wiki/Collyer_brothers\ndrawn_from: He kept newspapers: years of them.\n---\n## promise\nP.\n## glimpse\nG.\n## scene\nYou are here.\n\n"Teo," she says.\n## more\nM.\n## if fail\nLate.\n## recap\nR.');
+  w('30-follow-the-stories/11-papers/2-old.md', '---\nwith: [teo]\n---\n## lead\nA.\n## success\nS');
+  const s = readStory(d);
+  assert.equal(s.people[0].seenAs, 'a man in a green apron');
+  assert.deepEqual(s.things, [{ id: 'envelope', name: 'An envelope', text: 'A sealed envelope with a coffee ring.', icon: '<svg viewBox="0 0 64 64"></svg>', file: '25-carry-the-things/10-envelope.md' }]);
+  const a = s.stories[0];
+  assert.equal(a.tone, 'kind');
+  assert.deepEqual(a.notes, { why: 'Because.', feel: 'Curious.', goals: ['One.', 'Two.'] });
+  const b = a.beats[0];
+  assert.equal(b.isScene, true);
+  assert.deepEqual([b.glimpse, b.scene, b.more, b.recap], ['G.', 'You are here.\n\n"Teo," she says.', 'M.', 'R.']);
+  assert.deepEqual([b.opens, b.names, b.gives, b.takes], [['mailbox', 'boat'], ['teo'], ['envelope'], ['key']]);
+  assert.deepEqual([b.source, b.by, b.readMore, b.drawnFrom], ['Collyer brothers', 'Wikipedia', 'https://en.wikipedia.org/wiki/Collyer_brothers', 'He kept newspapers: years of them.']);
+  assert.deepEqual(b.callbacks, [{ when: 'fail', text: 'Late.' }]);
+  assert.equal(a.beats[1].isScene, false, 'an old beat stays an old beat');
+});
+
+test('a storylet that names a source but has no scene yet is still the new kind, so the check can say what it lacks', () => {
+  const d = mkdtempSync(join(tmpdir(), 'story-'));
+  const w = (p, t) => { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), t); };
+  w('30-follow-the-stories/11-a/story.md', '---\nid: a\nname: A\n---\n');
+  w('30-follow-the-stories/11-a/1-a.md', '---\nsource: X\n---\n## glimpse\nG.');
+  const b = readStory(d).stories[0].beats[0];
+  assert.equal(b.isScene, true); assert.equal(b.scene, '');
+});
+
+test('a goal has its own sentences for reached, missed and late, and can need something', () => {
+  const d = mkdtempSync(join(tmpdir(), 'story-'));
+  const w = (p, t) => { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), t); };
+  w('35-set-goals/10-a.md', '---\nid: a\nkind: corner\nshort: a\nneeds: [carrying envelope]\n---\n## line\nL.\n## reached\nYou did.\n## missed\nYou did not.\n## late\nLate.');
+  const g = readStory(d).goals[0];
+  assert.deepEqual([g.reached, g.missed, g.late, g.needs], ['You did.', 'You did not.', 'Late.', ['carrying envelope']]);
 });

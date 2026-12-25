@@ -38,8 +38,9 @@ export function parseWritingFile(raw) {
   const sections = {};
   let name = null;
   let buf = [];
+  let intro = ''; // what stands before the first heading (a thing's description)
   const flush = () => {
-    if (name === null) return;
+    if (name === null) { intro = buf.map((l) => l.trim()).filter(Boolean).join(' '); return; }
     const lines = buf.join('\n').trim().split('\n');
     const nonBlank = lines.filter((l) => l.trim() !== '');
     if (nonBlank.length && nonBlank.every((l) => /^\s*-\s+/.test(l))) {
@@ -55,12 +56,13 @@ export function parseWritingFile(raw) {
     if (h) { flush(); name = h[1].toLowerCase(); buf = []; } else buf.push(line);
   }
   flush();
-  return { meta, sections };
+  return { meta, sections, intro };
 }
 
 export const FOLDERS = {
   opening: '10-open-the-story',
   people: '20-meet-the-people',
+  things: '25-carry-the-things',
   stories: '30-follow-the-stories',
   goals: '35-set-goals',
   moves: '40-choose-moves',
@@ -83,6 +85,10 @@ const list = (v) => (Array.isArray(v) ? v.map(String).filter((x) => x.trim()) : 
 const yes = (v) => v === true || v === 'true' || v === 'yes';
 const levelsOf = (s) => ({ success: str(s.success), slip: str(s.slip), fail: str(s.fail) });
 
+// A storylet in the new format: it has a scene, or anything else that only the new format has.
+const isScene = (f) => ['scene', 'glimpse', 'more'].some((k) => k in f.sections) || ['source', 'by', 'read_more', 'drawn_from', 'opens', 'names'].some((k) => k in f.meta);
+const notesOf = (s) => ({ why: str(s['why it is here']), feel: str(s['what the player should feel']), goals: list(s['goals for the writing']) });
+
 export function readStory(root) {
   const read = (rel) => ({ file: rel, ...parseWritingFile(readFileSync(join(root, rel), 'utf8')) });
   const readAll = (folder) => textFiles(join(root, folder)).map((f) => read(`${folder}/${f}`));
@@ -96,18 +102,20 @@ export function readStory(root) {
   const o = openFile ? openFile.sections : {};
   const opening = {
     opening: str(o.opening),
-    recapIntro: str(o['recap-intro']),
-    recapEmpty: str(o['recap-empty']),
     file: openFile ? openFile.file : `${FOLDERS.opening}/opening.md`,
   };
 
   const people = readAll(FOLDERS.people).map((f) => ({
     id: str(f.meta.id),
     name: str(f.meta.name),
+    seenAs: str(f.meta.seen_as), // what you can see of them before their name is known
     icon: iconOf(f.file),
     appearsMost: yes(f.meta.appears_most),
     file: f.file,
   }));
+
+  // Things the player can carry: "gives:" hands one over and "takes:" takes it back.
+  const things = readAll(FOLDERS.things).map((f) => ({ id: str(f.meta.id), name: str(f.meta.name), text: f.intro, icon: iconOf(f.file), file: f.file }));
 
   // A story is a folder: story.md (its id and name), story.svg (its icon), then one file per beat, in file order.
 // A story.md with "kind: loose" holds storylets that each play on their own, whenever what they need holds.
@@ -120,6 +128,18 @@ export function readStory(root) {
       return {
         n: i + 1,
         key: `${id}/${i + 1}`,
+        isScene: isScene(b), // the new format; an old beat has a lead and three levels instead
+        glimpse: str(b.sections.glimpse),
+        scene: str(b.sections.scene),
+        more: str(b.sections.more),
+        names: list(b.meta.names),
+        opens: list(b.meta.opens),
+        gives: list(b.meta.gives),
+        takes: list(b.meta.takes),
+        source: str(b.meta.source),
+        by: str(b.meta.by),
+        readMore: str(b.meta.read_more),
+        drawnFrom: str(b.meta.drawn_from),
         with: list(b.meta.with),
         livesAt: list(b.meta.lives_at),
         after: list(b.meta.after),
@@ -136,7 +156,7 @@ export function readStory(root) {
         file: b.file,
       };
     });
-    return { id, name: str(head.meta.name), loose: str(head.meta.kind) === 'loose', icon: iconOf(head.file), beats, file: head.file };
+    return { id, name: str(head.meta.name), loose: str(head.meta.kind) === 'loose', tone: str(head.meta.tone), notes: notesOf(head.sections), icon: iconOf(head.file), beats, file: head.file };
   });
 
   const exercises = readAll(FOLDERS.moves).map((f) => ({
@@ -172,6 +192,11 @@ export function readStory(root) {
     payoff: str(f.sections.payoff),
     success: str(f.sections.success),
     miss: str(f.sections.miss),
+    // What the player reads afterwards, exactly as written.
+    reached: str(f.sections.reached),
+    missed: str(f.sections.missed),
+    late: str(f.sections.late),
+    needs: list(f.meta.needs),
     file: f.file,
   }));
 
@@ -197,5 +222,5 @@ export function readStory(root) {
     }
   }
 
-  return { opening, people, stories, exercises, endings, goals, arcs, fragments };
+  return { opening, people, things, stories, exercises, endings, goals, arcs, fragments };
 }
