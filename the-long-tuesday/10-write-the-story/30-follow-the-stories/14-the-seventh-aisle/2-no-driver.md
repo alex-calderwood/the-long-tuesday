@@ -3,8 +3,8 @@ with: [felix]
 lives_at: [corner]
 source: Cinnamon Shops
 by: Bruno Schulz
-read_more: https://www.ebsco.com/research-starters/literature-and-writing/cinnamon-shops-bruno-schulz
-drawn_from: The boy takes a horse-drawn cab. The driver sees other cabbies outside an inn, jumps down to join them, and leaves the boy with the old horse, which seems smarter than its driver.
+read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Sklepy_cynamonowe
+drawn_from: The boy takes a horse cab. The driver sees other drivers outside a bar, drops the reins in the boy's lap and climbs down to join them. The horse looks back for a moment and goes on without him. The boy finds it wiser than its driver.
 ---
 
 ## promise

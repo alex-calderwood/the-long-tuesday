@@ -4,8 +4,8 @@ lives_at: [green]
 closes: true
 source: The Door in the Wall
 by: H. G. Wells
-read_more: https://en.wikipedia.org/wiki/The_Door_in_the_Wall_(short_story)
-drawn_from: After passing the door three times in a year, the man is found dead at the bottom of an excavation. He had gone through a small doorway in poor light, and the friend telling the story asks whether that is how he saw it. Here the door is a door, and the panthers are home.
+read_more: https://www.gutenberg.org/ebooks/456
+drawn_from: He is found dead in a deep hole dug for the railway. It had a fence around it with a small door cut in it, and the door had been left open. The friend telling the story asks whether he saw it that way. Here the door is a door, and the panthers are home. The tennis ball is theirs.
 ---
 
 ## promise

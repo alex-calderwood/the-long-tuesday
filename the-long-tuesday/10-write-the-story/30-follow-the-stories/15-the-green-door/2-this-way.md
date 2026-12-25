@@ -4,8 +4,8 @@ lives_at: [art]
 names: [briefcase]
 source: The Door in the Wall
 by: H. G. Wells
-read_more: https://en.wikipedia.org/wiki/The_Door_in_the_Wall_(short_story)
-drawn_from: The man goes into politics and does well. He passes the green door three times in one year. Once he is hurrying to a vote, and once he is with men who can help his career.
+read_more: https://www.gutenberg.org/ebooks/456
+drawn_from: The man goes into politics and does well. He passes the green door three times in one year without going in. Once he is being driven to a vote that his side wins by three, and once he is walking with a man who can help him into the government.
 ---
 
 ## promise

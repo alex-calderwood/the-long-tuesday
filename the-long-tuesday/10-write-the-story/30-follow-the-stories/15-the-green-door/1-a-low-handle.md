@@ -3,8 +3,8 @@ with: [briefcase]
 lives_at: [corner]
 source: The Door in the Wall
 by: H. G. Wells
-read_more: https://en.wikipedia.org/wiki/The_Door_in_the_Wall_(short_story)
-drawn_from: At about five, a boy finds a green door in a white wall. Behind it is a garden with two tame panthers. When he is seventeen he sees the door again from a cab, and does not stop, because he has a train to catch.
+read_more: https://www.gutenberg.org/ebooks/456
+drawn_from: At five, a boy walks past a green door in a white wall, turns back and runs in. Two big spotted panthers are playing with a ball on the garden path, and one lets him pet it. At seventeen he sees the door again from a cab, looks at his watch and tells the driver to go on.
 ---
 
 ## promise

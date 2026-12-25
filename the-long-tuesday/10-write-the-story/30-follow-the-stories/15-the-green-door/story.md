@@ -6,7 +6,7 @@ tone: wistful, with a panther
 
 ## why it is here
 
-A spoke of The seventh aisle. H. G. Wells wrote about a successful man who found the best garden of his life behind a green door when he was five. The door turns up again and again, in a different street each time, and he is always on his way somewhere. Anybody who has run past a thing they wanted to look at knows this story. The original ends badly for him. This one does not. This is written from a summary of the story, not from the story itself.
+A spoke of The seventh aisle. H. G. Wells wrote about a successful man who found the best garden of his life behind a green door when he was five. The door turns up again and again, in a different street each time, and he is always on his way somewhere. Anybody who has run past a thing they wanted to look at knows this story. The original ends badly for him. This one does not. This is written from the story itself, which is in the public domain. In it the panthers are spotted. Ours is black.
 
 ## what the player should feel
 

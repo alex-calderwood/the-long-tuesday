@@ -5,8 +5,8 @@ opens: [greendoor, meat]
 gives: [soup-can]
 source: Cinnamon Shops
 by: Bruno Schulz
-read_more: https://www.ebsco.com/research-starters/literature-and-writing/cinnamon-shops-bruno-schulz
-drawn_from: A father leaves his wallet at home and his son is sent to fetch it. On the way the boy looks for the cinnamon shops he loves, which are full of curiosities and books about far places. This storylet puts one of them inside a café.
+read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Sklepy_cynamonowe
+drawn_from: A father at the theater finds he has left his wallet at home, and his son is sent to fetch it. On the way the boy looks for the shops he loves, dark and paneled and open late, which sell stamps from lost countries, telescopes, windup toys and strange books. This storylet puts one of them inside a café.
 ---
 
 ## promise

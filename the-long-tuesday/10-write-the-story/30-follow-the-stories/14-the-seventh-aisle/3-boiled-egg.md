@@ -3,8 +3,8 @@ with: [felix]
 lives_at: [civic]
 source: Cinnamon Shops
 by: Bruno Schulz
-read_more: https://www.ebsco.com/research-starters/literature-and-writing/cinnamon-shops-bruno-schulz
-drawn_from: Looking for a classroom in the back of his school, the boy walks into the wrong wing and finds himself in the headmaster's magnificent private apartment. He is embarrassed and runs out.
+read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Sklepy_cynamonowe
+drawn_from: Going to look in on a night drawing class at his school, the boy finds himself in a wing he has never seen, outside the principal's private rooms, all silk and mirrors and chandeliers. He runs across the expensive carpet and out the other side. The man with the egg is ours.
 ---
 
 ## promise

@@ -6,7 +6,7 @@ tone: eerie, gentle
 
 ## why it is here
 
-A hub. The old story had a shop with one aisle too many and a can of soup nobody had handed you. The aisle comes back, this time with a boy in it. In Bruno Schulz's story a boy is sent home from the theater to fetch his father's wallet, and the streets he knows keep turning into other streets. That is close to what this game does to a neighborhood, so it is worth an arc of its own. This is written from a summary of the story, not from the story itself.
+A hub. The old story had a shop with one aisle too many and a can of soup nobody had handed you. The aisle comes back, this time with a boy in it. In Bruno Schulz's story a boy is sent home from the theater to fetch his father's wallet, and the streets he knows keep turning into other streets. That is close to what this game does to a neighborhood, so it is worth an arc of its own. This is written from the story itself, in Polish, on Wikisource.
 
 ## what the player should feel
 
