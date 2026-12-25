@@ -1,0 +1,39 @@
+---
+with: [wendell]
+lives_at: [transit]
+closes: true
+source: A Subway Named Mobius
+by: A. J. Deutsch
+read_more: https://lucinarocketeer.substack.com/p/a-subway-named-mobius
+drawn_from: The professor boards a train and notices that everybody is reading a newspaper from months before, the day the train disappeared. For the passengers no time has passed. By the time he can reach a telephone, another train has gone.
+---
+
+## promise
+
+Car eleven is letting people off
+
+## glimpse
+
+Forty people are coming out of the subway with the same newspaper. All of their phones are buzzing at once.
+
+## scene
+
+You are at the entrance to the station, and forty people are coming out. They all have the same newspaper. Their shoes leave wet prints. As each one gets outside, a phone starts to buzz.
+
+"Six hundred messages," says a nurse. "I've been gone twenty minutes."
+
+Wendell is counting heads. A man holds up his crossword. "Did I miss my stop?" he asks. "I was stuck on nine across."
+
+Wendell looks at the date at the top of the page. He folds the paper over, with the date inside, and gives it back.
+
+"You're fine," he says.
+
+His radio crackles. "Wendell," it says. "How many did you send us just now?"
+
+## if closed livemail
+
+An orange cat walks out last, with a stamp on its forehead. Wendell counts it.
+
+## recap
+
+Forty people came out of the subway with the same old newspaper. One of them had six hundred messages and said she had been gone twenty minutes.

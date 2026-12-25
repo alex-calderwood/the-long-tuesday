@@ -1,0 +1,39 @@
+---
+with: [wendell]
+lives_at: [transit]
+names: [wendell]
+source: A Subway Named Mobius
+by: A. J. Deutsch
+read_more: https://en.wikipedia.org/wiki/A_Subway_Named_Mobius
+drawn_from: Train No. 86 goes missing just after a new piece of track opens. The system behaves as though the train were still there. It draws power, and signals change for it, sometimes miles apart.
+---
+
+## promise
+
+The conductor is missing a car
+
+## glimpse
+
+At the subway entrance, a man in a conductor's cap is asking his radio where car eleven is. The radio says it's on the line.
+
+## scene
+
+You are at the entrance to the station. A man in a conductor's cap is talking into a radio.
+
+"Ten cars came through," he says. "I sent you eleven."
+
+"Eleven is on the line," says the radio.
+
+"Where on the line?"
+
+"It's drawing power, Wendell. The signals are changing for it. We had the doors open at two stations."
+
+"Did anybody get off?"
+
+The radio hisses for a while. "There was nothing there to get off of," it says.
+
+Wendell takes a flashlight out of his coat. He switches it on and off, twice, and goes in.
+
+## recap
+
+Wendell, the conductor, sent out eleven cars and only ten came through. His radio said the other one was still on the line.
