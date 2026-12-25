@@ -42,7 +42,7 @@ The page opens on a landing picture with only the game's name, then turns the en
 
 ### 45 Look behind the game
 
-To try a walk without going out, `/admin/` opens the real game with a pretend position that you steer from a strip at the bottom. It is linked from nowhere in the player's game.
+To try a walk without going out, `/admin/` opens the real game with a pretend position that you steer from a strip at the bottom. It is linked from nowhere in the player's game. The same page, for whoever writes the game, shows the storylets and arcs with what each waits on, a map of your path and places, how it all works, how to add a storylet and what to read. It follows the game saved in that browser and writes nothing to it.
 
 ### 60 Map the city
 

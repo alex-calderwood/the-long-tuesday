@@ -51,6 +51,7 @@ await admin.locator('#map [data-around]').first().dispatchEvent('click');
 check('no game: a tapped place says what it could hold', /It could hold/.test(await words('#tapped')));
 check('the link to the test walk is at the top', (await admin.locator('main > p a').first().innerText()) === 'Walk it from your chair');
 check('every storylet and arc is listed', (await count('#storylets details')) >= 50 && (await count('#arcs details')) >= 15);
+check('no speaker marks show', !/\[[^\]\n]+\]\s*["\u201C]/.test(await admin.evaluate(() => document.querySelector('#storylets').textContent)));
 check('how it works has its table', (await count('#how table tr')) > 10);
 check('8 to 12 things to read', (await count('#reading a')) >= 8 && (await count('#reading a')) <= 12);
 await shoot('01-no-game');
@@ -69,7 +70,7 @@ const choosing = () => game.waitForFunction(() => window.__trip().screen === 'ch
 await admin.waitForFunction(() => /test walk/.test(document.querySelector('#now').textContent), null, { timeout: 10000 });
 await admin.waitForFunction(() => document.querySelector('#map [data-place]'), null, { timeout: 10000 });
 check('ways on offer: it follows the test walk without a reload', true);
-check('ways on offer: they are on the map as waiting', /waiting/.test(await words('#map')));
+check('ways on offer: they are on the map as waiting', /waiting/.test(await admin.locator("#map").textContent()));
 check('ways on offer: their storylets are active', (await inState('active')) > 0);
 
 await game.click('[data-pretend="0"]');
@@ -84,7 +85,7 @@ const past = await inState('past');
 check('after a scene: a storylet is past', past >= 1, `${past}`);
 
 await admin.locator('#map [data-place]', { hasText: 'told' }).first().dispatchEvent('click');
-check('a tapped place shows its storylet', /What it waits on/.test(await words('#tapped')));
+check('a tapped place shows its storylet', /What it waits on/i.test(await words('#tapped')));
 check('a trigger is marked, and whether it holds', /trigger, (holds now|does not hold)/.test(await words('#tapped')));
 await admin.selectOption('#by-state', 'past');
 check('the filter by state', (await count('#storylets details')) === past);

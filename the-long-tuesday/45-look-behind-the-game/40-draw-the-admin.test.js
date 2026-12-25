@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { chooseSave, viewGame } from './30-read-the-game.js';
 import { gameHtml, arcsHtml, storyletsHtml, howHtml, kindsHtml, READING } from './40-draw-the-admin.js';
 import { howItWorks } from './35-say-how-it-works.js';
+import { fileURLToPath } from 'node:url';
+import { readStory } from '../20-check-the-story/10-read-the-writing.js';
 import { tinyHub } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
 
 const story = tinyHub();
@@ -50,4 +52,11 @@ test('the page asks not to be indexed, has the walk at the top, and the look has
   for (const f of ['30-read-the-game.js', '35-say-how-it-works.js', '40-draw-the-admin.js', '50-draw-the-map.js', '60-start-the-admin.js']) {
     assert.doesNotMatch(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'), /setItem|removeItem|sendBeacon|XMLHttpRequest|method:\s*'POST'/, f);
   }
+});
+
+test('the real writing is shown as the player gets it, without the marks of who speaks', () => {
+  const real = viewGame(chooseSave(null, null), readStory(fileURLToPath(new URL('../10-write-the-story', import.meta.url))), 0);
+  const t = words(storyletsHtml(real.storylets, {}));
+  assert.match(t, /Do you have last Thursday/);
+  assert.doesNotMatch(t, /\[[^\]\n]+\]\s*(&quot;|\u201C)/);
 });
