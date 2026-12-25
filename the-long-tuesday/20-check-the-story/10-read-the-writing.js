@@ -146,7 +146,7 @@ export function readStory(root) {
         callbacks: Object.keys(b.sections).filter((k) => /^if\s+/.test(k)).map((k) => ({ when: k.replace(/^if\s+/, '').trim(), text: str(b.sections[k]) })),
         file: b.file,
       };
-      return storylet.isScene ? markStorylet(storylet) : storylet;
+      return markStorylet(storylet);
     });
     return { id, name: str(head.meta.name), loose: str(head.meta.kind) === 'loose', tone: str(head.meta.tone), notes: notesOf(head.sections), icon: iconOf(head.file), beats, file: head.file };
   });

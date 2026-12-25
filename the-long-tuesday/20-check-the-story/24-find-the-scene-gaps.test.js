@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { findTheGaps } from './20-find-the-gaps.js';
-import { tinyHub } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
-import { parseWritingFile } from './10-read-the-writing.js';
+import { tinyHub, scene } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
+import { parseWritingFile, readStory } from './10-read-the-writing.js';
 
 const gapsOf = (s) => findTheGaps(s).gaps.map((g) => g.what);
 const has = (s, ...res) => gapsOf(s).some((w) => res.every((re) => re.test(w)));
@@ -128,4 +129,11 @@ test('every quotation says who speaks, somebody real or in plain words, and the 
   assert.match(said('"Taxi!" she shouts.').join(), /nobody is marked as speaking/);
   assert.match(said('[anne] "Taxi!" she shouts.').join(), /"anne" is nobody/);
   assert.match(said('[ann] She shouts "Taxi!" at a bus.').join(), /right before/);
+});
+
+test('no speaker mark is left in anything the real story shows or says', () => {
+  const real = readStory(fileURLToPath(new URL('../10-write-the-story', import.meta.url)));
+  const beats = real.stories.flatMap((s) => s.beats);
+  assert.ok(beats.some((b) => b.talk.length));
+  for (const b of beats) for (const t of [b.promise, b.glimpse, b.scene, b.more, b.recap, ...b.callbacks.map((c) => c.text)]) assert.doesNotMatch(t, /\[/, b.key);
 });

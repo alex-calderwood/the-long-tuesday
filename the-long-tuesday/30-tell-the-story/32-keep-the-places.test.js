@@ -47,7 +47,7 @@ test('passing and turning back are logged with the kind of place', () => {
   assert.deepEqual(s.walk.events.map((e) => [e.kind, e.place, e.at]), [['passed', 'transit', 10], ['turned back', 'transit', 20]]);
 });
 test('an old beat has no glimpse and no more', () => {
-  const st = tinyHub(); Object.assign(st.stories[0].beats[0], { isScene: false, glimpse: undefined, more: undefined });
+  const st = tinyHub(); Object.assign(st.stories[0].beats[0], { glimpse: undefined, more: undefined });
   const s = begin();
   assert.equal(glimpseAt(s, st, spot('hub/1', 1), 0).text, '');
 });

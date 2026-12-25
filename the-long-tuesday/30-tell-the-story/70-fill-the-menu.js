@@ -18,7 +18,7 @@ export function fillTheMenu(session, story) {
   const { current } = listGoals(session, story);
 
   // A name is known from the paragraph that says it on. One that no kept scene says (an older saved game) was learned before them all.
-  const namesIn = (t, text) => { const b = byKey.get(t.key); return story.people.filter((p) => (!b || !b.isScene || (b.names || []).includes(p.id)) && mentions(text, p)).map((p) => p.id); };
+  const namesIn = (t, text) => { const b = byKey.get(t.key); return story.people.filter((p) => (!b || (b.names || []).includes(p.id)) && mentions(text, p)).map((p) => p.id); };
   const said = new Set(told.flatMap((t) => namesIn(t, t.text)));
   const known = new Set((session.named || []).filter((id) => !said.has(id)));
   const called = (by) => { const p = story.people.find((x) => x.id === by); return capital(p ? calledNow(p, [...known]) : by); };
