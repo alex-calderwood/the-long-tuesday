@@ -1,6 +1,6 @@
 ---
 id: noticed
-name: What the walk noticed
+name: Seen going by
 kind: loose
 tone: varies, mostly deadpan
 ---

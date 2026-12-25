@@ -98,7 +98,7 @@ Short arcs that nothing opens, and two sets of loose storylets that play once ea
 | The staff | alone | 3 | comic, for runners | green, corner, food | Et Tu, Babe |
 | The old bulb | alone | 3 | light | corner, transit, civic | Gravity's Rainbow (Byron the Bulb) |
 | The cat at large | loose | 5 | light | any | The Master and Margarita; Mike, the British Museum cat; Unsinkable Sam; Acoustic Kitty |
-| What the walk noticed (written) | loose | 14 | deadpan | as the pattern needs | one each, listed below |
+| Seen going by (written) | loose | 14 | deadpan | as the pattern needs | one each, listed below |
 
 The mayor. The orange cat holds office in a café. It keeps hours.
 
@@ -116,7 +116,7 @@ The old bulb. A street lamp has outlasted every man sent to change it.
 
 The cat at large. Single storylets, no order. Two from Bulgakov, one from each of the others.
 
-What the walk noticed. One storylet for each of the fourteen shapes the game can see in a walk. In each, somebody at the place has noticed the same thing. Any person but the cat can be met at two kinds of place; the one storylet for that waits on the woman with the clipboard, and others could be written.
+Seen going by. One storylet for each of the fourteen shapes the game can see in a walk. In each, somebody at the place has noticed the same thing. Any person but the cat can be met at two kinds of place; the one storylet for that waits on the woman with the clipboard, and others could be written.
 
 | shape | storylet | source |
 | --- | --- | --- |
@@ -217,7 +217,7 @@ New goals are written with each arc, two for a hub and one or two for a smaller 
 
 ## Sources
 
-"Opened" means the page was loaded and the part the arc uses was found on it, on December 25, 2026. For novels and stories still under copyright the page is usually a summary or a review, not the book. Read in the original, in whole or in the part the arc uses: Faustroll, Cinnamon Shops, The Street of Crocodiles, The Door in the Wall, The Nose, Peter Schlemihl, The Shadow, The Cares of a Family Man, The Debutante, and for What the walk noticed and the endings everything but Axolotl, the marathon, Ferdinand Cheval and the turtles. Before a storylet is written its page is read again for the exact detail.
+"Opened" means the page was loaded and the part the arc uses was found on it, on December 25, 2026. For novels and stories still under copyright the page is usually a summary or a review, not the book. Read in the original, in whole or in the part the arc uses: Faustroll, Cinnamon Shops, The Street of Crocodiles, The Door in the Wall, The Nose, Peter Schlemihl, The Shadow, The Cares of a Family Man, The Debutante, and for Seen going by and the endings everything but Axolotl, the marathon, Ferdinand Cheval and the turtles. Before a storylet is written its page is read again for the exact detail.
 
 | source | by | page | opened |
 | --- | --- | --- | --- |
