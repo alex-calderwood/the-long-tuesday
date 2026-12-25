@@ -8,10 +8,10 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 
 | arc | kind | storylets | tone | places | source |
 | --- | --- | --- | --- | --- | --- |
-| His brother's papers | hub | 4 | kind | transit, food, corner, green | Collyer brothers |
-| The other mailbox | spoke | 3 | practical, then kind | corner, transit, books | The Crying of Lot 49 |
-| The dry boat | spoke | 3 | light, silly | corner, green, water | Dr. Faustroll |
-| The seventh aisle | hub | 4 | eerie, gentle | food, corner, civic, square | Cinnamon Shops |
+| His brother's papers (written) | hub | 4 | kind | transit, food, corner, green | Collyer brothers |
+| The other mailbox (written) | spoke | 3 | practical, then kind | corner, transit, books | The Crying of Lot 49 |
+| The dry boat (written) | spoke | 3 | light, silly | corner, green, water | Dr. Faustroll |
+| The seventh aisle (written) | hub | 4 | eerie, gentle | food, corner, civic, square | Cinnamon Shops |
 | The green door | spoke | 3 | wistful | corner, art, green | The Door in the Wall |
 | Eleven o'clock | spoke | 3 | comic, deadpan | food, square, civic | Kentucky meat shower, 1876 |
 | The count | hub | 4 | calm, exact | square, green, water, corner | An Attempt at Exhausting a Place in Paris |

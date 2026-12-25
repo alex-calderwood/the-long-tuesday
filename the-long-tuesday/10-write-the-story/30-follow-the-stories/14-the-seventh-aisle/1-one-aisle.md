@@ -1,0 +1,38 @@
+---
+with: [felix, briefcase]
+lives_at: [food]
+opens: [greendoor, meat]
+gives: [soup-can]
+source: Cinnamon Shops
+by: Bruno Schulz
+read_more: https://www.ebsco.com/research-starters/literature-and-writing/cinnamon-shops-bruno-schulz
+drawn_from: A father leaves his wallet at home and his son is sent to fetch it. On the way the boy looks for the cinnamon shops he loves, which are full of curiosities and books about far places. This storylet puts one of them inside a café.
+---
+
+## promise
+
+This café has an aisle seven
+
+## glimpse
+
+In the café, a sign says Aisle 7. A boy in a bow tie is walking down it. He is already thumb-sized.
+
+## scene
+
+You are inside the door of a café. A sign hanging from the ceiling says Aisle 7. There is no aisle six.
+
+The shelves under it go back and back, to a green door that looks as small as a stamp. A man with a briefcase stares at it. He checks the time and leaves.
+
+A boy in a bow tie comes out of the aisle with his arms full of star maps, cinnamon and soup.
+
+"My father left his wallet," he says. "It isn't down there."
+
+He puts a can in your hand. "You take this one," he says. "I need a hand for the door."
+
+## more
+
+The woman at the counter is holding a wooden bird, looking for a price on the bottom. There is a key in its back. She gives it half a turn and the bird says, "Seven."
+
+## recap
+
+A café had a sign for aisle seven, and a boy who was looking for his father's wallet gave you a can of soup.
