@@ -34,7 +34,7 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 | The guest at the ball (written) | spoke | 3 | sly | corner, art, green | The Debutante |
 | The balloon (written) | hub | 4 | light, wonder | square, corner, civic, green | The Balloon |
 | The city of pipes (written) | spoke | 3 | calm, wet | corner, water, square | Invisible Cities |
-| How to climb the stairs | spoke | 3 | exact, silly | transit, civic, faith | Instructions on How to Climb a Staircase; Letter to a Young Lady in Paris |
+| How to climb the stairs (written) | spoke | 3 | exact, silly | transit, civic, faith | Instructions on How to Climb a Staircase; Letter to a Young Lady in Paris |
 
 The seventh aisle. Shops a boy can only find at night. A shop with one aisle too many, and the soup can from the old story, which now starts in your hand.
 
