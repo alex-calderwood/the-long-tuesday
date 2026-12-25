@@ -44,8 +44,9 @@ test('the real micro-events: at least thirty, in whole arcs, each with its own d
   assert.equal(new Set(f.map((x) => x.icon)).size, f.length, 'no two micro-events share a drawing');
   assert.ok(f.every((x) => /soft/.test(x.icon)), 'every drawing is two-tone');
   assert.equal(new Set(f.map((x) => x.id)).size, f.length);
-  const people = new Set(f.flatMap((x) => x.with));
-  for (const p of story.people) assert.ok(people.has(p.id), `${p.id} is in no micro-event`);
+  // Somebody who came with the new format is in its storylets, not in these.
+  const people = new Set([...f, ...story.stories.flatMap((s) => s.beats).filter((b) => b.isScene)].flatMap((x) => x.with));
+  for (const p of story.people) assert.ok(people.has(p.id), `${p.id} is in no micro-event and no new storylet`);
   assert.ok(f.filter((x) => x.needs.length || x.takes.length).length >= 3, 'some micro-events wait on earlier ones or on state');
 });
 

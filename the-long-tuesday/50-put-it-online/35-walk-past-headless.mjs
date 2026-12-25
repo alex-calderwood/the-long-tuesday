@@ -151,6 +151,11 @@ try {
   const next = (await readyWays()).map((w) => w.thing);
   check('two arcs have opened', opener.opens.every((id) => next.some((k) => k.startsWith(`${id}/`))), next.join(' '));
   await shot('ways');
+  if (opener.more) {
+    check('running on, there is no more of it', !(await heardWhole(opener.more)));
+    await run(second, async () => /\S/.test(await seen()) && (await text('#seen')).includes(sentencesOf(opener.more)[0]));
+    check('coming back tells more, said and shown', (await seen()).includes(sentencesOf(opener.more)[0]) && (await until(() => heardWhole(opener.more), 60)));
+  }
 
   // ---- the menu ----
   await p.click('[data-act=menu]');
@@ -167,7 +172,7 @@ try {
   check('the icon covers nothing in the menu', !iconInMenu.length, iconInMenu.slice(0, 3).join('; '));
   await shot('menu');
   const kinds = await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('running-story-game')); return g.session.walk.events.map((e) => e.kind); });
-  check('the walk is logged: glimpsed, passed, turned back, arrived', ['glimpsed', 'passed', 'turned back', 'arrived'].every((k) => kinds.includes(k)), kinds.join(', '));
+  check('the walk is logged: glimpsed, passed, turned back, arrived, returned', ['glimpsed', 'passed', 'turned back', 'arrived', ...(opener.more ? ['returned'] : [])].every((k) => kinds.includes(k)), kinds.join(', '));
   check('no page errors', !errors.length, errors.join('; '));
 } finally {
   await browser.close();

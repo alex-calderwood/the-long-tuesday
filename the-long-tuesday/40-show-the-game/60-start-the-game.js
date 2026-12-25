@@ -157,7 +157,8 @@ setInterval(() => {
   scene.telling = hear(scene.telling, { voice: !isMuted() && canSpeak(), speaking: isSpeaking(), now });
   const over = scene.telling.overAt;
   // Told to the end and still here: there may be more to see.
-  if (over != null && screen === 'found' && P.hasMore(session, story, session.last.key) && (!tmp.place || (gps.pos && distanceMeters(gps.pos, tmp.place) <= STAY_METERS))) {
+  const place = tmp.place || (session.places || []).find((x) => session.last && x.key === session.last.key); // none when lifting
+  if (over != null && screen === 'found' && P.hasMore(session, story, session.last.key) && (!place || (gps.pos && distanceMeters(gps.pos, place) <= STAY_METERS))) {
     const more = P.tellMore(session, story, session.last.key, now);
     session = more.session; persist(); render();
     speak(more.text, { queue: true, about: session.last.key, whole: true });
@@ -524,6 +525,7 @@ const hushed = (o, meters) => isPassed(passing, o.thing) || (o.thing !== DEST &&
 
 // Running past a place, and turning back for it.
 function lookAround(fix) {
+  const was = session;
   const toldHere = P.toldNear(session, fix).filter((t) => !nav.options.some((o) => o.thing === t.thing));
   const isTold = (o) => toldHere.some((t) => t.thing === o.thing);
   const w = watchPlaces(passing, fix, [...nav.options.filter((o) => o.thing !== DEST), ...toldHere]);
@@ -561,7 +563,7 @@ function lookAround(fix) {
     if (more.text) { show({ key: o.thing, text: more.text }); speak(more.text, { first: true, about: o.thing }); }
   }
   if (redraw) render();
-  if (w.events.length) persist();
+  if (session !== was) persist();
 }
 
 function arrive(option, level) {

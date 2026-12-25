@@ -23,7 +23,7 @@ export function tinyHub() {
     stories: [
       arc('hub', 'The hub', [
         scene('hub', 1, { with: ['ann', 'cat'], livesAt: ['transit'], more: 'More hub 1. "Still here?" she asks.' }),
-        scene('hub', 2, { with: ['ann', 'cat'], livesAt: ['food'], names: ['ann'], gives: ['can'], opens: ['left', 'right'], scene: `"Ann," says a voice. "Give them the can." Ann does. ${FILL}` }),
+        scene('hub', 2, { with: ['ann', 'cat'], livesAt: ['food'], names: ['ann'], gives: ['can'], opens: ['left', 'right'], more: 'More hub 2. They are still at the door.', scene: `"Ann," says a voice. "Give them the can." Ann does. ${FILL}` }),
         scene('hub', 3, { with: ['ann', 'cat'], livesAt: ['green'], closes: true, callbacks: [{ when: 'fail', text: 'You came slowly.' }, { when: 'carrying can', text: 'The can is still warm.' }, { when: 'closed left', text: 'Bob waves.' }] }),
       ]),
       arc('left', 'The left spoke', [
