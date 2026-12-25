@@ -15,7 +15,7 @@ export const PATTERNS = [
   { name: 'always-water', trigger: true, says: 'the last three places were all by water', test: (s) => { const l = lastN(places(s), 3); return !!l && l.every((p) => p === 'water'); } },
   { name: 'dropped-three', says: 'the last three goals were all dropped', test: (s) => { const l = lastN(goalLog(s), 3); return !!l && l.every((g) => g.status === 'dropped'); } },
   { name: 'late-twice', says: 'two goals were reached late', test: (s) => goalLog(s).filter((g) => g.why === 'late').length >= 2 },
-  { name: 'cat-after-slip', says: 'a beat ended in a slip, and the cat was in the very next one', test: (s) => { const l = lastN(s.log || [], 2); return !!l && l[0].level === 'slip' && (l[1].with || []).includes('cat'); } },
+  { name: 'cat-after-slip', says: 'the player came to one storylet a bit slower than their pace, and the cat was in the very next one', test: (s) => { const l = lastN(s.log || [], 2); return !!l && l[0].level === 'slip' && (l[1].with || []).includes('cat'); } },
   { name: '<person>-twice', says: 'the same person (not the cat) was met at two different kinds of place, e.g. ines-twice', test: () => false },
   { name: 'ran-past-three', trigger: true, unused: true, says: 'the last three places you came near were all run past without stopping', test: (s) => { const l = lastN(events(s, 'arrived', 'passed'), 3); return !!l && l.every((e) => e.kind === 'passed'); } },
   { name: 'turned-back', trigger: true, unused: true, says: 'you ran past something and turned back for it', test: (s) => events(s, 'turned back').length > 0 },

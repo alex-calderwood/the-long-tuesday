@@ -1,5 +1,7 @@
 # Micro-events
 
+This is the old format. Micro-events play until each is rewritten as a storylet or dropped; write nothing new in it. The format to write in is in [HOW-TO-WRITE.md](HOW-TO-WRITE.md).
+
 A micro-event is a short authored fragment, two or three sentences, set in the player's own streets and written to be chained. Each belongs to an arc and to one of its four positions. Every arrival plays one beat from the small stories as before, and then moves exactly one arc one step, so the micro-event for that step plays under the beat. A walk opens arcs where the player goes, tells each one in order, and closes it.
 
 The words are original. The odd bits they come from (real events and books, each checked against a source) are in `research/ODD-BITS.md`; a micro-event takes the oddity and none of the wording, and no borrowed names.

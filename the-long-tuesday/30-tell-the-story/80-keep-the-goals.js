@@ -4,6 +4,8 @@
 //   choice: each direction states its promise in a few words, and arriving there plays exactly that promise.
 // Met = arrived as promised / in time. Dropped = went elsewhere, arrived late, or ended the story on the way.
 // Pure. State lives under session.goals = { current, log, timer, promises, payoff }. A session saved before goals existed has none and reads as empty.
+import { holds } from './30-play-the-session.js';
+
 export const emptyGoals = () => ({ current: null, log: [], timer: null, promises: null, payoff: null });
 export const goalsOf = (session) => {
   const g = (session && session.goals) || {};
@@ -34,7 +36,8 @@ export const secondsAllowed = (dist, pace) => Math.max(60, Math.ceil(dist / (Mat
 // latest: with an arrive-by time, a timed leg is set only if its clock ends by then (milliseconds).
 export function setGoal(session, story, options, { fresh = false, pace = 2.2, now = Date.now(), latest = Infinity } = {}) {
   const g = goalsOf(session);
-  const fits = (goal) => options.some((o) => pointsAt(goal, o));
+  // What a goal "needs" is read like a storylet's.
+  const fits = (goal) => options.some((o) => pointsAt(goal, o)) && (goal.needs || []).every((c) => holds(c, session, story, now));
   const clockFits = !g.timer || g.timer.start + g.timer.secs * 1000 <= latest;
   if (!fresh && g.current && clockFits) { const cur = goalById(story, g.current); if (cur && fits(cur)) return with_(session, { ...g, payoff: null }); }
   const base = { ...g, current: null, timer: null, promises: null, payoff: null };
@@ -108,9 +111,16 @@ export function dropGoal(session, story) {
 
 export const secondsLeft = (session, now = Date.now()) => { const t = goalsOf(session).timer; return t ? Math.ceil(t.secs - (now - t.start) / 1000) : null; };
 
+// What the player reads afterwards: the goal's own "reached", "missed" or "late", exactly as written. Not written: nothing.
+export function outcomeSentence(story, entry) {
+  const goal = goalById(story, entry.id);
+  if (!goal) return '';
+  return (entry.status === 'met' ? goal.reached : entry.why === 'late' ? goal.late : goal.missed) || '';
+}
+
 export function listGoals(session, story) {
   const g = goalsOf(session);
-  const log = g.log.map((x) => { const goal = goalById(story, x.id); return { id: x.id, short: goal ? goal.short : x.id, status: x.status, why: x.why || null }; });
+  const log = g.log.map((x) => { const goal = goalById(story, x.id); return { id: x.id, short: goal ? goal.short : x.id, status: x.status, why: x.why || null, round: x.round, said: outcomeSentence(story, x) }; });
   const cur = g.current && goalById(story, g.current);
   const promises = {};
   if (g.promises) for (const [thing, pid] of Object.entries(g.promises)) { const p = goalById(story, pid); if (p && p.promise) promises[thing] = p.promise; }

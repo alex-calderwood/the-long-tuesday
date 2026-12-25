@@ -1,1 +1,1 @@
-The small stories, a folder each: story.md, story.svg, and one file per beat in the order they play. Every beat is written three ways (success, slip, fail) and every one moves the story on.
+The arcs, a folder each: story.md, story.svg, and one file per storylet in the order they are told. How to write one is in [../HOW-TO-WRITE.md](../HOW-TO-WRITE.md). Folders with success, slip and fail in their files are in the old format.

@@ -6,7 +6,7 @@ export const beat = (story, n, more = {}) => ({ n, key: `${story}/${n}`, with: [
 // Two stories of three beats, three people: the cat in four beats, two others in two each.
 export function smallStory() {
   return {
-    opening: { opening: 'It begins.', recapIntro: 'So far.', recapEmpty: 'Nothing yet.', file: 'opening.md' },
+    opening: { opening: 'It begins.', file: 'opening.md' },
     people: [
       { id: 'cat', name: 'Cat', icon: ICON(5), appearsMost: true, file: 'p/cat.md' },
       { id: 'ann', name: 'Ann', icon: ICON(6), appearsMost: false, file: 'p/ann.md' },

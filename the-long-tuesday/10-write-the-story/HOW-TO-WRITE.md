@@ -2,145 +2,232 @@
 
 You do not need a programmer. Copy a file, change its words, run `npm run check`. Everything a player reads or hears is in this folder.
 
-In two lines: a small story is a folder in `30-follow-the-stories/` with one file per beat, and each beat names who is in it (`with:`) and where it happens (`lives_at:`). People live in `20-meet-the-people/`, and the check makes sure every one of them comes back.
+The story is made of storylets. A storylet is one file: one thing that is happening at one real place, such as a subway station or a park. Storylets that belong together sit in one folder, which is an arc, and are told in file order.
 
-## The shape
+## What the player gets
 
-A session is a run or a workout of 20 to 30 minutes, made of rounds. Each round the player is offered the next beat of up to three small stories (stories they have started come first), walks or lifts toward one, and gets that beat at the level they earned: success, slip or fail. A story closes at its last beat. People turn up in more than one story, so the player meets them again, and they remember. A player should close two or three stories in one session.
+The game puts storylets at real places near the player and shows three ways to go. What they hear depends on where they go.
 
-## The files
+- On the way they see the promise.
+- Running past, within about 60 m, they hear the glimpse, once. When they are past it they hear nothing more about that place.
+- If they turn around, it is still there.
+- If they go to it, they hear the scene. If they stay, or come back later, they hear "more".
 
-Every file is Markdown with an optional block at the top between `---` lines (`key: value`) and sections that start with `## name`. Write plain sentences. A blank line starts a new paragraph. A section that is a list of `- ` lines is a list. No em dashes or en dashes (the check refuses them), and nothing a voice would stumble on: the phone reads every word aloud.
+Only going there counts. A glimpse does not move the arc on, teach a name, or hand anything over.
 
-### A person: `20-meet-the-people/NN-name.md` and `NN-name.svg`
+## A storylet
 
-```
----
-id: teo              (short, lower case, used in "with:")
-name: Teo            (shown in "What I have", next to the icon)
-appears_most: true   (only on one person: the check makes them appear in more beats than anyone)
----
-```
-
-The cat has `appears_most`. Nobody is introduced. A person is in a beat when the beat says `with: [teo]`; the writing does the rest. The check refuses a person who is in fewer than two beats, or in only one story.
-
-### A small story: a folder in `30-follow-the-stories/`
-
-```
-30-follow-the-stories/20-the-count/
-  story.md          id and name of the story
-  story.svg         its icon
-  1-two-hundred-and-ten.md
-  2-a-monthly-pass.md
-  3-the-accountant.md
-  4-two-hundred-and-twelve.md
-```
-
-Beats play in file order (1, 2, 3...). A beat's name for other files is the story id and its number: `census/2`. Three to five beats a story.
-
-### A beat: `1-something.md`
+This is a whole one, `1-last-thursday.md`:
 
 ```
 ---
-with: [ines, cat]          (who is in it; ids from 20-meet-the-people; can be empty)
-lives_at: [square, green]  (the kinds of real place it happens at)
-after: [aisle/3]           (optional: beats that must have happened first, in any story)
-closes: true               (only on the last beat of the story)
+with: [teo]
+lives_at: [transit]
+source: Collyer brothers
+by: Wikipedia
+read_more: https://en.wikipedia.org/wiki/Collyer_brothers
+drawn_from: Langley Collyer of Harlem kept years of newspapers in bundles, and went out to collect things other people had thrown away. This storylet takes the collecting and gives it a list.
 ---
-## promise    A few words saying what going there does, shown on the way and spoken. The promise, never the meaning.
-## lead       One or two sentences, before the player goes. Shown on the choice, spoken when picked.
-## lines      Three or more short lines, as "- " items, spoken on the way.
-## success    What happens when they held the pace, or the group did well.
-## slip       What happens when it went so-so. The story still moves on.
-## fail       What happens when it went badly. The story still moves on, worse and funnier.
-## recap      One short line, for "So far" and for "What I have" next to each person in it.
-## if mayor/1 Optional, any number: a paragraph added at the end when that condition holds (any condition below).
+
+## promise
+
+A man is shopping in the recycling bin
+
+## glimpse
+
+By the subway stairs, a man in a green apron is taking newspapers out of the recycling. He folds each one like a clean shirt.
+
+## scene
+
+You are at the top of the subway stairs, next to the recycling bin. A man in a green apron has one arm in it, up to the shoulder. He pulls out a newspaper, reads the date, and crosses off a line on the back of a receipt.
+
+A woman on her way out of the station offers him the paper she has just finished. He looks at the date.
+
+"Got it," he says. "Do you have last Thursday?"
+
+She does not have last Thursday. He ties his papers up with string and carries them off down the block, with his chin on top.
+
+## if fail
+
+The coffee cups from the bin are stacked on the curb, one inside the other. A minute later he comes back and puts them in again.
+
+## recap
+
+A man in a green apron took old newspapers out of the recycling and checked the dates against a list.
 ```
 
-Every level moves the story on: there is no dead end at fail. Use `## if story/n` to let a person remember something that happened in another story, without making the player do it first. Use `after:` only when the beat makes no sense without the earlier one (it holds the beat back until then).
+The lines at the top, between the `---` lines:
 
-`lives_at` decides which real place a beat waits at: when you walk, each of the three ways you see is a real nearby place, and the beat whose `lives_at` matches that kind of place is the one you find there. Use these kinds: green (parks and gardens), water, transit (subway stations), faith (churches, mosques, synagogues), books (libraries), civic (town halls, courthouses, post offices, fire stations), food (cafes), square (plazas and squares), art (museums, theaters, artworks), corner (any street corner). Give one to three.
+| Line | What it does |
+| --- | --- |
+| `with` | Who is there: ids from `20-meet-the-people/`. |
+| `lives_at` | One to three kinds of place it can happen at: green (parks), water, transit (subway stations), faith, books (libraries), civic (post offices, fire stations, courts), food (cafes and shops), square, art (museums, theaters), corner. |
+| `needs` | Optional. What has to be true first. See Conditions. |
+| `opens` | Optional. Arcs that can start once this storylet has been told. They cannot start before. |
+| `names` | Optional. People whose name the player learns in this scene. The scene has to say the name. |
+| `gives`, `takes` | Optional. Things the player carries away or hands over: ids from `25-carry-the-things/`. A storylet that takes something waits until the player has it. |
+| `sets` | Optional. A word of your own that another storylet can wait for. |
+| `closes: true` | Only on the last storylet of the arc. |
+| `source`, `by`, `read_more` | The one work or event it is drawn from, who made it, and the https address of the page you read. |
+| `drawn_from` | A sentence or two: what in the source this comes from. |
 
-### Icons: `.svg` beside the `.md`
+The parts below it:
 
-Same file name as the person (`20-teo.svg`), or `story.svg` in a story's folder. Copy an existing icon and change the drawing. House style: viewBox `0 0 64 64`, strokes 4 wide with round ends, drawn in `currentColor`, a soft fill by giving the shape `class="soft"`, bold shapes that read at thumb size. The check refuses a missing icon, and an icon with scripts, event handlers, pictures, styles or links to anywhere else. Icons always sit next to a name, never alone.
+| Part | What it is | Length |
+| --- | --- | --- |
+| `## promise` | What you would see if you went. | up to 8 words |
+| `## glimpse` | What you can see of it without stopping. | up to 25 words |
+| `## scene` | What is there when you go to it. Start with where the player is. | 40 to 110 words |
+| `## more` | Optional. What happens next, for somebody who stays or comes back. | |
+| `## if ...` | Optional, any number. A paragraph added to the end of the scene when a condition holds. | |
+| `## recap` | One sentence of what happened, for the player's list. | |
 
-### A move: `40-choose-moves/NN-name.md`
+A blank line starts a new paragraph. The phone reads every word aloud, so write nothing it would trip over. The check refuses long dashes.
+
+## An arc
+
+An arc is a folder in `30-follow-the-stories/`. The number in front puts it in order.
+
+```
+30-follow-the-stories/11-his-brothers-papers/
+  story.md      what the arc is, and why
+  story.svg     its icon
+  1-last-thursday.md
+  1-last-thursday.svg
+  2-the-hand-in-the-wall.md
+  ...
+```
+
+`story.md` has an `id`, a `name` and a `tone`, then three notes for whoever edits it next. Players never see the notes.
 
 ```
 ---
-id: overhead-press
-name: Overhead press
-seconds: 40
-do: 6 slow presses with a pause at the top.
+id: papers
+name: His brother's papers
+tone: kind, with some comedy about furniture
 ---
-## swap     The knee-friendly version.
-## lines    Three or more lines, spoken during the set, between the beat's own lines.
+
+## why it is here
+
+## what the player should feel
+
+## goals for the writing
 ```
 
-When lifting, each beat gets a move, taken in turn from this folder, the same one every time. Prefer harder moves for fewer reps.
+An arc has two storylets or more. One storylet can open other arcs, like the hub of a wheel: `opens: [mailbox, boat]`. The game then offers the next part of the arc the player is in beside the ones that have just opened.
 
-### An ending: `50-end-the-story/NN-name.md`
+An arc whose `story.md` says `kind: loose` has no order and no last storylet. Each one plays by itself, once, when what it needs is true.
 
-```
----
-id: home
-name: Home
-closed: [mayor]      (optional: stories that must have closed)
-min_closed: 2        (optional: how many stories closed)
-min_avg: 1.3         (optional: average level over all beats played)
----
-## ending
-```
+## People, and learning their names
 
-### A goal: `35-set-goals/NN-name.md`
+`20-meet-the-people/20-teo.md`, with `20-teo.svg` beside it:
 
 ```
 ---
-id: corner-light
-kind: corner            (a kind of place, from the list above) ...
-thing: umbrella         (... or a thing's id. Give exactly one of the two)
-short: the corner       (a few words for the running list)
+id: teo
+name: Teo
+seen_as: a man in a green apron
 ---
+```
+
+Nobody has a name until the player hears it or reads it. Until then use what you can see, and put it in `seen_as`. The storylet where the name is learned says `names: [teo]`. After that, later storylets of the same arc can use it, and so can an arc that this storylet opens. Anywhere else, add `needs: [named teo]`. The promise and the glimpse of the storylet that teaches a name cannot use it, because the player has not been there yet. The check finds every name used too early.
+
+A name such as "The cat" or "The mail carrier" is a description, and can be used anywhere.
+
+Everybody has to appear at least twice. One person, the cat, says `appears_most: true` and has to be in more storylets than anybody else.
+
+## Things to carry
+
+`25-carry-the-things/10-envelope.md`, with an icon beside it. The line under the block is what the player reads in the menu.
+
+```
+---
+id: envelope
+name: An envelope
+---
+
+A sealed envelope with a coffee ring on the back.
+```
+
+## Goals
+
+`35-set-goals/NN-name.md`. Each walk opens with one goal, said aloud. The game picks one that fits the ways it is showing.
+
+```
+---
+id: post-the-envelope
+thing: mailbox
+needs: [carrying envelope]
+short: the envelope
+---
+
 ## line
-Round the corner, someone is waiting for the light.
+
+You are carrying an envelope. The trash can it goes in is on a corner.
+
+## reached
+
+You took the envelope straight to the corner.
+
+## missed
+
+You went somewhere else first, with the envelope in your hand.
 ```
 
-Every walk opens with one goal, said aloud and shown on the walking screen. The game picks, from the goals that point at one of the three ways it is showing, one it has not used yet. Keep the line to one or two short sentences, coy, never explaining. It counts as met when you arrive at what it points at: the place where that thing waits (`thing`) or any place of that kind (`kind`). It counts as dropped when you arrive somewhere else, or end the story on the way. The running list (met and dropped, with the `short` words) shows on the walking screen and in What I have. Write at least 12. The check refuses a goal with no line, no `short`, no target, both targets, an unknown thing, or an unknown kind.
+Point it at an arc (`thing:`) or at a kind of place (`kind:`), never both. `needs` is optional and works as it does on a storylet. `short` is a few words for your own lists.
 
-### A micro-event: `37-chain-the-fragments/NN-arc-name/N-name.md` and `N-name.svg`
+Afterwards the player reads your sentence exactly as you wrote it: `reached` if they got there, `missed` if they went somewhere else or ended the walk. If a sentence is not written, they read nothing. A goal with `leg: timed` has to be reached by a time, and also needs `## late`. A goal with `leg: choice` is offered against another one, and also needs `## promise` (up to 8 words) and `## payoff` (told on arrival).
 
-A micro-event is a short fragment, two or three sentences, that plays under a beat when you arrive. Fragments chain into arcs of four steps (opening, development, turn, closure), and every arrival moves one arc one step, so each arc is told over a walk and every arc that opens is closed. Each arc is a folder with an `arc.md` (`id` and `name`) and its fragments. [MICRO-EVENTS.md](MICRO-EVENTS.md) has the whole format and one worked example. Same voice as the beats: coy, implied, never explaining, and the recurring cast. The oddity comes from `research/ODD-BITS.md`; the words are your own.
+## Conditions
 
-## The three rules, in words
+Use these in `needs: [..., ...]`, where all of them must be true, and in `## if ...`.
 
-**What a level is.** In run mode you hold a pace for a stretch, or walk to a real place at pace. Held for more than 85% of it is success, half or more is slip, less than half is fail. In workout mode every player taps success, slip or fail, and the group's level is the most common tap. If two levels tie, the lower one wins.
+The player makes these happen with their body. They are the triggers:
 
-**What is offered.** The next beat of each story whose `after` beats are done. Started stories first, furthest along first, then new ones, which rotate each round. Three at most.
+- `visited water`: they stopped at a place of that kind.
+- `passed food`: they ran past a place of that kind without stopping.
+- `noticed turned-back`: the walk made a shape. The shapes are listed below.
 
-**Which ending is told.** Endings are tried in file order, so put the most specific first. The first ending whose conditions all hold is told. A beat scores 2 for success, 1 for slip and 0 for fail, and `min_avg` is the average over the beats played. The last ending must have no conditions: it is the fallback, and it is what you get for stopping early.
+These have to have happened already:
 
-## Storylets: needs and sets
-
-Every beat is a storylet. Two optional lines in its front matter decide when it can come up and what it leaves behind:
-
-```
-needs: [met ines, visited water, not cat-out]
-sets: [cat-out]
-```
-
-A storylet comes up only when everything in `needs` holds. The conditions, in words:
-
-- `aisle/2` or `played aisle/2`: that beat was played. `aisle/2 at fail`: played, and went badly.
-- `closed census`: that story is finished.
-- `met ines`: she was in a beat already. `visited water`: a beat happened at a kind of place.
+- `papers/2`: that storylet was told. `closed papers`: the whole arc was. `opened boat`: the arc can start.
+- `named teo`: they know the name. `met teo`: he was in a scene.
+- `carrying envelope`: they have it.
+- `goals met >= 2`, `goals dropped >= 3`: how the goals went.
 - `round >= 4`, `minutes >= 20`: how far into the walk.
-- `goals met >= 2`, `goals dropped >= 3`: how the walk's goals went.
-- `cat-out`: a flag some storylet `sets`. `not ...` turns any of these around.
-- `noticed always-water`: a shape the walk made by itself. The patterns: `water-twice`, `always-water`, `dropped-three`, `late-twice`, `cat-after-slip`, and `ines-twice` (any person but the cat, met at two kinds of place). Once one storylet waits on a pattern, the check asks for one per pattern.
+- `cat-out`: a word that some storylet `sets`.
 
-A story whose story.md says `kind: loose` holds storylets that each play once, on their own, whenever their needs hold, with no order and no ending: the cat's are in 05-the-cat-at-large, the pattern payoffs in 07-what-the-walk-noticed. The game offers the story you are furthest into first, then whatever fits this moment most closely (more conditions met, a pattern noticed), and always one new story. Someone who was just in the last beat waits a round.
+Put `not` in front of any of them to turn it around. In `## if` you can also write `## if fail` (they came slowly), `## if slip` (a bit slower than their pace) or `## if success` (at their pace).
 
-## Adding a story
+The shapes a walk can make:
 
-Make a folder in `30-follow-the-stories/` with a number that puts it where you want it, a `story.md` with an id and a name, a `story.svg`, and three to five beat files. Mark the last one `closes: true`. Run `npm run check`: it lists what is missing, who does not come back enough, any beat that can never be reached, and any dash.
+- `water-twice`: the last two places were both by water (the start of always-water).
+- `always-water`: the last three places were all by water.
+- `dropped-three`: the last three goals were all dropped.
+- `late-twice`: two goals were reached late.
+- `cat-after-slip`: the player came to one storylet a bit slower than their pace, and the cat was in the very next one.
+- `teo-twice`: the same person was met at two different kinds of place (use any id but the cat).
+- `ran-past-three`: the last three places you came near were all run past without stopping.
+- `turned-back`: you ran past something and turned back for it.
+- `same-place-again`: you came back to a place where a scene had already been told.
+- `one-kind`: every place you stopped at, three or more, was the same kind of place.
+- `stood-still`: you stood still for two minutes.
+- `walked-a-loop`: you came back to where you had been after walking 400 m or more.
+- `slow-then-fast`: you went slowly for about 200 m and then half again as fast for the next 200.
+- `slow-twice`: two scenes were reached well under the pace.
+
+Coming slowly, missing a goal and being late are things to notice. They never end the story.
+
+## Icons
+
+Every storylet, arc, person and thing has a drawing beside its file, with the same name and `.svg`. Copy one and change it: viewBox `0 0 64 64`, lines 4 wide with round ends, drawn in `currentColor`, a soft fill with `class="soft"`. No pictures, styles, scripts or links.
+
+## Moves and endings
+
+A move for lifting is a file in `40-choose-moves/`: `id`, `name`, `seconds` and `do` at the top, then `## swap` (a version that is easy on the knees) and `## lines` (three or more, as `- ` items). When lifting, the player hears the glimpse, does the move, and then hears the scene.
+
+An ending is a file in `50-end-the-story/`: `id` and `name`, then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions.
+
+## Check it
+
+`npm run check` lists everything that is missing or cannot happen: a storylet without its source, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. It also counts what is still to be rewritten from the old format. `npm run build` refuses to build a story with gaps.

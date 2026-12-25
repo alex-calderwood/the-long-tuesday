@@ -124,3 +124,26 @@ test('timer and promises survive a reload (kept in the saved session)', () => {
   const t = setGoal(base, only('t1'), ways, { now: 5 });
   assert.deepEqual(goalsOf(setGoal(JSON.parse(JSON.stringify(t)), only('t1'), ways, { now: 99999 })).timer, goalsOf(t).timer);
 });
+
+// ---- a goal's own sentences, and what it needs ----
+import { outcomeSentence } from './80-keep-the-goals.js';
+import { tinyHub } from './05-a-tiny-hub.fixture.js';
+
+test('afterwards the player reads the goal\'s own sentence, exactly as written, or nothing', () => {
+  const story = { goals: [{ id: 'a', reached: 'You did.', missed: 'You did not.', late: 'You were late.' }, { id: 'b', short: 'the grass' }] };
+  assert.equal(outcomeSentence(story, { id: 'a', status: 'met' }), 'You did.');
+  assert.equal(outcomeSentence(story, { id: 'a', status: 'dropped', why: 'elsewhere' }), 'You did not.');
+  assert.equal(outcomeSentence(story, { id: 'a', status: 'dropped', why: 'late' }), 'You were late.');
+  assert.equal(outcomeSentence(story, { id: 'a', status: 'dropped', why: 'ended' }), 'You did not.');
+  for (const x of [{ status: 'met' }, { status: 'dropped', why: 'late' }, { status: 'dropped', why: 'ended' }]) assert.equal(outcomeSentence(story, { id: 'b', ...x }), '');
+  assert.equal(outcomeSentence(story, { id: 'gone', status: 'met' }), '');
+});
+test('a goal with "needs" is only set while they hold', () => {
+  const story = { ...tinyHub(), goals: [{ id: 'post', kind: 'corner', short: 's', line: 'Post it.', needs: ['carrying can'] }] };
+  const ways = [{ thing: 'left/1', kind: 'corner', dist: 200 }];
+  const s = { round: 1, done: [], carrying: [] };
+  assert.equal(goalsOf(setGoal(s, story, ways)).current, null);
+  const carrying = setGoal({ ...s, carrying: ['can'] }, story, ways);
+  assert.equal(goalsOf(carrying).current, 'post');
+  assert.equal(goalsOf(setGoal({ ...carrying, carrying: [] }, story, ways)).current, null, 'nor kept once they do not');
+});

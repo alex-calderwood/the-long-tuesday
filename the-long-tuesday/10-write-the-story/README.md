@@ -4,23 +4,27 @@ Write everything a player will read or hear here, as plain Markdown, so the stor
 
 ### 10 Open the story
 
-`opening.md` holds the opening and the two recap lines that frame "what you know so far".
+`opening.md` holds the opening.
 
 ### 20 Meet the people
 
-One file and one drawing per person who comes back from story to story. Nobody is introduced.
+One file and one drawing per person who comes back. Until the player learns the name in a storylet, a person goes by what you can see of them (`seen_as`).
+
+### 25 Carry the things
+
+One file and one drawing per thing a storylet can hand over.
 
 ### 30 Follow the stories
 
-A folder per small story: `story.md`, `story.svg`, and one file per beat, each written three ways (success, slip, fail). A story marked `kind: loose` holds storylets that wait on conditions.
+A folder per arc: `story.md` (what it is, and three notes on why), `story.svg`, and one file per storylet: what you see running past, what is there if you go, and the work or event it is drawn from. A storylet can open other arcs. An arc marked `kind: loose` holds storylets that wait on conditions. Folders still in the old format have beats written three ways (success, slip, fail); they play until they are rewritten.
 
 ### 35 Set goals
 
-One file per goal said at the start of a walk, each pointing at a story or a kind of place.
+One file per goal said at the start of a walk, each pointing at an arc or a kind of place, with the sentences the player reads afterwards.
 
 ### 37 Chain the fragments
 
-A folder per arc of micro-events, short fragments chained opening, development, turn, closure. Every arrival moves one arc one step, so each opened arc is closed. See [MICRO-EVENTS.md](MICRO-EVENTS.md).
+The old short fragments, which play until they are rewritten. See [MICRO-EVENTS.md](MICRO-EVENTS.md).
 
 ### 40 Choose moves
 
