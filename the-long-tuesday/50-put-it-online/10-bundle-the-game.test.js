@@ -94,3 +94,14 @@ test('the build says which version it is, and asks the server to always revalida
   assert.ok(v.id && v.builtAt);
   assert.match(readFileSync(join(out, '_headers'), 'utf8'), /Cache-Control: no-cache/);
 });
+
+test('the test walk is at /admin/, asks not to be indexed, and the game links to it nowhere', () => {
+  const out = mkdtempSync(join(tmpdir(), 'running-story-'));
+  bundle(out);
+  const admin = readFileSync(join(out, 'admin', 'index.html'), 'utf8');
+  assert.match(admin, /<meta name="robots" content="noindex">/);
+  assert.match(admin, /href="\.\.\/\?pretend=1">Walk it from your chair</);
+  for (const f of ['10-pretend-a-walker.js', '20-show-the-strip.js']) assert.ok(existsSync(join(out, '45-look-behind-the-game', f)), f);
+  const pages = [join(out, 'index.html'), ...readdirSync(join(out, '40-show-the-game')).map((f) => join(out, '40-show-the-game', f))];
+  for (const f of pages) assert.doesNotMatch(readFileSync(f, 'utf8'), /admin/, f);
+});

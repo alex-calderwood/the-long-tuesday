@@ -25,6 +25,10 @@ export function bundle(outDir = join(root, 'dist'), { story = readStory(join(roo
   copyFolder(join(root, '30-tell-the-story'), join(outDir, '30-tell-the-story'));
   copyFolder(join(root, '35-find-your-way'), join(outDir, '35-find-your-way'));
   copyFolder(join(root, '37-get-there-on-time'), join(outDir, '37-get-there-on-time'));
+  // The test walk: its code, and its page at /admin/.
+  copyFolder(join(root, '45-look-behind-the-game'), join(outDir, '45-look-behind-the-game'));
+  mkdirSync(join(outDir, 'admin'), { recursive: true });
+  writeFileSync(join(outDir, 'admin', 'index.html'), readFileSync(join(root, '45-look-behind-the-game', 'index.html'), 'utf8'));
   // The map tiles, as plain files the page fetches from this same site.
   const tiles = join(root, '60-map-the-city', 'tiles');
   mkdirSync(join(outDir, 'map'), { recursive: true });
