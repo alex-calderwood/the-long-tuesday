@@ -87,12 +87,17 @@ const now = (p) => p.evaluate(() => Date.now());
 const fix = (p, pos, speed) => p.evaluate(([a, s]) => window.__fix(a.lat, a.lon, s), [pos, speed]);
 const tripState = (p) => p.evaluate(() => window.__trip());
 
+// Let the clock run a second at a time until the game has moved on by itself. Returns the seconds it took.
+async function untilScreen(p, screen) {
+  let s = 0;
+  for (; s < 300 && (await p.evaluate(() => window.__trip().screen)) !== screen; s++) await p.clock.runFor(1000);
+  return s;
+}
 // From the landing page to the run setup with location on, at the start.
 async function toSetup(p) {
   await p.goto(BASE + '/'); await p.waitForSelector('.landing');
   await p.click('[data-act=enter]'); await p.click('[data-act=runSetup]');
   await p.check('input[name=pace][value="1.4"]');
-  await p.check('input[name=source][value=gps]');
   await p.click('[data-act=useLocation]');
   await fix(p, START, 0);
   await p.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
@@ -120,8 +125,8 @@ async function setTimeOnly(p, minutes) {
   return { by: by.getTime(), verdict: await p.textContent('#to-verdict') };
 }
 async function begin(p) {
-  await p.click('[data-act=beginRun]'); await p.click('[data-act=begin]');
-  await fix(p, START, 0);
+  await p.click('[data-act=beginRun]');
+  await untilScreen(p, 'choose'); // the opening is told; the ways follow by themselves
   await p.waitForSelector('.way');
 }
 
@@ -172,10 +177,8 @@ async function playWalk(p, { choose, speedAt, name, shotAt = 2, rounds = Number(
     if (res.how === 'ended') break;
     if (res.how === 'found') {
       walk.legs++;
-      const text = await p.innerText('#app');
-      const stop = Math.round(text.split(/\s+/).length / 2.5 + 20);
-      await p.clock.runFor(stop * 1000); walk.seconds += stop;
-      await p.click('[data-act=next]');
+      // Standing there, the next ways come by themselves.
+      walk.seconds += await untilScreen(p, 'choose');
       await fix(p, pos, 0);
     }
   }
@@ -261,7 +264,7 @@ if (run.includes('oldsave')) {
   await fix(p, START, 0);
   await p.waitForSelector('.way');
   const st = await tripState(p);
-  results.oldsave = { continueShown: /Continue \(run, round 2\)/i.test(home), waysAfterResume: st.ways.map((w) => w.name), trip: st.trip || null, errors: p.errors };
+  results.oldsave = { continueShown: /Continue your walk/i.test(home), waysAfterResume: st.ways.map((w) => w.name), trip: st.trip || null, errors: p.errors };
   await p.context().close();
 }
 if (run.includes('speed')) {

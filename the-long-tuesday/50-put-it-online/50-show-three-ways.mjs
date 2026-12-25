@@ -25,7 +25,6 @@ async function open(start, photon) {
   await p.route('**/api/geocode*', (r) => { const u = new URL(r.request().url()); p.asked.push(u.search); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(fixture[u.searchParams.get('q')] || { features: [] }) }); });
   await p.goto(BASE + '/'); await p.waitForSelector('.landing');
   await p.click('[data-act=enter]'); await p.click('[data-act=runSetup]');
-  await p.check('input[name=source][value=gps]');
   await p.click('[data-act=useLocation]');
   await p.evaluate((s) => window.__fix(s.lat, s.lon), start);
   await p.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
@@ -33,9 +32,8 @@ async function open(start, photon) {
 }
 async function ways(start, file) {
   const p = await open(start);
-  await p.click('[data-act=beginRun]'); await p.click('[data-act=begin]');
-  await p.waitForSelector('text=Finding you');
-  await p.evaluate((s) => window.__fix(s.lat, s.lon), start);
+  await p.click('[data-act=beginRun]');
+  await p.click('[data-act=mute]'); // with no voice, the ways follow the opening after its reading time
   await p.waitForSelector('.way');
   const n = await p.locator('.way').count();
   const far = await p.locator('.way').allInnerTexts();

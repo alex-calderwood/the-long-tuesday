@@ -1,228 +1,218 @@
-// Plays the game in a headless browser at 390 px with a pretend phone, against a running copy of it:
-// a walk to a real place, then a whole practice session (people coming back, the cat, a story finished,
-// What I have, an ending), then one lifting round, then a phone outside New York.
-//   PLAYWRIGHT=/path/to/playwright/index.mjs node 50-put-it-online/30-walk-it-headless.mjs <base url> <screenshot dir> [prefix]
-// The pretend phone puts the player in Washington Square, gives the game readings you control, and turns on command.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { join, dirname } from 'node:path';
-import { makeMap } from '../40-show-the-game/70-load-the-map.js';
-import { pickTargets } from '../35-find-your-way/30-pick-the-targets.js';
-import { stepToward, distanceMeters, bearingDegrees, turnNeeded } from '../35-find-your-way/10-measure-the-ground.js';
+// Plays the game in a headless browser at 390 px against a running copy of it: a walk of several scenes with nothing
+// pressed after Begin, lifting, a phone outside New York, a game saved in the old practice mode, and the test walk.
+//   PLAYWRIGHT=/path/to/playwright/index.mjs node 50-put-it-online/30-walk-it-headless.mjs <base url> <screenshot dir>
+// The pretend phone puts the player in Washington Square and gives the game the readings you choose; the clock is
+// the browser's fake one, so waits take no time. The voice is stubbed: nothing is said aloud.
+import { mkdirSync } from 'node:fs';
+import { stepToward, distanceMeters, bearingDegrees } from '../35-find-your-way/10-measure-the-ground.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
-const [BASE, SHOTS, prefix = 'v4-'] = process.argv.slice(2);
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const [BASE, SHOTS] = process.argv.slice(2);
+mkdirSync(SHOTS, { recursive: true });
 const ok = [], bad = [];
 const check = (name, cond, extra = '') => (cond ? ok : bad).push(name + (extra ? ` (${extra})` : ''));
-
-// The same picking the page does, from the same tiles, so the test knows where the three places are.
-const story = JSON.parse(readFileSync(join(root, 'dist/story.json'), 'utf8'));
-const tiles = makeMap(async (url) => { const f = join(root, 'dist', url.replace(/^\.\//, '')); try { const t = readFileSync(f, 'utf8'); return { ok: true, json: async () => JSON.parse(t) }; } catch { return { ok: false }; } });
-const start = { lat: 40.7308, lon: -73.9973 };
-const { data } = await tiles.around(start.lat, start.lon);
-// Round 1 offers the first beats of the first three stories (none started yet; new ones rotate from the first).
-const firstBeats = story.stories.filter((s) => !s.loose).slice(0, 3).map((s) => ({ id: s.beats[0].key, livesAt: s.beats[0].livesAt }));
-const expected = pickTargets(start, data, firstBeats, { round: 1 });
-const beatOf = (key) => story.stories.flatMap((s) => s.beats.map((b) => ({ ...b, storyName: s.name }))).find((b) => b.key === key);
-// Copy that tells the player what the game is or what is about to happen. None of it should be on any screen.
-const EXPLAINING = /surreal|written in advance|made up while you play|you earn|find out what|each way leads|each move leads|every pair|combine|what you know so far|the result depends|each round you|hold it well|ease off and|leads to:|is about to/i;
-const explains = async (pg) => EXPLAINING.test(await text(pg));
-check('the test can compute three places from the real tiles', expected.length === 3);
+const START = { lat: 40.7308, lon: -73.9973 };
 
 const pretendPhone = `(() => {
-  window.__geo = 0; window.__w = null;
+  window.__geo = 0; window.__w = null; window.__said = []; window.__taps = [];
   const g = navigator.geolocation;
   g.watchPosition = (ok) => { window.__geo++; window.__w = ok; return 1; };
   g.clearWatch = () => {};
-  window.__fix = (lat, lon, speed, accuracy = 8, heading = null) => window.__w({ coords: { latitude: lat, longitude: lon, accuracy, speed, heading }, timestamp: Date.now() });
-  window.__heading = (h) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { alpha: (360 - h) % 360, absolute: true }));
+  if (window.speechSynthesis) { window.speechSynthesis.speak = (u) => window.__said.push(u.text); window.speechSynthesis.cancel = () => {}; }
+  window.__fix = (lat, lon, speed) => window.__w && window.__w({ coords: { latitude: lat, longitude: lon, accuracy: 8, speed, heading: null }, timestamp: Date.now() });
+  document.addEventListener('click', (e) => { const el = e.target.closest && e.target.closest('button, select, input, summary'); if (el) window.__taps.push(el.dataset.act || el.tagName); }, true);
 })();`;
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
-const newPage = async () => {
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce', permissions: ['accelerometer', 'gyroscope', 'magnetometer'] });
+const newPage = async ({ save = null, fake = true } = {}) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   await c.addInitScript(pretendPhone);
+  if (save) await c.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('running-story-game', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(save));
   const p = await c.newPage();
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
-  p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text()));
+  p.on('console', (m) => m.type() === 'error' && !/favicon|404/.test(m.text()) && p.errors.push(m.text()));
+  if (fake) await p.clock.install();
   return p;
 };
 const text = (p, sel = '#app') => p.locator(sel).innerText();
-const feet = (t) => { const m = t.match(/([\d.]+)\s*(ft|mi)/); return m ? Number(m[1]) * (m[2] === 'mi' ? 5280 : 1) : NaN; };
-const turnOf = (p, i) => p.evaluate((n) => parseFloat(document.querySelector(`[data-way="${n}"] .arrow`).style.getPropertyValue('--turn')), i);
-const tones = (p) => p.evaluate(() => {
-  const set = new Set();
-  for (const el of document.querySelectorAll('body, body *')) {
-    const s = getComputedStyle(el);
-    for (const v of [s.color, s.backgroundColor, s.borderTopColor, s.borderTopWidth !== '0px' ? s.borderTopColor : null, el instanceof SVGElement && s.fill !== 'none' ? s.fill : null, el instanceof SVGElement && s.stroke !== 'none' ? s.stroke : null]) if (v && !/rgba\(0, 0, 0, 0\)|transparent/.test(v)) set.add(v);
+const screenNow = (p) => p.evaluate(() => window.__trip().screen);
+const ways = (p) => p.evaluate(() => window.__trip().ways);
+const fix = (p, pos, speed = 1.4) => p.evaluate(([a, s]) => window.__fix(a.lat, a.lon, s), [pos, speed]);
+const wait = (p, seconds) => p.clock.runFor(seconds * 1000);
+const acts = (p) => p.locator('#app button[data-act]').evaluateAll((els) => [...new Set(els.map((e) => e.dataset.act))].sort().join(' '));
+const shot = (p, name) => p.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+const tones = (p) => p.evaluate(() => { const set = new Set(); for (const el of document.querySelectorAll('body, body *')) { const s = getComputedStyle(el); for (const v of [s.color, s.backgroundColor]) if (v && !/rgba\(0, 0, 0, 0\)|transparent/.test(v)) set.add(v); } return [...set]; });
+const LEVEL_WORDS = /(^|\n)\s*(success|slip|fail)\b|\b(met|dropped):|Goals: \d/i;
+const until = async (p, fn, seconds = 120) => { for (let i = 0; i < seconds; i++) { if (await fn()) return true; await wait(p, 1); } return fn(); };
+const setUpWalk = async (p) => {
+  await p.click('[data-act=enter]'); await p.click('[data-act=runSetup]');
+  await p.click('[data-act=useLocation]');
+  await fix(p, START, 0);
+  await p.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
+};
+// Walk in steps of 7 m every 5 seconds until the screen says so.
+const walk = async (p, from, to, done, steps = 250) => {
+  let pos = from;
+  for (let i = 0; i < steps; i++) {
+    if (await done()) return { pos, ok: true };
+    pos = stepToward(pos, to, 7);
+    await fix(p, pos); await wait(p, 5);
   }
-  return [...set];
-});
+  return { pos, ok: await done() };
+};
+// A point `meters` further on than `b`, in line from `a`.
+const beyond = (a, b, meters) => { const d = distanceMeters(a, b) || 1; const f = (d + meters) / d; return { lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f }; };
 
+// ---- a walk ----
 const p = await newPage();
 await p.goto(BASE + '/'); await p.waitForSelector('.landing');
 check('nothing asks for location on the landing page', (await p.evaluate(() => window.__geo)) === 0);
-check('landing: two tones only', (await tones(p)).length <= 2, (await tones(p)).join(' | '));
-await p.screenshot({ path: `${SHOTS}/${prefix}01-landing.png` });
-await p.click('[data-act=enter]'); await p.click('[data-act=runSetup]');
-await p.check('input[name=source][value=gps]');
-check('nothing asks for location until the tap', (await p.evaluate(() => window.__geo)) === 0);
-await p.click('[data-act=useLocation]');
-await p.evaluate((s) => window.__fix(s.lat, s.lon, 0), start);
-await p.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
-await p.click('[data-act=beginRun]'); await p.click('[data-act=begin]');
-await p.waitForSelector('text=Finding you');
-await p.screenshot({ path: `${SHOTS}/${prefix}02-finding-you.png` });
-await p.evaluate((s) => window.__fix(s.lat, s.lon, 0), start);
+await setUpWalk(p);
+check('the run setup has no practice, stretch or speed source', !/practice|stretch|speed from/i.test(await text(p)));
+await p.click('[data-act=beginRun]');
+await p.evaluate(() => { window.__taps.length = 0; });
+check('the opening is told with no play button', (await screenNow(p)) === 'opening' && (await acts(p)) === 'have mute recap', await acts(p));
+await shot(p, '01-opening');
+await p.click('.about summary');
+await until(p, async () => /Build [0-9a-f]{7}/.test(await text(p, '#about-body')), 5);
+check('the i names the commit', /Build [0-9a-f]{7}\./.test(await text(p, '#about-body')), await text(p, '#about-body'));
+await p.click('.about summary');
+await p.evaluate(() => { window.__taps.length = 0; });
+
+// about 15 m, and the ways come up
+let pos = START;
+pos = (await walk(p, START, { lat: START.lat + 0.001, lon: START.lon }, async () => (await screenNow(p)) === 'choose', 6)).pos;
+check('walking about 15 m brings up the ways', (await screenNow(p)) === 'choose' && distanceMeters(START, pos) <= 30, `${Math.round(distanceMeters(START, pos))} m`);
 await p.waitForSelector('.way');
-
-// N2: where you are, the ways, the distances
-const where = (await text(p, '#where')).trim();
-check('it says where you are, in street or place words', where.length > 3 && where !== 'Off the named streets', where);
-check('three ways', (await p.locator('.way').count()) === 3);
-const shown = await p.locator('.way .what').allInnerTexts();
-check('the three places are the ones the pretend-picker expects', expected.every((o, i) => shown[i].toUpperCase().includes(o.name.toUpperCase())), shown.join(' | '));
-const dists0 = await p.locator('.way .num').allInnerTexts();
-check('each way shows a distance', dists0.every((d) => /\d+(\.\d)? (ft|mi)/.test(d)), dists0.join(' | '));
-check('no story choice buttons on the screen', (await p.locator('[data-act=pick]').count()) === 0 && !/Each way leads to something different/.test(await text(p)));
-check('map credit is not on the walking screen', !/OpenStreetMap contributors/.test(await text(p)));
-await p.click('.about summary');
-check('map credit, licence and build id are behind the one small icon', /OpenStreetMap contributors/.test(await text(p, '#about-body')) && /GPL-3\.0-only/.test(await text(p, '#about-body')) && /Build s3/.test(await text(p, '#about-body')));
-await p.click('.about summary');
+check('three ways, with only system controls', (await p.locator('.way').count()) === 3 && /^(compass )?have mute$/.test(await acts(p)), await acts(p));
 check('walking screen: two tones only', (await tones(p)).length <= 2, (await tones(p)).join(' | '));
-check('S1: the walk opens with a goal', (await p.locator('#goal').count()) === 1, (await text(p, '#goal').catch(() => '')).trim());
-check('S2: every way states its promise', (await p.locator('.way .promise').count()) === 3, (await p.locator('.way .promise').allInnerTexts()).join(' | '));
-check('S2: every way shows the icon of what waits there', (await p.locator('.way .what svg').count()) === 3);
-await p.screenshot({ path: `${SHOTS}/${prefix}03-walk-start.png`, fullPage: true });
+await shot(p, '02-ways');
 
-// the arrow turns as the phone turns
-await p.evaluate(() => window.__heading(0)); await p.waitForTimeout(150);
-const t0 = await turnOf(p, 0);
-await p.evaluate(() => window.__heading(90)); await p.waitForTimeout(150);
-const t90 = await turnOf(p, 0);
-const b0 = bearingDegrees(start, expected[0]);
-check('facing north, the arrow is the bearing', Math.abs(t0 - turnNeeded(b0, 0)) <= 1, `${t0} vs ${turnNeeded(b0, 0).toFixed(0)}`);
-check('turn the phone 90 degrees right and the arrow turns 90 degrees left', Math.abs(t90 - turnNeeded(b0, 90)) <= 1, `${t90} vs ${turnNeeded(b0, 90).toFixed(0)}`);
-await p.screenshot({ path: `${SHOTS}/${prefix}04-arrow-turned.png` });
-
-// N1: the walk is the choice. Walk to the first place; the distance falls the whole way.
-const target = expected[0];
-let pos = start, last = feet(dists0[0]), monotone = true, steps = 0, found = false;
-for (; steps < 120; steps++) {
-  pos = stepToward(pos, target, 12);
-  await p.evaluate((a) => window.__fix(a.lat, a.lon, 3.2), pos);
-  await p.waitForTimeout(60);
-  if ((await p.locator('[data-act=next]').count()) > 0) { found = true; break; }
-  const now = feet(await text(p, '[data-way="0"] .num'));
-  if (now > last + 25) monotone = false;
-  last = now;
-  if (steps === 8) await p.screenshot({ path: `${SHOTS}/${prefix}05-walking.png`, fullPage: true });
-}
-check('the distance to the place fell all the way there', monotone);
-check('arriving finds the thing, with no tap', found, `steps ${steps}`);
-const foundText = await text(p);
-check('the beat screen names where you got to and the story', foundText.includes(target.name) && foundText.toUpperCase().includes(beatOf(target.thing).storyName.toUpperCase()), foundText.slice(0, 120).replace(/\n/g, ' | '));
-check('the beat screen does not explain', !(await explains(p)));
-await p.screenshot({ path: `${SHOTS}/${prefix}06-found.png`, fullPage: true });
-await p.click('[data-act=have]');
-check('What I have: one story started, and whoever was in it', (await p.locator('[data-story]').count()) === 1 && (await p.locator('[data-person]').count()) === (beatOf(target.thing).with || []).length);
-await p.screenshot({ path: `${SHOTS}/${prefix}07-what-i-have.png`, fullPage: true });
-await p.click('[data-act=backFromHave]'); await p.click('[data-act=next]');
-await p.evaluate((a) => window.__fix(a.lat, a.lon, 0), pos); await p.waitForSelector('.way');
-check('next round: three new ways', (await p.locator('.way').count()) === 3);
-await p.screenshot({ path: `${SHOTS}/${prefix}08-next-round.png`, fullPage: true });
-check('no page errors in the walk', p.errors.length === 0, p.errors.join('; '));
-
-
-// A whole practice session: always take the first way on offer, which is the story furthest along.
-const s = await newPage();
-await s.goto(BASE + '/?stretch=2'); await s.click('[data-act=enter]');
-check('home does not explain', !(await explains(s)));
-await s.screenshot({ path: `${SHOTS}/${prefix}10-home.png`, fullPage: true });
-await s.click('[data-act=runSetup]');
-await s.check('input[name=source][value=practice]');
-await s.selectOption('select[data-set=stretch]', '2');
-check('run setup does not explain', !(await explains(s)));
-await s.click('[data-act=beginRun]');
-check('the opening does not explain', !(await explains(s)), (await text(s)).slice(0, 200).replace(/\n/g, ' | '));
-await s.screenshot({ path: `${SHOTS}/${prefix}11-opening.png`, fullPage: true });
-await s.click('[data-act=begin]');
-// Nobody walks in practice, so no button picks a story: the game goes straight to the beat it ranks first.
-check('practice: no story choice buttons, the first beat is already up', (await s.locator('[data-act=pick]').count()) === 0 && (await s.locator('[data-act=startEffort]').count()) === 1);
-await s.screenshot({ path: `${SHOTS}/${prefix}12-first-beat-waiting.png`, fullPage: true });
-let closedAt = null, reloadKept = null, rounds = 0, explaining = [];
-for (; rounds < 24; rounds++) {
-  await s.waitForSelector('[data-act=startEffort]');
-  if (await explains(s)) explaining.push(`beat ${rounds + 1}`);
-  await s.click('[data-act=startEffort]');
-  await s.waitForSelector('[data-act=next], [data-act=finish].primary', { timeout: 15000 });
-  if (await explains(s)) explaining.push(`found ${rounds + 1}`);
-  const n = String(rounds + 1).padStart(2, '0');
-  if (rounds === 0) await s.screenshot({ path: `${SHOTS}/${prefix}13-first-beat.png`, fullPage: true });
-  if (!closedAt && (await s.locator('h1[data-closed=true]').count())) { closedAt = `round ${rounds + 1}`; await s.screenshot({ path: `${SHOTS}/${prefix}16-a-story-closes.png`, fullPage: true }); }
-  if (rounds === 4) {
-    // A reload in the middle of a session keeps everything played so far.
-    const before = await s.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
-    const doneOf = (j) => { const g = Object.values(JSON.parse(j)).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => v && v.session); return g ? g.session.done.length : -1; };
-    await s.reload();
-    await s.waitForSelector('[data-act=enter]'); await s.click('[data-act=enter]');
-    await s.click('[data-act=resume]');
-    await s.waitForSelector('[data-act=next], [data-act=startEffort]');
-    const after = await s.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
-    reloadKept = `${doneOf(before)} beats before, ${doneOf(after)} after`;
-    check('a reload mid-session keeps progress', doneOf(before) === 5 && doneOf(after) === 5, reloadKept);
-    if (await s.locator('[data-act=next]').count() === 0) { await s.click('[data-act=startEffort]'); await s.waitForSelector('[data-act=next], [data-act=finish].primary', { timeout: 15000 }); }
+let scenes = 0;
+for (let i = 0; i < 5; i++) {
+  await p.waitForSelector('.way');
+  const target = (await ways(p))[0];
+  const there = await walk(p, pos, target, async () => (await screenNow(p)) === 'found');
+  pos = there.pos;
+  if (!there.ok) break;
+  scenes++;
+  const scene = await text(p);
+  if (LEVEL_WORDS.test(scene)) check(`scene ${scenes} prints no level word or list`, false, scene.slice(0, 200));
+  if ((await acts(p)) !== 'have mute recap') check(`scene ${scenes} has no play button`, false, await acts(p));
+  if (scenes === 1) await shot(p, '03-scene');
+  if (scenes % 2 === 1) {
+    // walk on past the place
+    const on = await walk(p, pos, beyond(pos, target, 80), async () => (await screenNow(p)) === 'choose', 30);
+    const went = distanceMeters(target, on.pos);
+    check(`scene ${scenes}: walking on brings the next ways`, on.ok && went <= 75, `${Math.round(went)} m from the place`);
+    pos = on.pos;
+  } else {
+    // stand there: the scene stays for the reading time and 20 s more
+    await wait(p, 18);
+    check(`scene ${scenes}: standing there, it stays`, (await screenNow(p)) === 'found');
+    check(`scene ${scenes}: then the next ways come by themselves`, await until(p, async () => (await screenNow(p)) === 'choose', 240));
   }
-  if (closedAt && rounds >= 9) break;
-  await s.click('[data-act=next]');
+  await fix(p, pos, 0);
 }
-check('a story closed in the session', !!closedAt, `${closedAt} after ${rounds + 1} rounds`);
-check('no explaining copy on any choice or beat', explaining.length === 0, explaining.join(', '));
-await s.click('[data-act=have]');
-check('What I have: people with icons and names, stories with icons and names', (await s.locator('[data-person] svg').count()) >= 3 && (await s.locator('[data-story] svg').count()) >= 2 && (await s.locator('[data-story][data-closed=true]').count()) >= 1);
-check('What I have does not explain', !(await explains(s)));
-await s.screenshot({ path: `${SHOTS}/${prefix}17-what-i-have.png`, fullPage: true });
-await s.click('[data-act=backFromHave]');
-await s.click('[data-act=recap]');
-await s.screenshot({ path: `${SHOTS}/${prefix}18-so-far.png`, fullPage: true });
-await s.click('[data-act=backFromRecap]');
-await s.locator('[data-act=finish]').first().click();
-check('the ending does not explain', !(await explains(s)), (await text(s)).slice(0, 160).replace(/\n/g, ' | '));
-await s.screenshot({ path: `${SHOTS}/${prefix}19-ending.png`, fullPage: true });
-check('session: no page errors', s.errors.length === 0, s.errors.join('; '));
+check('at least four scenes played', scenes >= 4, `${scenes}`);
+check('nothing was pressed after Begin', (await p.evaluate(() => window.__taps.filter((t) => t !== 'SUMMARY'))).length === 0, (await p.evaluate(() => window.__taps)).join(' '));
 
-// One lifting round.
+// standing still never changes the ways; walking away from all of them does
+await p.waitForSelector('.way');
+const names = async () => (await ways(p)).map((w) => w.name).join(' | ');
+const before = await names();
+for (let i = 0; i < 40; i++) { await fix(p, { lat: pos.lat + (i % 2) * 0.00012, lon: pos.lon }, 0); await wait(p, 3); }
+check('standing still keeps the same ways', (await names()) === before);
+const list = await ways(p);
+const bearings = list.map((w) => bearingDegrees(pos, w));
+let clear = 0, most = -1;
+for (let b = 0; b < 360; b += 5) { const gap = Math.min(...bearings.map((t) => Math.abs(((b - t + 540) % 360) - 180))); if (gap > most) { most = gap; clear = b; } }
+const far = { lat: pos.lat + 0.02 * Math.cos((clear * Math.PI) / 180), lon: pos.lon + 0.0264 * Math.sin((clear * Math.PI) / 180) };
+const away = await walk(p, pos, far, async () => (await screenNow(p)) === 'choose' && !!(await names()) && (await names()) !== before, 200);
+check('walking away from all three picks new ones', away.ok && (await screenNow(p)) === 'choose', `after ${Math.round(distanceMeters(pos, away.pos))} m, gap ${most} degrees`);
+pos = away.pos;
+
+await p.click('[data-act=have]');
+check('What I have holds the one End the walk', (await p.locator('[data-act=endWalk]').count()) === 1 && /End the walk/i.test(await text(p)));
+check('What I have prints no level word or list', !LEVEL_WORDS.test(await text(p)) && !/\bdone\b|\d of \d$/im.test(await text(p)));
+await shot(p, '04-what-i-have');
+await p.click('[data-act=endWalk]');
+check('End the walk ends it', (await screenNow(p)) === 'ended');
+await shot(p, '05-ending');
+check('walk: no page errors', p.errors.length === 0, p.errors.join('; '));
+
+// ---- lifting ----
 const l = await newPage();
 await l.goto(BASE + '/'); await l.click('[data-act=enter]'); await l.click('[data-act=workoutSetup]');
-check('lift setup does not explain', !(await explains(l)));
-await l.click('[data-act=beginWorkout]'); await l.click('[data-act=begin]');
-check('lift: no story choice buttons, the first move is already up, with its lead and swap', (await l.locator('[data-act=pick]').count()) === 0 && /Swap:/.test(await text(l)));
-check('lift choice does not explain', !(await explains(l)));
-await l.screenshot({ path: `${SHOTS}/${prefix}20-lift-choice.png`, fullPage: true });
-await l.screenshot({ path: `${SHOTS}/${prefix}21-lift-move.png`, fullPage: true });
-await l.click('[data-act=startEffort]'); await l.waitForTimeout(1500); await l.click('[data-act=setDone]');
-await l.click('[data-act=report][data-level=slip]'); await l.click('[data-act=doneReport]');
-check('lift round finds a beat at the group level', /slip/i.test(await text(l, '.meta')) && (await l.locator('[data-act=next]').count()) === 1);
-check('lift beat does not explain', !(await explains(l)));
-await l.screenshot({ path: `${SHOTS}/${prefix}22-lift-beat.png`, fullPage: true });
+await l.click('[data-act=beginWorkout]');
+check('lift: the opening is followed by the first move, with nothing pressed', await until(l, async () => (await screenNow(l)) === 'effort'));
+await l.click('[data-act=startEffort]'); await wait(l, 2); await l.click('[data-act=setDone]');
+check('lift: the report says why it asks, in plain words', /can't see you lift/.test(await text(l)) && /Did the whole set/i.test(await text(l)) && /Stopped early/i.test(await text(l)));
+await shot(l, '06-lifting-report');
+await l.click('[data-act=report][data-level=fail]'); await l.click('[data-act=doneReport]');
+check('lift: a set stopped early still gets its scene', (await screenNow(l)) === 'found' && !LEVEL_WORDS.test(await text(l)));
+check('lift: then the next move comes by itself', await until(l, async () => (await screenNow(l)) === 'effort', 240));
 check('lift: no page errors', l.errors.length === 0, l.errors.join('; '));
 
-// outside the map
+// ---- outside the map, and no location ----
 const q = await newPage();
+const SF = { lat: 37.7749, lon: -122.4194 };
 await q.goto(BASE + '/'); await q.click('[data-act=enter]'); await q.click('[data-act=runSetup]');
-await q.check('input[name=source][value=gps]'); await q.click('[data-act=useLocation]');
-await q.evaluate(() => window.__fix(37.7749, -122.4194, 0));
+await q.click('[data-act=useLocation]'); await fix(q, SF, 0);
 await q.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
-await q.click('[data-act=beginRun]'); await q.click('[data-act=begin]');
-await q.evaluate(() => window.__fix(37.7749, -122.4194, 0));
-await q.waitForSelector('text=Only New York City');
-check('outside New York: it says so, and offers practice mode', (await q.locator('[data-act=usePractice]').count()) === 1);
-await q.screenshot({ path: `${SHOTS}/${prefix}23-outside-new-york.png`, fullPage: true });
-await q.click('[data-act=usePractice]');
-check('practice mode has no story choice buttons: the first beat is up', (await q.locator('[data-act=pick]').count()) === 0 && (await q.locator('[data-act=startEffort]').count()) === 1);
-check('outside run: no page errors', q.errors.length === 0, q.errors.join('; '));
+await q.click('[data-act=beginRun]');
+await until(q, async () => (await screenNow(q)) === 'choose');
+await fix(q, SF, 0);
+await q.waitForSelector('text=Outside New York');
+check('outside New York: it says so, with Try again and Back', (await acts(q)) === 'have home mute tryAgain', await acts(q));
+await shot(q, '07-outside-new-york');
+await q.click('[data-act=home]');
+check('Back goes home, with the walk there to continue', /Continue your walk/i.test(await text(q)));
+await q.click('[data-act=resume]'); await fix(q, SF, 0);
+await q.waitForSelector('text=Outside New York');
+await q.click('[data-act=tryAgain]'); await fix(q, START, 0);
+check('Try again from inside the city finds the ways', await until(q, async () => (await ways(q)).length === 3, 20));
+check('outside: no page errors', q.errors.length === 0, q.errors.join('; '));
+
+// ---- a game saved in the old practice mode ----
+const first = 'aisle/1';
+const old = { settings: { pace: 2.2, stretch: 60, source: 'practice', dumbbells: 2, setupPlayers: ['Player 1'] }, muted: false, mode: 'run', session: { mode: 'run', phase: 'effort', round: 1, players: [], nextPlayer: 1, done: [], offer: [first], current: first, last: null, ending: null, flags: [], log: [], arcs: [], startedAt: Date.now() } };
+const o = await newPage({ save: old });
+await o.goto(BASE + '/'); await o.click('[data-act=enter]');
+await o.click('[data-act=resume]'); await fix(o, START, 0);
+check('an old practice save carries on as a walk', await until(o, async () => (await ways(o)).length === 3, 20));
+check('old save: no page errors', o.errors.length === 0, o.errors.join('; '));
+
+// ---- the test walk ----
+const a = await newPage({ fake: false });
+await a.goto(BASE + '/admin/');
+check('/admin asks not to be indexed', (await a.locator('meta[name=robots][content=noindex]').count()) === 1);
+await shot(a, '08-admin');
+await a.evaluate(() => localStorage.setItem('running-story-game', '{"mine":true}'));
+await a.click('text=Walk it from your chair');
+await a.waitForSelector('#pretend');
+await a.click('[data-act=enter]'); await a.click('[data-act=runSetup]'); await a.click('[data-act=useLocation]');
+await a.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
+await a.click('[data-act=beginRun]');
+await a.selectOption('[data-pretend=factor]', '10');
+await a.selectOption('[data-pretend=speed]', '3.5');
+await a.waitForSelector('.way', { timeout: 30000 });
+await shot(a, '09-test-walk-ways');
+let played = 0;
+for (let i = 0; i < 4; i++) {
+  await a.waitForSelector('.way', { timeout: 90000 });
+  await a.click(`[data-pretend="${i % 3}"]`);
+  await a.waitForFunction(() => window.__trip().screen === 'found', null, { timeout: 90000 });
+  played++;
+  if (i % 2) await a.click('[data-pretend=stand]');
+  await a.waitForFunction(() => window.__trip().screen === 'choose', null, { timeout: 90000 });
+}
+check('the test walk plays scenes from the strip', played === 4, `${played}`);
+const stored = await a.evaluate(() => [localStorage.getItem('running-story-game'), !!localStorage.getItem('running-story-pretend')]);
+check('the test walk never touches a real saved game', stored[0] === '{"mine":true}' && stored[1]);
+check('test walk: no page errors', a.errors.length === 0, a.errors.join('; '));
+
 await browser.close();
 console.log('PASS', ok.length); ok.forEach((x) => console.log('  ok  ', x));
 console.log('FAIL', bad.length); bad.forEach((x) => console.log('  BAD ', x));

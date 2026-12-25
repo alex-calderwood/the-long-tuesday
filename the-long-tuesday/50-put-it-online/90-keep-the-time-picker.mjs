@@ -23,7 +23,7 @@ p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message));
 await p.route('**/api/geocode*', (r) => { const u = new URL(r.request().url()); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fixture[u.searchParams.get('q')] || { features: [] }) }); });
 await p.goto(BASE + '/'); await p.waitForSelector('.landing');
 await p.click('[data-act=enter]'); await p.click('[data-act=runSetup]');
-await p.check('input[name=source][value=gps]'); await p.click('[data-act=useLocation]');
+await p.click('[data-act=useLocation]');
 await p.evaluate(() => window.__fix(40.7308, -73.9973));
 await p.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
 await p.fill('#to-q', '490 Riverside Drive');
