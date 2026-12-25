@@ -59,19 +59,19 @@ test('a session saved before goals existed reads as empty and carries on', () =>
 
 import { resolveGoal as resolve, secondsAllowed, secondsLeft } from './80-keep-the-goals.js';
 const legStory = { goals: [
-  { id: 't1', leg: 'timed', kind: 'corner', short: 'the friend', line: 'A friend waits.', promise: 'The friend, by the corner', success: 'Still hot.', miss: 'No longer waiting.' },
+  { id: 't1', leg: 'timed', kind: 'corner', short: 'the friend', line: 'A friend waits.', promise: 'The friend, by the corner' },
   { id: 'c1', leg: 'choice', kind: 'green', short: 'the bench', line: 'Three ways.', promise: 'Sit a minute', payoff: 'The bench.' },
   { id: 'c2', leg: 'choice', kind: 'water', short: 'the water', line: 'Three ways.', promise: 'Hear the water', payoff: 'The water.' },
 ] };
 const ways = [{ thing: 'a', kind: 'corner', dist: 400 }, { thing: 'b', kind: 'green', dist: 300 }, { thing: 'c', kind: 'water', dist: 200 }];
 const only = (id) => ({ goals: legStory.goals.filter((g) => g.id === id || (id === 'c' && g.leg === 'choice')) });
 
-test('timed: the time is set from the distance, counts down, and in time gives the success payoff', () => {
+test('timed: the time is set from the distance, counts down, and in time counts as met', () => {
   const s = setGoal(base, only('t1'), ways, { pace: 2, now: 1000 });
   assert.equal(goalsOf(s).timer.secs, secondsAllowed(400, 2));
   assert.equal(secondsLeft(s, 1000 + 100000), goalsOf(s).timer.secs - 100);
   const r = resolve(s, legStory, ways[0], { now: 1000 + 60000 });
-  assert.equal(goalsOf(r).log[0].status, 'met'); assert.equal(goalsOf(r).payoff, 'Still hot.'); assert.equal(goalsOf(r).timer, null);
+  assert.equal(goalsOf(r).log[0].status, 'met'); assert.equal(goalsOf(r).payoff, null); assert.equal(goalsOf(r).timer, null);
 });
 test('timed: a walk with an arrive-by time gets a timed leg only if its clock ends before then', () => {
   const secs = secondsAllowed(400, 2);
@@ -88,11 +88,11 @@ test('timed: a timed leg kept across a reload is let go if its clock now ends af
   const later = setGoal(s, only('t1'), ways, { pace: 2, now: 1000, latest: secs * 1000 - 1 });
   assert.equal(goalsOf(later).timer, null);
 });
-test('timed: late still reaches the place, with its own payoff, and counts as dropped (late)', () => {
+test('timed: late still reaches the place, and counts as dropped (late)', () => {
   const s = setGoal(base, only('t1'), ways, { pace: 2, now: 0 });
   const r = resolve(s, legStory, ways[0], { now: 99999999 });
   assert.deepEqual(goalsOf(r).log[0], { id: 't1', status: 'dropped', round: 1, why: 'late' });
-  assert.equal(goalsOf(r).payoff, 'No longer waiting.');
+  assert.equal(goalsOf(r).payoff, null);
 });
 test('timed: going somewhere else is dropped with no payoff', () => {
   const s = setGoal(base, only('t1'), ways, { now: 0 });

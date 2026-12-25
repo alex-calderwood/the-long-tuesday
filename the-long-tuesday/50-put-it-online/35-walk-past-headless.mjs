@@ -26,9 +26,9 @@ const check = (name, cond, extra = '') => (cond ? ok : bad).push(name + (extra ?
 let story = tinyHub();
 if (WRITING) {
   const all = readStory(WRITING);
-  const hub = all.stories.find((s) => s.beats.some((b) => b.isScene && b.opens.length > 1));
+  const hub = all.stories.find((s) => s.beats.some((b) => b.opens.length > 1));
   const opened = hub.beats.flatMap((b) => b.opens);
-  story = { ...all, stories: [hub, ...all.stories.filter((s) => opened.includes(s.id))], fragments: [], goals: all.goals.filter((g) => !g.thing || [hub.id, ...opened].includes(g.thing.split('/')[0])) };
+  story = { ...all, stories: [hub, ...all.stories.filter((s) => opened.includes(s.id))], goals: all.goals.filter((g) => !g.thing || [hub.id, ...opened].includes(g.thing.split('/')[0])) };
 }
 const beats = new Map(story.stories.flatMap((s) => s.beats.map((b) => [b.key, b])));
 const [first] = story.stories[0].beats;

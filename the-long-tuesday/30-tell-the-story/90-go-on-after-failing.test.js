@@ -26,14 +26,14 @@ test('a whole session with every leg at the lowest level goes on until there is 
 
 test('arriving late at a timed goal still tells the scene, and the walk goes on', () => {
   let s = begin(startSession(story, { mode: 'run', now: 0 }), story);
-  const timed = story.goals.find((g) => g.leg === 'timed' && g.kind);
-  const option = { thing: s.offer[0], kind: timed.kind, dist: 300 };
+  const timed = story.goals.find((g) => g.leg === 'timed');
+  const option = { thing: `${timed.thing}/1`, kind: 'corner', dist: 300 };
   s = setGoal(s, { ...story, goals: [timed] }, [option], { now: 0 });
   assert.ok(goalsOf(s).timer);
   s = finishEffort(chooseLead(s, s.offer[0], 'place'), story, 'fail', { now: 3600000 });
   s = resolveGoal(s, story, option, { now: 3600000 });
   assert.equal(listGoals(s, story).log.at(-1).why, 'late');
-  assert.equal(listGoals(s, story).payoff, timed.miss);
+  assert.equal(listGoals(s, story).log.at(-1).said, timed.late);
   assert.equal(s.phase, 'found');
   assert.equal(nextRound(s, story).phase, 'choose');
 });

@@ -3,7 +3,7 @@
 import { distanceMeters, bearingDegrees, speedBetween } from './10-measure-the-ground.js';
 import { hasArrived } from './30-pick-the-targets.js';
 import { newLeg, addSample, legLevel } from './40-judge-the-leg.js';
-import { milestoneCrossed, sayMilestone, sayFound } from './50-say-it-short.js';
+import { milestoneCrossed, sayMilestone } from './50-say-it-short.js';
 
 // phase: 'finding' (waiting for the first reading), 'ready' (options on screen), 'nowhere' (no map here, or nothing near)
 export const newNav = () => ({ phase: 'finding', pos: null, speed: null, heading: null, headingFrom: null, options: [], where: null, leg: newLeg(), rerolls: 0, why: null });
@@ -54,4 +54,3 @@ export function step(nav, fix, { pace, hush = () => false }) {
   return { nav: next, say, about, arrived, level: arrived ? legLevel(next.leg) : null };
 }
 
-export { sayFound };

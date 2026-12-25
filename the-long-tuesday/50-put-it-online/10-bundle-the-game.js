@@ -37,7 +37,7 @@ export function bundle(outDir = join(root, 'dist'), { story = readStory(join(roo
   const tileKeys = JSON.parse(readFileSync(join(tiles, 'index.json'), 'utf8')).tiles;
   writeFileSync(join(outDir, 'map', 'search.json'), JSON.stringify(makeSearchIndex(tileKeys.map((k) => JSON.parse(readFileSync(join(tiles, `${k}.json`), 'utf8'))))));
   copyFileSync(join(root, '60-map-the-city', 'MAP-DATA.txt'), join(outDir, 'MAP-DATA.txt'));
-  copyFolder(join(root, '20-check-the-story'), join(outDir, '20-check-the-story'), ['20-find-the-gaps.js', '22-find-the-fragment-gaps.js', '24-find-the-scene-gaps.js']);
+  copyFolder(join(root, '20-check-the-story'), join(outDir, '20-check-the-story'), ['20-find-the-gaps.js', '24-find-the-scene-gaps.js']);
   const html = readFileSync(join(root, '40-show-the-game', 'index.html'), 'utf8').replace(/(src|href)="\.\//g, '$1="./40-show-the-game/').replace('{{GAME_NAME}}', GAME_NAME.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
   writeFileSync(join(outDir, 'index.html'), html);
   // The open page asks for this every minute and reloads itself, between legs, when it changes.
@@ -50,10 +50,10 @@ export function bundle(outDir = join(root, 'dist'), { story = readStory(join(roo
   writeFileSync(join(outDir, '_headers'), '/*\n  Cache-Control: no-cache\n');
   copyFileSync(join(root, 'LICENSE'), join(outDir, 'LICENSE.txt'));
   copyFileSync(join(root, 'ATTRIBUTION.md'), join(outDir, 'ATTRIBUTION.txt'));
-  return { out: outDir, gaps: r.gaps.length, passages: `${r.passageDone} of ${r.passageTotal}`, stories: r.storyCount, beats: r.beatCount };
+  return { out: outDir, gaps: r.gaps.length, stories: r.storyCount, beats: r.beatCount };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const r = bundle();
-  console.log(`Built ${r.out}. ${r.stories} stories, ${r.beats} beats, ${r.passages} passages.`);
+  console.log(`Built ${r.out}. ${r.stories} arcs, ${r.beats} storylets.`);
 }

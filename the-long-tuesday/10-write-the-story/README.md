@@ -16,15 +16,11 @@ One file and one drawing per thing a storylet can hand over.
 
 ### 30 Follow the stories
 
-A folder per arc: `story.md` (what it is, and three notes on why), `story.svg`, and one file per storylet: what you see running past, what is there if you go, and the work or event it is drawn from. A storylet can open other arcs. An arc marked `kind: loose` holds storylets that wait on conditions. Folders still in the old format have beats written three ways (success, slip, fail); they play until they are rewritten.
+A folder per arc: `story.md` (what it is, and three notes on why), `story.svg`, and one file per storylet: what you see running past, what is there if you go, and the work or event it is drawn from. A storylet can open other arcs. An arc marked `kind: loose` holds storylets that wait on conditions.
 
 ### 35 Set goals
 
 One file per goal said at the start of a walk, each pointing at an arc or a kind of place, with the sentences the player reads afterwards.
-
-### 37 Chain the fragments
-
-The old short fragments, which play until they are rewritten. See [MICRO-EVENTS.md](MICRO-EVENTS.md).
 
 ### 40 Choose moves
 

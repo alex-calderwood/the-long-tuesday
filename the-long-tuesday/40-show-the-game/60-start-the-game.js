@@ -17,7 +17,7 @@ import { whereAmI, tileKey } from '../35-find-your-way/20-read-the-tiles.js';
 import { pickTargets, arrivalRadius, hasArrived } from '../35-find-your-way/30-pick-the-targets.js';
 import { watchPlaces, isPassed } from '../35-find-your-way/65-pass-the-places.js';
 import { newTelling, hear, newMove, watchMove, watchAway, OPENING_METERS, SCENE_METERS, SCENE_WAIT_SECONDS } from '../35-find-your-way/70-move-on.js';
-import { sayOptions, sayFound } from '../35-find-your-way/50-say-it-short.js';
+import { sayOptions } from '../35-find-your-way/50-say-it-short.js';
 import { formatDistance } from '../35-find-your-way/10-measure-the-ground.js';
 import { turnFor, timeLeftText } from './50-draw-the-screens.js';
 import * as G from '../30-tell-the-story/80-keep-the-goals.js';
@@ -119,7 +119,7 @@ function go(name) {
     const key = session.offer[0];
     session = S.chooseLead(session, key, 'rank');
     const b = S.beatOf(story, key);
-    setUpWorkoutEffort(); speak(`${tmp.effort.ex.name}. ${b.isScene ? b.glimpse : b.lead}`, { queue: true });
+    setUpWorkoutEffort(); speak(`${tmp.effort.ex.name}. ${b.glimpse}`, { queue: true });
     persist(); name = 'effort';
   }
   const from = screen;
@@ -140,7 +140,7 @@ function go(name) {
 // The opening or a scene has come up (or come up again after the menu): the telling is timed from now.
 function watchScene() {
   const same = scene && scene.screen === screen && scene.round === session.round && scene.startedAt === session.startedAt;
-  const text = screen === 'opening' ? story.opening.opening : [G.listGoals(session, story).payoff, session.last.text, session.last.fragment && session.last.fragment.text, session.last.more].filter(Boolean).join(' ');
+  const text = screen === 'opening' ? story.opening.opening : [G.listGoals(session, story).payoff, session.last.text, session.last.more].filter(Boolean).join(' ');
   const move = same ? scene.move : newMove(screen === 'found' && tmp.place ? { place: tmp.place, at: gps.pos } : { at: screen === 'opening' ? gps.pos : null });
   scene = { screen, round: session.round, startedAt: session.startedAt, telling: newTelling(text, Date.now()), move };
 }
@@ -175,24 +175,20 @@ function endStory() {
 
 function clearTimer() { if (timer) clearInterval(timer); timer = null; if (wake) { try { wake.release(); } catch { /* ignore */ } wake = null; } }
 async function keepAwake() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch { /* not allowed: fine */ } }
-const nameOf = (key) => S.beatOf(story, key).storyName;
 const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-// Lifting: the beat's lines and the move's lines, taken in turn.
-const weave = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean);
 const mmss = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
 // What is told at a place is told whole, even to somebody who runs on. A sentence already being spoken finishes first.
 const tellHere = (...texts) => speak(texts.filter(Boolean).join(' '), { quiet: true, about: session.last.key, whole: true });
-const speakFound = () => tellHere(session.last.text, session.last.fragment && session.last.fragment.text);
+const speakFound = () => tellHere(session.last.text);
 // Queued, so nothing being told is cut off.
-function speakEnding() { speak(session.ending.text, { queue: true }); for (const x of session.ending.settled || []) speak(x.text, { queue: true }); }
+function speakEnding() { speak(session.ending.text, { queue: true }); }
 
 // ---------- effort: workout ----------
 function setUpWorkoutEffort() {
   const ex = S.moveFor(story, session.current);
-  const b = S.beatOf(story, session.current);
   tmp.reports = {};
-  tmp.effort = { kind: 'workout', ex, turns: planTurns(session.players, settings.dumbbells), turn: 0, remaining: ex.seconds, started: false, between: false, last: 0, schedule: spreadLines(ex.seconds, weave(b.lines || [], ex.lines)), spoken: 0, text: '' };
+  tmp.effort = { kind: 'workout', ex, turns: planTurns(session.players, settings.dumbbells), turn: 0, remaining: ex.seconds, started: false, between: false, last: 0, schedule: spreadLines(ex.seconds, ex.lines), spoken: 0, text: '' };
 }
 function tickWorkout() {
   const e = tmp.effort;
@@ -366,7 +362,7 @@ async function tripVerdict() {
 }
 
 const DWELL_SECONDS = 60;
-const longestText = (keys) => Math.max(0, ...keys.map((k) => { const b = S.beatOf(story, k); return b.isScene ? b.scene.length : Math.max(...Object.values(b.levels).map((t) => String(t).length)); }));
+const longestText = (keys) => Math.max(0, ...keys.map((k) => S.beatOf(story, k).scene.length));
 const textOfLength = (n) => 'w '.repeat(Math.round(n / 6)); // about six letters a word, for timing the stop
 const live = (o, pos) => ({ ...o, dist: distanceMeters(pos, o), bearing: bearingDegrees(pos, o) });
 
@@ -521,7 +517,7 @@ function onFix(c) {
 }
 
 // The distance to a place you have run past is not said, nor the last one before a scene that will tell you itself.
-const hushed = (o, meters) => isPassed(passing, o.thing) || (o.thing !== DEST && meters <= 50 && !!S.beatOf(story, o.thing).isScene);
+const hushed = (o, meters) => isPassed(passing, o.thing) || (o.thing !== DEST && meters <= 50);
 
 // Running past a place, and turning back for it.
 function lookAround(fix) {
@@ -567,7 +563,6 @@ function lookAround(fix) {
 }
 
 function arrive(option, level) {
-  const name = nameOf(option.thing);
   const before = (session.told || []).length;
   session = S.finishEffort(S.chooseLead(session, option.thing, 'place'), story, level, { place: option.kind, where: option.name });
   session = P.arriveAt(session, option);
@@ -579,7 +574,7 @@ function arrive(option, level) {
   const payoff = G.listGoals(session, story).payoff;
   if (payoff) { const t = P.noteTold(session, story, 'payoff', option, payoff).told; session = { ...session, told: [...t.slice(0, before), t.at(-1), ...t.slice(before, -1)] }; }
   persist(); go('found');
-  tellHere(payoff, S.beatOf(story, option.thing).isScene ? session.last.text : sayFound(name, session.last.text), session.last.fragment && session.last.fragment.text);
+  tellHere(payoff, session.last.text);
 }
 
 // Updates the numbers and arrows in place, so the screen is live without being redrawn.

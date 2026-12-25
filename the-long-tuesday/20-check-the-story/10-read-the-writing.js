@@ -1,5 +1,5 @@
 // Reads the plain-text writing in 10-write-the-story/ into one story object: the opening, the people,
-// the small stories (a folder each, one file per beat), the moves and the endings.
+// the arcs (a folder each, one file per storylet), the goals, the moves and the endings.
 // Files are Markdown with a small front matter block (key: value) and
 // "## section" headings. No dependencies.
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
@@ -67,7 +67,6 @@ export const FOLDERS = {
   stories: '30-follow-the-stories',
   goals: '35-set-goals',
   moves: '40-choose-moves',
-  fragments: '37-chain-the-fragments',
   endings: '50-end-the-story',
 };
 
@@ -84,10 +83,6 @@ const ENDING_KEYS = ['id', 'name', 'closed', 'min_closed', 'min_avg'];
 const str = (v) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 const list = (v) => (Array.isArray(v) ? v.map(String).filter((x) => x.trim()) : typeof v === 'string' && v.trim() ? [v.trim()] : []);
 const yes = (v) => v === true || v === 'true' || v === 'yes';
-const levelsOf = (s) => ({ success: str(s.success), slip: str(s.slip), fail: str(s.fail) });
-
-// A storylet in the new format: it has a scene, or anything else that only the new format has.
-const isScene = (f) => ['scene', 'glimpse', 'more'].some((k) => k in f.sections) || ['source', 'by', 'read_more', 'drawn_from', 'opens', 'names'].some((k) => k in f.meta);
 const notesOf = (s) => ({ why: str(s['why it is here']), feel: str(s['what the player should feel']), goals: list(s['goals for the writing']) });
 
 export function readStory(root) {
@@ -111,14 +106,13 @@ export function readStory(root) {
     name: str(f.meta.name),
     seenAs: str(f.meta.seen_as), // what you can see of them before their name is known
     icon: iconOf(f.file),
-    appearsMost: yes(f.meta.appears_most),
     file: f.file,
   }));
 
   // Things the player can carry: "gives:" hands one over and "takes:" takes it back.
   const things = readAll(FOLDERS.things).map((f) => ({ id: str(f.meta.id), name: str(f.meta.name), text: f.intro, icon: iconOf(f.file), file: f.file }));
 
-  // A story is a folder: story.md (its id and name), story.svg (its icon), then one file per beat, in file order.
+  // An arc is a folder: story.md (its id and name), story.svg (its icon), then one file per storylet, in file order.
 // A story.md with "kind: loose" holds storylets that each play on their own, whenever what they need holds.
   const stories = folders(join(root, FOLDERS.stories)).map((dir) => {
     const base = `${FOLDERS.stories}/${dir}`;
@@ -129,7 +123,6 @@ export function readStory(root) {
       const storylet = {
         n: i + 1,
         key: `${id}/${i + 1}`,
-        isScene: isScene(b), // the new format; an old beat has a lead and three levels instead
         glimpse: str(b.sections.glimpse),
         scene: str(b.sections.scene),
         more: str(b.sections.more),
@@ -149,9 +142,6 @@ export function readStory(root) {
         promise: str(b.sections.promise),
         icon: iconOf(b.file),
         closes: yes(b.meta.closes),
-        lead: str(b.sections.lead),
-        lines: Array.isArray(b.sections.lines) ? b.sections.lines : [],
-        levels: levelsOf(b.sections),
         recap: str(b.sections.recap),
         callbacks: Object.keys(b.sections).filter((k) => /^if\s+/.test(k)).map((k) => ({ when: k.replace(/^if\s+/, '').trim(), text: str(b.sections[k]) })),
         file: b.file,
@@ -192,8 +182,6 @@ export function readStory(root) {
     line: str(f.sections.line),
     promise: str(f.sections.promise),
     payoff: str(f.sections.payoff),
-    success: str(f.sections.success),
-    miss: str(f.sections.miss),
     // What the player reads afterwards, exactly as written.
     reached: str(f.sections.reached),
     missed: str(f.sections.missed),
@@ -202,27 +190,5 @@ export function readStory(root) {
     file: f.file,
   }));
 
-  // Micro-events: each arc is a folder (arc.md names it), each fragment one file in it with the drawing beside it.
-  // A fragment with no "arcs:" belongs to the arc whose folder it is in.
-  let arcs, fragments;
-  if (existsSync(join(root, FOLDERS.fragments))) {
-    arcs = []; fragments = [];
-    for (const dir of folders(join(root, FOLDERS.fragments))) {
-      const base = `${FOLDERS.fragments}/${dir}`;
-      const head = existsSync(join(root, base, 'arc.md')) ? read(`${base}/arc.md`) : { file: `${base}/arc.md`, meta: {}, sections: {} };
-      const arc = str(head.meta.id);
-      arcs.push({ id: arc, name: str(head.meta.name), file: head.file });
-      for (const f of textFiles(join(root, base)).filter((x) => x !== 'arc.md')) {
-        const m = read(`${base}/${f}`);
-        const own = list(m.meta.arcs);
-        fragments.push({
-          id: str(m.meta.id), arcs: own.length ? own : (arc ? [arc] : []), at: str(m.meta.at), fits: list(m.meta.fits), with: list(m.meta.with),
-          needs: list(m.meta.needs), after: list(m.meta.after), takes: list(m.meta.takes), gives: list(m.meta.gives), sets: list(m.meta.sets),
-          settles: yes(m.meta.settles), text: str(m.sections.text), icon: iconOf(m.file), file: m.file,
-        });
-      }
-    }
-  }
-
-  return { opening, people, things, stories, exercises, endings, goals, arcs, fragments };
+  return { opening, people, things, stories, exercises, endings, goals };
 }

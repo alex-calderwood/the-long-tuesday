@@ -81,3 +81,29 @@ test('a game saved by the live build loads and plays on, in this build\'s real s
     assert.equal(S.finishStory(s, story).phase, 'ended');
   }
 });
+
+// A save as the live build d054a4c wrote it: old beats and new storylets told, a short fragment under each scene, two open arcs of fragments.
+test('a game saved while the old writing was in loads: what is gone is let go, what is left is kept, and the walk goes on', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const S = await import('../30-tell-the-story/30-play-the-session.js');
+  const { readStory } = await import('../20-check-the-story/10-read-the-writing.js');
+  const { screens } = await import('./50-draw-the-screens.js');
+  const story = readStory(fileURLToPath(new URL('../10-write-the-story', import.meta.url)));
+  const saves = JSON.parse(readFileSync(new URL('./41-a-save-with-old-writing.fixture.json', import.meta.url), 'utf8'));
+  for (const [phase, save] of Object.entries(saves)) {
+    const s = S.upgradeSave(save.session, story, save.session.startedAt + 1e6);
+    assert.equal(s.phase, phase);
+    assert.deepEqual(s.done.map((d) => d.key), ['papers/1', 'papers/2'], phase);
+    assert.deepEqual(s.told.map((t) => [t.kind, t.key]), [['scene', 'papers/1'], ['scene', 'papers/2']], phase);
+    assert.equal(s.arcs, undefined);
+    assert.ok(!JSON.stringify([s.last, s.ending]).includes('"fragment"') && !(s.ending && s.ending.settled));
+    screens.menu({ session: s, story, muted: false });
+    if (phase === 'ended') continue;
+    let t = S.carryOn(s);
+    if (t.phase === 'found') { screens.found({ session: t, story, muted: false }); t = S.nextRound(t, story); }
+    t = S.finishEffort(S.chooseLead(t, t.offer[0], 'place'), story, 'success', { place: 'corner', where: 'Here' });
+    assert.equal(t.done.length, 3);
+    assert.equal(S.finishStory(t, story).phase, 'ended');
+  }
+});

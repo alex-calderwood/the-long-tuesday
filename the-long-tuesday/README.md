@@ -12,23 +12,25 @@ Copy a file in `10-write-the-story/` and change its words. Run `npm run check` t
 
 ### 10 Write the story
 
-All the words live here as plain Markdown files: one per person, one per thing you can carry, a folder per arc with one file per storylet, one per goal, move and ending, so writers can add to them without touching code. Every storylet names the real work or event it is drawn from and who made it, with a link. The writing is being moved to this format; beats and short fragments (micro-events) in the old one play until they are rewritten, and the check counts them.
+All the words live here as plain Markdown files: one per person, one per thing you can carry, a folder per arc with one file per storylet, one per goal, move and ending, so writers can add to them without touching code. Every storylet names the real work or event it is drawn from and who made it, with a link.
 
 ### 20 Check the story
 
-Reading those files into one story and listing every gap keeps a half-written beat from ever reaching a player: every beat at every level, every person back at least once in another story (the cat most), every story able to close, nothing waiting on something that can never happen, no dashes for the voice to trip on, and every arc of micro-events able to be told start to finish and closed from anywhere.
+Reading those files into one story and listing every gap keeps a half-written storylet from ever reaching a player: every storylet with its parts and its source, everybody who appears back at least once, every arc able to finish, nothing waiting on something that can never happen, and no dashes for the voice to trip on. A person no storylet has yet is listed, not refused.
 
 ### 30 Tell the story
 
-The engine is the rules of a session: which storylets can come up, what a scene leaves you with (a name, a thing to carry, an arc opened), the ending. An arc that a storylet opens cannot start before it does. The walk itself is logged (places reached, run past, turned back for, standing still, loops), and shapes found in that log, such as running past three places in a row, are conditions a storylet can wait for. The old fragments still move one step at each arrival. It is kept free of any screen so the same story works for running and for lifting and can be tested on its own.
+The engine is the rules of a session: which storylets can come up, what a scene leaves you with (a name, a thing to carry, an arc opened), the ending. An arc that a storylet opens cannot start before it does. The walk itself is logged (places reached, run past, turned back for, standing still, loops), and shapes found in that log, such as running past three places in a row, are conditions a storylet can wait for. It is kept free of any screen so the same story works for running and for lifting and can be tested on its own.
 
 ### 35 Find your way
 
-When you run, the choices are made by walking: the phone's location says where you are, at least three real places nearby are offered as arrows with live distances (the search widens, step by step to 3 km, until there are three), and the beat waiting at the place you reach first is the one you play. A story choice is made only by going to a place or by turning; no button on the screen picks a story (in lifting, where there is nothing to walk to, the game puts forward the beat it ranks first), and the check refuses a page that has one.
+When you run, the choices are made by walking: the phone's location says where you are, at least three real places nearby are offered as arrows with live distances (the search widens, step by step to 3 km, until there are three), and the storylet waiting at the place you reach first is the one you play. A story choice is made only by going to a place or by turning; no button on the screen picks a story (in lifting, where there is nothing to walk to, the game puts forward the storylet it ranks first), and the check refuses a page that has one.
 
-A walk is played by moving, with no button to press on the way. The opening is told and the three ways come up once you have walked about 15 m or the telling is over. A scene stays while you stand there, and the next ways come when you walk about 25 m on, or 20 s after the voice has finished (with the voice off, after a reading time worked out from the word count). Walk away from all three places for about 60 m and new ones are picked. Ending a walk is "End the walk" in the menu. A phone cannot see you lift, so after a set each player says what happened. Nothing you fail ends the game.
+A walk is played by moving, with no button to press on the way. The opening is told and the three ways come up once you have walked about 15 m or the telling is over. A scene stays while you stand there, and the next ways come when you walk about 25 m on, or 20 s after the voice has finished (with the voice off, after a reading time worked out from the word count). Walk away from all three places for about 60 m and new ones are picked. Ending a walk is "End the walk" in the menu. Nothing you fail ends the game.
 
 What you hear is tied to where you are. Within about 60 m of a place you are running past, you get its glimpse, once. When it is 25 m behind you, whatever was left to say about it is dropped, except that a sentence being spoken finishes. Turn around and it is still there, for as long as you are within about 300 m. At the place, the scene is told whole, even if you run on; if you stay, or come back, there may be more.
+
+Lifting has no places, so it tells the storylet the game ranks first: you hear its glimpse, then the lines for your move while you do the set, then, once you have said how the set went (a phone cannot see you lift), the scene with any `## if` paragraphs that hold, and after it the "more" when there is one.
 
 ### 37 Get there on time
 

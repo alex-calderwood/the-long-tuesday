@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { tinyHub } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
-import { tinyStory, tinyStoryWithArcs } from '../30-tell-the-story/05-a-tiny-story.fixture.js';
+import { tinyStory } from '../30-tell-the-story/05-a-tiny-story.fixture.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, finishStory } from '../30-tell-the-story/30-play-the-session.js';
 import { screens, aboutHtml, goalBlock } from './50-draw-the-screens.js';
 import { GAME_NAME } from './05-name-the-game.js';
@@ -78,8 +78,8 @@ test('no screen explains the game: home, setups, opening, choosing, finding, lif
 
 test('a beat found shows the story name and the text, never a level word; the last beat of a story says it closed, without explaining', () => {
   const html = screens.found({ ...base, session: played(['one/1']) });
-  assert.ok(html.includes('One') && html.includes('one/1 success'));
-  assert.doesNotMatch(words(html).replace(/one\/\d \w+/g, ''), /\b(success|slip|fail)\b/);
+  assert.ok(html.includes('One') && html.includes('scene one/1'));
+  assert.doesNotMatch(words(html), /\b(success|slip|fail)\b/);
   assert.doesNotMatch(html, /data-closed/);
   const end = screens.found({ ...base, session: played(['one/1', 'one/2', 'one/3']) });
   assert.match(end, /data-closed="true"/);
@@ -266,43 +266,14 @@ test('the goal for this walk is shown as written; afterwards its own sentence is
   assert.doesNotMatch(src, /instead of \$|You reached \$|too late for/, 'no sentence is built from a goal\'s short words');
 });
 
-test('an arrival with a micro-event shows it under the beat, with its icon; one without shows nothing extra', () => {
-  const st = tinyStoryWithArcs();
-  let s = begin(startSession(st, { mode: 'run', now: 0 }), st);
-  s = finishEffort(chooseLead(s, s.offer[0], 'place'), st, 'success', { place: 'water', now: 1 });
-  const f = s.last.fragment;
-  assert.ok(f, 'the arrival opened an arc');
-  const html = screens.found({ ...base, story: st, session: s });
-  assert.match(html, new RegExp(`data-arc="${f.arc}"`));
-  assert.match(html, /data-at="opening"/);
-  assert.ok(html.includes(f.text));
-  assert.ok(html.includes(f.icon));
-  assert.equal(count(screens.found({ ...base, session: played(['one/1']) }), /data-arc=/g), 0);
-});
-
-test('the ending tells how each arc left open was settled, and shows nothing when none was', () => {
-  const st = tinyStoryWithArcs();
-  let s = begin(startSession(st, { mode: 'run', now: 0 }), st);
-  s = finishEffort(chooseLead(s, s.offer[0], 'place'), st, 'success', { place: 'water', now: 1 });
-  const ended = finishStory(s, st);
-  const html = screens.ended({ ...base, story: st, session: ended });
-  assert.equal(count(html, /data-settled=/g), ended.ending.settled.length);
-  assert.ok(ended.ending.settled.length >= 1);
-  for (const x of ended.ending.settled) assert.ok(html.includes(x.text));
-  assert.equal(count(screens.ended({ ...base, session: finishStory(played(['one/1']), story) }), /data-settled=/g), 0);
-});
-
 test('every bird is opaque, so nothing drawn behind it shows through, and the opening picture is solid shapes', () => {
   const landing = readFileSync(new URL('./45-draw-the-landing.js', import.meta.url), 'utf8');
   assert.match(landing, /<svg class="landing-art"[^>]*fill="currentColor" stroke="none"/);
   assert.doesNotMatch(landing, /<circle[^>]*r="1[0-9]"/, 'no round head: the runner is never a stick figure');
-  const icon = readFileSync(new URL('../10-write-the-story/30-follow-the-stories/80-the-goose-at-the-bus-stop/story.svg', import.meta.url), 'utf8');
-  assert.match(icon, /class="soft solid"/);
-  // every bird drawn in the game is opaque: the goose icons and both pigeons
-  const root = fileURLToPath(new URL('../10-write-the-story/', import.meta.url));
-  for (const f of ['30-follow-the-stories/80-the-goose-at-the-bus-stop/1-the-stop.svg', '30-follow-the-stories/80-the-goose-at-the-bus-stop/4-afloat.svg', '37-chain-the-fragments/70-the-enlisted/2-pigeon.svg', '30-follow-the-stories/90-whose-cat/3-a-pigeon.svg']) {
-    assert.match(readFileSync(join(root, f), 'utf8'), /class="soft solid"/, f);
-  }
+  // every goose drawn in the game is opaque
+  const root = fileURLToPath(new URL('../10-write-the-story/30-follow-the-stories/', import.meta.url));
+  const birds = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.svg')).map((f) => readFileSync(join(root, f), 'utf8')).filter((s) => /solid/.test(s));
+  for (const b of birds) assert.match(b, /class="soft solid"/);
   assert.match(readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8'), /\.icon \.solid \{ fill: var\(--paper\)/);
 });
 

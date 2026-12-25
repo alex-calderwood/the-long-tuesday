@@ -14,11 +14,3 @@ export function milestoneCrossed(before, now) {
   return MILESTONES_METERS.find((m) => before > m && now <= m) ?? null;
 }
 export const sayMilestone = (option, meters) => `${kindWord(option)}, ${formatDistance(meters)}.`;
-
-export function firstSentence(text) {
-  const m = String(text || '').trim().match(/^[\s\S]*?[.!?](?=\s|$)/);
-  return m ? m[0] : String(text || '').trim();
-}
-
-// On finding something: its name and one sentence. The whole passage is on the screen.
-export const sayFound = (name, text) => `${name}. ${firstSentence(text)}`;

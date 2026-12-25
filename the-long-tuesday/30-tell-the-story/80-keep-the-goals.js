@@ -1,6 +1,6 @@
 // Goals: each walk opens with one of three kinds of leg, all pre-written.
 //   plain:  a line, and the goal is met if you arrive at what it points at.
-//   timed:  reach a place by a time. In time: success and its own payoff. Late: the miss payoff, which still reaches the place.
+//   timed:  reach a place by a time. Late still reaches the place.
 //   choice: each direction states its promise in a few words, and arriving there plays exactly that promise.
 // Met = arrived as promised / in time. Dropped = went elsewhere, arrived late, or ended the story on the way.
 // Pure. State lives under session.goals = { current, log, timer, promises, payoff }. A session saved before goals existed has none and reads as empty.
@@ -96,8 +96,8 @@ export function resolveGoal(session, story, reached, { now = Date.now() } = {}) 
     return with_(session, { ...g, ...done, log: log_(g, cur.id, 'dropped', round, 'elsewhere'), payoff: null });
   }
   if (!pointsAt(cur, reached)) return with_(session, { ...g, ...done, log: log_(g, cur.id, 'dropped', round, 'elsewhere'), payoff: null });
-  if (g.timer && now - g.timer.start > g.timer.secs * 1000) return with_(session, { ...g, ...done, log: log_(g, cur.id, 'dropped', round, 'late'), payoff: cur.miss || null });
-  return with_(session, { ...g, ...done, log: log_(g, cur.id, 'met', round), payoff: legOf(cur) === 'timed' ? cur.success || null : null });
+  if (g.timer && now - g.timer.start > g.timer.secs * 1000) return with_(session, { ...g, ...done, log: log_(g, cur.id, 'dropped', round, 'late'), payoff: null });
+  return with_(session, { ...g, ...done, log: log_(g, cur.id, 'met', round), payoff: null });
 }
 
 // The walk ended without arriving (you ended the story): the goal you had is dropped.

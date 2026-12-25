@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tinyHub } from './05-a-tiny-hub.fixture.js';
-import { tinyStory } from './05-a-tiny-story.fixture.js';
 import * as S from './30-play-the-session.js';
 import { arcStates } from './77-open-the-arcs.js';
 
@@ -66,14 +65,6 @@ test('a storylet that takes a thing waits until you carry it', () => {
 test('everything told is kept in order, with its place and time', () => {
   const s = play(begin(), 'hub/1');
   assert.deepEqual(s.told, [{ at: 60000, kind: 'scene', key: 'hub/1', place: 'transit', where: 'Place of hub/1', with: ['ann', 'cat'], text: s.last.text }]);
-});
-
-test('an old beat uses names freely, so its people are named once it has been told', () => {
-  const st = tinyStory();
-  st.stories[0].beats[0].levels.success = 'Ann is here.';
-  let s = S.begin(S.startSession(st, { mode: 'run', now: 0 }), st);
-  s = S.finishEffort(S.chooseLead(s, 'one/1', 'place'), st, 'success', { now: 1 });
-  assert.deepEqual(s.named, ['ann'], 'the cat was in it, but was not named');
 });
 
 test('"passed food" holds once a place of that kind was run past without stopping', () => {

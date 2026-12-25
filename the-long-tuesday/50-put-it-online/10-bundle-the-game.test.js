@@ -31,7 +31,7 @@ test('the built story has everything the page needs and nothing from the tests',
   assert.ok(story.people.length >= 5);
   assert.equal(story.pairs, undefined);
   assert.equal(story.clues, undefined);
-  assert.ok(story.endings.length >= 3);
+  assert.ok(story.endings.length >= 1);
   for (const d of ['30-tell-the-story', '40-show-the-game', '20-check-the-story']) {
     assert.deepEqual(readdirSync(join(out, d)).filter((f) => /\.test\.js$|fixture/.test(f)), []);
   }

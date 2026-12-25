@@ -44,7 +44,7 @@ test('finishing a beat gives its text at that level, with its people, and says w
   let s = start();
   s = play(s, 'one/1', 'slip');
   assert.equal(s.phase, 'found');
-  assert.equal(s.last.text, 'one/1 slip');
+  assert.equal(s.last.text, 'scene one/1');
   assert.equal(s.last.storyName, 'One');
   assert.deepEqual(s.last.with, ['cat', 'ann']);
   assert.equal(s.last.closes, false);
@@ -64,17 +64,12 @@ test('no dead end: a story can be played to its close at fail, slip or success',
   }
 });
 
-test('the three levels are different writing', () => {
-  const texts = ['success', 'slip', 'fail'].map((lv) => play(start(), 'one/1', lv).last.text);
-  assert.equal(new Set(texts).size, 3);
-});
-
 test('a callback is added when the beat it names was done before, and only then', () => {
   let s = start();
   for (const k of ['one/1', 'one/2', 'two/1']) s = playOn(s, k);
   s = play(s, 'two/2');
-  assert.equal(s.last.text, 'two/2 success\n\nAnn remembers.');
-  assert.equal(S.beatText(story, S.beatOf(story, 'two/2'), 'slip', new Set()), 'two/2 slip');
+  assert.equal(s.last.text, 'scene two/2\n\nAnn remembers.');
+  assert.equal(S.beatText(story, S.beatOf(story, 'two/2'), 'slip', new Set()), 'scene two/2');
 });
 
 test('the whole session can be played to the last beat of every story; then there is no next round', () => {
@@ -146,8 +141,7 @@ test('walking uses the same offer: the beats waiting at the places favor stories
 import { tinyStory as tiny2 } from './05-a-tiny-story.fixture.js';
 const withLoose = () => {
   const st = tiny2();
-  const L = (t) => ({ success: `${t} success`, slip: `${t} slip`, fail: `${t} fail` });
-  const lb = (n, more) => ({ n, key: `loose/${n}`, with: ['cat'], livesAt: ['corner'], after: [], needs: [], sets: [], closes: false, lead: `lead loose/${n}`, lines: ['1', '2', '3'], levels: L(`loose/${n}`), recap: `recap loose/${n}`, callbacks: [], ...more });
+  const lb = (n, more) => ({ n, key: `loose/${n}`, with: ['cat'], livesAt: ['corner'], after: [], needs: [], sets: [], closes: false, glimpse: '', scene: `scene loose/${n}`, recap: `recap loose/${n}`, callbacks: [], ...more });
   st.stories.push({ id: 'loose', name: 'Loose', loose: true, icon: '', beats: [
     lb(1, { needs: ['round >= 2'], sets: ['cat-out'] }),
     lb(2, { needs: ['met ann', 'cat-out'] }),
@@ -214,7 +208,7 @@ test('callbacks can be any condition, not only a beat', () => {
   let s = begin2(st);
   s = S.nextRound(play2(st, s, 'one/1', 'success', 'water'), st);
   s = play2(st, s, 'one/2');
-  assert.equal(s.last.text, 'one/2 success\n\nWet.\n\nAgain.');
+  assert.equal(s.last.text, 'scene one/2\n\nWet.\n\nAgain.');
 });
 
 test('every beat played goes in the event log, with its level, place, people and time', () => {

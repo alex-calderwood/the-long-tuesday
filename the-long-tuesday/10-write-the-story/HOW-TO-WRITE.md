@@ -146,7 +146,7 @@ Nobody has a name until the player hears it or reads it. Until then use what you
 
 A name such as "The cat" or "The mail carrier" is a description, and can be used anywhere.
 
-Everybody has to appear at least twice. One person, the cat, says `appears_most: true` and has to be in more storylets than anybody else.
+Anybody who is in a storylet has to be in at least two. The check lists the people who are in none yet.
 
 ## Things to carry
 
@@ -238,8 +238,8 @@ Every storylet, arc, person and thing has a drawing beside its file, with the sa
 
 A move for lifting is a file in `40-choose-moves/`: `id`, `name`, `seconds` and `do` at the top, then `## swap` (a version that is easy on the knees) and `## lines` (three or more, as `- ` items). When lifting, the player hears the glimpse, does the move, and then hears the scene.
 
-An ending is a file in `50-end-the-story/`: `id` and `name`, then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions.
+An ending is a file in `50-end-the-story/`: `id` and `name`, then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions. There has to be at least one.
 
 ## Check it
 
-`npm run check` lists everything that is missing or cannot happen: a storylet without its source, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. It also counts what is still to be rewritten from the old format. `npm run build` refuses to build a story with gaps.
+`npm run check` lists everything that is missing or cannot happen: a storylet without its source, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. Every goal needs its `## reached` and `## missed` sentences, and a timed one `## late`. `npm run build` refuses to build a story with gaps.

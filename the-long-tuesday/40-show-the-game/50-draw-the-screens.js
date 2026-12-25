@@ -171,7 +171,7 @@ ${all ? '<div class="row"><button class="primary" data-act="doneReport">Go on wi
     const f = s.last;
     return `${header(v, { inGame: true })}
 ${s.goals && s.goals.payoff ? paras(s.goals.payoff) + '<hr>' : ''}<h1${f.closes ? ' data-closed="true"' : ''}>${storyIcon(v, f.key, 'inline')}${esc(f.storyName)}</h1>
-${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}${f.fragment ? `\n<hr><div class="fragment" data-arc="${esc(f.fragment.arc)}" data-at="${esc(f.fragment.at)}">${icon(f.fragment, 'inline')}${paras(f.fragment.text)}</div>` : ''}`;
+${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}`;
   },
 
   ended(v) {
@@ -181,7 +181,7 @@ ${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}${f.fragment ? `\
     const closed = closedStories(s, v.story).map((id) => v.story.stories.find((x) => x.id === id));
     return `${header(v)}
 <h1>${esc(e.name)}</h1>
-${goalOutcome(v, (x) => x.why === 'ended')}${here}${paras(e.text)}${(e.settled || []).length ? `\n<hr>${e.settled.map((x) => `<div class="fragment" data-settled="${esc(x.arc)}">${icon(x, 'inline')}${paras(x.text)}</div>`).join('')}` : ''}
+${goalOutcome(v, (x) => x.why === 'ended')}${here}${paras(e.text)}
 ${closed.length ? `<hr><ul class="things">${closed.map((x) => `<li class="thing found">${icon(x)}<span class="label"><strong>${esc(x.name)}</strong></span></li>`).join('')}</ul>` : ''}
 <div class="row"><button class="primary" data-act="again">Again</button></div>`;
   },
@@ -222,7 +222,7 @@ function workoutEffort(v, e, b) {
   const shared = e.turns.length > 1;
   return `${header(v, { inGame: true })}
 <h1>${esc(ex.name)}</h1>
-<p>${esc(b.isScene ? b.glimpse : b.lead)}</p>
+<p>${esc(b.glimpse)}</p>
 <p><strong>Do this:</strong> ${esc(ex.doText)}</p>
 <p><strong>Or swap in:</strong> ${esc(ex.swap)}</p>
 <p class="meta">Everyone, ${ex.seconds} seconds.${shared ? ` ${e.turns.length} turns.` : ''}</p>

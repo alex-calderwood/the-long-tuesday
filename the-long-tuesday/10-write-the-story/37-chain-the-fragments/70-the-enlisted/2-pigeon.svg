@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 38 Q12 22 30 22 Q46 22 52 36 L36 46 Q18 50 12 38 Z" class="soft solid"/>
-<circle cx="46" cy="20" r="6" class="soft solid"/>
-<path d="M52 18 L58 20"/>
-<circle cx="14" cy="56" r="1.5"/>
-<circle cx="26" cy="56" r="1.5"/>
-<circle cx="38" cy="56" r="1.5"/>
-</svg>

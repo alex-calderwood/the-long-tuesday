@@ -1,1 +1,0 @@
-The micro-events: one folder per arc, each with an `arc.md`, one file per fragment and its drawing. Nine arcs of four steps and a few alternatives, built on the odd bits in `research/ODD-BITS.md`. How to write one is in [../MICRO-EVENTS.md](../MICRO-EVENTS.md).

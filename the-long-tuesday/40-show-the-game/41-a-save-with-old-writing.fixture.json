@@ -1,0 +1,982 @@
+{
+ "found": {
+  "settings": {
+   "pace": 2.2,
+   "dumbbells": 2,
+   "setupPlayers": [
+    "Player 1"
+   ]
+  },
+  "muted": false,
+  "mode": "run",
+  "tripDraft": null,
+  "session": {
+   "mode": "run",
+   "phase": "found",
+   "round": 4,
+   "players": [],
+   "nextPlayer": 1,
+   "done": [
+    {
+     "key": "cat/1",
+     "story": "cat",
+     "n": 1,
+     "level": "success",
+     "round": 1
+    },
+    {
+     "key": "aisle/1",
+     "story": "aisle",
+     "n": 1,
+     "level": "success",
+     "round": 2
+    },
+    {
+     "key": "papers/1",
+     "story": "papers",
+     "n": 1,
+     "level": "success",
+     "round": 3
+    },
+    {
+     "key": "papers/2",
+     "story": "papers",
+     "n": 2,
+     "level": "success",
+     "round": 4
+    }
+   ],
+   "offer": [],
+   "current": null,
+   "last": {
+    "kind": "beat",
+    "key": "papers/2",
+    "story": "papers",
+    "storyName": "His brother's papers",
+    "n": 2,
+    "of": 4,
+    "closes": false,
+    "loose": false,
+    "with": [
+     "teo",
+     "luis",
+     "clerk"
+    ],
+    "level": "success",
+    "text": "You are at the counter of a shop. Behind it, bundles of newspapers go up to the ceiling, with one gap the size of a mail slot.\n\nA man with three watches on one arm reads from a notice. \"Nine months' rent,\" he says. A hand comes out of the gap with a check. He reads both sides.\n\n\"Teo,\" says a voice behind the papers, \"who else?\"\n\nThe man in the green apron looks at you. The hand comes out again, with an envelope. It has a coffee ring on the back.\n\n\"Throw that away for me,\" says the voice. \"In the can with the bell on it.\"",
+    "fragment": {
+     "id": "tile-tur-seam",
+     "arc": "tile",
+     "at": "turn",
+     "step": 3,
+     "closes": false,
+     "text": "Ines lays her clipboard on the tile to take a rubbing, and the paper takes only a blank rectangle. Not in this light, she says, and writes down a different hour to come back.",
+     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<rect x=\"12\" y=\"10\" width=\"32\" height=\"44\" rx=\"2\" class=\"soft\"/>\n<path d=\"M20 22 L36 38 M20 34 L28 42\"/>\n<rect x=\"36\" y=\"38\" width=\"18\" height=\"16\" rx=\"2\"/>\n</svg>",
+     "with": [
+      "ines"
+     ],
+     "fits": [
+      "square",
+      "civic",
+      "green"
+     ],
+     "file": "37-chain-the-fragments/60-the-tile/4-seam.md"
+    }
+   },
+   "ending": null,
+   "flags": [
+    "cat-out",
+    "cat-went-in"
+   ],
+   "log": [
+    {
+     "round": 1,
+     "at": 300000,
+     "kind": "beat",
+     "key": "cat/1",
+     "level": "success",
+     "place": "corner",
+     "with": [
+      "cat"
+     ],
+     "sets": [
+      "cat-out",
+      "cat-went-in"
+     ]
+    },
+    {
+     "round": 2,
+     "at": 600000,
+     "kind": "beat",
+     "key": "aisle/1",
+     "level": "success",
+     "place": "food",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "sets": []
+    },
+    {
+     "round": 3,
+     "at": 900000,
+     "kind": "beat",
+     "key": "papers/1",
+     "level": "success",
+     "place": "transit",
+     "with": [
+      "teo"
+     ],
+     "sets": []
+    },
+    {
+     "round": 4,
+     "at": 1200000,
+     "kind": "beat",
+     "key": "papers/2",
+     "level": "success",
+     "place": "food",
+     "with": [
+      "teo",
+      "luis",
+      "clerk"
+     ],
+     "sets": []
+    }
+   ],
+   "arcs": [
+    {
+     "id": "tile",
+     "step": 3,
+     "held": [],
+     "used": [
+      "tile-ope-crosswalk",
+      "tile-dev-another",
+      "tile-tur-seam"
+     ],
+     "closed": false,
+     "round": 1
+    },
+    {
+     "id": "dance",
+     "step": 1,
+     "held": [],
+     "used": [
+      "dance-ope-laugh"
+     ],
+     "closed": false,
+     "round": 2
+    }
+   ],
+   "named": [
+    "teo"
+   ],
+   "carrying": [
+    "envelope"
+   ],
+   "told": [
+    {
+     "at": 300000,
+     "kind": "scene",
+     "key": "cat/1",
+     "place": "corner",
+     "where": "A place",
+     "with": [
+      "cat"
+     ],
+     "text": "You catch up just as the cat drops from the last fire escape to the sidewalk, lands without a sound, and looks at you. Then it walks down the block, slowly, and goes in through a red door that is open a crack. The door closes behind it."
+    },
+    {
+     "at": 300000,
+     "kind": "fragment",
+     "key": "cat/1",
+     "place": "corner",
+     "where": "A place",
+     "with": [],
+     "text": "Set into the blacktop at the crosswalk is a flat tile with words pressed into it long ago, about a film and a planet and the dead. Cars have gone over it for years, and it is clearer than the paint."
+    },
+    {
+     "at": 600000,
+     "kind": "scene",
+     "key": "aisle/1",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "text": "You go in for milk and come out of the seventh aisle with milk and a can. The can is warm. The label says SOUP, PREVIOUS, in letters nobody has printed since the subway took tokens.\n\nTeo rings it up without looking. \"That one's not for sale,\" he says, and charges you a dollar. On the bread shelf a large orange cat watches you leave, then follows you to the corner, then pretends it didn't."
+    },
+    {
+     "at": 600000,
+     "kind": "fragment",
+     "key": "aisle/1",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo"
+     ],
+     "text": "In the bakery line somebody laughs, then somebody behind them, and nobody is able to say what at. Teo stops pouring and has to hold on to the counter."
+    },
+    {
+     "at": 900000,
+     "kind": "scene",
+     "key": "papers/1",
+     "place": "transit",
+     "where": "A place",
+     "with": [
+      "teo"
+     ],
+     "text": "You are at the top of the subway stairs, next to the recycling bin. A man in a green apron has one arm in it, up to the shoulder. He pulls out a newspaper, reads the date, and crosses off a line on the back of a receipt.\n\nA woman on her way out of the station offers him the paper she has just finished. He looks at the date.\n\n\"Got it,\" he says. \"Do you have last Thursday?\"\n\nShe does not have last Thursday. He ties his papers up with string and carries them off down the block, with his chin on top."
+    },
+    {
+     "at": 900000,
+     "kind": "fragment",
+     "key": "papers/1",
+     "place": "transit",
+     "where": "A place",
+     "with": [
+      "bea"
+     ],
+     "text": "Bea has found another three blocks off, and written down both. They say nearly the same thing. Someone has been walking exactly where we walk, she says, and not stopping."
+    },
+    {
+     "at": 1200000,
+     "kind": "scene",
+     "key": "papers/2",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo",
+      "luis",
+      "clerk"
+     ],
+     "text": "You are at the counter of a shop. Behind it, bundles of newspapers go up to the ceiling, with one gap the size of a mail slot.\n\nA man with three watches on one arm reads from a notice. \"Nine months' rent,\" he says. A hand comes out of the gap with a check. He reads both sides.\n\n\"Teo,\" says a voice behind the papers, \"who else?\"\n\nThe man in the green apron looks at you. The hand comes out again, with an envelope. It has a coffee ring on the back.\n\n\"Throw that away for me,\" says the voice. \"In the can with the bell on it.\""
+    },
+    {
+     "at": 1200000,
+     "kind": "fragment",
+     "key": "papers/2",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "ines"
+     ],
+     "text": "Ines lays her clipboard on the tile to take a rubbing, and the paper takes only a blank rectangle. Not in this light, she says, and writes down a different hour to come back."
+    }
+   ],
+   "places": [
+    {
+     "key": "cat/1",
+     "kind": "corner",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "aisle/1",
+     "kind": "food",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "papers/1",
+     "kind": "transit",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "papers/2",
+     "kind": "food",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    }
+   ],
+   "walk": {
+    "events": [
+     {
+      "kind": "arrived",
+      "at": 300000,
+      "key": "cat/1",
+      "place": "corner",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 600000,
+      "key": "aisle/1",
+      "place": "food",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 900000,
+      "key": "papers/1",
+      "place": "transit",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 1200000,
+      "key": "papers/2",
+      "place": "food",
+      "name": "A place"
+     }
+    ],
+    "path": [],
+    "still": null
+   },
+   "startedAt": 1798300000000
+  }
+ },
+ "choose": {
+  "settings": {
+   "pace": 2.2,
+   "dumbbells": 2,
+   "setupPlayers": [
+    "Player 1"
+   ]
+  },
+  "muted": false,
+  "mode": "run",
+  "tripDraft": null,
+  "session": {
+   "mode": "run",
+   "phase": "choose",
+   "round": 5,
+   "players": [],
+   "nextPlayer": 1,
+   "done": [
+    {
+     "key": "cat/1",
+     "story": "cat",
+     "n": 1,
+     "level": "success",
+     "round": 1
+    },
+    {
+     "key": "aisle/1",
+     "story": "aisle",
+     "n": 1,
+     "level": "success",
+     "round": 2
+    },
+    {
+     "key": "papers/1",
+     "story": "papers",
+     "n": 1,
+     "level": "success",
+     "round": 3
+    },
+    {
+     "key": "papers/2",
+     "story": "papers",
+     "n": 2,
+     "level": "success",
+     "round": 4
+    }
+   ],
+   "offer": [
+    "papers/3",
+    "cat/5",
+    "mailbox/1"
+   ],
+   "current": null,
+   "last": null,
+   "ending": null,
+   "flags": [
+    "cat-out",
+    "cat-went-in"
+   ],
+   "log": [
+    {
+     "round": 1,
+     "at": 300000,
+     "kind": "beat",
+     "key": "cat/1",
+     "level": "success",
+     "place": "corner",
+     "with": [
+      "cat"
+     ],
+     "sets": [
+      "cat-out",
+      "cat-went-in"
+     ]
+    },
+    {
+     "round": 2,
+     "at": 600000,
+     "kind": "beat",
+     "key": "aisle/1",
+     "level": "success",
+     "place": "food",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "sets": []
+    },
+    {
+     "round": 3,
+     "at": 900000,
+     "kind": "beat",
+     "key": "papers/1",
+     "level": "success",
+     "place": "transit",
+     "with": [
+      "teo"
+     ],
+     "sets": []
+    },
+    {
+     "round": 4,
+     "at": 1200000,
+     "kind": "beat",
+     "key": "papers/2",
+     "level": "success",
+     "place": "food",
+     "with": [
+      "teo",
+      "luis",
+      "clerk"
+     ],
+     "sets": []
+    }
+   ],
+   "arcs": [
+    {
+     "id": "tile",
+     "step": 3,
+     "held": [],
+     "used": [
+      "tile-ope-crosswalk",
+      "tile-dev-another",
+      "tile-tur-seam"
+     ],
+     "closed": false,
+     "round": 1
+    },
+    {
+     "id": "dance",
+     "step": 1,
+     "held": [],
+     "used": [
+      "dance-ope-laugh"
+     ],
+     "closed": false,
+     "round": 2
+    }
+   ],
+   "named": [
+    "teo"
+   ],
+   "carrying": [
+    "envelope"
+   ],
+   "told": [
+    {
+     "at": 300000,
+     "kind": "scene",
+     "key": "cat/1",
+     "place": "corner",
+     "where": "A place",
+     "with": [
+      "cat"
+     ],
+     "text": "You catch up just as the cat drops from the last fire escape to the sidewalk, lands without a sound, and looks at you. Then it walks down the block, slowly, and goes in through a red door that is open a crack. The door closes behind it."
+    },
+    {
+     "at": 300000,
+     "kind": "fragment",
+     "key": "cat/1",
+     "place": "corner",
+     "where": "A place",
+     "with": [],
+     "text": "Set into the blacktop at the crosswalk is a flat tile with words pressed into it long ago, about a film and a planet and the dead. Cars have gone over it for years, and it is clearer than the paint."
+    },
+    {
+     "at": 600000,
+     "kind": "scene",
+     "key": "aisle/1",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "text": "You go in for milk and come out of the seventh aisle with milk and a can. The can is warm. The label says SOUP, PREVIOUS, in letters nobody has printed since the subway took tokens.\n\nTeo rings it up without looking. \"That one's not for sale,\" he says, and charges you a dollar. On the bread shelf a large orange cat watches you leave, then follows you to the corner, then pretends it didn't."
+    },
+    {
+     "at": 600000,
+     "kind": "fragment",
+     "key": "aisle/1",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo"
+     ],
+     "text": "In the bakery line somebody laughs, then somebody behind them, and nobody is able to say what at. Teo stops pouring and has to hold on to the counter."
+    },
+    {
+     "at": 900000,
+     "kind": "scene",
+     "key": "papers/1",
+     "place": "transit",
+     "where": "A place",
+     "with": [
+      "teo"
+     ],
+     "text": "You are at the top of the subway stairs, next to the recycling bin. A man in a green apron has one arm in it, up to the shoulder. He pulls out a newspaper, reads the date, and crosses off a line on the back of a receipt.\n\nA woman on her way out of the station offers him the paper she has just finished. He looks at the date.\n\n\"Got it,\" he says. \"Do you have last Thursday?\"\n\nShe does not have last Thursday. He ties his papers up with string and carries them off down the block, with his chin on top."
+    },
+    {
+     "at": 900000,
+     "kind": "fragment",
+     "key": "papers/1",
+     "place": "transit",
+     "where": "A place",
+     "with": [
+      "bea"
+     ],
+     "text": "Bea has found another three blocks off, and written down both. They say nearly the same thing. Someone has been walking exactly where we walk, she says, and not stopping."
+    },
+    {
+     "at": 1200000,
+     "kind": "scene",
+     "key": "papers/2",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo",
+      "luis",
+      "clerk"
+     ],
+     "text": "You are at the counter of a shop. Behind it, bundles of newspapers go up to the ceiling, with one gap the size of a mail slot.\n\nA man with three watches on one arm reads from a notice. \"Nine months' rent,\" he says. A hand comes out of the gap with a check. He reads both sides.\n\n\"Teo,\" says a voice behind the papers, \"who else?\"\n\nThe man in the green apron looks at you. The hand comes out again, with an envelope. It has a coffee ring on the back.\n\n\"Throw that away for me,\" says the voice. \"In the can with the bell on it.\""
+    },
+    {
+     "at": 1200000,
+     "kind": "fragment",
+     "key": "papers/2",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "ines"
+     ],
+     "text": "Ines lays her clipboard on the tile to take a rubbing, and the paper takes only a blank rectangle. Not in this light, she says, and writes down a different hour to come back."
+    }
+   ],
+   "places": [
+    {
+     "key": "cat/1",
+     "kind": "corner",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "aisle/1",
+     "kind": "food",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "papers/1",
+     "kind": "transit",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "papers/2",
+     "kind": "food",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    }
+   ],
+   "walk": {
+    "events": [
+     {
+      "kind": "arrived",
+      "at": 300000,
+      "key": "cat/1",
+      "place": "corner",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 600000,
+      "key": "aisle/1",
+      "place": "food",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 900000,
+      "key": "papers/1",
+      "place": "transit",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 1200000,
+      "key": "papers/2",
+      "place": "food",
+      "name": "A place"
+     }
+    ],
+    "path": [],
+    "still": null
+   },
+   "startedAt": 1798300000000
+  }
+ },
+ "ended": {
+  "settings": {
+   "pace": 2.2,
+   "dumbbells": 2,
+   "setupPlayers": [
+    "Player 1"
+   ]
+  },
+  "muted": false,
+  "mode": "run",
+  "tripDraft": null,
+  "session": {
+   "mode": "run",
+   "phase": "ended",
+   "round": 5,
+   "players": [],
+   "nextPlayer": 1,
+   "done": [
+    {
+     "key": "cat/1",
+     "story": "cat",
+     "n": 1,
+     "level": "success",
+     "round": 1
+    },
+    {
+     "key": "aisle/1",
+     "story": "aisle",
+     "n": 1,
+     "level": "success",
+     "round": 2
+    },
+    {
+     "key": "papers/1",
+     "story": "papers",
+     "n": 1,
+     "level": "success",
+     "round": 3
+    },
+    {
+     "key": "papers/2",
+     "story": "papers",
+     "n": 2,
+     "level": "success",
+     "round": 4
+    }
+   ],
+   "offer": [],
+   "current": null,
+   "last": null,
+   "ending": {
+    "id": "still-tuesday",
+    "name": "Still Tuesday",
+    "closed": [],
+    "minClosed": 0,
+    "minAvg": 0,
+    "unknownKeys": [],
+    "text": "You go home. The keys are dry. The refrigerator door is open about an inch, and something has had the butter.\n\nOutside, the city goes on doing what it does when you are not looking. It will still be there. So will Tuesday.",
+    "file": "50-end-the-story/50-still-tuesday.md",
+    "settled": [
+     {
+      "id": "tile-clo-yours",
+      "arc": "tile",
+      "step": 4,
+      "text": "There is a new one now, at the spot where you stopped, pressed flat and still faintly warm, and what it says is short and about you. You do not read it twice. You step around it, as everyone else will.",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<rect x=\"10\" y=\"10\" width=\"44\" height=\"44\" rx=\"2\" class=\"soft\"/>\n<path d=\"M26 22 Q22 30 26 36 Q30 36 30 28 Q30 22 26 22 Z\" class=\"soft\"/>\n<path d=\"M38 30 Q34 40 38 46 Q42 44 42 36 Q42 30 38 30 Z\" class=\"soft\"/>\n</svg>",
+      "with": [
+       "teo"
+      ]
+     },
+     {
+      "id": "dance-clo-still",
+      "arc": "dance",
+      "step": 2,
+      "text": "They stop one at a time, not together, the way a room of clocks does. Nobody remembers beginning. Teo hands out cups of water, takes off his shoes at last, and looks at his feet as if they were someone else's.",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M10 40 Q10 28 22 28 L28 28 Q36 36 28 46 H12 Z\" class=\"soft\"/>\n<path d=\"M36 42 Q36 32 44 32 H50 Q58 40 52 48 H38 Z\" class=\"soft\"/>\n</svg>",
+      "with": [
+       "teo"
+      ]
+     }
+    ]
+   },
+   "flags": [
+    "cat-out",
+    "cat-went-in"
+   ],
+   "log": [
+    {
+     "round": 1,
+     "at": 300000,
+     "kind": "beat",
+     "key": "cat/1",
+     "level": "success",
+     "place": "corner",
+     "with": [
+      "cat"
+     ],
+     "sets": [
+      "cat-out",
+      "cat-went-in"
+     ]
+    },
+    {
+     "round": 2,
+     "at": 600000,
+     "kind": "beat",
+     "key": "aisle/1",
+     "level": "success",
+     "place": "food",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "sets": []
+    },
+    {
+     "round": 3,
+     "at": 900000,
+     "kind": "beat",
+     "key": "papers/1",
+     "level": "success",
+     "place": "transit",
+     "with": [
+      "teo"
+     ],
+     "sets": []
+    },
+    {
+     "round": 4,
+     "at": 1200000,
+     "kind": "beat",
+     "key": "papers/2",
+     "level": "success",
+     "place": "food",
+     "with": [
+      "teo",
+      "luis",
+      "clerk"
+     ],
+     "sets": []
+    }
+   ],
+   "arcs": [
+    {
+     "id": "tile",
+     "step": 3,
+     "held": [],
+     "used": [
+      "tile-ope-crosswalk",
+      "tile-dev-another",
+      "tile-tur-seam",
+      "tile-clo-yours"
+     ],
+     "closed": true,
+     "round": 1
+    },
+    {
+     "id": "dance",
+     "step": 1,
+     "held": [],
+     "used": [
+      "dance-ope-laugh",
+      "dance-clo-still"
+     ],
+     "closed": true,
+     "round": 2
+    }
+   ],
+   "named": [
+    "teo"
+   ],
+   "carrying": [
+    "envelope"
+   ],
+   "told": [
+    {
+     "at": 300000,
+     "kind": "scene",
+     "key": "cat/1",
+     "place": "corner",
+     "where": "A place",
+     "with": [
+      "cat"
+     ],
+     "text": "You catch up just as the cat drops from the last fire escape to the sidewalk, lands without a sound, and looks at you. Then it walks down the block, slowly, and goes in through a red door that is open a crack. The door closes behind it."
+    },
+    {
+     "at": 300000,
+     "kind": "fragment",
+     "key": "cat/1",
+     "place": "corner",
+     "where": "A place",
+     "with": [],
+     "text": "Set into the blacktop at the crosswalk is a flat tile with words pressed into it long ago, about a film and a planet and the dead. Cars have gone over it for years, and it is clearer than the paint."
+    },
+    {
+     "at": 600000,
+     "kind": "scene",
+     "key": "aisle/1",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "text": "You go in for milk and come out of the seventh aisle with milk and a can. The can is warm. The label says SOUP, PREVIOUS, in letters nobody has printed since the subway took tokens.\n\nTeo rings it up without looking. \"That one's not for sale,\" he says, and charges you a dollar. On the bread shelf a large orange cat watches you leave, then follows you to the corner, then pretends it didn't."
+    },
+    {
+     "at": 600000,
+     "kind": "fragment",
+     "key": "aisle/1",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo"
+     ],
+     "text": "In the bakery line somebody laughs, then somebody behind them, and nobody is able to say what at. Teo stops pouring and has to hold on to the counter."
+    },
+    {
+     "at": 900000,
+     "kind": "scene",
+     "key": "papers/1",
+     "place": "transit",
+     "where": "A place",
+     "with": [
+      "teo"
+     ],
+     "text": "You are at the top of the subway stairs, next to the recycling bin. A man in a green apron has one arm in it, up to the shoulder. He pulls out a newspaper, reads the date, and crosses off a line on the back of a receipt.\n\nA woman on her way out of the station offers him the paper she has just finished. He looks at the date.\n\n\"Got it,\" he says. \"Do you have last Thursday?\"\n\nShe does not have last Thursday. He ties his papers up with string and carries them off down the block, with his chin on top."
+    },
+    {
+     "at": 900000,
+     "kind": "fragment",
+     "key": "papers/1",
+     "place": "transit",
+     "where": "A place",
+     "with": [
+      "bea"
+     ],
+     "text": "Bea has found another three blocks off, and written down both. They say nearly the same thing. Someone has been walking exactly where we walk, she says, and not stopping."
+    },
+    {
+     "at": 1200000,
+     "kind": "scene",
+     "key": "papers/2",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "teo",
+      "luis",
+      "clerk"
+     ],
+     "text": "You are at the counter of a shop. Behind it, bundles of newspapers go up to the ceiling, with one gap the size of a mail slot.\n\nA man with three watches on one arm reads from a notice. \"Nine months' rent,\" he says. A hand comes out of the gap with a check. He reads both sides.\n\n\"Teo,\" says a voice behind the papers, \"who else?\"\n\nThe man in the green apron looks at you. The hand comes out again, with an envelope. It has a coffee ring on the back.\n\n\"Throw that away for me,\" says the voice. \"In the can with the bell on it.\""
+    },
+    {
+     "at": 1200000,
+     "kind": "fragment",
+     "key": "papers/2",
+     "place": "food",
+     "where": "A place",
+     "with": [
+      "ines"
+     ],
+     "text": "Ines lays her clipboard on the tile to take a rubbing, and the paper takes only a blank rectangle. Not in this light, she says, and writes down a different hour to come back."
+    }
+   ],
+   "places": [
+    {
+     "key": "cat/1",
+     "kind": "corner",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "aisle/1",
+     "kind": "food",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "papers/1",
+     "kind": "transit",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    },
+    {
+     "key": "papers/2",
+     "kind": "food",
+     "name": "A place",
+     "lat": 40.7308,
+     "lon": -73.9973,
+     "told": true
+    }
+   ],
+   "walk": {
+    "events": [
+     {
+      "kind": "arrived",
+      "at": 300000,
+      "key": "cat/1",
+      "place": "corner",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 600000,
+      "key": "aisle/1",
+      "place": "food",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 900000,
+      "key": "papers/1",
+      "place": "transit",
+      "name": "A place"
+     },
+     {
+      "kind": "arrived",
+      "at": 1200000,
+      "key": "papers/2",
+      "place": "food",
+      "name": "A place"
+     }
+    ],
+    "path": [],
+    "still": null
+   },
+   "startedAt": 1798300000000
+  }
+ }
+}

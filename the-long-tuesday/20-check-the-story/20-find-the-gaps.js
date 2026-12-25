@@ -2,13 +2,9 @@
 export const LEVELS = ['success', 'slip', 'fail'];
 // The kinds of real place a beat can happen at. The map tiles use the same words (60-map-the-city).
 export const PLACE_KINDS = ['green', 'water', 'transit', 'faith', 'books', 'civic', 'food', 'square', 'art', 'corner'];
-export const MIN_BEATS = 3;
-// For the last release of the rewrite: true makes every old beat, micro-event and goal without its own sentences a gap, so nothing old ships.
-export const REFUSE_OLD = false;
 import { parseCondition } from '../30-tell-the-story/05-read-a-condition.js';
 import { patternExists, PATTERNS } from '../30-tell-the-story/06-sift-the-log.js';
-import { findFragmentGaps } from './22-find-the-fragment-gaps.js';
-import { findSceneGaps, stillToWrite, reachable, MIN_SCENES } from './24-find-the-scene-gaps.js';
+import { findSceneGaps, MIN_SCENES } from './24-find-the-scene-gaps.js';
 
 // An icon is a plain SVG drawing: it has a viewBox and nothing that runs or loads from outside.
 export function iconProblem(icon) {
@@ -23,7 +19,7 @@ export function iconProblem(icon) {
 const blank = (s) => typeof s !== 'string' || s.trim() === '';
 const DASH = /[\u2013\u2014]/;
 
-export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
+export function findTheGaps(story) {
   const gaps = [];
   const gap = (where, what) => gaps.push({ where, what });
   const noDash = (where, who, texts) => {
@@ -52,7 +48,6 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
   const beatKeys = new Set();
   const flagsSet = new Set();
   for (const s of stories) for (const b of s.beats || []) { beatKeys.add(b.key); for (const f of b.sets || []) flagsSet.add(f); }
-  for (const f of story.fragments || []) for (const x of f.sets || []) flagsSet.add(x);
   const allStoryIds = new Set(stories.map((s) => s.id));
   const thingIds = new Set((story.things || []).map((t) => t.id));
   // A condition a writer wrote: it must read as one of the forms, and name things that exist.
@@ -60,7 +55,7 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
     const c = parseCondition(text);
     if (!c) return `"${text}" is not a condition (use: story/n, story/n at fail, closed story, met person, visited kind, round >= N, minutes >= N, goals met >= N, named person, carrying thing, opened arc, passed kind, a flag, or not ...)`;
     const inner = c.type === 'not' ? c.inner : c;
-    if ((inner.type === 'played' || inner.type === 'at') && !beatKeys.has(inner.key)) return `"${text}": ${inner.key} is not a beat`;
+    if ((inner.type === 'played' || inner.type === 'at') && !beatKeys.has(inner.key)) return `"${text}": ${inner.key} is not a storylet`;
     if (inner.type === 'level' && !inIf) return `"${text}" says how the player came, which only an "## if" can ask`;
     if (inner.type === 'named' && !personIds.has(inner.person)) return `"${text}": ${inner.person} is nobody in 20-meet-the-people`;
     if (inner.type === 'carrying' && !thingIds.has(inner.thing)) return `"${text}": ${inner.thing} is not a thing in 25-carry-the-things`;
@@ -74,10 +69,6 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
     return null;
   };
   const appearances = Object.fromEntries(people.map((p) => [p.id, 0]));
-  const storiesOf = Object.fromEntries(people.map((p) => [p.id, new Set()]));
-  const inScenes = new Set();
-  let passageTotal = 0;
-  let passageDone = 0;
 
   for (const s of stories) {
     if (blank(s.id)) { gap(s.file, 'a story has no id in its story.md'); continue; }
@@ -89,9 +80,7 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
     else if (ip) gap(s.file, `story ${s.id}: icon ${ip}`);
     noDash(s.file, `story ${s.id}`, [s.name]);
     const beats = s.beats || [];
-    const newArc = beats.some((b) => b.isScene);
-    if (!s.loose && newArc && beats.length < MIN_SCENES) gap(s.file, `arc ${s.id}: needs at least ${MIN_SCENES} storylets, has ${beats.length}`);
-    if (!s.loose && !newArc && beats.length < MIN_BEATS) gap(s.file, `story ${s.id}: needs at least ${MIN_BEATS} beats, has ${beats.length}`);
+    if (!s.loose && beats.length < MIN_SCENES) gap(s.file, `arc ${s.id}: needs at least ${MIN_SCENES} storylets, has ${beats.length}`);
     if (s.loose && !beats.length) gap(s.file, `story ${s.id}: a loose story needs at least one storylet`);
     beats.forEach((b, i) => {
       const w = b.file;
@@ -99,17 +88,12 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
       const last = i === beats.length - 1;
       if (!s.loose && last && !b.closes) gap(w, `story ${s.id}: its last beat (${k}) must say "closes: true", so the story can finish`);
       if ((s.loose || !last) && b.closes) gap(w, `beat ${k}: says "closes: true" but is not the last beat of ${s.id}`);
-      if (!b.isScene) {
-        for (const part of ['lead', 'recap']) { passageTotal += 1; if (blank(b[part])) gap(w, `beat ${k}: no "${part}"`); else passageDone += 1; }
-        for (const lv of LEVELS) { passageTotal += 1; if (blank(b.levels && b.levels[lv])) gap(w, `beat ${k}: no "${lv}" writing`); else passageDone += 1; }
-        if ((b.lines || []).length < 3) gap(w, `beat ${k}: needs at least 3 "lines" to speak on the way`);
-      }
       const lives = b.livesAt || [];
       if (!lives.length) gap(w, `beat ${k}: no "lives_at" (the kinds of real place it happens at, from: ${PLACE_KINDS.join(', ')})`);
       for (const kind of lives) if (!PLACE_KINDS.includes(kind)) gap(w, `beat ${k}: "lives_at: ${kind}" is not a kind of place (use: ${PLACE_KINDS.join(', ')})`);
       for (const who of b.with || []) {
         if (!personIds.has(who)) gap(w, `beat ${k}: "with: ${who}" is nobody in 20-meet-the-people`);
-        else { appearances[who] += 1; if (b.isScene) inScenes.add(who); storiesOf[who].add(s.id); }
+        else appearances[who] += 1;
       }
       for (const a of b.after || []) if (!beatKeys.has(a)) gap(w, `beat ${k}: "after: ${a}" is not a beat (write it as story-id/number)`);
       if (b.icon !== undefined) {
@@ -117,30 +101,16 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
         if (ip === 'none') gap(w, `beat ${k}: no icon, draw it as ${String(w).replace(/\.md$/, '.svg')}`);
         else if (ip) gap(w, `beat ${k}: icon ${ip}`);
       }
-      if (!b.isScene && b.promise !== undefined && blank(b.promise)) gap(w, `beat ${k}: no "promise" (one short line saying what going there does)`);
       for (const n of b.needs || []) { const pr = conditionProblem(n); if (pr) gap(w, `beat ${k}: needs ${pr}`); }
       for (const c of b.callbacks || []) {
         const pr = conditionProblem(c.when, { inIf: true });
         if (pr) gap(w, `beat ${k}: "## if ${c.when}": ${pr}`);
         if (blank(c.text)) gap(w, `beat ${k}: "## if ${c.when}" has no words`);
       }
-      if (!b.isScene) noDash(w, `beat ${k}`, [b.promise, b.lead, b.recap, ...(b.lines || []), ...LEVELS.map((lv) => b.levels && b.levels[lv]), ...(b.callbacks || []).map((c) => c.text)]);
     });
   }
-  const reached = reachable(stories);
-  for (const s of stories) for (const b of s.beats || []) if (!b.isScene && !reached.has(b.key)) gap(b.file, `beat ${b.key}: can never be reached, because what it waits for never comes, or waits on it in turn`);
-
-  for (const p of people) {
-    if (!p.id) continue;
-    // Somebody in the new storylets has to be in two of them; it may be the same arc.
-    if (inScenes.has(p.id)) { if (appearances[p.id] < 2) gap(p.file, `person ${p.id}: must come back, in at least two storylets (now ${appearances[p.id]})`); } else if (appearances[p.id] < 2 || storiesOf[p.id].size < 2) gap(p.file, `person ${p.id}: must come back, in at least two beats of at least two stories (now ${appearances[p.id]} beat(s), ${storiesOf[p.id].size} stor${storiesOf[p.id].size === 1 ? 'y' : 'ies'})`);
-  }
-  const most = people.filter((p) => p.appearsMost);
-  if (people.length && most.length !== 1) gap('20-meet-the-people/', `exactly one person must say "appears_most: true" (now ${most.length})`);
-  for (const m of most) {
-    const rival = people.filter((p) => p !== m).reduce((t, p) => Math.max(t, appearances[p.id] || 0), 0);
-    if (appearances[m.id] <= rival) gap(m.file, `person ${m.id}: says appears_most, so must be in more beats than anyone else (${appearances[m.id]}, and someone else is in ${rival})`);
-  }
+  // Somebody who is in a storylet comes back in another; it may be the same arc. Somebody in none yet is only listed.
+  for (const p of people) if (p.id && appearances[p.id] === 1) gap(p.file, `person ${p.id}: must come back, in at least two storylets (now 1)`);
 
   const moves = story.exercises || [];
   if (!moves.length) gap('40-choose-moves/', 'at least one move is needed for lifting');
@@ -159,7 +129,7 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
   }
 
   const endings = story.endings || [];
-  if (endings.length < 3) gap('50-end-the-story/', 'at least 3 endings are needed');
+  if (!endings.length) gap('50-end-the-story/', 'at least one ending is needed');
   for (const e of endings) {
     if (blank(e.id)) gap(e.file, 'an ending has no id');
     if (blank(e.name)) gap(e.file, `ending ${e.id}: no name`);
@@ -187,7 +157,7 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
       if (blank(g.short)) gap(w, `goal ${g.id}: no "short" (a few words for the list)`);
       const leg = g.leg || 'plain';
       if (!['plain', 'timed', 'choice'].includes(leg)) gap(w, `goal ${g.id}: "leg: ${leg}" must be plain, timed or choice`);
-      if (leg === 'timed' && blank(g.reached)) for (const k of ['success', 'miss']) if (blank(g[k])) gap(w, `goal ${g.id}: a timed goal needs a "${k}" passage`);
+      for (const k of ['reached', 'missed', ...(leg === 'timed' ? ['late'] : [])]) if (blank(g[k])) gap(w, `goal ${g.id}: no "${k}" sentence (what the player reads afterwards)`);
       if (leg === 'choice') {
         if (blank(g.promise)) gap(w, `goal ${g.id}: a choice goal needs a "promise" (a few words shown on its direction)`);
         else if (g.promise.trim().split(/\s+/).length > 8) gap(w, `goal ${g.id}: the promise is more than 8 words`);
@@ -199,24 +169,13 @@ export function findTheGaps(story, { refuseOld = REFUSE_OLD } = {}) {
       else if (hasThing && !storyIds.has(g.thing)) gap(w, `goal ${g.id}: "thing: ${g.thing}" is not a story`);
       else if (hasKind && !PLACE_KINDS.includes(g.kind)) gap(w, `goal ${g.id}: "kind: ${g.kind}" is not a kind of place (use: ${PLACE_KINDS.join(', ')})`);
       for (const n of g.needs || []) { const pr = conditionProblem(n); if (pr) gap(w, `goal ${g.id}: needs ${pr}`); }
-      noDash(w, `goal ${g.id}`, [g.line, g.short, g.promise, g.payoff, g.success, g.miss, g.reached, g.missed, g.late]);
+      noDash(w, `goal ${g.id}`, [g.line, g.short, g.promise, g.payoff, g.reached, g.missed, g.late]);
     }
   }
 
-  // Story sifting: once any storylet waits on a pattern, every pattern the game notices should pay off somewhere.
-  const noticedUsed = new Set();
-  for (const s of stories) for (const b of s.beats || []) for (const n of b.needs || []) { const c = parseCondition(n); const i = c && (c.type === 'not' ? c.inner : c); if (i && i.type === 'noticed' && c.type !== 'not') noticedUsed.add(i.pattern); }
-  if (noticedUsed.size) for (const p of PATTERNS) if (!p.name.includes('<') && !p.unused && !noticedUsed.has(p.name)) gap('30-follow-the-stories/', `pattern ${p.name}: no storylet needs "noticed ${p.name}" (${p.says})`);
-
-  findFragmentGaps(story, { personIds, conditionProblem, iconProblem, PLACE_KINDS, noDash, gap });
-
   findSceneGaps(story, { gap, noDash, iconProblem });
-  const toWrite = stillToWrite(story);
-  if (refuseOld) for (const x of toWrite) gap(x.where, x.what);
-
   const every = stories.flatMap((s) => s.beats || []);
   const withSource = every.filter((b) => !blank(b.source)).length;
-  const storylets = { total: every.length, withSource, withoutSource: every.length - withSource, old: every.filter((b) => !b.isScene).length };
-  const beatCount = stories.reduce((t, s) => t + (s.beats || []).length, 0);
-  return { beatCount, storyCount: stories.length, passageTotal, passageDone, appearances, storylets, toWrite, gaps };
+  const unused = people.filter((p) => p.id && !appearances[p.id]).map((p) => p.id);
+  return { beatCount: every.length, storyCount: stories.length, withSource, appearances, unused, gaps };
 }

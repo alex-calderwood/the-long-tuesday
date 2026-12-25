@@ -1,5 +1,5 @@
 // The session: an opening, then rounds. Each round offers the next storylet of up to three arcs; you walk (or lift) to one and its
-// scene is told (an old beat, not yet rewritten, has three texts and how well you did picks one). An arc closes
+// scene is told. An arc closes
 // at its last storylet, and a storylet can open other arcs (77-open-the-arcs). Only arriving moves an arc on, teaches a name, or hands over a thing. People carry over from story to story. Every function returns a new state; nothing
 // is changed in place. Nothing is generated: every word comes from 10-write-the-story.
 import { LEVELS } from '../20-check-the-story/20-find-the-gaps.js';
@@ -23,10 +23,8 @@ export const storyOf = (story, key) => story.stories.find((s) => s.beats.some((b
 export { CONDITION_FORMS, parseCondition } from './05-read-a-condition.js';
 import { parseCondition } from './05-read-a-condition.js';
 import { sift } from './06-sift-the-log.js';
-import { advance, settle, arcsOf } from './76-chain-the-arcs.js';
 import { isOpen, openersOf } from './77-open-the-arcs.js';
 import { walkOf, emptyWalk } from './08-log-the-walk.js';
-import { mentions } from './09-know-the-names.js';
 const countsDone = (state, storyId) => (state.done || []).filter((d) => d.story === storyId).length;
 export function holds(text, state, story, now = Date.now()) {
   const c = typeof text === 'string' ? parseCondition(text) : text;
@@ -59,11 +57,11 @@ export const moveFor = (story, key) => {
   return story.exercises[(i < 0 ? 0 : i) % story.exercises.length];
 };
 
-// What is told on arrival: the scene (or an old beat's text at this level), plus each "## if" paragraph whose condition holds.
+// What is told on arrival: the scene, plus each "## if" paragraph whose condition holds. level: how you came to it.
 export function beatText(story, beat, level, state, now = Date.now()) {
   const st = state instanceof Set ? { done: [...state].map((key) => ({ key })) } : state;
   const extra = (beat.callbacks || []).filter((c) => holds(c.when, { ...st, cameAt: level }, story, now)).map((c) => c.text);
-  return [beat.isScene ? beat.scene : beat.levels[level], ...extra].join('\n\n');
+  return [beat.scene, ...extra].join('\n\n');
 }
 
 function need(state, phases, what) {
@@ -84,7 +82,7 @@ export function addPlayer(state, name) {
 
 export function startSession(story, { mode, players = [], now = Date.now() }) {
   if (!['run', 'workout'].includes(mode)) throw new Error(`unknown mode "${mode}"`);
-  let s = { mode, phase: 'opening', round: 0, players: [], nextPlayer: 1, done: [], offer: [], current: null, last: null, ending: null, flags: [], log: [], arcs: [], named: [], carrying: [], told: [], places: [], walk: emptyWalk(), startedAt: now };
+  let s = { mode, phase: 'opening', round: 0, players: [], nextPlayer: 1, done: [], offer: [], current: null, last: null, ending: null, flags: [], log: [], named: [], carrying: [], told: [], places: [], walk: emptyWalk(), startedAt: now };
   for (const name of players) s = addNamedPlayer(s, name);
   return s;
 }
@@ -96,7 +94,7 @@ const countIn = (state, storyId) => state.done.filter((d) => d.story === storyId
 // once what it waits "after" is done and everything it "needs" holds.
 export function available(state, story, now = Date.now()) {
   const done = doneKeys(state);
-  const fits = (b) => (b.after || []).every((k) => done.has(k)) && (!b.isScene || (b.takes || []).every((t) => (state.carrying || []).includes(t))) && (b.needs || []).every((c) => holds(c, state, story, now));
+  const fits = (b) => (b.after || []).every((k) => done.has(k)) && (b.takes || []).every((t) => (state.carrying || []).includes(t)) && (b.needs || []).every((c) => holds(c, state, story, now));
   const out = [];
   for (const s of story.stories) {
     if (!isOpen(state, story, s.id)) continue;
@@ -189,9 +187,9 @@ export function finishEffort(state, story, level, { place, where = '', now = Dat
   for (const f of sets) if (!flags.includes(f)) flags.push(f);
   const event = { round: state.round, at: now - (state.startedAt ?? now), kind: 'beat', key: b.key, level, place: place || (b.livesAt || [])[0] || null, with: [...(b.with || [])], sets };
   const told = { at: event.at, kind: 'scene', key: b.key, place: place || null, where, with: [...(b.with || [])], text };
-  const after = {
+  return {
     ...state,
-    ...learn(state, story, b, text),
+    ...learn(state, b),
     told: [...(state.told || []), told],
     phase: 'found',
     current: null,
@@ -201,18 +199,12 @@ export function finishEffort(state, story, level, { place, where = '', now = Dat
     done: [...state.done, { key: b.key, story: b.story, n: b.n, level, round: state.round }],
     last: { kind: 'beat', key: b.key, story: b.story, storyName: b.storyName, n: b.n, of: b.of, closes: !loose && b.n === b.of, loose, with: [...(b.with || [])], level, text },
   };
-  // Every arrival closes some distance: one arc opens, or one open arc takes a step (76-chain-the-arcs).
-  const arc = advance(after, story, { place: event.place, now });
-  if (!arc.fragment) return after;
-  return { ...arc.state, told: [...after.told, { ...told, kind: 'fragment', with: arc.fragment.with, text: arc.fragment.text }], last: { ...after.last, fragment: arc.fragment } };
 }
 
-// What arriving at a storylet leaves you with: names learned, things handed over or taken. An old beat says "with" and uses
-// names freely, so whoever its text names is known from then on.
-function learn(state, story, b, text) {
-  const met = b.isScene ? b.names || [] : (b.with || []).filter((id) => { const p = story.people.find((x) => x.id === id); return p && mentions(text, p); });
+// What arriving at a storylet leaves you with: names learned, things handed over or taken.
+function learn(state, b) {
   const had = (state.carrying || []).filter((t) => !(b.takes || []).includes(t));
-  return { named: [...new Set([...(state.named || []), ...met])], carrying: [...new Set([...had, ...(b.gives || [])])] };
+  return { named: [...new Set([...(state.named || []), ...(b.names || [])])], carrying: [...new Set([...had, ...(b.gives || [])])] };
 }
 // The same for everything already done, in order: for a game saved before these were kept.
 function learnFrom(log, story) {
@@ -220,34 +212,37 @@ function learnFrom(log, story) {
   for (const e of log) {
     const b = beatOf(story, e.key);
     const text = beatText(story, b, e.level, s);
-    s = { ...s, ...learn(s, story, b, text), done: [...s.done, { key: e.key, level: e.level }], told: [...s.told, { at: e.at || 0, kind: 'scene', key: e.key, place: e.place || null, where: '', with: [...(e.with || [])], text }] };
+    s = { ...s, ...learn(s, b), done: [...s.done, { key: e.key, level: e.level }], told: [...s.told, { at: e.at || 0, kind: 'scene', key: e.key, place: e.place || null, where: '', with: [...(e.with || [])], text }] };
   }
   return s;
 }
 
-// A saved game from any earlier build carries on: new keys get safe defaults, beats that no longer exist are let go,
+// A saved game from any earlier build carries on: new keys get safe defaults, storylets that no longer exist are let go,
 // and a save from the pairs game (46706d5) keeps its mode, players and round and picks up with a fresh choice.
 export function upgradeSave(saved, story, now = Date.now()) {
   if (!saved || typeof saved !== 'object' || !['run', 'workout'].includes(saved.mode)) return null;
   const known = new Map(allBeats(story).map((b) => [b.key, b]));
+  // Earlier builds also told short fragments under each scene and kept their state in "arcs"; both are let go.
+  const { arcs: _arcs, ...rest } = saved;
   const base = { ...(saved.goals && typeof saved.goals === 'object' ? { goals: saved.goals } : {}), mode: saved.mode, players: Array.isArray(saved.players) ? saved.players : [], nextPlayer: saved.nextPlayer || 1, round: Math.max(1, saved.round || 1), ending: null };
   let s;
   if (Array.isArray(saved.done)) {
     const done = saved.done.filter((d) => d && known.has(d.key));
     const log = Array.isArray(saved.log) ? saved.log.filter((e) => known.has(e.key)) : done.map((d) => { const b = known.get(d.key); return { round: d.round, at: 0, kind: 'beat', key: d.key, level: d.level, place: (b.livesAt || [])[0] || null, with: [...(b.with || [])], sets: [...(b.sets || [])] }; });
-    s = { ...saved, ...base, done, log, flags: Array.isArray(saved.flags) ? saved.flags : [...new Set(log.flatMap((e) => e.sets || []))], arcs: (Array.isArray(saved.arcs) ? saved.arcs : []).filter((a) => a && arcsOf(story).has(a.id)), startedAt: typeof saved.startedAt === 'number' ? saved.startedAt : now };
+    s = { ...rest, ...base, done, log, flags: Array.isArray(saved.flags) ? saved.flags : [...new Set(log.flatMap((e) => e.sets || []))], startedAt: typeof saved.startedAt === 'number' ? saved.startedAt : now };
     const learned = learnFrom(log, story);
     for (const k of ['named', 'carrying', 'told']) s[k] = Array.isArray(saved[k]) ? saved[k] : learned[k];
+    s.told = s.told.filter((t) => t && t.kind !== 'fragment' && known.has(t.key));
     s.places = (Array.isArray(saved.places) ? saved.places : []).filter((p) => p && known.has(p.key));
     s.walk = walkOf(saved);
     if (saved.phase === 'opening' && !done.length) return { ...s, round: 0, phase: 'opening', offer: [], current: null, last: null };
-    if (saved.phase === 'ended') return { ...s, round: saved.round, phase: 'ended', ending: saved.ending };
+    if (saved.phase === 'ended') { const { settled: _s, ...ending } = saved.ending || {}; return { ...s, round: saved.round, phase: 'ended', last: null, ending }; }
     const lastOk = saved.last && known.has(saved.last.key);
-    if (saved.phase === 'found' && lastOk) return { ...s, current: null, offer: [] };
+    if (saved.phase === 'found' && lastOk) { const { fragment: _f, ...last } = saved.last; return { ...s, last, current: null, offer: [] }; }
     if (saved.phase === 'effort' && known.has(saved.current) && (saved.offer || []).includes(saved.current)) return { ...s, offer: saved.offer.filter((k) => known.has(k)) };
   } else {
     if (saved.phase === 'ended') return null;
-    s = { ...base, done: [], flags: [], log: [], arcs: [], named: [], carrying: [], told: [], places: [], walk: emptyWalk(), startedAt: now, last: null };
+    s = { ...base, done: [], flags: [], log: [], named: [], carrying: [], told: [], places: [], walk: emptyWalk(), startedAt: now, last: null };
     if (saved.phase === 'opening') return { ...s, round: 0, phase: 'opening', offer: [], current: null };
   }
   const c = { ...s, phase: 'choose', current: null, last: null };
@@ -268,7 +263,5 @@ export function nextRound(state, story) {
 
 export function finishStory(state, story) {
   if (state.phase === 'ended') throw new Error('the story has already ended');
-  // No arc is left hanging: each one still open is closed by the fragment written to settle it.
-  const closed = settle(state, story);
-  return { ...closed.state, phase: 'ended', current: null, offer: [], ending: { ...pickEnding(state, story), settled: closed.settled } };
+  return { ...state, phase: 'ended', current: null, offer: [], ending: pickEnding(state, story) };
 }

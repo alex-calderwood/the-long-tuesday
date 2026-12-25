@@ -51,7 +51,7 @@ export function explainStorylet(session, story, key, now = Date.now()) {
   if (openersOf(story, s.id).length) add(`opened ${s.id}`);
   if (!s.loose && b.n > 1) add(`played ${s.id}/${b.n - 1}`);
   for (const k of b.after || []) add(`played ${k}`);
-  if (b.isScene) for (const t of b.takes || []) add(`carrying ${t}`);
+  for (const t of b.takes || []) add(`carrying ${t}`);
   for (const n of b.needs || []) add(n);
   const done = (session.done || []).some((d) => d.key === key);
   const offered = session.phase === 'choose' && (session.offer || []).includes(key);

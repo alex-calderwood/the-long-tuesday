@@ -1,4 +1,4 @@
-// Part of the check: storylets in the new format (the ones with a "## scene"), the arcs they open, the things they hand over, and names used
+// Part of the check: every storylet's parts and source, the arcs they open, the things they hand over, and names used
 // before the player can have learned them. findTheGaps calls this with the helpers it already has. Pure.
 import { parseCondition } from '../30-tell-the-story/05-read-a-condition.js';
 import { mentions, properName } from '../30-tell-the-story/09-know-the-names.js';
@@ -61,7 +61,7 @@ export function reachable(stories) {
       case 'closed': { const s = stories.find((x) => x.id === c.story); return !!s && s.beats.every((b) => done.has(b.key)); }
       case 'opened': return open(c.story);
       case 'met': return did((b) => (b.with || []).includes(c.person));
-      case 'named': return did((b) => (b.isScene ? b.names || [] : b.with || []).includes(c.person));
+      case 'named': return did((b) => (b.names || []).includes(c.person));
       case 'carrying': return did((b) => (b.gives || []).includes(c.thing));
       default: return true; // a condition that cannot be read is reported on its own
     }
@@ -72,7 +72,7 @@ export function reachable(stories) {
       if (!open(s.id)) continue;
       for (const b of s.beats || []) {
         if (done.has(b.key)) continue;
-        if ((b.after || []).every((k) => done.has(k)) && (b.needs || []).every(possible) && (!b.isScene || (b.takes || []).every((t) => possible(`carrying ${t}`)))) { done.add(b.key); moved = true; } else if (!s.loose) break; // the rest of the arc waits for this one
+        if ((b.after || []).every((k) => done.has(k)) && (b.needs || []).every(possible) && (b.takes || []).every((t) => possible(`carrying ${t}`))) { done.add(b.key); moved = true; } else if (!s.loose) break; // the rest of the arc waits for this one
       }
     }
   }
@@ -83,7 +83,7 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
   const stories = story.stories || [];
   const people = story.people || [];
   const things = story.things || [];
-  const scenes = all(stories).filter(({ b }) => b.isScene);
+  const scenes = all(stories);
   const personBy = new Map(people.map((p) => [p.id, p]));
   const thingIds = new Set();
 
@@ -103,7 +103,7 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
   const namesIn = (keys) => new Set([...keys].flatMap((k) => (beatBy.get(k) || {}).names || []));
   const named = (texts) => texts.map((t) => parseCondition(t)).filter((c) => c && c.type === 'named').map((c) => c.person);
 
-  for (const s of stories.filter((x) => (x.beats || []).some((b) => b.isScene))) {
+  for (const s of stories.filter((x) => (x.beats || []).length)) {
     const notes = s.notes || {};
     if (blank(s.tone)) gap(s.file, `arc ${s.id}: no "tone" in its story.md`);
     if (blank(notes.why)) gap(s.file, `arc ${s.id}: no "## why it is here" in its story.md`);
@@ -153,19 +153,7 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
   for (const s of stories.filter((x) => (x.beats || []).length)) {
     const openers = all(stories).filter(({ b }) => (b.opens || []).includes(s.id));
     if (openers.length && !openers.some(({ b }) => done.has(b.key))) gap(s.file, `arc ${s.id}: nothing can open it (${openers.map(({ b }) => b.key).join(', ')} can never be reached)`);
-    else if (s.beats.some((b) => b.isScene) && s.beats.some((b) => !done.has(b.key))) gap(s.file, `arc ${s.id}: it cannot be finished, because ${s.beats.find((b) => !done.has(b.key)).key} can never be reached`);
+    else if (s.beats.some((b) => !done.has(b.key))) gap(s.file, `arc ${s.id}: it cannot be finished, because ${s.beats.find((b) => !done.has(b.key)).key} can never be reached`);
   }
   return { scenes: scenes.length };
-}
-
-// What is left from before the rewrite: beats and micro-events in the old format, and goals without their own sentences.
-export function stillToWrite(story) {
-  const out = [];
-  for (const { b } of all(story.stories || [])) if (!b.isScene) out.push({ kind: 'beat', where: b.file, what: `beat ${b.key}: still to be rewritten as a scene with a source` });
-  for (const f of story.fragments || []) out.push({ kind: 'fragment', where: f.file, what: `micro-event ${f.id}: still to be rewritten as a storylet, or dropped` });
-  for (const g of story.goals || []) {
-    const missing = ['reached', 'missed', ...(g.leg === 'timed' ? ['late'] : [])].filter((k) => blank(g[k]));
-    if (missing.length) out.push({ kind: 'goal', where: g.file, what: `goal ${g.id}: no ${missing.map((k) => `"${k}"`).join(', ')} sentence yet` });
-  }
-  return out;
 }

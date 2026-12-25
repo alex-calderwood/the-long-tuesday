@@ -1,9 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { findTheGaps, REFUSE_OLD } from './20-find-the-gaps.js';
-import { smallStory } from './20-a-small-story.fixture.js';
-import { tinyHub, scene } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
+import { findTheGaps } from './20-find-the-gaps.js';
+import { tinyHub } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
 import { parseWritingFile } from './10-read-the-writing.js';
 
 const gapsOf = (s) => findTheGaps(s).gaps.map((g) => g.what);
@@ -65,12 +64,11 @@ test('somebody in a new storylet needs a seen_as, unless their name is only a de
   const t = tinyHub(); t.people[0].seenAs = '';
   assert.deepEqual(gapsOf(t), []);
 });
-test('somebody who is only in new storylets has to be in two of them, and may stay in one arc', () => {
+test('somebody in a storylet has to be in two of them, and may stay in one arc', () => {
   const s = tinyHub(); s.people.push({ id: 'dot', name: 'Dot', seenAs: 'a girl', icon: s.people[0].icon, file: 'p/dot.md' });
   s.stories[2].beats[0].with.push('dot');
   assert.ok(has(s, /dot/, /come back/));
   s.stories[2].beats[1].with.push('dot');
-  s.stories[0].beats[0].with = []; // the cat still leads
   assert.ok(!has(s, /dot/, /come back/));
 });
 
@@ -97,22 +95,8 @@ test('no dashes in a scene, a glimpse, "more" or an "## if"', () => {
   for (const more of [{ glimpse: 'A \u2014 b.' }, { more: 'A \u2013 b.' }, { callbacks: [{ when: 'fail', text: 'A \u2014 b.' }] }]) assert.ok(has(changed('hub/1', more), /hub\/1/, /dash/), JSON.stringify(more));
 });
 
-// ---- what is still to be rewritten ----
-test('old beats, micro-events and goals without their own sentences are listed, and refused only when told to', () => {
-  assert.equal(REFUSE_OLD, false);
-  const s = { ...smallStory() };
-  s.stories = [...s.stories, ...tinyHub().stories.slice(2).map((a) => ({ ...a }))];
-  s.stories.at(-1).beats = [scene('right', 1, { with: ['cat'] }), scene('right', 2, { with: ['cat'], closes: true, source: '' })];
-  s.goals = Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, kind: 'green', short: 's', line: 'l', leg: i === 1 ? 'timed' : 'plain', success: 'x', miss: 'x', file: `g${i}.md`, ...(i < 2 ? { reached: 'R.', missed: 'M.' } : {}) }));
-  const r = findTheGaps(s);
-  assert.deepEqual(r.storylets, { total: 8, withSource: 1, withoutSource: 7, old: 6 });
-  assert.equal(r.toWrite.filter((x) => x.kind === 'beat').length, 6);
-  assert.deepEqual(r.toWrite.filter((x) => x.kind === 'goal').map((x) => x.what.match(/goal (\w+)/)[1]), ['g1', ...Array.from({ length: 10 }, (_, i) => `g${i + 2}`)]);
-  assert.match(r.toWrite.find((x) => /goal g1:/.test(x.what)).what, /"late"/);
-  assert.equal(r.gaps.filter((g) => /rewritten|goal/.test(g.what)).length, 0);
-  assert.equal(findTheGaps(s, { refuseOld: true }).gaps.length, r.gaps.length + r.toWrite.length);
-});
-test('a timed goal with its own sentences needs no "success" and "miss" passages; what a goal needs is checked', () => {
+// ---- goals ----
+test('a timed goal with its own sentences is fine; what a goal needs is checked', () => {
   const goals = Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, kind: 'green', short: 's', line: 'l', leg: 'timed', reached: 'R.', missed: 'M.', late: 'L.', needs: [], file: `g${i}.md` }));
   assert.deepEqual(gapsOf({ ...tinyHub(), goals }), []);
   goals[3].needs = ['carrying zither']; goals[4].late = 'A \u2014 b.';

@@ -12,16 +12,12 @@ const r = findTheGaps(story);
 for (const b of findButtonChoices(readPageSources(fileURLToPath(new URL('../40-show-the-game', import.meta.url))))) r.gaps.push({ what: `Refused on the page: ${b.what}`, where: b.file });
 
 console.log(`${r.storyCount} arcs, ${r.beatCount} storylets, ${story.people.length} people, ${story.exercises.length} moves, ${story.endings.length} endings, ${(story.goals || []).length} goals.`);
-const n = r.storylets;
-console.log(`Storylets: ${n.total}, ${n.withSource} with a source and ${n.withoutSource} without.`);
-const left = (kind) => r.toWrite.filter((x) => x.kind === kind);
-console.log(`Still to be rewritten: ${left('beat').length} old beats, ${left('fragment').length} micro-events.`);
-if (left('goal').length) console.log(`Goals still to get their own sentences (reached, missed, and late for a timed one): ${left('goal').length} of ${story.goals.length}.`);
-const idle = PATTERNS.filter((p) => p.unused && !story.stories.some((s) => s.beats.some((b) => (b.needs || []).includes(`noticed ${p.name}`))));
+console.log(`Storylets: ${r.beatCount}, ${r.withSource} with a source and ${r.beatCount - r.withSource} without.`);
+const waitedOn = new Set(story.stories.flatMap((s) => s.beats.flatMap((b) => b.needs || [])));
+const idle = PATTERNS.filter((p) => !p.name.includes('<') && !waitedOn.has(`noticed ${p.name}`));
 if (idle.length) console.log(`Shapes of a walk that no storylet waits on yet: ${idle.map((p) => p.name).join(', ')}.`);
-console.log(`Old beat writing: ${r.passageDone} of ${r.passageTotal} passages (a lead, three levels and a recap per old beat).`);
-console.log(`Micro-events: ${(story.fragments || []).length} in ${(story.arcs || []).length} arcs (${(story.fragments || []).filter((f) => f.at === 'closure').length} closures, each arc told in four steps).`);
-console.log(`Who comes back: ${story.people.map((p) => `${p.name} ${r.appearances[p.id] || 0}`).join(', ')}.`);
+if (r.unused.length) console.log(`People no storylet has yet: ${r.unused.join(', ')}.`);
+console.log(`Who comes back: ${story.people.filter((p) => r.appearances[p.id]).map((p) => `${p.name} ${r.appearances[p.id]}`).join(', ')}.`);
 if (r.gaps.length === 0) {
   console.log('Nothing is missing.');
 } else {

@@ -4,9 +4,9 @@ const ICON = (r) => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}"/>
 // Forty words and a line of talk, so it passes the check's lengths.
 const FILL = 'You are standing by the door with one hand on the rail and the other in your pocket. The street is quiet for a minute. Then a bus goes by with nobody on it but the driver, who waves.';
 export const scene = (arc, n, more = {}) => markStorylet({
-  n, key: `${arc}/${n}`, isScene: true, with: [], livesAt: ['food'], after: [], needs: [], sets: [], names: [], opens: [], gives: [], takes: [], closes: false,
+  n, key: `${arc}/${n}`, with: [], livesAt: ['food'], after: [], needs: [], sets: [], names: [], opens: [], gives: [], takes: [], closes: false,
   promise: `Promise ${arc} ${n}`, glimpse: `Glimpse ${arc} ${n}. It has a second sentence.`, scene: `Scene ${arc} ${n}. ${FILL}`, more: '', recap: `Recap ${arc} ${n}.`,
-  callbacks: [], lead: '', lines: [], levels: { success: '', slip: '', fail: '' },
+  callbacks: [],
   source: 'A book', by: 'A writer', readMore: 'https://example.org/book', drawnFrom: 'The door in chapter one.',
   icon: ICON(n), file: `30-follow-the-stories/${arc}/${n}.md`, ...more,
 });
@@ -16,9 +16,9 @@ export function tinyHub() {
   return {
     opening: { opening: 'It begins.' },
     people: [
-      { id: 'cat', name: 'The cat', seenAs: 'an orange cat', icon: ICON(5), appearsMost: true, file: 'p/cat.md' },
-      { id: 'ann', name: 'Ann', seenAs: 'a woman in a red hat', icon: ICON(6), appearsMost: false, file: 'p/ann.md' },
-      { id: 'bob', name: 'Bob', seenAs: 'a man with a ladder', icon: ICON(7), appearsMost: false, file: 'p/bob.md' },
+      { id: 'cat', name: 'The cat', seenAs: 'an orange cat', icon: ICON(5), file: 'p/cat.md' },
+      { id: 'ann', name: 'Ann', seenAs: 'a woman in a red hat', icon: ICON(6), file: 'p/ann.md' },
+      { id: 'bob', name: 'Bob', seenAs: 'a man with a ladder', icon: ICON(7), file: 'p/bob.md' },
     ],
     things: [{ id: 'can', name: 'A can of soup', text: 'It is warm.', icon: ICON(8), file: 't/can.md' }],
     stories: [
