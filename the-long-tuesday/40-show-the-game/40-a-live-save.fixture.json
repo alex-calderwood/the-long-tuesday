@@ -1,0 +1,428 @@
+{
+ "opening": {
+  "settings": {
+   "pace": 2.2,
+   "dumbbells": 2,
+   "setupPlayers": [
+    "Player 1"
+   ]
+  },
+  "muted": false,
+  "mode": "run",
+  "session": {
+   "mode": "run",
+   "phase": "opening",
+   "round": 0,
+   "players": [],
+   "nextPlayer": 1,
+   "done": [],
+   "offer": [],
+   "current": null,
+   "last": null,
+   "ending": null,
+   "flags": [],
+   "log": [],
+   "arcs": [],
+   "startedAt": 1798200000000
+  },
+  "tripDraft": null
+ },
+ "choose": {
+  "settings": {
+   "pace": 2.2,
+   "dumbbells": 2,
+   "setupPlayers": [
+    "Player 1"
+   ]
+  },
+  "muted": false,
+  "mode": "run",
+  "session": {
+   "mode": "run",
+   "phase": "choose",
+   "round": 5,
+   "players": [],
+   "nextPlayer": 1,
+   "done": [
+    {
+     "key": "aisle/1",
+     "story": "aisle",
+     "n": 1,
+     "level": "success",
+     "round": 1
+    },
+    {
+     "key": "aisle/2",
+     "story": "aisle",
+     "n": 2,
+     "level": "slip",
+     "round": 2
+    },
+    {
+     "key": "aisle/3",
+     "story": "aisle",
+     "n": 3,
+     "level": "fail",
+     "round": 3
+    },
+    {
+     "key": "noticed/4",
+     "story": "noticed",
+     "n": 4,
+     "level": "success",
+     "round": 4
+    }
+   ],
+   "offer": [
+    "cat/8",
+    "cat/1",
+    "census/1"
+   ],
+   "current": null,
+   "last": null,
+   "ending": null,
+   "flags": [
+    "cat-credit"
+   ],
+   "log": [
+    {
+     "round": 1,
+     "at": 300000,
+     "kind": "beat",
+     "key": "aisle/1",
+     "level": "success",
+     "place": "food",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "sets": []
+    },
+    {
+     "round": 2,
+     "at": 600000,
+     "kind": "beat",
+     "key": "aisle/2",
+     "level": "slip",
+     "place": "civic",
+     "with": [
+      "clerk"
+     ],
+     "sets": []
+    },
+    {
+     "round": 3,
+     "at": 900000,
+     "kind": "beat",
+     "key": "aisle/3",
+     "level": "fail",
+     "place": "food",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "sets": []
+    },
+    {
+     "round": 4,
+     "at": 1200000,
+     "kind": "beat",
+     "key": "noticed/4",
+     "level": "success",
+     "place": "corner",
+     "with": [
+      "cat"
+     ],
+     "sets": [
+      "cat-credit"
+     ]
+    }
+   ],
+   "arcs": [
+    {
+     "id": "dance",
+     "step": 3,
+     "held": [],
+     "used": [
+      "dance-ope-laugh",
+      "dance-dev-more",
+      "dance-tur-count"
+     ],
+     "closed": false,
+     "round": 1
+    },
+    {
+     "id": "tile",
+     "step": 1,
+     "held": [],
+     "used": [
+      "tile-ope-crosswalk"
+     ],
+     "closed": false,
+     "round": 2
+    }
+   ],
+   "startedAt": 1798200000000,
+   "goals": {
+    "current": "square-across",
+    "log": [
+     {
+      "id": "choice-warm",
+      "status": "met",
+      "round": 1
+     },
+     {
+      "id": "corner-wait",
+      "status": "dropped",
+      "round": 2,
+      "why": "elsewhere"
+     },
+     {
+      "id": "corner-light",
+      "status": "dropped",
+      "round": 3,
+      "why": "elsewhere"
+     },
+     {
+      "id": "timed-friend",
+      "status": "dropped",
+      "round": 4,
+      "why": "late"
+     }
+    ],
+    "timer": null,
+    "promises": null,
+    "payoff": null
+   }
+  },
+  "tripDraft": null
+ },
+ "found": {
+  "settings": {
+   "pace": 2.2,
+   "dumbbells": 2,
+   "setupPlayers": [
+    "Player 1"
+   ]
+  },
+  "muted": false,
+  "mode": "run",
+  "session": {
+   "mode": "run",
+   "phase": "found",
+   "round": 5,
+   "players": [],
+   "nextPlayer": 1,
+   "done": [
+    {
+     "key": "aisle/1",
+     "story": "aisle",
+     "n": 1,
+     "level": "success",
+     "round": 1
+    },
+    {
+     "key": "aisle/2",
+     "story": "aisle",
+     "n": 2,
+     "level": "slip",
+     "round": 2
+    },
+    {
+     "key": "aisle/3",
+     "story": "aisle",
+     "n": 3,
+     "level": "fail",
+     "round": 3
+    },
+    {
+     "key": "noticed/4",
+     "story": "noticed",
+     "n": 4,
+     "level": "success",
+     "round": 4
+    },
+    {
+     "key": "cat/8",
+     "story": "cat",
+     "n": 8,
+     "level": "slip",
+     "round": 5
+    }
+   ],
+   "offer": [],
+   "current": null,
+   "last": {
+    "kind": "beat",
+    "key": "cat/8",
+    "story": "cat",
+    "storyName": "The cat, out",
+    "n": 8,
+    "of": 8,
+    "closes": false,
+    "loose": true,
+    "with": [
+     "cat"
+    ],
+    "level": "slip",
+    "text": "You check the time, and the cat watches you check it, and you put the phone away. It waits a little longer to be sure. Then it walks on.",
+    "fragment": {
+     "id": "dance-clo-still",
+     "arc": "dance",
+     "at": "closure",
+     "step": 4,
+     "closes": true,
+     "text": "They stop one at a time, not together, the way a room of clocks does. Nobody remembers beginning. Teo hands out cups of water, takes off his shoes at last, and looks at his feet as if they were someone else's.",
+     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M10 40 Q10 28 22 28 L28 28 Q36 36 28 46 H12 Z\" class=\"soft\"/>\n<path d=\"M36 42 Q36 32 44 32 H50 Q58 40 52 48 H38 Z\" class=\"soft\"/>\n</svg>",
+     "with": [
+      "teo"
+     ],
+     "fits": [
+      "water",
+      "green",
+      "square"
+     ],
+     "file": "37-chain-the-fragments/40-the-dance/6-still.md"
+    }
+   },
+   "ending": null,
+   "flags": [
+    "cat-credit",
+    "cat-waited",
+    "dance-ended"
+   ],
+   "log": [
+    {
+     "round": 1,
+     "at": 300000,
+     "kind": "beat",
+     "key": "aisle/1",
+     "level": "success",
+     "place": "food",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "sets": []
+    },
+    {
+     "round": 2,
+     "at": 600000,
+     "kind": "beat",
+     "key": "aisle/2",
+     "level": "slip",
+     "place": "civic",
+     "with": [
+      "clerk"
+     ],
+     "sets": []
+    },
+    {
+     "round": 3,
+     "at": 900000,
+     "kind": "beat",
+     "key": "aisle/3",
+     "level": "fail",
+     "place": "food",
+     "with": [
+      "teo",
+      "cat"
+     ],
+     "sets": []
+    },
+    {
+     "round": 4,
+     "at": 1200000,
+     "kind": "beat",
+     "key": "noticed/4",
+     "level": "success",
+     "place": "corner",
+     "with": [
+      "cat"
+     ],
+     "sets": [
+      "cat-credit"
+     ]
+    },
+    {
+     "round": 5,
+     "at": 1500000,
+     "kind": "beat",
+     "key": "cat/8",
+     "level": "slip",
+     "place": "green",
+     "with": [
+      "cat"
+     ],
+     "sets": [
+      "cat-waited"
+     ]
+    }
+   ],
+   "arcs": [
+    {
+     "id": "dance",
+     "step": 4,
+     "held": [],
+     "used": [
+      "dance-ope-laugh",
+      "dance-dev-more",
+      "dance-tur-count",
+      "dance-clo-still"
+     ],
+     "closed": true,
+     "round": 1
+    },
+    {
+     "id": "tile",
+     "step": 1,
+     "held": [],
+     "used": [
+      "tile-ope-crosswalk"
+     ],
+     "closed": false,
+     "round": 2
+    }
+   ],
+   "startedAt": 1798200000000,
+   "goals": {
+    "current": null,
+    "log": [
+     {
+      "id": "choice-warm",
+      "status": "met",
+      "round": 1
+     },
+     {
+      "id": "corner-wait",
+      "status": "dropped",
+      "round": 2,
+      "why": "elsewhere"
+     },
+     {
+      "id": "corner-light",
+      "status": "dropped",
+      "round": 3,
+      "why": "elsewhere"
+     },
+     {
+      "id": "timed-friend",
+      "status": "dropped",
+      "round": 4,
+      "why": "late"
+     },
+     {
+      "id": "square-across",
+      "status": "dropped",
+      "round": 5,
+      "why": "elsewhere"
+     }
+    ],
+    "timer": null,
+    "promises": null,
+    "payoff": null
+   }
+  },
+  "tripDraft": null
+ }
+}

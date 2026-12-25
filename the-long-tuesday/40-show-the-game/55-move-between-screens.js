@@ -10,7 +10,7 @@ const PARTS = { wipe: 2, boxes: 3, blinds: 6, slide: 0 };
 // What is drawn over the screen: shapes only, never text. The slide moves the page itself, so it draws nothing.
 export const overlayHtml = (kind) => (PARTS[kind] ? `<div class="mv mv-${kind}" aria-hidden="true">${'<i></i>'.repeat(PARTS[kind])}</div>` : '');
 
-// Where a goal is reached or the story moves on: arriving, going on to the next walk, the ending. Never setup, never What I have.
+// Where a goal is reached or the story moves on: arriving, going on to the next walk, the ending. Never setup, never the menu.
 export const movesBetween = (from, to) => from !== to && ((['choose', 'effort'].includes(from) && to === 'found') || (from === 'found' && ['choose', 'effort'].includes(to)) || (['found', 'choose', 'effort', 'report'].includes(from) && to === 'ended'));
 
 // dom: { show(kind), phase('cover' | 'reveal'), hide() }. The new screen is drawn while the old one is covered.

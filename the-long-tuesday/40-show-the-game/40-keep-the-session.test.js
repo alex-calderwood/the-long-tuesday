@@ -41,7 +41,7 @@ test('a session saved by the build before goals restores, and carries on with go
   assert.equal(listGoals(s, story).met, 1);
   saveGame({ ...g, session: s }, st); // and it saves and loads again
   assert.equal(loadGame(st).session.goals.log[0].status, 'met');
-  assert.match(screens.have({ session: g.session, story, muted: false }), /What I have/); // the old session draws too
+  assert.match(screens.menu({ session: g.session, story, muted: false }), /<h1>Menu<\/h1>/); // the old session draws too
 });
 
 test('the test walk keeps its game apart from a real one', () => {
@@ -52,4 +52,32 @@ test('the test walk keeps its game apart from a real one', () => {
   saveGame({ pretend: true }, st);
   assert.deepEqual(JSON.parse(st.getItem('running-story-game')), { real: true });
   assert.deepEqual(JSON.parse(st.getItem('running-story-pretend')), { pretend: true });
+});
+
+// Saves written by the live build (7b85f6e) with the real story: before the first place, choosing with four storylets told, and in a scene.
+test('a game saved by the live build loads and plays on, in this build\'s real story', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const S = await import('../30-tell-the-story/30-play-the-session.js');
+  const { readStory } = await import('../20-check-the-story/10-read-the-writing.js');
+  const { screens } = await import('./50-draw-the-screens.js');
+  const { spokenLines } = await import('../30-tell-the-story/41-split-the-sentences.js');
+  const story = readStory(fileURLToPath(new URL('../10-write-the-story', import.meta.url)));
+  const known = new Set(story.stories.flatMap((x) => x.beats.map((b) => b.key)));
+  const saves = JSON.parse(readFileSync(new URL('./40-a-live-save.fixture.json', import.meta.url), 'utf8'));
+  for (const [phase, save] of Object.entries(saves)) {
+    const kept = save.session.done.filter((d) => known.has(d.key));
+    let s = S.carryOn(S.upgradeSave(save.session, story, save.session.startedAt + 1e6));
+    if (kept.length === save.session.done.length) assert.equal(s.phase, phase);
+    assert.deepEqual(s.done, kept);
+    assert.deepEqual(s.told.map((t) => t.key), kept.map((d) => d.key), 'everything told is in the menu again');
+    const menu = screens.menu({ session: s, story, muted: false });
+    if (s.told.some((t) => spokenLines(t.text).length)) assert.match(menu, /<h2>Script<\/h2>/);
+    if (s.phase === 'opening') s = S.begin(s, story);
+    if (s.phase === 'found') { screens.found({ session: s, story, muted: false }); s = S.nextRound(s, story); }
+    for (let i = 0; i < 3; i++) s = S.nextRound(S.finishEffort(S.chooseLead(s, s.offer[0], 'place'), story, 'slip', { place: 'corner', where: 'Here' }), story);
+    assert.equal(s.done.length, kept.length + 3);
+    assert.equal(s.told.filter((t) => t.kind === 'scene').length, kept.length + 3);
+    assert.equal(S.finishStory(s, story).phase, 'ended');
+  }
 });

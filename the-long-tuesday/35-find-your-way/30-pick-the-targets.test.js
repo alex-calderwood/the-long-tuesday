@@ -139,3 +139,29 @@ test('it widens inside a keep filter too (the time budget of a trip), and the sa
   assert.deepEqual(a.map((x) => x.name).sort(), ['G', 'T', 'W']);
   assert.deepEqual(a, pickTargets(me, d, three, { round: 1, keep }));
 });
+
+// ---- storylets that already wait somewhere ----
+test('a storylet that already waits near you keeps its place, and the others are picked around it', () => {
+  const pos = { lat: 40.7308, lon: -73.9973 };
+  const off = (n, e) => ({ lat: pos.lat + n / 111195, lon: pos.lon + e / 84250 });
+  const data = { places: [{ kind: 'food', name: 'Deli', ...off(-40, 70) }, { kind: 'food', name: 'Second deli', ...off(300, 0) }, { kind: 'green', name: 'Park', ...off(0, -300) }, { kind: 'books', name: 'Library', ...off(-300, -20) }], corners: [], streets: [] };
+  const held = [{ thing: 'a/1', kind: 'food', name: 'Deli', ...off(-40, 70), fit: true, passed: true }];
+  const things = [{ id: 'b/1', livesAt: ['green'] }, { id: 'c/1', livesAt: ['food'] }];
+  const ways = pickTargets(pos, data, things, { held });
+  assert.equal(ways.length, 3);
+  const kept = ways.find((w) => w.thing === 'a/1');
+  assert.deepEqual([kept.name, kept.passed, Math.round(kept.dist)], ['Deli', true, 81]);
+  assert.equal(ways.find((w) => w.thing === 'c/1').name, 'Second deli', 'nothing else is put at the same place');
+  assert.deepEqual(pickTargets(pos, data, [], { held }).map((w) => w.thing), ['a/1'], 'with nothing else to offer it is still there');
+  const three = [0, 1, 2].map((i) => ({ thing: `h/${i}`, kind: 'corner', name: `H${i}`, ...off(-80, i * 5), fit: true }));
+  assert.equal(pickTargets(pos, data, things, { held: three }).length, 4, 'three of them still leave room for something new');
+});
+test('a place whose scene has been told is not used again while there are others', () => {
+  const pos = { lat: 40.7308, lon: -73.9973 };
+  const off = (n, e) => ({ lat: pos.lat + n / 111195, lon: pos.lon + e / 84250 });
+  const data = { places: [{ kind: 'food', name: 'Deli', ...off(150, 0) }, { kind: 'food', name: 'Second deli', ...off(300, 0) }], corners: [], streets: [] };
+  const things = [{ id: 'c/1', livesAt: ['food'] }];
+  assert.equal(pickTargets(pos, data, things, {})[0].name, 'Deli');
+  assert.equal(pickTargets(pos, data, things, { avoid: ['Deli'] })[0].name, 'Second deli');
+  assert.equal(pickTargets(pos, data, things, { avoid: ['Deli', 'Second deli'] })[0].name, 'Deli', 'with nowhere else, it is');
+});

@@ -1,6 +1,7 @@
 // Read the pre-written text aloud with the browser's own voice. Nothing is sent anywhere.
+import { sentencesOf } from '../30-tell-the-story/41-split-the-sentences.js';
+
 const synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
-let muted = false;
 
 // Split text into pieces short enough that phones do not cut them off.
 export function chunk(text, max = 220) {
@@ -16,15 +17,46 @@ export function chunk(text, max = 220) {
   return out;
 }
 
-export const canSpeak = () => !!synth;
-export const isSpeaking = () => !!synth && (synth.speaking || synth.pending);
-export const isMuted = () => muted;
-export function setMuted(m) { muted = !!m; if (muted) stop(); }
-export function stop() { if (synth) synth.cancel(); }
-
-// queue: true adds to what is already being said; otherwise it replaces it.
-export function speak(text, { queue = false } = {}) {
-  if (!synth || muted || !text) return;
-  if (!queue) synth.cancel();
-  for (const part of chunk(text)) synth.speak(new SpeechSynthesisUtterance(part));
+// The voice. It hands the phone one piece at a time and keeps the rest here, so what is about a place can be dropped when that place
+// is behind you, and the sentence being spoken still finishes.
+//   about: the storylet whose place this is about; it goes a sentence at a time.
+//   queue: after everything already waiting. first: ahead of it. quiet: instead of it. With none of these it cuts in at once.
+const QUIET_MS = 1500; // some phones never say that a piece has ended: this long after it began, silence means it has
+export function makeVoice(synth, { Utterance = typeof SpeechSynthesisUtterance === 'undefined' ? null : SpeechSynthesisUtterance, now = () => performance.now() } = {}) {
+  let muted = false;
+  let waiting = []; // { text, about }
+  let current = null; // the piece being spoken: { u, at }
+  const next = () => {
+    if (current || !waiting.length) return;
+    const u = new Utterance(waiting.shift().text);
+    current = { u, at: now() };
+    u.onend = u.onerror = () => { if (current && current.u === u) { current = null; next(); } };
+    synth.speak(u);
+  };
+  const stop = () => { waiting = []; current = null; if (synth) synth.cancel(); };
+  return {
+    speak(text, { queue = false, first = false, quiet = false, about = null } = {}) {
+      if (!synth || muted || !text) return;
+      const pieces = (about ? sentencesOf(text) : chunk(text)).map((t) => ({ text: t, about }));
+      if (!queue && !first && !quiet) stop();
+      waiting = first ? [...pieces, ...waiting] : quiet ? pieces : [...waiting, ...pieces];
+      next();
+    },
+    // Forget what is still waiting about a place. Returns it, so it can be said if the player turns around.
+    drop(about) {
+      const gone = waiting.filter((p) => p.about === about);
+      waiting = waiting.filter((p) => p.about !== about);
+      return gone.map((p) => p.text).join(' ');
+    },
+    tick() { if (current && !synth.speaking && !synth.pending && now() - current.at >= QUIET_MS) { current = null; next(); } },
+    stop,
+    isSpeaking: () => !!synth && (!!current || waiting.length > 0),
+    isMuted: () => muted,
+    setMuted(m) { muted = !!m; if (muted) stop(); },
+  };
 }
+
+const voice = makeVoice(synth);
+if (synth) setInterval(voice.tick, 250);
+export const canSpeak = () => !!synth;
+export const { speak, drop, stop, isSpeaking, isMuted, setMuted } = voice;

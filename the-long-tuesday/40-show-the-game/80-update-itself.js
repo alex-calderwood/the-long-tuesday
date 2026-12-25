@@ -1,6 +1,6 @@
 // Notices a newer build and reloads into it, but only between legs, never mid-choice, mid-set or mid-speech.
 // Pure but for what you hand it: how to fetch the version, whether now is a safe moment, and how to save and reload.
-export const SAFE_SCREENS = ['landing', 'home', 'runSetup', 'workoutSetup', 'opening', 'found', 'have', 'recap', 'ended'];
+export const SAFE_SCREENS = ['landing', 'home', 'runSetup', 'workoutSetup', 'opening', 'found', 'menu', 'ended'];
 
 // Safe: a resting screen, or the choose screen before any walking has started (no position yet) or lifting.
 export const isSafeMoment = ({ screen, walkingFix, speaking, busy }) => !speaking && !busy && (SAFE_SCREENS.includes(screen) || (screen === 'choose' && !walkingFix));

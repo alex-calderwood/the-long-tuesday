@@ -14,16 +14,17 @@ export const destWay = (pos, dest) => ({ thing: DEST, fit: true, kind: 'dest', n
 // bend home as it runs down, with no second planner. Each leg may use half the slack, so the number of choices before
 // everything leads home (the depth of a petal) comes from the time alone.
 // Without a plan, exactly today's ways.
-export function pickWays(pos, data, things, { round = 1, count = 3, plan = null } = {}) {
-  if (!plan) return pickTargets(pos, data, things, { round, count });
+export function pickWays(pos, data, things, { round = 1, count = 3, plan = null, held = [], avoid = [] } = {}) {
+  if (!plan) return pickTargets(pos, data, things, { round, count, held, avoid });
   const dest = destWay(pos, plan.dest);
   // Standing at the destination (a loop, at its start or passing home): "home" is not a way, there is nowhere to arrive.
   const atDest = plan.direct < THERE_METERS;
-  const unplanned = () => pickTargets(pos, data, things, { round, count });
-  if (!things.length || !(plan.slack > 0)) return atDest ? (things.length ? unplanned() : []) : [dest];
+  const unplanned = () => pickTargets(pos, data, things, { round, count, held, avoid });
+  const any = things.length || held.length;
+  if (!any || !(plan.slack > 0)) return atDest ? (any ? unplanned() : []) : [dest];
   const keep = (c) => distanceMeters(c, plan.dest) > CLEAR_OF_DEST
     && allowed(detourCost({ toX: plan.toHere(c), xToD: plan.toDest(c), direct: plan.direct, v: plan.v, stop: plan.stop }), plan.slack);
-  const ways = pickTargets(pos, data, things, { round, count, keep });
+  const ways = pickTargets(pos, data, things, { round, count, keep, held, avoid });
   if (ways.length >= count) return ways;
   if (atDest) return ways.length ? ways : unplanned();
   return [...ways, dest].sort((a, b) => a.bearing - b.bearing);

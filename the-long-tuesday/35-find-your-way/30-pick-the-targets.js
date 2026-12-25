@@ -24,16 +24,22 @@ export const COMPATIBLE_CAP = 1400; // how far to widen to find three places eac
 // keep: which candidate places may be offered at all (37-get-there-on-time uses it); without it, every one.
 // At least three ways whenever places exist (and as many beats are waiting): the search widens until three places that
 // suit their beats are found, up to COMPATIBLE_CAP; if there are not three, until three places of any kind are found, up to MAX_RADIUS.
-export function pickTargets(pos, data, things, { count = 3, round = 1, keep = null } = {}) {
-  if (!things.length) return [];
+// held: storylets that already wait somewhere near (glimpsed, not yet arrived at): they keep their places, and there is always room for one more.
+// avoid: names of places already used, left out while there are enough others.
+export function pickTargets(pos, data, things, { count = 3, round = 1, keep = null, held = [], avoid = [] } = {}) {
+  const waiting = held.filter((h) => !keep || keep(h)).map((h) => ({ ...h, dist: distanceMeters(pos, h), bearing: bearingDegrees(pos, h) }));
+  if (!things.length) return waiting.sort((a, b) => a.bearing - b.bearing);
+  count = Math.max(count, waiting.length + 1);
   const all = candidates(pos, data, { min: 60, max: MAX_RADIUS });
-  const pool = keep ? all.filter(keep) : all;
-  const want = Math.min(count, things.length);
+  const kept = (keep ? all.filter(keep) : all).filter((c) => !waiting.some((h) => h.name === c.name));
+  const unused = kept.filter((c) => !avoid.includes(c.name));
+  const pool = unused.length >= Math.min(count, things.length) ? unused : kept;
+  const want = Math.min(count, waiting.length + things.length);
   const spin = (round - 1) % things.length;
   const order = [...things.slice(spin), ...things.slice(0, spin)];
   const waysAt = (radius) => {
     const near = pool.filter((c) => c.dist <= radius && (radius > RADII[0] || c.dist >= 100));
-    const chosen = [];
+    const chosen = [...waiting];
     const free = (c) => !chosen.some((o) => o.name === c.name || angleBetween(o.bearing, c.bearing) < MIN_APART_DEGREES);
     const take = (thing, c, fit) => chosen.push({ thing: thing.id, fit, ...c });
     for (const thing of order) { // first the places each thing likes

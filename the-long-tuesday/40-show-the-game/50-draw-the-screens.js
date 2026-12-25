@@ -2,13 +2,13 @@
 import { PACES, perKm, LOCATION_WORDS, locationSteps } from './30-feel-the-pace.js';
 import { GAME_NAME } from './05-name-the-game.js';
 import { landingPicture } from './45-draw-the-landing.js';
-import { listWhatIHave } from '../30-tell-the-story/70-list-what-i-have.js';
+import { fillTheMenu } from '../30-tell-the-story/70-fill-the-menu.js';
+import { clockText } from '../37-get-there-on-time/60-say-the-time.js';
 import { formatDistance, turnNeeded } from '../35-find-your-way/10-measure-the-ground.js';
 import { KIND_LABEL } from '../35-find-your-way/30-pick-the-targets.js';
 import { listGoals, secondsLeft } from '../30-tell-the-story/80-keep-the-goals.js';
 import { moveFor, beatOf, storyOf, closedStories, MAX_PLAYERS } from '../30-tell-the-story/30-play-the-session.js';
 import { planTurns } from '../30-tell-the-story/10-judge-the-group.js';
-import { recap } from '../30-tell-the-story/40-recap-the-story.js';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const paras = (t) => String(t).split('\n\n').map((p) => `<p>${esc(p)}</p>`).join('');
@@ -17,12 +17,15 @@ const mmss = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.ceil(Math.
 // What a player says happened in a set, for the three levels inside.
 const SET_SAID = [['success', 'Did the whole set'], ['slip', 'Did part of it'], ['fail', 'Stopped early']];
 
-const header = (v, { inGame }) => `
-<header class="bar"><span></span><span>
-${inGame ? '<button class="link" data-act="have">What I have</button> <button class="link" data-act="recap">So far</button> ' : ''}<button class="link" data-act="mute">${v.muted ? 'Voice off' : 'Voice on'}</button></span></header>`;
+// The one small icon (privacy, license, map credit, build) is put wherever data-about is: the empty left end of the bar, or the foot of the
+// landing and home screens. It is part of the page, so it scrolls with it and never lies over anything.
+const header = (v, { inGame = false, about = true } = {}) => `
+<header class="bar"><span${about ? ' data-about' : ''}></span><span>
+${inGame ? '<button class="link" data-act="menu">Menu</button> ' : ''}<button class="link" data-act="mute">${v.muted ? 'Voice off' : 'Voice on'}</button></span></header>`;
+const aboutFoot = '<div class="foot" data-about></div>';
 
 const ARROW = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 L60 34 H41 V61 H23 V34 H4 Z"/></svg>';
-// What sits behind the one small icon: privacy, licence, map credit and the build id. Nothing else carries them.
+// What sits behind the one small icon: privacy, license, map credit and the build id. Nothing else carries them.
 export const aboutHtml = (build) => `<p>The game and your progress stay on this phone. The one thing sent out is a street address you type, to an address lookup (Photon, OpenStreetMap data) through this site.</p>
 <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the ODbL.</p>
 <p>GPL-3.0-only. <a href="./ATTRIBUTION.txt">Attribution</a>, <a href="./LICENSE.txt">licence</a>.</p>
@@ -31,7 +34,7 @@ export const turnFor = (o, heading) => (typeof heading === 'number' ? turnNeeded
 
 function navScreen(v) {
   const n = v.nav;
-  const top = `<header class="bar"><span></span><span><button class="link" data-act="have">What I have</button> <button class="link" data-act="mute">${v.muted ? 'Voice off' : 'Voice on'}</button></span></header>`;
+  const top = header(v, { inGame: true });
   if (n.phase === 'finding') {
     return n.rerolls && n.pos ? `${top}<p class="walk-note">Looking for new places.</p>`
       : `${top}<p class="you">Finding where you are.</p><div class="where" id="where">...</div><p class="walk-note">Keep still a moment.</p>`;
@@ -54,6 +57,7 @@ function navScreen(v) {
 <p class="you">You are on</p>
 <div class="where" id="where">${esc(n.where && n.where.label ? n.where.label : 'Off the named streets')}</div>
 ${v.tripLine ? `<p class="trip" id="trip">${esc(v.tripLine)}</p>` : ''}${goalBlock(v)}
+${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
 ${ways}
 <p class="north-up" id="north-up">${n.headingFrom ? '' : 'Arrows point north until you start walking.'}</p>
 ${n.headingFrom === 'compass' || !v.canCompass ? '' : '<p><button class="link" data-act="compass">Turn on compass</button></p>'}
@@ -65,30 +69,18 @@ const storyIcon = (v, key, cls) => { const b = beatOf(v.story, key); return icon
 
 export const timeLeftText = (s) => (s >= 0 ? `You have ${mmss(s)} left.` : 'You are late. Keep going.');
 
-// A goal's short words read well after "You reached" for all but these.
-const SAID = { 'transit-below': 'the stairs down', 'choice-down': 'the way down', 'choice-hour': 'the quiet hour' };
-export function goalSentence(x) {
-  const what = SAID[x.id] || x.short;
-  if (x.status === 'met') return `You reached ${what}.`;
-  if (x.why === 'late') return `You were too late for ${what}.`;
-  if (x.why === 'ended') return `The walk ended before you reached ${what}.`;
-  return `You went another way instead of ${what}.`;
-}
-
-// The goal for this walk; in full, what happened to the others, a sentence each.
-export function goalBlock(v, { full = false } = {}) {
+// The goal for this walk.
+export function goalBlock(v) {
   const g = listGoals(v.session, v.story);
-  if (full) return g.log.length ? `<ul class="lines goals">${g.log.map((x) => `<li data-goal="${x.status}">${esc(goalSentence(x))}</li>`).join('')}</ul>` : '';
   if (!g.current) return '';
   const left = secondsLeft(v.session);
   return `<p class="goal" id="goal">${esc(g.current.line)}</p>${left == null ? '' : `<p class="goal" id="goal-time">${timeLeftText(left)}</p>`}`;
 }
 
-// What this arrival did to the goal you had, if you had one.
-const reachedLine = (v) => {
+// What became of the goal you had, in the goal's own words. Nothing written: nothing shown.
+const goalOutcome = (v, when = () => true) => {
   const x = listGoals(v.session, v.story).log.at(-1);
-  const logged = v.session.goals && v.session.goals.log.at(-1);
-  return x && logged && logged.round === v.session.round ? `<p class="meta" id="outcome">${esc(goalSentence(x))}</p>\n` : '';
+  return x && x.said && x.round === v.session.round && when(x) ? `<p class="meta" id="outcome">${esc(x.said)}</p>\n` : '';
 };
 
 export const screens = {
@@ -97,35 +89,35 @@ export const screens = {
 ${landingPicture()}
 <h1>${esc(GAME_NAME)}</h1>
 <div class="row"><button class="primary big-button" data-act="enter">Start</button></div>
+${aboutFoot}
 </div>`;
   },
 
-  have(v) {
-    const r = listWhatIHave(v.session, v.story);
-    return `${header(v, { inGame: false })}
-<h1>What I have</h1>
-${r.people.length ? `<ul class="things">
-${r.people.map((p) => `<li class="thing found" data-person="${p.id}">${icon(p)}<span class="label"><strong>${esc(p.name)}</strong><span class="small">${esc(p.latest)}</span></span></li>`).join('')}
-</ul>` : '<p class="small">Nobody yet.</p>'}
-${r.stories.length ? `<ul class="things">
-${r.stories.map((s) => `<li class="thing ${s.closed ? 'found' : 'missing'}" data-story="${s.id}" data-closed="${s.closed}">${icon(s)}<span class="label"><strong>${esc(s.name)}</strong><span class="small">${s.closed ? 'You heard the whole story.' : `${s.done} of ${s.total} parts so far`}</span></span></li>`).join('')}
-</ul>` : ''}
-${goalBlock(v, { full: true }) ? `<h2>Goals</h2>${goalBlock(v, { full: true })}` : ''}
-<div class="row"><button class="primary" data-act="backFromHave">Back</button>${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
+  // Everything the player can look up. A part with nothing in it is left out.
+  menu(v) {
+    const m = fillTheMenu(v.session, v.story);
+    const part = (id, title, html) => (html ? `<section id="${id}"><h2>${title}</h2>${html}</section>\n` : '');
+    return `${header(v)}
+<h1>Menu</h1>
+${part('carry', 'What you carry', m.carrying.length && `<ul class="things">${m.carrying.map((t) => `<li class="thing found" data-thing="${esc(t.id)}">${icon(t)}<span class="label"><strong>${esc(t.name)}</strong><span class="small">${esc(t.text)}</span></span></li>`).join('')}</ul>`)}${
+  part('happened', 'What has happened', m.happened.length && `<ol class="lines">${m.happened.map((h) => `<li>${esc(h.text)}${h.where ? ` <span class="at">${esc(h.where)}</span>` : ''}</li>`).join('')}</ol>`)}${
+  part('headed', 'Where you are headed', m.goal && `<p>${esc(m.goal)}</p>`)}${
+  part('script', 'Script', m.script.length && m.script.map((x) => `<div class="take"><h3>${esc(x.where)}${x.where ? ', ' : ''}${clockText(x.time)}</h3>${x.cast.length ? `<p class="small">${esc(x.cast.join(', '))}</p>` : ''}${x.lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>`).join(''))}<div class="row"><button class="primary" data-act="backFromMenu">Back</button>${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
   },
 
   home(v) {
     const s = v.saved;
-    return `${header(v, { inGame: false })}
+    return `${header(v, { about: false })}
 <h1>${esc(GAME_NAME)}</h1>
 <div class="row"><button class="primary" data-act="runSetup">Run</button><button data-act="workoutSetup">Lift</button></div>
-${s ? `<p><button class="link" data-act="resume">${s.mode === 'run' ? 'Continue your walk' : 'Continue lifting'}</button></p>` : ''}`;
+${s ? `<p><button class="link" data-act="resume">${s.mode === 'run' ? 'Continue your walk' : 'Continue lifting'}</button></p>` : ''}
+${aboutFoot}`;
   },
 
   runSetup(v) {
     const st = v.settings;
     const gps = v.gps;
-    return `${header(v, { inGame: false })}
+    return `${header(v)}
 <h1>Run</h1>
 <h2>Pace</h2>
 ${PACES.map((p) => `<label><input type="radio" name="pace" data-set="pace" value="${p.speed}" ${st.pace === p.speed ? 'checked' : ''}> ${p.label}, ${p.speed} m/s, about ${perKm(p.speed)} per km</label>`).join('')}
@@ -135,7 +127,7 @@ ${locationBlock(v)}${tripBlock(v)}
 
   workoutSetup(v) {
     const st = v.settings;
-    return `${header(v, { inGame: false })}
+    return `${header(v)}
 <h1>Lift</h1>
 <h2>Players</h2>
 <ul class="lines">${st.setupPlayers.map((n, i) => `<li>${esc(n)} <button class="link" data-act="removeSetupPlayer" data-i="${i}">remove</button></li>`).join('')}</ul>
@@ -171,7 +163,7 @@ ${paras(v.story.opening.opening)}`;
 <p>The phone can&#39;t see you lift, so tell it how the set went.</p>
 ${s.players.map((p) => `<div class="who"><span class="name">${esc(p.name)}</span><span class="levels">${SET_SAID.map(([l, said]) => `<button data-act="report" data-player="${p.id}" data-level="${l}" aria-pressed="${reports[p.id] === l}">${said}</button>`).join('')}</span></div>`).join('')}
 ${s.players.length < MAX_PLAYERS ? `<p><button class="link" data-act="addPlayerPrompt">Add a player</button></p>${v.tmp.addingPlayer ? addPlayerForm() : ''}` : ''}
-<div class="row"><button class="primary" data-act="doneReport" ${all ? '' : 'disabled'}>Go on with the story</button></div>`;
+${all ? '<div class="row"><button class="primary" data-act="doneReport">Go on with the story</button></div>' : ''}`;
   },
 
   found(v) {
@@ -179,15 +171,7 @@ ${s.players.length < MAX_PLAYERS ? `<p><button class="link" data-act="addPlayerP
     const f = s.last;
     return `${header(v, { inGame: true })}
 ${s.goals && s.goals.payoff ? paras(s.goals.payoff) + '<hr>' : ''}<h1${f.closes ? ' data-closed="true"' : ''}>${storyIcon(v, f.key, 'inline')}${esc(f.storyName)}</h1>
-${reachedLine(v)}${paras(f.text)}${f.fragment ? `\n<hr><div class="fragment" data-arc="${esc(f.fragment.arc)}" data-at="${esc(f.fragment.at)}">${icon(f.fragment, 'inline')}${paras(f.fragment.text)}</div>` : ''}`;
-  },
-
-  recap(v) {
-    const r = recap(v.session || { done: [] }, v.story);
-    return `${header(v, { inGame: false })}
-<h1>So far</h1>
-${recapBlock(r)}
-<div class="row"><button class="primary" data-act="backFromRecap">Back</button></div>`;
+${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}${f.fragment ? `\n<hr><div class="fragment" data-arc="${esc(f.fragment.arc)}" data-at="${esc(f.fragment.at)}">${icon(f.fragment, 'inline')}${paras(f.fragment.text)}</div>` : ''}`;
   },
 
   ended(v) {
@@ -195,9 +179,9 @@ ${recapBlock(r)}
     const e = s.ending;
     const here = v.tmp && v.tmp.arrivedLine ? `<p class="meta" id="arrived">${esc(v.tmp.arrivedLine)}</p>` : '';
     const closed = closedStories(s, v.story).map((id) => v.story.stories.find((x) => x.id === id));
-    return `${header(v, { inGame: false })}
+    return `${header(v)}
 <h1>${esc(e.name)}</h1>
-${here}${paras(e.text)}${(e.settled || []).length ? `\n<hr>${e.settled.map((x) => `<div class="fragment" data-settled="${esc(x.arc)}">${icon(x, 'inline')}${paras(x.text)}</div>`).join('')}` : ''}
+${goalOutcome(v, (x) => x.why === 'ended')}${here}${paras(e.text)}${(e.settled || []).length ? `\n<hr>${e.settled.map((x) => `<div class="fragment" data-settled="${esc(x.arc)}">${icon(x, 'inline')}${paras(x.text)}</div>`).join('')}` : ''}
 ${closed.length ? `<hr><ul class="things">${closed.map((x) => `<li class="thing found">${icon(x)}<span class="label"><strong>${esc(x.name)}</strong></span></li>`).join('')}</ul>` : ''}
 <div class="row"><button class="primary" data-act="again">Again</button></div>`;
   },
@@ -228,8 +212,6 @@ ${t.dest ? `<p id="to-dest">${esc(t.dest.name)} <button class="link" data-act="c
 <p id="to-verdict">${esc(t.verdict || '')}</p>`;
 }
 
-const recapBlock = (r) => (r.lines.length ? `<p>${esc(r.intro)}</p><ul class="lines">${r.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><p><button class="link" data-act="speakRecap">Read it aloud</button></p>` : `<p>${esc(r.intro)}</p>`);
-
 const addPlayerForm = () => `<div class="row"><input type="text" id="newname" placeholder="A name" aria-label="Player name" maxlength="20"><button data-act="addPlayer">Add</button></div>`;
 
 function workoutEffort(v, e, b) {
@@ -238,9 +220,9 @@ function workoutEffort(v, e, b) {
   const names = (ids) => ids.map((id) => esc(s.players.find((p) => p.id === id).name)).join(', ');
   const turn = e.turns[e.turn];
   const shared = e.turns.length > 1;
-  return `${header(v, { inGame: false })}
+  return `${header(v, { inGame: true })}
 <h1>${esc(ex.name)}</h1>
-<p>${esc(b.lead)}</p>
+<p>${esc(b.isScene ? b.glimpse : b.lead)}</p>
 <p><strong>Do this:</strong> ${esc(ex.doText)}</p>
 <p><strong>Or swap in:</strong> ${esc(ex.swap)}</p>
 <p class="meta">Everyone, ${ex.seconds} seconds.${shared ? ` ${e.turns.length} turns.` : ''}</p>

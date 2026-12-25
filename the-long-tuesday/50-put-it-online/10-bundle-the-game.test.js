@@ -52,7 +52,7 @@ test('the built page has the game name as its title, from the one name constant'
   assert.ok(!html.includes('{{'));
   assert.doesNotMatch(html, /surreal|pre-written|description/i, 'no copy in the page head that explains the game');
   for (const f of ['05-name-the-game.js', '45-draw-the-landing.js']) assert.ok(existsSync(join(out, '40-show-the-game', f)), f);
-  assert.ok(existsSync(join(out, '30-tell-the-story', '70-list-what-i-have.js')));
+  assert.ok(existsSync(join(out, '30-tell-the-story', '70-fill-the-menu.js')));
 });
 
 test('the built story carries every icon', () => {

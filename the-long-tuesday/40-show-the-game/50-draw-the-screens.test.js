@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
+import { tinyHub } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
 import { tinyStory, tinyStoryWithArcs } from '../30-tell-the-story/05-a-tiny-story.fixture.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, finishStory } from '../30-tell-the-story/30-play-the-session.js';
-import { screens, aboutHtml } from './50-draw-the-screens.js';
+import { screens, aboutHtml, goalBlock } from './50-draw-the-screens.js';
 import { GAME_NAME } from './05-name-the-game.js';
 import { LOCATION_WORDS } from './30-feel-the-pace.js';
 
@@ -19,24 +20,29 @@ const played = (keys, mode = 'run') => {
 const count = (html, re) => (html.match(re) || []).length;
 const words = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
 
-test('"What I have" shows only the people met, each with icon and name, and the stories started, with how far along', () => {
-  const html = screens.have({ ...base, session: played(['one/1', 'one/2', 'one/3', 'three/1']) });
-  for (const p of story.people) {
-    assert.ok(html.includes(p.name), p.id);
-    assert.ok(html.includes(p.icon), `icon of ${p.id}`);
-  }
-  assert.equal(count(html, /data-person=/g), 3);
-  assert.equal(count(html, /data-story=/g), 2);
-  assert.match(html, /data-story="one"[^>]*data-closed="true"/);
-  assert.match(html, /data-story="three"[^>]*data-closed="false"/);
-  assert.ok(html.includes(story.stories[0].icon) && html.includes('One'));
-  assert.match(words(html), /recap one\/3/, 'the last thing that happened with the cat');
+const hub = tinyHub();
+const inHub = (...keys) => {
+  let s = begin(startSession(hub, { mode: 'run', now: 0 }), hub);
+  keys.forEach((k, i) => { s = finishEffort(chooseLead({ ...s, offer: [k] }, k, 'place'), hub, 'success', { place: 'food', where: `Place ${k}`, now: 60000 * (i + 1) }); if (i < keys.length - 1) s = nextRound(s, hub); });
+  return s;
+};
+test('the menu holds what you carry, what has happened with its place, where you are headed and the script', () => {
+  const st = { ...hub, goals: [{ id: 'g', kind: 'food', short: 's', line: 'Find some lunch.' }] };
+  const html = screens.menu({ ...base, story: st, session: { ...inHub('hub/1', 'hub/2'), goals: { current: 'g', log: [] } } });
+  assert.deepEqual([...html.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]), ['What you carry', 'What has happened', 'Where you are headed', 'Script']);
+  assert.ok(html.includes('A can of soup') && html.includes('It is warm.') && html.includes(hub.things[0].icon));
+  assert.match(html, /Recap hub 1\. <span class="at">Place hub\/1<\/span>[\s\S]*Recap hub 2\./);
+  assert.match(html, /Find some lunch\./);
+  assert.match(html, /<h3>Place hub\/2, \d+:\d\d<\/h3><p class="small">Ann, An orange cat<\/p><p>&quot;Ann,&quot; says a voice\.<\/p>/);
 });
-
-test('"What I have" before anything has happened shows nobody and no pairs', () => {
-  const html = screens.have({ ...base, session: null });
-  assert.equal(count(html, /data-person=/g), 0);
-  assert.doesNotMatch(html, /pair|combine/i);
+test('a part of the menu with nothing in it is left out, and nothing else is in it', () => {
+  const empty = screens.menu({ ...base, story: hub, session: begin(startSession(hub, { mode: 'run' }), hub) });
+  assert.doesNotMatch(empty, /<h2>/);
+  assert.deepEqual(acts(empty), ['backFromMenu', 'endWalk', 'mute']);
+  assert.doesNotMatch(screens.menu({ ...base, session: null }), /<h2>/);
+  const html = screens.menu({ ...base, story: hub, session: inHub('hub/1') });
+  assert.doesNotMatch(html, /data-person|parts so far|Goals|What I have|So far/);
+  assert.doesNotMatch(html, /\bAnn\b/, 'her name has not been learned');
 });
 
 test('the landing screen is the name, a drawing, and one button', () => {
@@ -63,8 +69,7 @@ test('no screen explains the game: home, setups, opening, choosing, finding, lif
     chooseLift: screens.choose({ ...base, session: begin(startSession(story, { mode: 'workout', players: ['A'] }), story) }),
     found: screens.found({ ...base, session: s }),
     foundLift: screens.found({ ...base, session: w }),
-    have: screens.have({ ...base, session: s }),
-    recap: screens.recap({ ...base, session: s }),
+    menu: screens.menu({ ...base, session: s }),
     ended: screens.ended({ ...base, session: finishStory(s, story) }),
   };
   for (const [name, html] of Object.entries(pages)) assert.doesNotMatch(words(html), EXPLAINING, name);
@@ -178,17 +183,17 @@ test('before the first reading, outside the map, and with nothing near each say 
 const acts = (html) => [...new Set([...html.matchAll(/data-act="(\w+)"/g)].map((m) => m[1]))].sort();
 test('the walking, opening and scene screens have no play buttons', () => {
   const opening = screens.opening({ ...base, session: startSession(story, { mode: 'run' }) });
-  assert.deepEqual(acts(opening), ['have', 'mute', 'recap']);
-  assert.deepEqual(acts(screens.choose({ ...base, session: run(), nav: walking(), canCompass: true })), ['compass', 'have', 'mute']);
-  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1']) })), ['have', 'mute', 'recap']);
-  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1'], 'workout') })), ['have', 'mute', 'recap']);
+  assert.deepEqual(acts(opening), ['menu', 'mute']);
+  assert.deepEqual(acts(screens.choose({ ...base, session: run(), nav: walking(), canCompass: true })), ['compass', 'menu', 'mute']);
+  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1']) })), ['menu', 'mute']);
+  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1'], 'workout') })), ['menu', 'mute']);
 });
 
-test('ending a walk lives in What I have, once', () => {
-  assert.equal(count(screens.have({ ...base, session: played(['one/1']) }), /data-act="endWalk">End the walk</g), 1);
-  assert.match(screens.have({ ...base, session: played(['one/1'], 'workout') }), /data-act="endWalk">Stop lifting</);
-  assert.doesNotMatch(screens.have({ ...base, session: null }), /endWalk/);
-  assert.doesNotMatch(screens.have({ ...base, session: finishStory(played(['one/1']), story) }), /endWalk/);
+test('ending a walk lives in the menu, once', () => {
+  assert.equal(count(screens.menu({ ...base, session: played(['one/1']) }), /data-act="endWalk">End the walk</g), 1);
+  assert.match(screens.menu({ ...base, session: played(['one/1'], 'workout') }), /data-act="endWalk">Stop lifting</);
+  assert.doesNotMatch(screens.menu({ ...base, session: null }), /endWalk/);
+  assert.doesNotMatch(screens.menu({ ...base, session: finishStory(played(['one/1']), story) }), /endWalk/);
 });
 
 test('after a set each player says what happened in plain words', () => {
@@ -199,10 +204,7 @@ test('after a set each player says what happened in plain words', () => {
   for (const [level, said] of [['success', 'Did the whole set'], ['slip', 'Did part of it'], ['fail', 'Stopped early']]) assert.equal(count(html, new RegExp(`data-level="${level}" aria-pressed="false">${said}<`, 'g')), 2);
 });
 
-test('how far along, the time and the lateness are said as a person would', async () => {
-  const have = words(screens.have({ ...base, session: played(['one/1', 'one/2', 'one/3', 'three/1']) }));
-  assert.match(have, /You heard the whole story\./);
-  assert.match(have, /1 of \d parts so far/);
+test('the time and the lateness are said as a person would', async () => {
   const { timeLeftText } = await import('./50-draw-the-screens.js');
   assert.equal(timeLeftText(90), 'You have 1:30 left.');
   assert.equal(timeLeftText(-1), 'You are late. Keep going.');
@@ -218,7 +220,7 @@ test('no screen has a button that picks a story, in any mode, at any point of a 
     ['landing', base], ['home', base], ['runSetup', base], ['workoutSetup', base],
     ['opening', { ...base, session: startSession(story, { mode: 'run' }) }],
     ['choose', { ...base, session: run() }], ['choose', { ...base, session: lift() }],
-    ['found', { ...base, session: s }], ['have', { ...base, session: s }], ['recap', { ...base, session: s }],
+    ['found', { ...base, session: s }], ['menu', { ...base, session: s }],
     ['ended', { ...base, session: finishStory(s, story) }],
   ];
   for (const [name, v] of views) assert.doesNotMatch(screens[name](v), CHOICE_BUTTON, name);
@@ -246,20 +248,22 @@ test('the look is two tones: black and electric yellow, and nothing else, in the
   for (const f of all) assert.doesNotMatch(readFileSync(f, 'utf8'), /#[0-9a-f]{3,6}|opacity|rgb/i, f);
 });
 
-test('goals are told in sentences: the one for this walk, then what happened', async () => {
-  const { goalBlock, goalSentence } = await import('./50-draw-the-screens.js');
-  const story = { goals: [{ id: 'a', kind: 'green', short: 'the grass', line: 'Grass line.' }, { id: 'b', thing: 'door', short: 'the door', line: 'Door line.' }, { id: 'c', kind: 'water', short: 'the water', line: 'Water line.' }] };
-  const session = { goals: { current: 'c', log: [{ id: 'a', status: 'met', round: 1 }, { id: 'b', status: 'dropped', round: 2 }] } };
-  const now = goalBlock({ session, story });
-  assert.match(now, /Water line\./);
-  assert.doesNotMatch(now, /grass|door/);
-  const all = goalBlock({ session, story }, { full: true });
-  assert.match(all, /You reached the grass\./);
-  assert.match(all, /You went another way instead of the door\./);
-  assert.doesNotMatch(all, /Water line|met:|dropped:|Goals:/);
-  assert.equal(goalSentence({ id: 'x', short: 'the train', status: 'dropped', why: 'late' }), 'You were too late for the train.');
-  assert.equal(goalSentence({ id: 'choice-down', short: 'going down', status: 'met' }), 'You reached the way down.');
-  assert.equal(goalBlock({ session: { found: [] }, story }), '');
+test('the goal for this walk is shown as written; afterwards its own sentence is, or nothing', () => {
+  const goals = [{ id: 'a', kind: 'green', short: 'tomorrow', line: 'Grass line.', reached: 'You found the grass.', missed: 'You left the grass alone.' }, { id: 'b', kind: 'water', short: 'the water', line: 'Water line.' }];
+  const st = { ...story, goals };
+  const s = played(['one/1']);
+  const html = (log, extra = {}) => screens.found({ ...base, story: st, session: { ...s, ...extra, goals: { current: null, log } } });
+  assert.match(html([{ id: 'a', status: 'met', round: 1 }]), /id="outcome">You found the grass\.</);
+  assert.match(html([{ id: 'a', status: 'dropped', round: 1, why: 'elsewhere' }]), /id="outcome">You left the grass alone\.</);
+  assert.doesNotMatch(html([{ id: 'b', status: 'dropped', round: 1, why: 'elsewhere' }]), /outcome|instead of|the water/, 'not written: nothing');
+  assert.doesNotMatch(html([{ id: 'a', status: 'met', round: 0 }]), /outcome/, 'an older goal is not told again');
+  const ended = (why) => screens.ended({ ...base, story: st, session: { ...finishStory(s, story), goals: { current: null, log: [{ id: 'a', status: 'dropped', round: 1, why }] } } });
+  assert.match(ended('ended'), /You left the grass alone\./);
+  assert.doesNotMatch(ended('elsewhere'), /outcome/, 'that was already said when you arrived');
+  assert.match(goalBlock({ session: { goals: { current: 'b', log: [] } }, story: st }), /Water line\./);
+  assert.equal(goalBlock({ session: { found: [] }, story: st }), '');
+  const src = readFileSync(new URL('./50-draw-the-screens.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /instead of \$|You reached \$|too late for/, 'no sentence is built from a goal\'s short words');
 });
 
 test('an arrival with a micro-event shows it under the beat, with its icon; one without shows nothing extra', () => {
@@ -308,6 +312,42 @@ test('addresses in the destination list are left-aligned and the list has no bul
   assert.match(css, /#to-list \{[^}]*list-style: none/);
 });
 
-test('the about icon steps out of the way while a field has focus, so it never covers a clear button', () => {
-  assert.match(readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8'), /body:has\(input:focus, select:focus\) \.about:not\(\[open\]\) \{ display: none; \}/);
+test('the info icon has one place on every screen, in the page and never over it: the left end of the bar, or the foot of landing and home', () => {
+  const s = played(['one/1']);
+  const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
+  const effort = { ex: story.exercises[0], turns: [{ holders: ['p1'], mirrors: [] }], turn: 0, remaining: 30, started: false };
+  const pages = { runSetup: base, workoutSetup: base, opening: { ...base, session: startSession(story, { mode: 'run' }) }, choose: { ...base, session: run(), nav: walking() }, effort: { ...base, session: lift, tmp: { effort } }, report: { ...base, session: lift }, found: { ...base, session: s }, menu: { ...base, session: s }, ended: { ...base, session: finishStory(s, story) } };
+  for (const [name, v] of Object.entries(pages)) {
+    assert.match(screens[name](v), /<header class="bar"><span data-about><\/span>/, name);
+    assert.equal(count(screens[name](v), /data-about/g), 1, name);
+  }
+  for (const name of ['landing', 'home']) assert.match(screens[name](base), /<div class="foot" data-about><\/div>(\n<\/div>)?$/, name);
+  const css = readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css.match(/\.about \{[^}]*\}/)[0], /fixed|absolute|sticky/);
+});
+test('the menu button is on every game screen, and only there', () => {
+  const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
+  assert.match(screens.report({ ...base, session: lift }), /data-act="menu"/);
+  for (const name of ['home', 'runSetup', 'workoutSetup']) assert.doesNotMatch(screens[name](base), /data-act="menu"/, name);
+});
+test('on the lifting report the way on appears once everybody has answered, and nothing disabled looks struck out', () => {
+  let s = begin(startSession(story, { mode: 'workout', players: ['A', 'B'] }), story);
+  s = chooseLead(s, s.offer[0], 'rank');
+  assert.doesNotMatch(screens.report({ ...base, session: s, tmp: { reports: { p1: 'fail' } } }), /doneReport|Go on/);
+  assert.match(screens.report({ ...base, session: s, tmp: { reports: { p1: 'fail', p2: 'slip' } } }), /data-act="doneReport">Go on with the story</);
+  const css = readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /line-through/);
+  assert.match(css, /button:disabled \{ border-style: dashed/);
+});
+test('a storylet in the new format shows its scene, then "more" under it once told; lifting shows the glimpse first', () => {
+  const s = inHub('hub/1');
+  assert.ok(screens.found({ ...base, story: hub, session: s }).includes('Scene hub 1.'));
+  assert.match(screens.found({ ...base, story: hub, session: { ...s, last: { ...s.last, more: 'And then.' } } }), /who waves\.<\/p><p>And then\.<\/p>/);
+  const lift = chooseLead(begin(startSession(hub, { mode: 'workout', players: ['A'] }), hub), 'hub/1', 'rank');
+  assert.match(screens.effort({ ...base, story: hub, session: lift, tmp: { effort: { ex: hub.exercises[0], turns: [{ holders: ['p1'], mirrors: [] }], turn: 0, remaining: 30, started: false } } }), /<p>Glimpse hub 1\./);
+});
+test('running past, the ways screen shows what you can see from there, and nothing once it is behind you', () => {
+  const nav = walking();
+  assert.match(screens.choose({ ...base, session: run(), nav: { ...nav, seen: { key: 'one/1', text: 'A man is folding a newspaper.' } } }), /id="seen" data-seen="one\/1"><p>A man is folding a newspaper\.<\/p>/);
+  assert.doesNotMatch(screens.choose({ ...base, session: run(), nav }), /id="seen"/);
 });

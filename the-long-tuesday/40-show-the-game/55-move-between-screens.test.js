@@ -40,8 +40,8 @@ test('it happens where a goal is reached and the story moves on, not on setup sc
   assert.ok(!movesBetween('home', 'runSetup'));
   assert.ok(!movesBetween('runSetup', 'opening'));
   assert.ok(!movesBetween('found', 'found'));
-  assert.ok(!movesBetween('choose', 'have'));
-  assert.ok(!movesBetween('have', 'choose'));
+  assert.ok(!movesBetween('choose', 'menu'));
+  assert.ok(!movesBetween('menu', 'choose'));
 });
 
 const spyDom = () => {

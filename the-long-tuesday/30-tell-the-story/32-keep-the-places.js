@@ -31,7 +31,8 @@ export const hasMore = (session, story, key) => { const b = beat(story, key); re
 export function tellMore(session, story, key, now = Date.now()) {
   if (!hasMore(session, story, key)) return { session, text: '' };
   const text = beatOf(story, key).more;
-  return { session: tell(session, story, 'more', key, placesOf(session).find((p) => p.key === key) || {}, text, now), text };
+  const s = tell(session, story, 'more', key, placesOf(session).find((p) => p.key === key) || {}, text, now);
+  return { session: s.last && s.last.key === key ? { ...s, last: { ...s.last, more: text } } : s, text };
 }
 
 // Glimpsed, not yet arrived at, still playable, and near enough to turn around for.
@@ -41,3 +42,6 @@ export function waitingNear(session, story, pos) {
 }
 export const toldNear = (session, pos) => near(session, pos).filter((p) => p.told).map(asOption);
 export const forgetFar = (session, pos) => ({ ...session, places: near(session, pos) });
+
+// A goal's words on arrival belong to the place too, so they are in the script.
+export const noteTold = (session, story, kind, option, text, now = Date.now()) => (text && beat(story, option.thing) ? { ...tell(session, story, kind, option.thing, option, text, now) } : session);
