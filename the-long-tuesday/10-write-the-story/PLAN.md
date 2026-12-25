@@ -26,7 +26,7 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 | The two streets (written) | hub | 4 | uneasy | corner, square, civic, green | The City & the City |
 | The full-size map (written) | spoke | 3 | absurd | green, square, art | On Exactitude in Science |
 | The paper street (written) | spoke | 3 | uneasy, thin | corner, transit, books | The Street of Crocodiles |
-| The old man in the yard | hub | 4 | uneasy, kind | corner, food, faith, green | A Very Old Man with Enormous Wings |
+| The old man in the yard (written) | hub | 4 | uneasy, kind | corner, food, faith, green | A Very Old Man with Enormous Wings |
 | Nine important people | spoke | 3 | loud comedy | corner, green, food | The Sugar Frosted Nutsack |
 | The learned dog | spoke | 3 | dry, comic | food, corner, water | Mason & Dixon |
 | The nose | hub | 4 | comic, official | food, civic, transit, corner | The Nose |
