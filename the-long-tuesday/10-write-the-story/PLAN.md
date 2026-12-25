@@ -93,7 +93,7 @@ Short arcs that nothing opens, and two sets of loose storylets that play once ea
 | The mayor (written) | alone | 4 | light | food, civic, square, corner | Stubbs, the cat who was mayor of Talkeetna |
 | The spool (written) | alone | 3 | quiet, odd | civic, corner, green | The Cares of a Family Man |
 | What time is it | alone | 3 | practical, kind | corner, food, transit | Ruth Belville, who sold the time |
-| The wrong shadow | alone | 4 | eerie, then funny | art, transit, corner, square | Peter Schlemihl; The Shadow |
+| The wrong shadow (written) | alone | 4 | eerie, then funny | art, transit, corner, square | Peter Schlemihl; The Shadow |
 | Ten thousand miles | alone | 3 | comic, for runners | green, transit, water | The Supermale |
 | The staff | alone | 3 | comic, for runners | green, corner, food | Et Tu, Babe |
 | The old bulb | alone | 3 | light | corner, transit, civic | Gravity's Rainbow (Byron the Bulb) |
