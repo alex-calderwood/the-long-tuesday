@@ -24,7 +24,7 @@ You are at the entrance to the station, and forty people are coming out. They al
 
 Wendell is counting heads. A man holds up his crossword. "Did I miss my stop?" he asks. "I was stuck on nine across."
 
-Wendell looks at the date at the top of the page. He folds the paper over, with the date inside, and gives it back.
+Wendell looks at the date on the page. He folds the paper over, with the date inside, and gives it back.
 
 "You're fine," he says.
 
