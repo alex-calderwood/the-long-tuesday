@@ -23,7 +23,7 @@ It coughs. A steel can shoots out into a basket of straw. A boy in a leather apr
 
 The cat gets back into the can.
 
-"Postage due," says the boy. "Eleven cents."
+[the boy in the leather apron] "Postage due," says the boy. "Eleven cents."
 
 ## recap
 

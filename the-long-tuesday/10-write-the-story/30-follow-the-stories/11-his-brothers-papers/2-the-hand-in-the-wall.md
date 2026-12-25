@@ -22,13 +22,13 @@ Behind the shop counter, old newspapers are stacked to the ceiling. There is one
 
 You are at the counter of a shop. Behind it, bundles of newspapers go up to the ceiling, with one gap the size of a mail slot.
 
-A man with three watches on one arm reads from a notice. "Nine months' rent," he says. A hand comes out of the gap with a check. He reads both sides.
+A man with three watches on one arm reads from a notice. [clerk] "Nine months' rent," he says. A hand comes out of the gap with a check. He reads both sides.
 
-"Teo," says a voice behind the papers, "who else?"
+[luis] "Teo," says a voice behind the papers, "who else?"
 
 The man in the green apron looks at you. The hand comes out again, with an envelope. It has a coffee ring on the back.
 
-"Throw that away for me," says the voice. "In the can with the bell on it."
+[luis] "Throw that away for me," says the voice. "In the can with the bell on it."
 
 ## more
 
@@ -36,7 +36,7 @@ Teo holds an orange up to the gap, and the hand takes it. Teo wipes the counter,
 
 ## if fail
 
-The man with the watches passes you on his way out. He looks at all three, and then at you. "Late," he says, "on two of them."
+The man with the watches passes you on his way out. He looks at all three, and then at you. [clerk] "Late," he says, "on two of them."
 
 ## recap
 

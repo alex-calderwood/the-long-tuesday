@@ -20,15 +20,15 @@ At a bus stop in front of the building, Mr. Alvarez is moving his suitcase off t
 
 You are at a bus stop in front of the building. It has a new sign, and tubs of geraniums in the road. Mr. Alvarez is on the bench, and so is the goose. He lifts his suitcase off the place between them.
 
-"It's late," he tells you. "It does that."
+[alvarez] "It's late," he tells you. "It does that."
 
 A bus comes down the far side of the street. It doesn't stop. He waves to the driver, and the driver waves back.
 
-"Not ours," he says to the goose.
+[alvarez] "Not ours," he says to the goose.
 
 He opens the suitcase. Inside are a thermos and a stack of cups.
 
-"You'd better have some coffee," he says, and pours you one.
+[alvarez] "You'd better have some coffee," he says, and pours you one.
 
 ## more
 

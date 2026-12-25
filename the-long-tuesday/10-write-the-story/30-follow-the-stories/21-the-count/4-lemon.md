@@ -21,13 +21,13 @@ A man with a cake box is stopping every woman on the block to ask her a question
 
 You are on the corner. The woman with the clipboard is leaning on a lamppost, writing. The man with the cake box comes around it and nearly walks into her.
 
-She turns back to page one and puts her pencil on him. "You've been by already," she says.
+She turns back to page one and puts her pencil on him. [ines] "You've been by already," she says.
 
-"I'm looking for Ines," he says. He is out of breath. "It's from her sister. She said a bench. She didn't say which one."
+[the man with the cake box] "I'm looking for Ines," he says. He is out of breath. "It's from her sister. She said a bench. She didn't say which one."
 
-"What kind is it?"
+[ines] "What kind is it?"
 
-"Lemon."
+[the man with the cake box] "Lemon."
 
 She writes that down. Then she turns the clipboard over and holds it out flat, for a table.
 

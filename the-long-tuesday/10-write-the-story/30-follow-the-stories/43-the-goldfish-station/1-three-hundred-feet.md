@@ -19,15 +19,15 @@ Next to the subway entrance is another one, with a red carpet on the stairs. A p
 
 You are at the subway entrance, beside a second staircase with a red carpet. A man in a top hat is standing there with a roll of tickets.
 
-"Twenty-five cents," he says to a woman with a suitcase.
+[the man in the top hat] "Twenty-five cents," he says to a woman with a suitcase.
 
-"Does it go to the airport?"
+[the woman with the suitcase] "Does it go to the airport?"
 
-"It goes three hundred feet."
+[the man in the top hat] "It goes three hundred feet."
 
-"And then what?"
+[the woman with the suitcase] "And then what?"
 
-"It comes back."
+[the man in the top hat] "It comes back."
 
 White light and piano music are coming up the stairs. At the bottom are the arm of a velvet chair and the edge of a pond. A goldfish swims along the edge and out of sight.
 

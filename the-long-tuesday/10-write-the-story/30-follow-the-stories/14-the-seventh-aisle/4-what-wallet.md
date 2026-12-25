@@ -23,15 +23,15 @@ You are at the edge of the square, behind thirty people with their heads tipped 
 
 The boy in the bow tie comes through them at a run, with mud on his shoes. He is holding a wooden horse about as long as his finger. He stops beside a man in a long coat.
 
-"I couldn't find your wallet," he says.
+[felix] "I couldn't find your wallet," he says.
 
-"What wallet?" says the man. He feels for the boy's chin and tips it up. "Felix. Look."
+[the man in the long coat] "What wallet?" says the man. He feels for the boy's chin and tips it up. "Felix. Look."
 
 Felix looks. After a while he holds up the horse, facing the same way.
 
 ## if carrying soup-can
 
-Felix looks down once and sees the can in your hand. "That's from aisle seven," he says. "They don't take those back."
+Felix looks down once and sees the can in your hand. [felix] "That's from aisle seven," he says. "They don't take those back."
 
 ## recap
 

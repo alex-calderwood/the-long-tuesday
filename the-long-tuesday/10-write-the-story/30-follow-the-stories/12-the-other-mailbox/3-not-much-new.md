@@ -21,11 +21,11 @@ Outside the library, a woman with a clipboard is reading a letter. The page has 
 
 You are outside the library, near the door. The mail carrier takes an envelope from her sack. There is a coffee ring on the back.
 
-"Ines," she says, and a woman with a clipboard puts up her hand.
+[carrier] "Ines," she says, and a woman with a clipboard puts up her hand.
 
-Ines opens it with a pencil and reads it out. "Not much new here. You? Luis."
+Ines opens it with a pencil and reads it out. [ines] "Not much new here. You? Luis."
 
-She turns the page over and leans it on the clipboard. "Same," she writes. She looks at the sidewalk for a while, and adds, "Pigeons fine."
+She turns the page over and leans it on the clipboard. [ines] "Same," she writes. She looks at the sidewalk for a while, and adds, "Pigeons fine."
 
 She puts it back in the same envelope, crosses out her name, and writes his above it. The mail carrier holds the sack open.
 

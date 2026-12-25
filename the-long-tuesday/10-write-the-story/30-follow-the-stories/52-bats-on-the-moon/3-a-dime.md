@@ -20,19 +20,19 @@ In the square, a man with soot on his face is sitting next to a burned telescope
 
 You are in the square, beside three burned sticks and a lens. The man with the telescope is sitting on the ground.
 
-"The sun got into it," he tells the line. "That's the end of the moon."
+[telescope] "The sun got into it," he tells the line. "That's the end of the moon."
 
 Nobody leaves. The girl at the front drops a dime in his hat, and shuts her eyes.
 
-"Go on," she says.
+[the girl at the front] "Go on," she says.
 
 He takes out his pad. It is burned too, and he puts it away.
 
-"There's a lake," he says. "There's a man with wings standing in it, up to his knees."
+[telescope] "There's a lake," he says. "There's a man with wings standing in it, up to his knees."
 
-"Is it cold?"
+[the girl at the front] "Is it cold?"
 
-"He says it is."
+[telescope] "He says it is."
 
 Everybody in the line has their eyes shut.
 

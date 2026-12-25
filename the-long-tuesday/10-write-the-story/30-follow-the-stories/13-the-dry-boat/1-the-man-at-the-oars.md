@@ -24,7 +24,7 @@ The man with three watches is at the oars. They scrape on the concrete. He has h
 
 A man in a conductor's cap is steering. His name tag says Wendell.
 
-"He came about my rent," says Wendell. "I told him I was just leaving."
+[wendell] "He came about my rent," says Wendell. "I told him I was just leaving."
 
 A goose is standing in the front. It honks once, and they go.
 

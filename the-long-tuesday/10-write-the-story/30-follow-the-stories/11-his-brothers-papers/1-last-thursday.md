@@ -21,7 +21,7 @@ You are at the top of the subway stairs, next to the recycling bin. A man in a g
 
 A woman on her way out of the station offers him the paper she has just finished. He looks at the date.
 
-"Got it," he says. "Do you have last Thursday?"
+[teo] "Got it," he says. "Do you have last Thursday?"
 
 She does not have last Thursday. He ties his papers up with string and carries them off down the block, with his chin on top.
 

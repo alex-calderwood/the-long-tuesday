@@ -24,11 +24,11 @@ In the road, where the bus would pull in, is a row of wooden tubs planted with g
 
 A woman in a yellow cardigan comes out of a door with a cup of coffee.
 
-"Is it late, Mr. Alvarez?"
+[the woman in the yellow cardigan] "Is it late, Mr. Alvarez?"
 
-"A little," he says.
+[alvarez] "A little," he says.
 
-"It does that. Come and have this inside. I'll listen for it."
+[the woman in the yellow cardigan] "It does that. Come and have this inside. I'll listen for it."
 
 He looks up the street once more, and then he gives her his arm.
 

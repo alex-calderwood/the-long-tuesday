@@ -24,7 +24,7 @@ Man with a shoebox, turns left. Man with a shoebox, turns left. Man with a shoeb
 
 She holds up another one. Bus stop. Old man, good coat, suitcase. One goose. Below that are the times, every ten minutes, and next to each one, No bus.
 
-"I'd go and ask them," she says, "but I'd miss things."
+[ines] "I'd go and ask them," she says, "but I'd miss things."
 
 ## recap
 

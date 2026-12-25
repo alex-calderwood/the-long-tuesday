@@ -23,7 +23,7 @@ The pigeon pecks the dot on the left. The man turns left.
 
 It pecks left again, and now he is walking between two people who are playing chess.
 
-"Excuse me," he says. "It isn't up to me."
+[pilot] "Excuse me," he says. "It isn't up to me."
 
 ## recap
 

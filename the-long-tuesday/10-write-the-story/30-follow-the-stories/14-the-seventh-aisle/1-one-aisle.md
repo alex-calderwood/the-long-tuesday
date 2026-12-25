@@ -25,13 +25,13 @@ The shelves under it go back and back, to a green door that looks as small as a 
 
 A boy in a bow tie comes out of the aisle with his arms full of star maps, cinnamon and soup.
 
-"My father left his wallet," he says. "It isn't down there."
+[felix] "My father left his wallet," he says. "It isn't down there."
 
-He puts a can in your hand. "You take this one," he says. "I need a hand for the door."
+He puts a can in your hand. [felix] "You take this one," he says. "I need a hand for the door."
 
 ## more
 
-The woman at the counter is holding a wooden bird, looking for a price on the bottom. There is a key in its back. She gives it half a turn and the bird says, "Seven."
+The woman at the counter is holding a wooden bird, looking for a price on the bottom. There is a key in its back. She gives it half a turn and the bird says, [a wooden bird] "Seven."
 
 ## recap
 

@@ -20,17 +20,17 @@ At the subway entrance, a man in a conductor's cap is asking his radio where car
 
 You are at the entrance to the station. A man in a conductor's cap is talking into a radio.
 
-"Ten cars came through," he says. "I sent you eleven."
+[wendell] "Ten cars came through," he says. "I sent you eleven."
 
-"Eleven is on the line," says the radio.
+[the radio] "Eleven is on the line," says the radio.
 
-"Where on the line?"
+[wendell] "Where on the line?"
 
-"It's drawing power, Wendell. The signals are changing for it. We had the doors open at two stations."
+[the radio] "It's drawing power, Wendell. The signals are changing for it. We had the doors open at two stations."
 
-"Did anybody get off?"
+[wendell] "Did anybody get off?"
 
-The radio hisses for a while. "There was nothing there to get off of," it says.
+The radio hisses for a while. [the radio] "There was nothing there to get off of," it says.
 
 Wendell takes a flashlight out of his coat. He switches it on and off, twice, and goes in.
 

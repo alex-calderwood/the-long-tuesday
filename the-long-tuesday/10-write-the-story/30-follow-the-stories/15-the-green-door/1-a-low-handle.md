@@ -21,9 +21,9 @@ You are on the corner, beside a white wall. In it is a green door. The handle is
 
 A man with a briefcase stops so short that a woman walks into him. He bends down and takes hold of the handle. A black paw as wide as a saucer comes out under the door and pats his shoe.
 
-"Hello," says the man.
+[briefcase] "Hello," says the man.
 
-His phone rings. "Yes," he says. "No, I'm around the corner. Two minutes."
+His phone rings. [briefcase] "Yes," he says. "No, I'm around the corner. Two minutes."
 
 He goes, walking backward, and gets most of the way down the block like that before he hits a parking meter.
 

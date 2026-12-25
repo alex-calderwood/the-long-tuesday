@@ -20,11 +20,11 @@ A stall in the square has a hand-painted sign. It says, Moon, on toast. A dog is
 
 You are in the square, in front of a stall. The man with the wooden spoon is spreading white lumps on toast.
 
-"Honey," says a customer, chewing. "Lentils." She stops chewing. "Pond."
+[a customer] "Honey," says a customer, chewing. "Lentils." She stops chewing. "Pond."
 
-Next to the stall is a man with a telescope. "Why eat it," he calls out, "when you can see who lives there?"
+Next to the stall is a man with a telescope. [telescope] "Why eat it," he calls out, "when you can see who lives there?"
 
-The woman in the yellow boots is taking the ladder down off a van. "We have to close," she says. "They need this by the water. They have a man to carry, and he's too tall for the stretcher."
+The woman in the yellow boots is taking the ladder down off a van. [the woman in the yellow boots] "We have to close," she says. "They need this by the water. They have a man to carry, and he's too tall for the stretcher."
 
 She signs it to the man with the spoon. He picks up the other end.
 

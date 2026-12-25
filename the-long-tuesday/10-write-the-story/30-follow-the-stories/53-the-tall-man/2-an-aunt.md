@@ -19,15 +19,15 @@ On the corner, a woman is sewing two suits together to make one very long one. A
 
 You are on the corner. A woman at a sewing machine is making one pair of trousers out of two.
 
-A man with a notebook is standing on a milk crate. "He has a mother," he reads. "He has a father. We still need an aunt."
+A man with a notebook is standing on a milk crate. [the man with the notebook] "He has a mother," he reads. "He has a father. We still need an aunt."
 
-"I'll be his aunt," says a woman with groceries. She puts the bags down.
+[a woman with groceries] "I'll be his aunt," says a woman with groceries. She puts the bags down.
 
-"Uncle?"
+[the man with the notebook] "Uncle?"
 
 Two men put their hands up, and look at each other.
 
-"He can have two," says the man with the notebook.
+[the man with the notebook] "He can have two," says the man with the notebook.
 
 A boy on a bicycle says that he could be a cousin. He spells his name for the list. The sewing machine starts up again.
 

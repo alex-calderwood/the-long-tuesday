@@ -20,15 +20,15 @@ On the corner, an orange cat is sitting in an open steel can. A woman in rubber 
 
 You are on the corner, where a brass pipe sticks up out of the sidewalk. Beside it an orange cat is sitting in a steel can.
 
-"Where to?" says a woman in rubber gloves. She holds up a card. "Harlem. Twenty minutes."
+[carrier] "Where to?" says a woman in rubber gloves. She holds up a card. "Harlem. Twenty minutes."
 
 The cat yawns.
 
-She holds up another one. "Grand Central. Four minutes."
+She holds up another one. [carrier] "Grand Central. Four minutes."
 
 The cat washes a foot.
 
-"Brooklyn. Four minutes. It goes over the bridge."
+[carrier] "Brooklyn. Four minutes. It goes over the bridge."
 
 The cat puts the foot on the card.
 

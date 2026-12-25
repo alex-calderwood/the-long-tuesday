@@ -20,25 +20,25 @@ On a park bench, a man with a patch over one eye is reading a newspaper aloud. T
 
 You are on the path beside a park bench. Luis has a plastic patch taped over his right eye, and a newspaper held up close to the left one. Teo sits next to him with a bundle on his knees. The date on the front page is eleven years ago.
 
-"It says rain on Thursday," says Luis.
+[luis] "It says rain on Thursday," says Luis.
 
-"It did rain," says Teo.
+[teo] "It did rain," says Teo.
 
-"Don't tell me."
+[luis] "Don't tell me."
 
 He reads page two aloud, including the tire advertisements. Then he folds the paper and hands it over. Teo takes a receipt out of his apron and crosses off a line on the back. He unties the string and gives his brother Thursday.
 
 ## more
 
-The front page of Thursday's paper has a photograph of people with umbrellas. Luis holds it up for Teo to see. "You were right," he says. He reads the caption aloud, with all the names.
+The front page of Thursday's paper has a photograph of people with umbrellas. Luis holds it up for Teo to see. [luis] "You were right," he says. He reads the caption aloud, with all the names.
 
 ## if carrying envelope
 
-Luis notices the envelope in your hand. He holds it up to his good eye and checks the address. "Still the can on the corner," he says, and gives it back.
+Luis notices the envelope in your hand. He holds it up to his good eye and checks the address. [luis] "Still the can on the corner," he says, and gives it back.
 
 ## if closed mailbox
 
-Ines sits down at the other end of the bench with her clipboard. "Not much new," she says. "You?" Luis lowers the newspaper.
+Ines sits down at the other end of the bench with her clipboard. [ines] "Not much new," she says. "You?" Luis lowers the newspaper.
 
 ## if closed boat
 

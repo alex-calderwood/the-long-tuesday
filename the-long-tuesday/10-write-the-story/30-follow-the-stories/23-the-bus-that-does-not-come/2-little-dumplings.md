@@ -19,13 +19,13 @@ There is a bus stop in the middle of the grass, with no road near it. A woman in
 
 You are on the grass, by a bus stop with a bench, a sign and no road. An old woman in a hat is sitting there, next to a woman in a yellow cardigan.
 
-"My mother will have supper on," says the woman in the hat.
+[the woman in the hat] "My mother will have supper on," says the woman in the hat.
 
-"What is she making?"
+[the woman in the yellow cardigan] "What is she making?"
 
-"Soup. With the little dumplings." She shows how little, with a finger and thumb. "You have to be quick. I have four brothers."
+[the woman in the hat] "Soup. With the little dumplings." She shows how little, with a finger and thumb. "You have to be quick. I have four brothers."
 
-"Who are they?"
+[the woman in the yellow cardigan] "Who are they?"
 
 She counts them off on the fingers of her glove, with a story for each. By the second brother she has taken off her hat. By the fourth she has taken off the glove.
 

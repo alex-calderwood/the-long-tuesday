@@ -13,23 +13,23 @@ Bison on the moon, ten cents
 
 ## glimpse
 
-Outside the library, people are lined up at a telescope. "Those are the bison," a man is telling them. "Go left. There's a beach."
+Outside the library, people are lined up at a telescope. [telescope] "Those are the bison," a man is telling them. "Go left. There's a beach."
 
 ## scene
 
 You are outside the library, beside a telescope with a line of people. The sign says, Moon, ten cents. A woman has one eye to it.
 
-"It's all gray," she says.
+[a customer] "It's all gray," she says.
 
-"Those are the bison," says the man with the telescope. He has ink on his cuffs. "Now go left. There's a beach."
+[telescope] "Those are the bison," says the man with the telescope. He has ink on his cuffs. "Now go left. There's a beach."
 
-"Oh," she says. "Oh, yes."
+[a customer] "Oh," she says. "Oh, yes."
 
 The next customer gets a goat with one horn. The one after that gets very small zebras.
 
-A boy in a bow tie looks for a long time. "I see a bus," he says.
+A boy in a bow tie looks for a long time. [felix] "I see a bus," he says.
 
-The man tips the telescope up an inch, and writes on his pad. "Beavers," he says. "Walking upright."
+The man tips the telescope up an inch, and writes on his pad. [telescope] "Beavers," he says. "Walking upright."
 
 ## recap
 

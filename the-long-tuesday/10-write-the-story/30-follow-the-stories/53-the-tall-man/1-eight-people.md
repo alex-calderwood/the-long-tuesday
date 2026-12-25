@@ -19,7 +19,7 @@ By the water, eight people are lifting a very tall man on a ladder. He is covere
 
 You are near the water, at the edge of a crowd. A man has drowned and been brought in. He is very tall. It has taken two tablecloths to cover him.
 
-Two women are taking the seaweed out of his hair with their fingers. "He's not from here," one of them says. "We would know him."
+Two women are taking the seaweed out of his hair with their fingers. [one of the two women] "He's not from here," one of them says. "We would know him."
 
 The stretcher is too short. The man with the wooden spoon lays a ladder down next to him, and it is the right length.
 

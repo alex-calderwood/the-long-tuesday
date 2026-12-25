@@ -22,7 +22,7 @@ You are on the path, next to a briefcase with a phone on top. The phone buzzes. 
 
 Behind it is a white wall, ten feet long. The green door is open a few inches.
 
-An arm in a white sleeve comes out and feels around for the phone. "Start without me," says the councilman's voice. The arm puts the phone back.
+An arm in a white sleeve comes out and feels around for the phone. [briefcase] "Start without me," says the councilman's voice. The arm puts the phone back.
 
 Then a black panther takes the briefcase by the handle and backs in with it, and the door shuts. The phone has slid off into the grass. It goes on buzzing, face down.
 

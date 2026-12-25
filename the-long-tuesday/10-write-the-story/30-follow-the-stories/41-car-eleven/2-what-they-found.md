@@ -21,19 +21,19 @@ There is a hole in the street, with orange cones. A woman in a hard hat is climb
 
 You are on the corner, next to a hole in the street. Wendell is kneeling at the edge. The hard hat coming up the ladder says DOT on the front.
 
-"Dot," says Wendell. "Is it down there?"
+[wendell] "Dot," says Wendell. "Is it down there?"
 
-"There's a brass pipe," says Dot, "with a draft in it. It took my glove." She holds up one bare hand.
+[dot] "There's a brass pipe," says Dot, "with a draft in it. It took my glove." She holds up one bare hand.
 
-"What else?"
+[wendell] "What else?"
 
-"Stairs, with a carpet on them." She passes him a paper cup. "And six of these."
+[dot] "Stairs, with a carpet on them." She passes him a paper cup. "And six of these."
 
 Wendell looks into the cup. The goldfish in it turns around and goes the other way.
 
-"No car," he says.
+[wendell] "No car," he says.
 
-"There's a piano," says Dot, "if that's any use to you."
+[dot] "There's a piano," says Dot, "if that's any use to you."
 
 ## recap
 

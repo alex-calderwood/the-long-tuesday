@@ -20,15 +20,15 @@ Two men are pushing a copper boat into the water. Daylight is coming through the
 
 You are at the edge of the water. Close up, the boat is nothing but holes, each one wide enough for a pin.
 
-"It's waxed," says Wendell. "It has never been wet."
+[wendell] "It's waxed," says Wendell. "It has never been wet."
 
 They push it in. The water swells up in every hole, and stops there. The boat floats.
 
 The man with three watches takes off his shoes and steps in. He sits down the other way around, facing front.
 
-"You'll have to push," says Wendell. "Instead of pull."
+[wendell] "You'll have to push," says Wendell. "Instead of pull."
 
-"I'd like to see where I'm going," says the man with three watches.
+[clerk] "I'd like to see where I'm going," says the man with three watches.
 
 They head out, not very straight. The goose honks twice.
 
@@ -38,7 +38,7 @@ A wave comes in over the side. The water runs down through the floor of the boat
 
 ## if fail
 
-Wendell shouts back to you from the boat. "Next time," he says, "we won't hold the doors."
+Wendell shouts back to you from the boat. [wendell] "Next time," he says, "we won't hold the doors."
 
 ## recap
 

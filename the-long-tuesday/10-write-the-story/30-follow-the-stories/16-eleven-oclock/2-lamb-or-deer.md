@@ -14,23 +14,23 @@ Two men are tasting the evidence
 
 ## glimpse
 
-Two men with napkins in their collars are eating at a card table. One says, "Lamb." The other one says, "Deer."
+Two men with napkins in their collars are eating at a card table. One says, [the first man] "Lamb." The other one says, [the second man] "Deer."
 
 ## scene
 
 You are in the square, in front of a card table. Two men with napkins in their collars have a plate of small red squares between them. They chew for a long time.
 
-"Lamb," says the first man.
+[the first man] "Lamb," says the first man.
 
-"Deer," says the second.
+[the second man] "Deer," says the second.
 
 They each take another piece. Behind them is a line of nine dogs, all sitting.
 
-"Lamb."
+[the first man] "Lamb."
 
-"Deer."
+[the second man] "Deer."
 
-The first man sees your can and puts out his hand for it. He turns it around until he finds the label. "Soup," he reads. "Assorted."
+The first man sees your can and puts out his hand for it. He turns it around until he finds the label. [the first man] "Soup," he reads. "Assorted."
 
 They both look at the plate. The second man stands up, takes the napkin out of his collar, and shakes the first man's hand.
 

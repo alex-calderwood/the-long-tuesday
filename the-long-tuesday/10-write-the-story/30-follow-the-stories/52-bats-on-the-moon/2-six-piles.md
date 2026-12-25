@@ -13,7 +13,7 @@ The moon is in all the papers
 
 ## glimpse
 
-On the corner a newsboy has six piles of papers. "Bats!" he is shouting. "Bats on the moon! They built a temple!"
+On the corner a newsboy has six piles of papers. [the newsboy] "Bats!" he is shouting. "Bats on the moon! They built a temple!"
 
 ## scene
 
@@ -33,7 +33,7 @@ Those five piles are down to the last few copies. The sixth is up to the newsboy
 
 A man picks one up, reads as far as the word fire, and puts it back.
 
-"Have you got any more of the one with the temple?" he says.
+[a customer] "Have you got any more of the one with the temple?" he says.
 
 ## recap
 

@@ -24,7 +24,7 @@ A woman in rubber gloves is lifting letters out of it in handfuls. All of them h
 
 At the bottom of the can she finds a coffee cup. She holds it up and looks along the block, one way and then the other.
 
-"This is a mailbox," she tells the block. Then she walks the cup across the street to a different can.
+[carrier] "This is a mailbox," she tells the block. Then she walks the cup across the street to a different can.
 
 ## more
 

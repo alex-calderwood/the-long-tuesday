@@ -22,9 +22,9 @@ You are in front of the building. The funeral is over. People are carrying foldi
 
 Two carpenters have the top of the front doorway off. They are putting it back a foot and a half higher, with new wood.
 
-"Couldn't you get him in?" asks a man with a chair under each arm.
+[a man with a chair under each arm] "Couldn't you get him in?" asks a man with a chair under each arm.
 
-"We got him in," says one of the carpenters. "He had to go in at a slant."
+[one of the carpenters] "We got him in," says one of the carpenters. "He had to go in at a slant."
 
 There is new wood over the next door, too, and the one after that.
 

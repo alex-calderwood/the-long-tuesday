@@ -13,21 +13,21 @@ She is writing everybody down
 
 ## glimpse
 
-A woman with a clipboard is on a bench, writing fast. "Bus," she says. "Dog. Bus." She points the pencil at you. "One person, moving."
+A woman with a clipboard is on a bench, writing fast. [ines] "Bus," she says. "Dog. Bus." She points the pencil at you. "One person, moving."
 
 ## scene
 
 You are beside a bench in the square. A woman with a clipboard is writing without looking at the page. She says each thing as it goes down.
 
-"Bus. Man with a cake box. Bus. Two girls, one scarf. Pigeons up. Bus. Pigeons down."
+[ines] "Bus. Man with a cake box. Bus. Two girls, one scarf. Pigeons up. Bus. Pigeons down."
 
-She looks at you. "Person," she says. The pencil stops, and then it adds a word. "Standing."
+She looks at you. [ines] "Person," she says. The pencil stops, and then it adds a word. "Standing."
 
-A bus goes by. "That's enough buses," she says, and holds the pencil up in the air.
+A bus goes by. [ines] "That's enough buses," she says, and holds the pencil up in the air.
 
 Another bus goes by. She lasts about three seconds.
 
-"Bus," she says.
+[ines] "Bus," she says.
 
 ## recap
 

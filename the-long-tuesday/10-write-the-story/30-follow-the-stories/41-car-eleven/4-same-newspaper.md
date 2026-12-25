@@ -20,15 +20,15 @@ Forty people are coming out of the subway with the same newspaper. All of their 
 
 You are at the entrance to the station, and forty people are coming out. They all have the same newspaper. Their shoes leave wet prints. As each one gets outside, a phone starts to buzz.
 
-"Six hundred messages," says a nurse. "I've been gone twenty minutes."
+[a nurse] "Six hundred messages," says a nurse. "I've been gone twenty minutes."
 
-Wendell is counting heads. A man holds up his crossword. "Did I miss my stop?" he asks. "I was stuck on nine across."
+Wendell is counting heads. A man holds up his crossword. [a man with a crossword] "Did I miss my stop?" he asks. "I was stuck on nine across."
 
 Wendell looks at the date on the page. He folds the paper over, with the date inside, and gives it back.
 
-"You're fine," he says.
+[wendell] "You're fine," he says.
 
-His radio crackles. "Wendell," it says. "How many did you send us just now?"
+His radio crackles. [the radio] "Wendell," it says. "How many did you send us just now?"
 
 ## if closed livemail
 

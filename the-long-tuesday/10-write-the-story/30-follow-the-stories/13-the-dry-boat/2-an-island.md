@@ -19,11 +19,11 @@ A copper boat is pulled up on the grass. A man in a conductor's cap is announcin
 
 You are on the grass, next to the copper boat. Wendell cups his hands around his mouth.
 
-"This is an island," he calls. "Change here for other islands."
+[wendell] "This is an island," he calls. "Change here for other islands."
 
 A couple on a picnic blanket look at each other. Wendell takes out a subway map and draws a dot in one of the green parts. He asks them what the island is called. They talk it over.
 
-"Blanket," says the woman.
+[the woman on the blanket] "Blanket," says the woman.
 
 He writes that down. The man with three watches has rolled his rent notice into a cup, and the couple pour him some lemonade. He drinks fast, because it leaks. The goose honks once.
 

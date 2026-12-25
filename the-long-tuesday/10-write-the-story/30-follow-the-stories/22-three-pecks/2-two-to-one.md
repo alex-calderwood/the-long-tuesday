@@ -13,7 +13,7 @@ Three pigeons are taking a vote
 
 ## glimpse
 
-A man is bending over three shoeboxes in a row, with a pigeon in each. "All in favor of left," he says.
+A man is bending over three shoeboxes in a row, with a pigeon in each. [pilot] "All in favor of left," he says.
 
 ## scene
 
@@ -21,7 +21,7 @@ You are in front of the building. The man with the shoebox has three of them now
 
 He rings a small bell. The first pigeon pecks left. The second pigeon pecks left. The third pigeon pecks right.
 
-"Two to one," says the man. He stacks the boxes, picks them up, turns left, and walks into the front of the building.
+[pilot] "Two to one," says the man. He stacks the boxes, picks them up, turns left, and walks into the front of the building.
 
 ## recap
 

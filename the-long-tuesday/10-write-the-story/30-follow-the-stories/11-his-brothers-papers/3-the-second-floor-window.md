@@ -22,13 +22,13 @@ You are at the back of a crowd on the sidewalk, looking up. Teo is at a second f
 
 The front door opens. A man in slippers feels his way out.
 
-"That's my brother," Teo tells the crowd. "Luis, there's a step."
+[teo] "That's my brother," Teo tells the crowd. "Luis, there's a step."
 
-"I can't see," says Luis. "I didn't move here yesterday."
+[luis] "I can't see," says Luis. "I didn't move here yesterday."
 
-He takes the step. "What time is the eye doctor?"
+He takes the step. [luis] "What time is the eye doctor?"
 
-"Three," says Teo, and lets down a third accordion.
+[teo] "Three," says Teo, and lets down a third accordion.
 
 ## recap
 

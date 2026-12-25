@@ -20,13 +20,13 @@ Six photographers are pointing cameras at a man with a briefcase. He is looking 
 
 You are behind a row of photographers. The man with the briefcase has a ribbon pinned to his jacket.
 
-"This way, Councilman!" shouts one of them. "Over here!"
+[a photographer] "This way, Councilman!" shouts one of them. "Over here!"
 
 He is looking past them, at a white wall with a green door in it. One at a time the photographers turn around to see.
 
 A black car pulls up. The driver holds the door open.
 
-"They're holding the vote for you, sir," says the driver.
+[the driver] "They're holding the vote for you, sir," says the driver.
 
 ## recap
 

@@ -26,7 +26,7 @@ They stop.
 
 Taped inside the lid is a photograph of a sesame bagel.
 
-The man takes off his hat. "Ma'am," he says, "we have come eleven miles."
+The man takes off his hat. [pilot] "Ma'am," he says, "we have come eleven miles."
 
 She looks at the pigeon, and tears the bagel in two.
 
