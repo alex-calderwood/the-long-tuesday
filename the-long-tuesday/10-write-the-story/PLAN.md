@@ -30,7 +30,7 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 | Nine important people (written) | spoke | 3 | loud comedy | corner, green, food | The Sugar Frosted Nutsack |
 | The learned dog (written) | spoke | 3 | dry, comic | food, corner, water | Mason & Dixon |
 | The nose (written) | hub | 4 | comic, official | food, civic, transit, corner | The Nose |
-| The button | spoke | 3 | comic, formal | transit, square, corner | Exercises in Style |
+| The button (written) | spoke | 3 | comic, formal | transit, square, corner | Exercises in Style |
 | The guest at the ball | spoke | 3 | sly | corner, art, green | The Debutante |
 | The balloon | hub | 4 | light, wonder | square, corner, civic, green | The Balloon |
 | The city of pipes | spoke | 3 | calm, wet | corner, water, square | Invisible Cities |
