@@ -6,11 +6,11 @@ import { join, relative } from 'node:path';
 import { tinyStory, tinyStoryWithArcs } from '../30-tell-the-story/05-a-tiny-story.fixture.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, finishStory } from '../30-tell-the-story/30-play-the-session.js';
 import { screens, aboutHtml } from './50-draw-the-screens.js';
-import { GAME_NAME, BUILD } from './05-name-the-game.js';
+import { GAME_NAME } from './05-name-the-game.js';
 import { LOCATION_WORDS } from './30-feel-the-pace.js';
 
 const story = tinyStory();
-const base = { story, settings: { pace: 2.2, stretch: 60, source: 'practice', dumbbells: 2, setupPlayers: ['Player 1'] }, tmp: {}, gps: { status: 'idle', speed: null, at: 0 }, saved: null, muted: false, stretchOptions: [20, 60] };
+const base = { story, settings: { pace: 2.2, dumbbells: 2, setupPlayers: ['Player 1'] }, tmp: {}, gps: { status: 'idle', speed: null, at: 0 }, saved: null, muted: false };
 const played = (keys, mode = 'run') => {
   let s = begin(startSession(story, { mode, players: mode === 'workout' ? ['A'] : [] }), story);
   keys.forEach((k, i) => { s = finishEffort(chooseLead(s, k, 'place'), story, ['success', 'slip', 'fail'][i % 3]); if (i < keys.length - 1) s = nextRound(s, story); });
@@ -71,9 +71,10 @@ test('no screen explains the game: home, setups, opening, choosing, finding, lif
   assert.equal(screens.combine, undefined, 'no combining screen');
 });
 
-test('a beat found shows the story name, the level, and the text; the last beat of a story says it closed, without explaining', () => {
+test('a beat found shows the story name and the text, never a level word; the last beat of a story says it closed, without explaining', () => {
   const html = screens.found({ ...base, session: played(['one/1']) });
   assert.ok(html.includes('One') && html.includes('one/1 success'));
+  assert.doesNotMatch(words(html).replace(/one\/\d \w+/g, ''), /\b(success|slip|fail)\b/);
   assert.doesNotMatch(html, /data-closed/);
   const end = screens.found({ ...base, session: played(['one/1', 'one/2', 'one/3']) });
   assert.match(end, /data-closed="true"/);
@@ -104,12 +105,12 @@ test('the name is written in exactly one line of code in the whole project', () 
 });
 
 test('the run setup offers a "Use my location" button and says what happened in plain words', () => {
-  const gpsSetup = { ...base, settings: { ...base.settings, source: 'gps' } };
+  const gpsSetup = base;
   assert.match(screens.runSetup(gpsSetup), /data-act="useLocation"/);
   for (const status of ['asking', 'granted', 'declined', 'blocked', 'unavailable', 'timeout', 'insecure', 'unsupported']) {
     const html = screens.runSetup({ ...gpsSetup, gps: { status, speed: null, at: 0 }, browser: 'safari' });
     assert.ok(html.includes(LOCATION_WORDS[status].replace(/'/g, '&#39;')) || html.includes(LOCATION_WORDS[status]), status);
-    assert.match(html, /data-act="usePractice"/, `${status}: practice is always offered`);
+    assert.doesNotMatch(html, /practice|Stretch/i, status);
   }
   assert.doesNotMatch(screens.runSetup({ ...gpsSetup, gps: { status: 'blocked', speed: null, at: 0 } }), /refused/i);
 });
@@ -148,28 +149,63 @@ test('the arrow points at the bearing, and turns with the compass', () => {
 
 test('the map credit, licence, privacy note and build id sit behind one small icon, not on the screens; the walking screen says so before there is a compass', () => {
   const html = screens.choose({ ...base, session: run(), nav: walking(), canCompass: true });
-  assert.doesNotMatch(html, /OpenStreetMap|GPL|Build s3|Nothing leaves/);
-  assert.doesNotMatch(screens.home(base), /OpenStreetMap|GPL|Build s3|Nothing leaves/);
-  const about = aboutHtml();
+  assert.doesNotMatch(html, /OpenStreetMap|GPL|Build |Nothing leaves/);
+  assert.doesNotMatch(screens.home(base), /OpenStreetMap|GPL|Build |Nothing leaves/);
+  const about = aboutHtml('42f4ed3');
   assert.match(about, /© <a href="https:\/\/www\.openstreetmap\.org\/copyright">OpenStreetMap contributors<\/a>, under the ODbL/);
   assert.match(about, /GPL-3\.0-only/);
   assert.match(about, /ATTRIBUTION\.txt/);
   assert.match(about, /LICENSE\.txt/);
-  assert.match(about, new RegExp(`Build ${BUILD}`));
+  assert.match(about, /Build 42f4ed3\./);
   assert.match(about, /street address you type/, 'it says what leaves the phone, now that an address does');
   assert.match(readFileSync(new URL('./index.html', import.meta.url), 'utf8'), /<details class="about"><summary aria-label="About this game">i<\/summary>/);
   assert.match(html, /Arrows point north until you start walking/);
   assert.match(html, /data-act="compass"/);
 });
 
-test('before the first reading, outside the map, and with nothing near each say so plainly and offer practice', () => {
-  assert.match(screens.choose({ ...base, session: run(), nav: newNav() }), /Finding you/);
-  const out = screens.choose({ ...base, session: run(), nav: withNowhere(newNav(), 'outside') });
-  assert.match(out, /New York City/);
-  assert.match(out, /data-act="usePractice"/);
-  const empty = screens.choose({ ...base, session: run(), nav: withNowhere(newNav(), 'empty') });
-  assert.match(empty, /No places near/);
-  assert.match(empty, /data-act="newPlaces"/);
+test('before the first reading, outside the map, and with nothing near each say so plainly and offer Try again and Back', () => {
+  assert.match(screens.choose({ ...base, session: run(), nav: newNav() }), /Finding where you are\./);
+  for (const why of ['outside', 'nogps', 'empty']) {
+    const html = screens.choose({ ...base, session: run(), nav: withNowhere(newNav(), why) });
+    assert.match(html, /data-act="tryAgain">Try again</, why);
+    assert.match(html, /data-act="home">Back</, why);
+    assert.doesNotMatch(html, /practice|newPlaces/i, why);
+  }
+  assert.match(screens.choose({ ...base, session: run(), nav: withNowhere(newNav(), 'outside') }), /New York City/);
+});
+
+// A walk is played by moving: the only buttons on its screens are system controls.
+const acts = (html) => [...new Set([...html.matchAll(/data-act="(\w+)"/g)].map((m) => m[1]))].sort();
+test('the walking, opening and scene screens have no play buttons', () => {
+  const opening = screens.opening({ ...base, session: startSession(story, { mode: 'run' }) });
+  assert.deepEqual(acts(opening), ['have', 'mute', 'recap']);
+  assert.deepEqual(acts(screens.choose({ ...base, session: run(), nav: walking(), canCompass: true })), ['compass', 'have', 'mute']);
+  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1']) })), ['have', 'mute', 'recap']);
+  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1'], 'workout') })), ['have', 'mute', 'recap']);
+});
+
+test('ending a walk lives in What I have, once', () => {
+  assert.equal(count(screens.have({ ...base, session: played(['one/1']) }), /data-act="endWalk">End the walk</g), 1);
+  assert.match(screens.have({ ...base, session: played(['one/1'], 'workout') }), /data-act="endWalk">Stop lifting</);
+  assert.doesNotMatch(screens.have({ ...base, session: null }), /endWalk/);
+  assert.doesNotMatch(screens.have({ ...base, session: finishStory(played(['one/1']), story) }), /endWalk/);
+});
+
+test('after a set each player says what happened in plain words', () => {
+  let s = begin(startSession(story, { mode: 'workout', players: ['A', 'B'] }), story);
+  s = chooseLead(s, s.offer[0], 'rank');
+  const html = screens.report({ ...base, session: s });
+  assert.match(html, /The phone can&#39;t see you lift, so tell it how the set went\./);
+  for (const [level, said] of [['success', 'Did the whole set'], ['slip', 'Did part of it'], ['fail', 'Stopped early']]) assert.equal(count(html, new RegExp(`data-level="${level}" aria-pressed="false">${said}<`, 'g')), 2);
+});
+
+test('how far along, the time and the lateness are said as a person would', async () => {
+  const have = words(screens.have({ ...base, session: played(['one/1', 'one/2', 'one/3', 'three/1']) }));
+  assert.match(have, /You heard the whole story\./);
+  assert.match(have, /1 of \d parts so far/);
+  const { timeLeftText } = await import('./50-draw-the-screens.js');
+  assert.equal(timeLeftText(90), 'You have 1:30 left.');
+  assert.equal(timeLeftText(-1), 'You are late. Keep going.');
 });
 
 // Item 7: no on-screen button picks a story. Choosing is walking to a place (or turning); in practice and lifting the engine puts forward its first beat.
@@ -210,15 +246,19 @@ test('the look is two tones: black and electric yellow, and nothing else, in the
   for (const f of all) assert.doesNotMatch(readFileSync(f, 'utf8'), /#[0-9a-f]{3,6}|opacity|rgb/i, f);
 });
 
-test('goal: shows on the walking screen with a running list, and in What I have', async () => {
-  const { goalBlock } = await import('./50-draw-the-screens.js');
+test('goals are told in sentences: the one for this walk, then what happened', async () => {
+  const { goalBlock, goalSentence } = await import('./50-draw-the-screens.js');
   const story = { goals: [{ id: 'a', kind: 'green', short: 'the grass', line: 'Grass line.' }, { id: 'b', thing: 'door', short: 'the door', line: 'Door line.' }, { id: 'c', kind: 'water', short: 'the water', line: 'Water line.' }] };
   const session = { goals: { current: 'c', log: [{ id: 'a', status: 'met', round: 1 }, { id: 'b', status: 'dropped', round: 2 }] } };
-  const html = goalBlock({ session, story });
-  assert.match(html, /Goal<\/span> Water line\./);
-  assert.match(html, /Goals: 1 met, 1 dropped/);
-  assert.match(html, /met: the grass/); assert.match(html, /dropped: the door/);
-  assert.doesNotMatch(goalBlock({ session, story }, { full: true }), /Water line/);
+  const now = goalBlock({ session, story });
+  assert.match(now, /Water line\./);
+  assert.doesNotMatch(now, /grass|door/);
+  const all = goalBlock({ session, story }, { full: true });
+  assert.match(all, /You reached the grass\./);
+  assert.match(all, /You went another way instead of the door\./);
+  assert.doesNotMatch(all, /Water line|met:|dropped:|Goals:/);
+  assert.equal(goalSentence({ id: 'x', short: 'the train', status: 'dropped', why: 'late' }), 'You were too late for the train.');
+  assert.equal(goalSentence({ id: 'choice-down', short: 'going down', status: 'met' }), 'You reached the way down.');
   assert.equal(goalBlock({ session: { found: [] }, story }), '');
 });
 

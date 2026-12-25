@@ -1,17 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inBand, PACES, perKm } from './30-feel-the-pace.js';
+import { PACES, perKm } from './30-feel-the-pace.js';
 
-test('at or above the target speed counts as holding the pace', () => {
-  assert.equal(inBand(2.2, 2.2, 1), true);
-  assert.equal(inBand(3.1, 2.2, 1), true);
-  assert.equal(inBand(2.1, 2.2, 1), false);
-});
-test('no speed reading, or an old one, does not count', () => {
-  assert.equal(inBand(null, 2.2, 1), false);
-  assert.equal(inBand(undefined, 2.2, 1), false);
-  assert.equal(inBand(3, 2.2, 15), false);
-});
 test('three paces, slowest first, each with a words-and-minutes label', () => {
   assert.equal(PACES.length, 3);
   assert.ok(PACES[0].speed < PACES[1].speed && PACES[1].speed < PACES[2].speed);

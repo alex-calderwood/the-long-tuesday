@@ -29,3 +29,9 @@ test('going to a place, turning, or the engine\'s ranking are allowed; comments 
   ];
   assert.deepEqual(findButtonChoices(fine), []);
 });
+
+test('the buttons that were taken out cannot come back, and no level word is printed', () => {
+  const bad = ['easing', 'newPlaces', 'next', 'finish', 'usePractice'].map((a) => ({ file: `${a}.js`, text: `'<button data-act="${a}">x</button>'` }));
+  bad.push({ file: 'level.js', text: '`<p class="meta">${f.level}</p>`' }, { file: 'word.js', text: "'<button data-act=\"report\">fail</button>'" }, { file: 'table.js', text: "const LEVEL_WORD = {};" });
+  assert.deepEqual([...new Set(findButtonChoices(bad).map((f) => f.file))].sort(), bad.map((b) => b.file).sort());
+});

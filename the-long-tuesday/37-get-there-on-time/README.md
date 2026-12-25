@@ -38,7 +38,7 @@ The pace is measured from this walk: the street distance of each leg, from where
 
 - Before anything is measured, the pace is 80% of the pace setting (chosen; it matches how timed goals already allow time). Brisk walk 1.4 m/s becomes 1.12 m/s.
 - After that, the measured pace (whole walk, or the last leg of 90 s or more if that was slower) is measured to where you were when the place counted as reached, not to the place itself, which overstated the pace by up to 45% on short legs. The leg under way counts too once it is a minute old, by the most ground gained toward any way, so slowing down shows before the next place. This pace is blended in, weighted by T / (T + 5 min), where T is the measured seconds. The blend is done on seconds per meter. At 5 minutes measured it counts half; at 20 minutes, 80%.
-- Each stop costs the spoken length of the longest text waiting there (2.5 words a second) plus 20 s to read and tap On. Once the walk has stops of its own, it uses their average if that is longer. One measured stop counts at most 5 minutes (chosen), so a phone put away on the found screen doesn't make every later stop look long.
+- Each stop costs the spoken length of the longest text waiting there (2.5 words a second) plus 20 s to read and move on. Once the walk has stops of its own, it uses their average if that is longer. One measured stop counts at most 5 minutes (chosen), so a phone put away on the found screen doesn't make every later stop look long.
 - Safety margin (chosen): the larger of 3 minutes and 10% of the time left.
 
 ## 4. Which ways are offered (A2)
@@ -61,10 +61,10 @@ Between rounds, each reading checks the ways on screen. A way is taken away only
 
 A run may end where it started. Nothing new is planned for it: a loop is the plan above with the destination where you stand. Two things make one:
 
-- a time and no destination. The setup says "A loop. Back by 5:40. 40 min." and the game takes your position when you tap Begin as the destination, named "home";
+- a time and no destination. The setup says "A loop that brings you back by 5:40, in 40 minutes." and the game takes your position when you tap Begin as the destination, named "home";
 - a destination too close for the time asked, including the place you are standing (under 50 m). That used to say "You are there." and stop. It is now a loop that ends at that place.
 
-Under 10 minutes there is not room to go out and back, and the setup says so ("Too short for a loop.").
+Under 10 minutes there is not room to go out and back, and the setup says so ("That is too little time for a loop.").
 
 How deep a petal goes. With home as the destination, the spare time is `time left − margin − street(here, home) / pace`. A place is offered if its detour (out to it and back toward home, plus the stop) costs no more than half of that. The first round offers three ways in three directions: three petals. Each arrival spends part of the spare time and moves you away from home, which shrinks the spare time faster, so the places that still fit crowd toward home and fewer of them fit. When none fit, the only way is home, said once ("Straight to home."), and reaching it ends the story. The depth is therefore not a number in the code: it is however many choices the time allows, a few for 20 minutes and more for 80. The test walks loops of 20, 40, 80 and 150 minutes on a ring of places and checks that each ends at home inside its time, that longer loops are deeper, and that the last round offers no more places than the first. The browser walk (`40-walk-to-a-time.mjs loop`) plays 40 minutes on the real tiles: 10 choices, home at 34:15 with 5:45 to spare, 28 m from the start.
 
@@ -74,17 +74,17 @@ While you stand at home, home is never one of the ways, and the walk does not en
 
 The starting pace is the same at setup and during the walk: 80% of the pace setting.
 
-During the walk, if `street(here, D) / v` (with no margin) is more than `left` by 30 s or more, at two readings at least 10 s apart (the same hysteresis as the ways), the game takes away every way but the destination. It then says "Straight to Union Square. 4 minutes late." It speaks again only if the lateness grows by 3 minutes or more, and at most every 2 minutes. The screen always shows "4 min late" in place of the time to spare. Lateness is never silent. Once a walk has gone straight there, it stays that way for the round, whatever later readings say. A later round goes back to places only if the slack has recovered past the margin plus one stop, so the walk never flips back and forth.
+During the walk, if `street(here, D) / v` (with no margin) is more than `left` by 30 s or more, at two readings at least 10 s apart (the same hysteresis as the ways), the game takes away every way but the destination. It then says "Straight to Union Square. 4 minutes late." It speaks again only if the lateness grows by 3 minutes or more, and at most every 2 minutes. The screen always says "you are 4 minutes late" in place of the time to spare. Lateness is never silent. Once a walk has gone straight there, it stays that way for the round, whatever later readings say. A later round goes back to places only if the slack has recovered past the margin plus one stop, so the walk never flips back and forth.
 
 At setup, if going direct at the setting's pace plus the margin can't make the time, the setup screen says "Can't make 6:30. Straight there: 6:41." The Begin button then starts a direct walk: one way, the destination, and the ending on arrival.
 
 ## 7. The story (A5)
 
-There are as many legs as the slack allows; nothing else limits it. Arriving at the destination ends the story the same way "Stop here" does. That happens on reaching it as a way, or, when it is not one of the ways, after a minute within arrival distance of it (passing through doesn't count): the current goal is dropped, the ending plays, and the recap and goals are on the ending screen, with "Here 6:27. 3 min to spare." A timed goal is set only if its clock ends before the arrive-by time minus the margin. If the stories run out before the time does, the destination becomes the only way.
+There are as many legs as the slack allows; nothing else limits it. Arriving at the destination ends the story the same way "End the walk" does. That happens on reaching it as a way, or, when it is not one of the ways, after a minute within arrival distance of it (passing through doesn't count): the current goal is dropped, the ending plays, and the recap and goals are on the ending screen, with "You got here at 6:27, 3 minutes early." A timed goal is set only if its clock ends before the arrive-by time minus the margin. If the stories run out before the time does, the destination becomes the only way.
 
 ## 8. The screen and the saved game (A6)
 
-There are two tones and the same type. The run setup, with "My phone's location", gains two fields: "To" (search, up to five results) and "By" (a time). The verdict is one line: "Direct 18 min. 22 to spare." On the walking screen, one line under where you are reads "To Union Square by 6:30. 12 min to spare." or "4 min late". The arrive-by time and the destination ({name, lat, lon}) are kept in a new `trip` key inside the saved session, along with the pace measurements and the stop times. Nothing is sent anywhere. A save from 9c48d36 has no `trip` and plays as today; `upgradeSave` already keeps unknown keys. Without a destination, the code paths are the ones running today. A test compares picks and screens with and without the new code.
+There are two tones and the same type. The run setup gains two fields: "To" (search, up to five results) and "By" (a time). The verdict is one line: "It is 18 minutes straight there, with 22 to spare." On the walking screen, one line under where you are reads "To Union Square by 6:30, with 12 minutes to spare." or "you are 4 minutes late". The arrive-by time and the destination ({name, lat, lon}) are kept in a new `trip` key inside the saved session, along with the pace measurements and the stop times. Nothing is sent anywhere. A save from 9c48d36 has no `trip` and plays as today; `upgradeSave` already keeps unknown keys. Without a destination, the code paths are the ones running today. A test compares picks and screens with and without the new code.
 
 ## 9. Edge cases
 
@@ -105,7 +105,7 @@ There are two tones and the same type. The run setup, with "My phone's location"
 - `30-budget-the-time.js`: Pace, stops, margin, slack, cost, and the late check. Pure numbers.
 - `40-bend-the-route.js`: Filter the pool, then today's `pickTargets`, then the destination way.
 - `50-keep-the-trip.js`: The trip as plain state: setup verdict, per-reading checks with hysteresis, legs and stops measured, saving.
-- `60-say-the-time.js`: The few words: "12 min to spare", "4 min late", the setup verdict.
+- `60-say-the-time.js`: The few words: the time to spare, how late, the setup verdict.
 - `70-play-as-today.test.js`: With no destination, the same picks and screens as 9c48d36, whose code is taken from git, and a 9c48d36 save still loads.
 
 The page's side is `40-show-the-game/75-route-the-trip.js`, which fetches the index and the tiles. The simulated walks are in `50-put-it-online/40-walk-to-a-time.mjs`.

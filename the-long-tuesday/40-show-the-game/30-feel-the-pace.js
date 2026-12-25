@@ -1,4 +1,4 @@
-// Run mode: the pace you are asked to hold, and the phone's own speed reading (when it has one).
+// Run mode: the pace you are asked to hold, and asking for the phone's location and speed.
 export const PACES = [
   { id: 'walk', label: 'Brisk walk', speed: 1.4 },
   { id: 'jog', label: 'Easy jog', speed: 2.2 },
@@ -10,11 +10,6 @@ export function perKm(metresPerSecond) {
   return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
 }
 
-// A speed reading counts only if it is at or above the target and fresh (under 10 seconds old).
-export function inBand(speed, target, ageSeconds) {
-  return typeof speed === 'number' && ageSeconds < 10 && speed >= target;
-}
-
 // ---- Location ----
 // The first call to the phone's location always comes from a tap on "Use my location", never on page load.
 // An answer of "no" that comes back at once, before anyone could have seen a question, means the browser or
@@ -24,13 +19,13 @@ export const INSTANT_MS = 400;
 
 export const LOCATION_WORDS = {
   asking: 'If your phone asks, tap Allow.',
-  granted: 'Location on. Speed shows once you move.',
-  declined: 'No location. Tap Use my location to be asked again, or use practice.',
+  granted: 'Your location is on and working.',
+  declined: 'We do not have your location. Tap Use my location to be asked again.',
   blocked: 'Location is off for this browser, or for this site. To turn it on:',
-  unavailable: 'Your phone could not find itself. Try outside, or use practice.',
-  timeout: 'Your phone took too long. Try outside, or use practice.',
-  insecure: 'This page is not secure, so there is no location. Use practice.',
-  unsupported: 'This browser has no location. Use practice.',
+  unavailable: 'Your phone could not find itself. Try again outside.',
+  timeout: 'Your phone took too long to find itself. Try again outside.',
+  insecure: 'This page is not secure, so your phone will not share a location.',
+  unsupported: 'This browser cannot share a location.',
 };
 
 const SAFARI_STEPS = [

@@ -147,7 +147,7 @@ export function setOffer(state, story, keys) {
 }
 
 // How a choice may be made. 'place': the player went to the place where the beat waits. 'turn': the player turned toward it.
-// 'rank': nobody can move (practice, lifting), so the engine puts forward the beat it ranks first. Never a button.
+// 'rank': there is nothing to walk to (lifting), so the engine puts forward the beat it ranks first. Never a button.
 export const CHOICE_WAYS = ['place', 'turn', 'rank'];
 
 export function chooseLead(state, key, via) {
@@ -161,6 +161,9 @@ export function chooseAgain(state) {
   need(state, ['effort'], 'choose again');
   return { ...state, phase: 'choose', current: null };
 }
+
+// A game saved in the middle of a choice already made (a stretch in the old practice mode, a set) goes back to choosing.
+export const carryOn = (session) => (session && session.phase === 'effort' ? chooseAgain(session) : session);
 
 // place: the kind of real place the player reached (walking); otherwise the first kind the storylet lives at.
 export function finishEffort(state, story, level, { place, now = Date.now() } = {}) {

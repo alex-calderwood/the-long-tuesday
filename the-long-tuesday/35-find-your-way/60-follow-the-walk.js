@@ -18,7 +18,7 @@ export function withHeading(nav, degrees, from) {
 const live = (o, pos) => ({ ...o, dist: distanceMeters(pos, o), bearing: bearingDegrees(pos, o) });
 
 export function withOptions(nav, options) {
-  return { ...nav, phase: 'ready', options: nav.pos ? options.map((o) => live(o, nav.pos)) : options, leg: newLeg(), why: null };
+  return { ...nav, phase: 'ready', options: nav.pos ? options.map((o) => live(o, nav.pos)) : options, leg: newLeg(), why: null, away: null };
 }
 export const withNowhere = (nav, why) => ({ ...nav, phase: 'nowhere', options: [], why });
 export const withWhere = (nav, where) => ({ ...nav, where });

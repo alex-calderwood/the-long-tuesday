@@ -8,7 +8,7 @@ const dir = fileURLToPath(new URL('../10-write-the-story', import.meta.url));
 const story = readStory(dir);
 const r = findTheGaps(story);
 // A story choice is made only by going to a place or by turning: the page may have no button that makes one.
-for (const b of findButtonChoices(readPageSources(fileURLToPath(new URL('../40-show-the-game', import.meta.url))))) r.gaps.push({ what: `Button-made choice: ${b.what}`, where: b.file });
+for (const b of findButtonChoices(readPageSources(fileURLToPath(new URL('../40-show-the-game', import.meta.url))))) r.gaps.push({ what: `Refused on the page: ${b.what}`, where: b.file });
 
 console.log(`${r.storyCount} stories, ${r.beatCount} beats, ${story.people.length} people, ${story.exercises.length} moves, ${story.endings.length} endings, ${(story.goals || []).length} goals.`);
 console.log(`Beat writing: ${r.passageDone} of ${r.passageTotal} passages (a lead, three levels and a recap per beat).`);

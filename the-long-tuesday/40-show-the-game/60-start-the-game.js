@@ -1,20 +1,20 @@
 // Wires the screens to the story engine. All the writing comes from story.json, built from 10-write-the-story.
-import { screens, esc, heldText, aboutHtml } from './50-draw-the-screens.js';
+import { screens, esc, aboutHtml } from './50-draw-the-screens.js';
 import * as S from '../30-tell-the-story/30-play-the-session.js';
 import { groupLevel } from '../30-tell-the-story/10-judge-the-group.js';
-import { makeHold } from '../30-tell-the-story/20-judge-the-hold.js';
 import { planTurns } from '../30-tell-the-story/10-judge-the-group.js';
 import { spreadLines } from '../30-tell-the-story/60-time-the-narration.js';
 import { recap } from '../30-tell-the-story/40-recap-the-story.js';
-import { speak, setMuted, isMuted, stop, isSpeaking } from './20-speak-aloud.js';
+import { speak, setMuted, isMuted, stop, isSpeaking, canSpeak } from './20-speak-aloud.js';
 import { makeUpdater, isSafeMoment } from './80-update-itself.js';
-import { inBand, watchSpeed, browserKind } from './30-feel-the-pace.js';
+import { watchSpeed, browserKind } from './30-feel-the-pace.js';
 import { GAME_NAME } from './05-name-the-game.js';
-import { saveGame, loadGame, forgetGame } from './40-keep-the-session.js';
+import { saveGame, loadGame, forgetGame, usePretendKey } from './40-keep-the-session.js';
 import { makeMap } from './70-load-the-map.js';
 import { newNav, step, withOptions, withNowhere, withWhere, withHeading } from '../35-find-your-way/60-follow-the-walk.js';
 import { whereAmI, tileKey } from '../35-find-your-way/20-read-the-tiles.js';
 import { pickTargets, arrivalRadius } from '../35-find-your-way/30-pick-the-targets.js';
+import { newTelling, hear, newMove, watchMove, watchAway, OPENING_METERS, SCENE_METERS, SCENE_WAIT_SECONDS } from '../35-find-your-way/70-move-on.js';
 import { sayOptions, sayFound } from '../35-find-your-way/50-say-it-short.js';
 import { formatDistance } from '../35-find-your-way/10-measure-the-ground.js';
 import { turnFor, timeLeftText } from './50-draw-the-screens.js';
@@ -31,14 +31,16 @@ import { distanceMeters, bearingDegrees } from '../35-find-your-way/10-measure-t
 const app = document.getElementById('app');
 const aboutBody = document.getElementById('about-body');
 if (aboutBody) aboutBody.innerHTML = aboutHtml();
-const STRETCHES = [20, 30, 60, 90, 120, 180];
-const urlStretch = Number(new URLSearchParams(location.search).get('stretch')) || null;
+// ?pretend=1 is the test walk (45-look-behind-the-game): a pretend position, and a saved game of its own.
+const pretending = new URLSearchParams(location.search).get('pretend') === '1';
+let phone = {}; // what stands in for the browser when asking for location
 
 let story;
 let session = null;
 let screen = 'landing';
-let settings = { pace: 2.2, stretch: 60, source: 'practice', dumbbells: 2, setupPlayers: ['Player 1'] };
-let gps = { status: 'idle', speed: null, at: 0, pos: null };
+let settings = { pace: 2.2, dumbbells: 2, setupPlayers: ['Player 1'] };
+let gps = { status: 'idle', speed: null, at: 0, pos: null, coords: null };
+let scene = null; // the opening or the scene on screen: how its telling is going, and how far you have walked on
 let tmp = {};
 let timer = null;
 let stopGps = null;
@@ -54,8 +56,9 @@ const routes = makeRoutes(map);
 let draft = { query: '', results: [], dest: null, by: '', verdict: '', blocked: false, kind: null };
 let route = null; // { region, local, fields: { thing: field }, direct, v, stop }
 
-const stretchOptions = () => (urlStretch && !STRETCHES.includes(urlStretch) ? [urlStretch, ...STRETCHES] : STRETCHES);
-const walking = () => !!(session && session.mode === 'run' && settings.source === 'gps' && screen === 'choose' && nav);
+const onRun = () => !!(session && session.mode === 'run');
+const walking = () => !!(onRun() && screen === 'choose' && nav);
+const told = () => screen === 'opening' || screen === 'found'; // moves on by itself
 const tripNowLine = () => {
   const t = session && session.trip;
   if (!t || !route || !walking()) return null;
@@ -65,11 +68,12 @@ const arrivedLine = () => {
   const t = session && session.trip;
   if (!t || !t.arrivedAt) return null;
   const spare = Math.round((t.by - t.arrivedAt) / 60000);
-  return `Here ${clockText(t.arrivedAt)}. ${spare >= 0 ? `${spare} min to spare` : `${-spare} min late`}.`;
+  const n = Math.abs(spare);
+  return `You got here at ${clockText(t.arrivedAt)}, ${n} minute${n === 1 ? '' : 's'} ${spare >= 0 ? 'early' : 'late'}.`;
 };
-const view = () => ({ trip: draft, tripLine: tripNowLine(), nav: walking() ? nav : null, canCompass: typeof window.DeviceOrientationEvent !== 'undefined', browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted(), stretchOptions: stretchOptions(), tmp: { ...tmp, arrivedLine: arrivedLine() } });
+const view = () => ({ trip: draft, tripLine: tripNowLine(), nav: walking() ? nav : null, canCompass: typeof window.DeviceOrientationEvent !== 'undefined', browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted(), tmp: { ...tmp, arrivedLine: arrivedLine() } });
 // Updating: a newer build reloads the page between legs, and the session picks up where it was.
-const RESUME_FLAG = 'running-story-resume';
+const RESUME_FLAG = pretending ? 'running-story-resume-pretend' : 'running-story-resume';
 const updater = makeUpdater({
   fetchVersion: async () => (await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' })).json(),
   safe: () => isSafeMoment({ screen, walkingFix: !!(nav && nav.pos), speaking: isSpeaking(), busy: !!timer }),
@@ -85,7 +89,7 @@ let redrawAfterPicker = false;
 // Meanwhile the two things the time changes are updated in place, so the verdict and Begin are right the moment a time is chosen.
 function patchWhilePicking() {
   const v = document.getElementById('to-verdict'); if (v && screen === 'runSetup') v.textContent = draft.verdict || '';
-  const b = app.querySelector('[data-act="beginRun"]'); if (b) b.disabled = settings.source === 'gps' && (gps.status !== 'granted' || !!draft.blocked);
+  const b = app.querySelector('[data-act="beginRun"]'); if (b) b.disabled = gps.status !== 'granted' || !!draft.blocked;
 }
 function render() {
   if (pickingTime()) { redrawAfterPicker = true; patchWhilePicking(); return; }
@@ -100,23 +104,54 @@ let moving = false, moves = 0;
 const settle = () => { render(); window.scrollTo(0, 0); };
 function go(name) {
   clearTimer(); tmp.addingPlayer = false;
-  // Nobody walks in practice or lifting, so there is nothing to go to: the engine puts forward the beat it ranks first. No button picks.
-  if (name === 'choose' && session && session.phase === 'choose' && session.offer && session.offer.length && !(session.mode === 'run' && settings.source === 'gps')) {
+  // There is nothing to walk to in lifting: the engine puts forward the beat it ranks first. No button picks.
+  if (name === 'choose' && !onRun() && session && session.phase === 'choose' && session.offer && session.offer.length) {
     const key = session.offer[0];
     session = S.chooseLead(session, key, 'rank');
-    if (session.mode === 'run') { setUpRunEffort(); speak(S.beatOf(story, key).lead); }
-    else { setUpWorkoutEffort(); speak(`${tmp.effort.ex.name}. ${S.beatOf(story, key).lead}`); }
+    setUpWorkoutEffort(); speak(`${tmp.effort.ex.name}. ${S.beatOf(story, key).lead}`, { queue: true });
     persist(); name = 'effort';
   }
   const from = screen;
   screen = name;
+  if (told()) watchScene();
   // Choosing by walking: a fresh walk each round, kept while you look at What I have or the recap and come back.
-  if (name === 'choose' && session && session.mode === 'run' && settings.source === 'gps' && (!nav || nav.round !== session.round)) nav = { ...newNav(), round: session.round };
-  if (name === 'choose' && nav && session && session.mode === 'run' && settings.source === 'gps') keepAwake(); // a sleeping screen stops the location readings
+  const fresh = name === 'choose' && onRun() && (!nav || nav.round !== session.round);
+  if (fresh) nav = { ...newNav(), round: session.round };
+  if (onRun() && (name === 'choose' || told())) keepAwake(); // a sleeping screen stops the location readings
+  // A phone standing still may send nothing more, so the walk starts from the last reading.
+  if (fresh && gps.coords) onFix(gps.coords);
   if (moving || !movesBetween(from, name)) { settle(); return; }
   moving = true;
   moveBetween({ dom: motion, render: settle, kind: kindFor(moves++), reduced: reducedMotion(), wait: (ms) => new Promise((r) => setTimeout(r, ms)) }).catch(() => settle()).finally(() => { moving = false; });
 }
+
+// ---------- moving on without a button ----------
+// The opening or a scene has come up (or come up again after What I have): the telling is timed from now.
+function watchScene() {
+  const same = scene && scene.screen === screen && scene.round === session.round && scene.startedAt === session.startedAt;
+  const text = screen === 'opening' ? story.opening.opening : [G.listGoals(session, story).payoff, session.last.text, session.last.fragment && session.last.fragment.text].filter(Boolean).join(' ');
+  const move = same ? scene.move : newMove(screen === 'found' && tmp.place ? { place: tmp.place, at: gps.pos } : { at: screen === 'opening' ? gps.pos : null });
+  scene = { screen, round: session.round, startedAt: session.startedAt, telling: newTelling(text, Date.now()), move };
+}
+function moveOn() {
+  scene = null; tmp.place = null;
+  if (screen === 'opening') { session = S.begin(session, story); persist(); go('choose'); return; }
+  if (S.nothingLeft(session, story)) { endStory(); return; }
+  session = S.nextRound(session, story); persist(); go('choose');
+}
+setInterval(() => {
+  if (!told() || !scene) return;
+  const now = Date.now();
+  scene.telling = hear(scene.telling, { voice: !isMuted() && canSpeak(), speaking: isSpeaking(), now });
+  const over = scene.telling.overAt;
+  if (over != null && (screen === 'opening' || now - over >= SCENE_WAIT_SECONDS * 1000)) moveOn();
+}, 250);
+// The story ends: by "End the walk", at the destination, or with nothing left to tell.
+function endStory() {
+  session = S.finishStory(G.dropGoal(session, story), story);
+  scene = null; persist(); go('ended'); speakEnding();
+}
+
 function clearTimer() { if (timer) clearInterval(timer); timer = null; if (wake) { try { wake.release(); } catch { /* ignore */ } wake = null; } }
 async function keepAwake() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch { /* not allowed: fine */ } }
 const nameOf = (key) => S.beatOf(story, key).storyName;
@@ -126,36 +161,8 @@ const weave = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_,
 const mmss = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
 function speakFound() { speak(session.last.text); if (session.last.fragment) speak(session.last.fragment.text, { queue: true }); }
-function speakEnding() { speak(session.ending.text); for (const x of session.ending.settled || []) speak(x.text, { queue: true }); }
-
-// ---------- effort: run ----------
-function setUpRunEffort() {
-  const b = S.beatOf(story, session.current);
-  tmp.effort = { kind: 'run', stretch: settings.stretch, target: settings.pace, hold: makeHold(settings.stretch), easing: false, started: false, inBand: false, last: 0, schedule: spreadLines(settings.stretch, b.lines), spoken: 0, text: '' };
-}
-function tickRun() {
-  const e = tmp.effort;
-  const now = performance.now();
-  const dt = Math.min(1, (now - e.last) / 1000); // time while the page was hidden does not count
-  e.last = now;
-  const ok = settings.source === 'gps' ? inBand(gps.speed, e.target, (Date.now() - gps.at) / 1000) : !e.easing;
-  e.inBand = ok;
-  e.hold = e.hold.tick(dt, ok);
-  while (e.spoken < e.schedule.length && e.hold.elapsed >= e.schedule[e.spoken].at) { e.text = e.schedule[e.spoken].text; speak(e.text); setText('line', e.text); e.spoken++; }
-  setText('clock', mmss(e.stretch - e.hold.elapsed));
-  setText('held', heldText(e));
-  if (settings.source === 'gps') setText('speed', gps.speed == null ? 'Waiting for a speed reading.' : `Speed now: ${gps.speed.toFixed(1)} m/s`);
-  if (e.hold.done) finishRun();
-}
-function finishRun() {
-  const e = tmp.effort;
-  clearTimer();
-  tmp.note = `${Math.round(e.hold.held)} of ${e.stretch} seconds held`;
-  session = S.finishEffort(session, story, e.hold.level);
-  persist();
-  go('found');
-  speakFound();
-}
+// Queued, so nothing being told is cut off.
+function speakEnding() { speak(session.ending.text, { queue: true }); for (const x of session.ending.settled || []) speak(x.text, { queue: true }); }
 
 // ---------- effort: workout ----------
 function setUpWorkoutEffort() {
@@ -183,21 +190,24 @@ function tickWorkout() {
 // ---------- actions ----------
 const actions = {
   enter() { go('home'); },
-  home() { stop(); endGps(); nav = null; go('home'); },
+  home() {
+    stop(); endGps(); nav = null;
+    // Left in the middle: "Continue" picks up from here, not from how the page first loaded.
+    if (session && session.phase !== 'ended') saved = { mode: session.mode, session };
+    go('home');
+  },
   have() { if (screen === 'have') return; tmp.haveBack = screen; go('have'); },
   backFromHave() { go(tmp.haveBack || 'home'); },
   // The only place the phone's location is first asked for: a tap on "Use my location".
   useLocation() { startGps(); startCompass(); render(); },
   compass() { compassOn = false; startCompass(); },
-  newPlaces() { if (!nav) return; if (session) session = G.setGoal(session, story, [], { fresh: true }); nav = { ...nav, rerolls: nav.rerolls + 1, phase: nav.pos ? 'finding' : nav.phase }; render(); if (nav.pos) loadMapAndPick(); },
-  usePractice() { settings.source = 'practice'; endGps(); nav = null; persist(); if (screen === 'choose') go('choose'); else render(); }, // mid-walk, the first beat comes up: nothing is picked
+  tryAgain() { startGps(); startCompass(); nav = { ...newNav(), round: session.round }; render(); },
   mute() { setMuted(!isMuted()); persist(); render(); },
   runSetup() { go('runSetup'); if (draft.dest || draft.by) tripVerdict(); },
   workoutSetup() { go('workoutSetup'); },
   resume() {
-    session = saved.session;
-    if (session.mode === 'run' && settings.source === 'gps') { startGps(); startCompass(); }
-    if (session.phase === 'effort') session = S.chooseAgain(session);
+    session = S.carryOn(saved.session);
+    if (session.mode === 'run') { startGps(); startCompass(); }
     const next = { opening: 'opening', choose: 'choose', found: 'found', ended: 'ended' }[session.phase];
     go(next);
   },
@@ -206,7 +216,7 @@ const actions = {
     // Only a verdict worked out for this destination and time, and a time still within the window right now.
     const loop = !draft.dest || draft.kind === 'loop'; // a time alone, or a destination too close for it: out and back to where you stand
     const dest = draft.dest || (gps.pos ? { name: 'home', lat: gps.pos.lat, lon: gps.pos.lon } : null);
-    const by = dest && settings.source === 'gps' && !draft.blocked && ['ok', 'tight', 'late', 'loop'].includes(draft.kind) ? nextTime(draft.by, Date.now()) : null;
+    const by = dest && !draft.blocked && ['ok', 'tight', 'late', 'loop'].includes(draft.kind) ? nextTime(draft.by, Date.now()) : null;
     if (by && by - Date.now() <= WINDOW_SECONDS * 1000) session = { ...session, trip: { ...newTrip({ dest, by, setting: settings.pace, now: Date.now(), loop }), direct: draft.kind === 'late' } };
     route = null;
     persist(); go('opening'); speak(story.opening.opening);
@@ -222,13 +232,12 @@ const actions = {
     persist(); render();
   },
   removeSetupPlayer(el) { settings.setupPlayers.splice(Number(el.dataset.i), 1); persist(); render(); },
-  begin() { session = S.begin(session, story); persist(); go('choose'); },
   async pickDest(el) {
     const r = draft.results[Number(el.dataset.i)];
     if (!r) return;
-    draft.verdict = 'Finding it.'; render();
+    draft.verdict = 'Looking for it.'; render();
     const d = await routes.resolve(r, gps.pos);
-    if (!d) { draft.verdict = gps.pos ? 'Not found.' : 'Waiting for your location.'; render(); return; }
+    if (!d) { draft.verdict = gps.pos ? 'We could not find it.' : 'Waiting for your location.'; render(); return; }
     draft.dest = d; draft.results = []; draft.query = '';
     persist(); render(); tripVerdict();
   },
@@ -236,12 +245,11 @@ const actions = {
   startEffort() {
     const e = tmp.effort;
     e.started = true; e.between = false; e.last = performance.now(); e.spoken = 0; e.text = '';
-    if (e.kind === 'workout') e.remaining = e.ex.seconds;
+    e.remaining = e.ex.seconds;
     render();
     keepAwake();
-    timer = setInterval(e.kind === 'run' ? tickRun : tickWorkout, 250);
+    timer = setInterval(tickWorkout, 250);
   },
-  easing(el) { const e = tmp.effort; e.easing = !e.easing; el.setAttribute('aria-pressed', String(e.easing)); },
   setDone() { clearTimer(); stop(); go('report'); },
   report(el) { tmp.reports[el.dataset.player] = el.dataset.level; render(); },
   addPlayerPrompt() { tmp.addingPlayer = true; render(); const i = document.getElementById('newname'); if (i) i.focus(); },
@@ -253,13 +261,10 @@ const actions = {
   doneReport() {
     const levels = session.players.map((p) => tmp.reports[p.id]);
     const level = groupLevel(levels);
-    const count = (l) => levels.filter((x) => x === l).length;
-    tmp.note = `${count('success')} success, ${count('slip')} slip, ${count('fail')} fail`;
     session = S.finishEffort(session, story, level);
     persist(); go('found'); speakFound();
   },
-  next() { session = S.nextRound(session, story); tmp.note = ''; persist(); go('choose'); },
-  finish() { stop(); session = S.finishStory(G.dropGoal(session, story), story); persist(); go('ended'); speakEnding(); },
+  endWalk() { stop(); endStory(); },
   again() { stop(); endGps(); nav = null; forgetGame(); session = null; saved = null; persist(); go('home'); },
   recap() { if (screen === 'recap') return; tmp.recapBack = screen; go('recap'); speak(recap(session || { done: [] }, story).spoken); },
   speakRecap() { speak(recap(session || { done: [] }, story).spoken); },
@@ -276,11 +281,9 @@ app.addEventListener('change', (ev) => {
   if (!el) return;
   const k = el.dataset.set;
   if (k === 'pace') settings.pace = Number(el.value);
-  if (k === 'stretch') settings.stretch = Number(el.value);
   if (k === 'dumbbells') settings.dumbbells = Number(el.value);
-  if (k === 'source') { settings.source = el.value; endGps(); }
   if (k === 'by') { draft.by = el.value; persist(); tripVerdict(); return; }
-  persist(); if (k === 'source') render();
+  persist();
 });
 // Typing a destination: up to five results, nearest first, without redrawing the field you are typing in.
 let findTimer = null;
@@ -304,20 +307,20 @@ app.addEventListener('keydown', (ev) => {
   }
 });
 
-document.addEventListener('visibilitychange', () => { if (!document.hidden && (timer || walking())) keepAwake(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (timer || walking() || (onRun() && told()))) keepAwake(); });
 
 function startGps() {
   endGps();
   stopGps = watchSpeed((speed, at, coords) => {
     gps.speed = speed; gps.at = at;
-    if (coords) { const first = !gps.pos; gps.pos = { lat: coords.latitude, lon: coords.longitude }; if (first && screen === 'runSetup' && (draft.dest || draft.by)) tripVerdict(); onFix(coords); }
+    if (coords) { const first = !gps.pos; gps.coords = coords; gps.pos = { lat: coords.latitude, lon: coords.longitude }; if (first && screen === 'runSetup' && (draft.dest || draft.by)) tripVerdict(); onFix(coords); }
   }, (status) => {
     gps.status = status;
     if (walking() && nav.phase === 'finding' && !nav.pos && !['asking', 'granted'].includes(status)) { nav = withNowhere(nav, 'nogps'); }
     if (screen === 'runSetup' || walking()) render();
-  });
+  }, phone);
 }
-function endGps() { if (stopGps) stopGps(); stopGps = null; gps = { status: 'idle', speed: null, at: 0, pos: null }; }
+function endGps() { if (stopGps) stopGps(); stopGps = null; gps = { status: 'idle', speed: null, at: 0, pos: null, coords: null }; }
 
 // ---------- getting there on time ----------
 // The setup's one line: how long direct, how much to spare, or why not.
@@ -391,17 +394,16 @@ function tripReading() {
   if (r.say.length) { persist(); for (const line of r.say) speak(line, { queue: true }); }
 }
 
-// Reached the destination: the story ends there, the way "Stop here" ends it.
+// Reached the destination: the story ends there, the way "End the walk" ends it.
 function arriveDest() {
   const now = Date.now();
   session = { ...session, trip: { ...session.trip, arrivedAt: now, leg: null } };
   stop();
-  session = S.finishStory(G.dropGoal(session, story), story);
-  persist(); go('ended'); speakEnding();
+  endStory();
 }
 
 // ---------- choosing by walking ----------
-// What waits at the places you are shown: the same three beats practice would offer (started stories first),
+// What waits at the places you are shown: the three beats the engine offers (started stories first),
 // with the kinds of place each happens at.
 const nextBeats = () => S.offerFor(session, story).map((key) => ({ id: key, livesAt: S.beatOf(story, key).livesAt || [] }));
 
@@ -426,21 +428,35 @@ async function loadMapAndPick() {
       session = G.setGoal(session, story, places, { pace: settings.pace, ...(t ? { latest: t.by - margin((t.by - Date.now()) / 1000) * 1000 } : {}) });
       persist();
       const goal = G.currentGoal(session, story);
-      if (goal) speak(goal.line);
+      if (goal) speak(goal.line, { queue: true });
       const promises = G.listGoals(session, story).promises;
       const promiseOf = (o) => (o.thing === DEST ? '' : promises[o.thing] || S.beatOf(story, o.thing).promise);
       const words = nav.options.filter(promiseOf).map((o) => `${promiseOf(o)} ${o.name}.`).join(' ');
-      speak(words || sayOptions(nav.options), goal ? { queue: true } : undefined);
+      speak(words || sayOptions(nav.options), { queue: true });
     }
   }
   if (nav.pos) nav = withWhere(nav, whereAmI(nav.pos, data));
   render();
 }
 
+// New ways from where you are: you walked away from all of them, or there was nothing here.
+function reroll() {
+  session = G.setGoal(session, story, [], { fresh: true });
+  nav = { ...nav, rerolls: nav.rerolls + 1, phase: 'finding', away: null };
+  render(); loadMapAndPick();
+}
+
 function onFix(c) {
+  const fix = { lat: c.latitude, lon: c.longitude, t: Date.now(), accuracy: c.accuracy, speed: c.speed, heading: c.heading };
+  if (onRun() && told() && scene) {
+    const m = watchMove(scene.move, fix, screen === 'opening' ? OPENING_METERS : SCENE_METERS);
+    scene.move = m.move;
+    if (m.moved) moveOn();
+    return;
+  }
   if (!walking()) return;
   const first = !nav.pos;
-  const r = step(nav, { lat: c.latitude, lon: c.longitude, t: Date.now(), accuracy: c.accuracy, speed: c.speed, heading: c.heading }, { pace: settings.pace });
+  const r = step(nav, fix, { pace: settings.pace });
   nav = r.nav;
   if (first) { loadMapAndPick(); return; }
   if (mapData) {
@@ -458,6 +474,16 @@ function onFix(c) {
     if (there && Date.now() - tmp.atDestSince >= DWELL_SECONDS * 1000) { tmp.atDestSince = null; arriveDest(); return; }
   }
   if (!r.arrived) tripReading();
+  // With a destination the trip planner decides the ways.
+  if (!r.arrived && !session.trip && nav.phase === 'ready') {
+    const w = watchAway(nav.away, fix, nav.options);
+    nav = { ...nav, away: w.away };
+    if (w.turnedAway) { reroll(); return; }
+  }
+  if (nav.phase === 'nowhere' && nav.why === 'empty') {
+    tmp.emptyAt ||= nav.pos;
+    if (distanceMeters(nav.pos, tmp.emptyAt) >= 60) { tmp.emptyAt = null; reroll(); return; }
+  }
   paintNav();
   for (const line of r.say) speak(line, { queue: true });
   if (r.arrived) arrive(r.arrived, r.level);
@@ -468,7 +494,7 @@ function arrive(option, level) {
   session = S.finishEffort(S.chooseLead(session, option.thing, 'place'), story, level, { place: option.kind });
   session = G.resolveGoal(session, story, option);
   if (session.trip) session = { ...session, trip: arriveAt(session.trip, { now: Date.now(), thing: option.thing, meters: route ? streetMeters(route.local, route.hereField, nav.pos) : null }) };
-  tmp.note = option.name;
+  tmp.place = { lat: option.lat, lon: option.lon };
   persist(); go('found');
   const payoff = G.listGoals(session, story).payoff;
   if (payoff) { speak(payoff); speak(sayFound(name, session.last.text), { queue: true }); } else speak(sayFound(name, session.last.text));
@@ -520,9 +546,17 @@ async function boot() {
     return;
   }
   document.title = GAME_NAME;
+  // The commit this build was made from, so it can be compared with the repository.
+  fetch('./version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { if (aboutBody) aboutBody.innerHTML = aboutHtml(v.sha); }).catch(() => {});
+  if (pretending) {
+    usePretendKey();
+    const { startPretend } = await import('../45-look-behind-the-game/20-show-the-strip.js');
+    phone = startPretend(() => (nav ? nav.options : []));
+  }
   const g = loadGame();
   if (g) {
-    if (g.settings) settings = { ...settings, ...g.settings };
+    // Older saves also carry a practice mode and a stretch length, which are let go.
+    if (g.settings) { const { source: _s, stretch: _t, ...kept } = g.settings; settings = { ...settings, ...kept }; }
     if (typeof g.muted === 'boolean') setMuted(g.muted);
     // A game saved by any earlier build carries on: S.upgradeSave fills new keys and lets go of what no longer exists.
     const up = g.session && g.session.phase !== 'ended' ? S.upgradeSave(g.session, story) : null;
@@ -530,7 +564,6 @@ async function boot() {
     if (up) { const trip = upgradeTrip(up.trip, Date.now()); const { trip: _old, ...rest } = up; saved = { ...g, session: trip ? { ...rest, trip } : rest }; }
     if (g.tripDraft && typeof g.tripDraft === 'object') draft = { ...draft, dest: g.tripDraft.dest || null, by: typeof g.tripDraft.by === 'string' ? g.tripDraft.by : '', blocked: !!g.tripDraft.dest, kind: null, verdict: '' };
   }
-  if (urlStretch) settings.stretch = urlStretch;
   render();
   await updater.start();
   setInterval(() => updater.check(), 60000);

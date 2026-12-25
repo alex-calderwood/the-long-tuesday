@@ -1,11 +1,11 @@
-Show the story on a phone as plain screens, read it aloud, measure the pace, and keep only the game in progress.
+Show the story on a phone as plain screens, read it aloud, ask for the location, and keep only the game in progress.
 
 ## Files
 
 - `05-name-the-game.js`: The game's name, in one line. The landing page, the page title and the header all use it.
 - `10-look-brutal.css`: Brutalist and two-tone: black and electric yellow, nothing else. Big heavy type, thick lines.
 - `20-speak-aloud.js`: Read the pre-written text aloud with the browser's own voice. Nothing is sent anywhere.
-- `30-feel-the-pace.js`: Run mode: the pace you are asked to hold, and the phone's own speed reading (when it has one).
+- `30-feel-the-pace.js`: Run mode: the pace you are asked to hold, and asking for the phone's location and speed.
 - `40-keep-the-session.js`: The only thing kept on the phone is your game in progress and your settings. Nothing is sent anywhere.
 - `45-draw-the-landing.js`: The picture on the opening screen: a runner on a road toward a lone door.
 - `50-draw-the-screens.js`: Every screen is a plain function from the game's current state to HTML text, with no copy that explains the game.
@@ -18,4 +18,4 @@ Show the story on a phone as plain screens, read it aloud, measure the pace, and
 
 The game asks for location only from a tap on "Use my location". Nothing asks on page load or when you pick "My phone's location".
 
-On iOS, Safari answers "denied" within a few milliseconds, with no question shown, when location is switched off for the browser (Settings > Privacy & Security > Location Services > Safari Websites, or Chrome for Chrome on iPhone) or a refusal is remembered for the site. In that state `navigator.permissions.query` still says "prompt", so it cannot be trusted. The earlier build showed all of that as "Location was refused". Now an answer under 400 ms (or a permission already "denied") is "blocked" and the game says where to turn location on; a slow "no" is "declined" (the player saw the question). Unavailable, timeout, insecure page and no-geolocation each have their own words, and practice mode is always offered.
+On iOS, Safari answers "denied" within a few milliseconds, with no question shown, when location is switched off for the browser (Settings > Privacy & Security > Location Services > Safari Websites, or Chrome for Chrome on iPhone) or a refusal is remembered for the site. In that state `navigator.permissions.query` still says "prompt", so it cannot be trusted. The earlier build showed all of that as "Location was refused". Now an answer under 400 ms (or a permission already "denied") is "blocked" and the game says where to turn location on; a slow "no" is "declined" (the player saw the question). Unavailable, timeout, insecure page and no-geolocation each have their own words.

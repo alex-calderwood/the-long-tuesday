@@ -6,4 +6,4 @@ Read the writing into one story and list every gap (missing writing, people who 
 - `20-find-the-gaps.js`: Finds every piece of writing that is missing or cannot be played. Pure: works in Node and in the browser.
 - `22-find-the-fragment-gaps.js`: Part of the check: the micro-events and their arcs (at least 30, every position told, no arc able to stall, a closure that settles).
 - `30-list-the-gaps.js`: npm run check: lists every missing piece of writing. Exits 1 if any.
-- `40-refuse-button-choices.js`: Part of the check: the page may have no button that makes a story choice, and every `chooseLead` must say it was by a place, a turn or the ranking.
+- `40-refuse-button-choices.js`: Part of the check: the page may have no button that makes a story choice, none of the play buttons taken out of a walk, no level word, and every `chooseLead` must say it was by a place, a turn or the ranking.

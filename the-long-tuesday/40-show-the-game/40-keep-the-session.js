@@ -1,5 +1,7 @@
 // The only thing kept on the phone is your game in progress and your settings. Nothing is sent anywhere.
-const KEY = 'running-story-game';
+let KEY = 'running-story-game';
+// The test walk keeps its game under its own name, so it never touches a real one.
+export const usePretendKey = () => { KEY = 'running-story-pretend'; };
 const store = (given) => (given !== undefined ? given : typeof localStorage !== 'undefined' ? localStorage : null);
 
 export function saveGame(game, storage) {

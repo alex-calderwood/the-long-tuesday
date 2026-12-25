@@ -1,4 +1,5 @@
-// The check refuses a button-made choice: a story choice is made only by going to a place or by turning. Reads the page's own files.
+// The check refuses a button-made choice: a story choice is made only by going to a place or by turning. It also refuses
+// the play buttons taken out of a walk, and level words. Reads the page's own files.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -11,6 +12,13 @@ const RULES = [
   [/data-beat=/, 'a control carrying data-beat picks a story'],
   [/class="choice"/, 'a "choice" button lists stories to pick from'],
   [/data-act="backToChoose"/, 'a button that goes back to pick another story'],
+  // Taken out so that a walk is played by moving.
+  [/data-act="easing"/, 'the "easing off" button'],
+  [/data-act="newPlaces"/, 'a button that asks for other places'],
+  [/data-act="next"/, 'a button that goes on to the next walk'],
+  [/data-act="finish"/, 'a button on a walking screen that ends the walk'],
+  [/data-act="usePractice"/, 'a button into practice mode'],
+  [/LEVEL_WORD|\$\{[\w.]*\blevel\}\s*[.<`]|>\s*(success|slip|fail)\s*</, 'a level word printed on the page'],
 ];
 // Every chooseLead call names how the choice was made, and only 'place', 'turn' or 'rank' are allowed.
 const CALL = /chooseLead\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;

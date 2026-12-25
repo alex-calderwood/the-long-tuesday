@@ -63,7 +63,7 @@ const tidy = (h) => h
 test('no destination: the same screens as before', { skip: !old && 'no git history' }, async () => {
   const before = await importOld('40-show-the-game', '50-draw-the-screens', old.screens);
   const story = tinyStory();
-  const base = { story, settings: { pace: 2.2, stretch: 60, source: 'practice', dumbbells: 2, setupPlayers: ['Player 1'] }, tmp: {}, gps: { status: 'idle', speed: null, at: 0 }, saved: null, muted: false, stretchOptions: [20, 60] };
+  const base = { story, settings: { pace: 2.2, dumbbells: 2, setupPlayers: ['Player 1'] }, tmp: {}, gps: { status: 'idle', speed: null, at: 0 }, saved: null, muted: false };
   const run = begin(startSession(story, { mode: 'run', now: 0 }), story);
   const opts = [
     { thing: 'one/1', kind: 'green', name: 'Union Square Park', lat: 40.7359, lon: -73.9911, fit: true },
