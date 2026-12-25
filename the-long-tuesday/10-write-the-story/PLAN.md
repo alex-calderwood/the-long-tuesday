@@ -91,7 +91,7 @@ Short arcs that nothing opens, and two sets of loose storylets that play once ea
 | arc | kind | storylets | tone | places | source |
 | --- | --- | --- | --- | --- | --- |
 | The mayor (written) | alone | 4 | light | food, civic, square, corner | Stubbs, the cat who was mayor of Talkeetna |
-| The spool | alone | 3 | quiet, odd | civic, corner, green | The Cares of a Family Man |
+| The spool (written) | alone | 3 | quiet, odd | civic, corner, green | The Cares of a Family Man |
 | What time is it | alone | 3 | practical, kind | corner, food, transit | Ruth Belville, who sold the time |
 | The wrong shadow | alone | 4 | eerie, then funny | art, transit, corner, square | Peter Schlemihl; The Shadow |
 | Ten thousand miles | alone | 3 | comic, for runners | green, transit, water | The Supermale |
