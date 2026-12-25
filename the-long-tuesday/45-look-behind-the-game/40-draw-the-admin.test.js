@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chooseSave, viewGame } from './30-read-the-game.js';
-import { gameHtml, arcsHtml, storyletsHtml, howHtml, kindsHtml, READING } from './40-draw-the-admin.js';
+import { gameHtml, arcsHtml, storyletHtml, storyletsHtml, howHtml, kindsHtml, READING } from './40-draw-the-admin.js';
 import { howItWorks } from './35-say-how-it-works.js';
 import { fileURLToPath } from 'node:url';
 import { readStory } from '../20-check-the-story/10-read-the-writing.js';
@@ -59,4 +59,17 @@ test('the real writing is shown as the player gets it, without the marks of who 
   const t = words(storyletsHtml(real.storylets, {}));
   assert.match(t, /Do you have last Thursday/);
   assert.doesNotMatch(t, /\[[^\]\n]+\]\s*(&quot;|\u201C)/);
+});
+
+test('for a storylet already told, what it waited on is past, and each added paragraph says whether it was added', () => {
+  const past = { ...view.storylets[0], state: 'past', conditions: [{ text: 'lives_at: food', says: 'the player goes to food', holds: false, trigger: true }], ifs: [{ text: 'fail', says: 'slowly', holds: false, trigger: true, added: true, words: 'W.' }, { text: 'slip', says: 'less', holds: true, trigger: true, added: false, words: 'V.' }] };
+  const out = words(storyletsHtml([past], {}));
+  assert.match(out, /trigger, held when it was told: the player goes to food/);
+  assert.match(out, /trigger, added when it was told: slowly/);
+  assert.match(out, /trigger, not added when it was told: less/);
+  assert.match(words(storyletsHtml([{ ...past, state: 'waiting', ifs: [] }], {})), /trigger, not yet: the player goes to food/);
+});
+test('the copy under the map has no address of its own, so links go to the list', () => {
+  assert.doesNotMatch(storyletHtml(view.storylets[0], true, true), / id=/);
+  assert.match(storyletHtml(view.storylets[0]), / id="s-/);
 });

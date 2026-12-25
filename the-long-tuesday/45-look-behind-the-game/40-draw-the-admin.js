@@ -42,15 +42,19 @@ export function arcsHtml(view) {
   }).join('');
 }
 
-const conditionLine = (c) => `<li>${c.trigger ? 'trigger' : 'condition'}, ${c.holds ? 'holds now' : 'does not hold'}: ${esc(c.says)} <code>${esc(c.text)}</code></li>`;
+// For a storylet already told, what matters is how it was then: every condition held, and each added paragraph was added or was not.
+const holding = (c, past) => (past ? (c.added === undefined ? 'held when it was told' : c.added ? 'added when it was told' : 'not added when it was told') : c.holds ? 'holds now' : c.trigger ? 'not yet' : 'does not hold');
+const conditionLine = (c, past) => `<li>${c.trigger ? 'trigger' : 'condition'}, ${holding(c, past)}: ${esc(c.says)} <code>${esc(c.text)}</code></li>`;
 
-export function storyletHtml(x, open = false) {
+// copy: shown a second time, under the map, so it has no address of its own.
+export function storyletHtml(x, open = false, copy = false) {
+  const past = x.state === 'past';
   const source = x.source ? `<h3>Source</h3><p>${link(x.readMore, x.source)}${x.by ? `, ${esc(x.by)}` : ''}</p>${paras(x.drawnFrom)}` : '';
-  return `<details data-key="${esc(x.key)}"${open ? ' open' : ''}><summary id="s-${esc(x.key)}">${esc(x.key)}: ${x.state}. ${esc(x.promise)}</summary>`
+  return `<details data-key="${esc(x.key)}"${open ? ' open' : ''}><summary${copy ? '' : ` id="s-${esc(x.key)}"`}>${esc(x.key)}: ${x.state}. ${esc(x.promise)}</summary>`
     + `<p>${esc(x.arcName)}. Happens at: ${esc(x.kinds.join(', '))}.</p>`
     + `<h3>Promise</h3><p>${esc(x.promise)}</p><h3>Glimpse</h3>${paras(x.glimpse)}<h3>Scene</h3>${paras(x.scene)}${x.more ? `<h3>More</h3>${paras(x.more)}` : ''}`
-    + `<h3>What it waits on</h3><ul>${x.conditions.map(conditionLine).join('')}</ul>`
-    + (x.ifs.length ? `<h3>Added to the scene</h3><ul>${x.ifs.map((c) => conditionLine(c).replace('</li>', `<br>${esc(c.words)}</li>`)).join('')}</ul>` : '')
+    + `<h3>What it waits on</h3><ul>${x.conditions.map((c) => conditionLine(c, past)).join('')}</ul>`
+    + (x.ifs.length ? `<h3>Added to the scene</h3><ul>${x.ifs.map((c) => conditionLine(c, past).replace('</li>', `<br>${esc(c.words)}</li>`)).join('')}</ul>` : '')
     + source + `<p>File: ${fileLink(x.file)}</p></details>`;
 }
 

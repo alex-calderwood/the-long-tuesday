@@ -61,7 +61,7 @@ function tap(target) {
   if (!g) return;
   if (g.dataset.place !== undefined) {
     const p = view.places[g.dataset.place];
-    $('tapped').innerHTML = `<p>${esc(p.name)}: ${p.status}.</p>${storyletHtml(view.storylets.find((x) => x.key === p.key), true)}`;
+    $('tapped').innerHTML = `<p>${esc(p.name)}: ${p.status}.</p>${storyletHtml(view.storylets.find((x) => x.key === p.key), true, true)}`;
   } else {
     const p = around[g.dataset.around];
     $('tapped').innerHTML = `<p>${esc(p.name)}, a place of the kind "${esc(p.kind)}". It could hold:</p><ul>${view.storylets.filter((x) => x.kinds.includes(p.kind)).map((x) => `<li><a href="#s-${esc(x.key)}" data-open="${esc(x.key)}">${esc(x.key)}</a>, ${x.state}: ${esc(x.promise)}</li>`).join('')}</ul>`;

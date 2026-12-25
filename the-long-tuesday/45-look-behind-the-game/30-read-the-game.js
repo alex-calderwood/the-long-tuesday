@@ -30,16 +30,17 @@ export function chooseSave(realRaw, testRaw) {
 function ifParagraph(c, session, story, now) {
   const parsed = parseCondition(c.when);
   const came = (session.done || []).find((d) => d.key === c.key);
-  return { text: c.when, says: parsed ? sayCondition(parsed, story) : c.when, holds: holds(c.when, { ...session, cameAt: came && came.level }, story, now), trigger: isTrigger(c.when), words: c.text };
+  const told = (session.told || []).find((t) => t.key === c.key && t.kind === 'scene');
+  return { added: !!told && !!c.text && String(told.text).includes(c.text), text: c.when, says: parsed ? sayCondition(parsed, story) : c.when, holds: holds(c.when, { ...session, cameAt: came && came.level }, story, now), trigger: isTrigger(c.when), words: c.text };
 }
 
-function places(session, stateOf) {
+function places(session, arcNameOf) {
   const marks = new Map();
   const mark = (key, status, p) => {
-    if (!stateOf.has(key) || !p || typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
+    if (!arcNameOf.has(key) || !p || typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
     const was = marks.get(key);
     if (was && PLACE_STATUS.indexOf(status) < PLACE_STATUS.indexOf(was.status)) return;
-    marks.set(key, { key, status, name: p.name || '', kind: p.kind || p.place || null, lat: p.lat, lon: p.lon });
+    marks.set(key, { key, arcName: arcNameOf.get(key), status, name: p.name || '', kind: p.kind || p.place || null, lat: p.lat, lon: p.lon });
   };
   const told = new Set((session.done || []).map((d) => d.key));
   for (const w of session.ways || []) mark(w.key, told.has(w.key) ? 'told' : 'waiting', w);
@@ -75,11 +76,11 @@ export function viewGame(chosen, story, now = Date.now()) {
       source: b.source || '', by: b.by || '', readMore: b.readMore || '', drawnFrom: b.drawnFrom || '', file: b.file || '', opens: openersOf(story, s.id),
     };
   }));
-  const stateOf = new Map(storylets.map((x) => [x.key, x.state]));
+  const arcNameOf = new Map(storylets.map((x) => [x.key, x.arcName]));
   const walk = walkOf(session);
   return {
     which: chosen.which, savedAt: chosen.savedAt, phase: saved ? session.phase : null, round: saved ? session.round : 0, mode: saved ? session.mode : null,
-    arcs, storylets, places: saved ? places(session, stateOf) : [], path: saved ? walk.path : [],
+    arcs, storylets, places: saved ? places(session, arcNameOf) : [], path: saved ? walk.path : [],
   };
 }
 

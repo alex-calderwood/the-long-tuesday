@@ -45,13 +45,28 @@ const SHAPE = {
   waiting: '<circle r="7" class="ring dashed"/>',
 };
 
+// Where each label goes, from its place: above it and inside the map, or the nearest line above or below that no earlier label takes.
+function placeLabels(spots, width) {
+  const taken = [];
+  return spots.map(({ x, y, text }) => {
+    const half = text.length * 3.8 + 4;
+    const cx = x < 0 || x > width ? x : Math.max(half, Math.min(width - half, x));
+    const free = (dy) => taken.every((t) => Math.abs(t.y - (y + dy)) >= 15 || Math.abs(t.x - cx) >= t.half + half);
+    const dy = [-11, 21, -27, 37, -43, 53, -59, 69].find(free) ?? -11;
+    taken.push({ x: cx, y: y + dy, half });
+    return { dx: (cx - x).toFixed(1), dy };
+  });
+}
+
 export function drawMap(v, size, { streets = [], path = [], places = [], around = [] }) {
   const at = (p) => project(v, size, p.lat, p.lon).map((n) => n.toFixed(1));
   const line = (points) => points.map((p, i) => `${i ? 'L' : 'M'}${at(p).join(' ')}`).join('');
   const roads = streets.map((s) => line(s.points.map(([lat, lon]) => ({ lat, lon })))).join('');
   const walked = path.length > 1 ? `<path id="path" d="${line(path)}"/>` : '';
   const spot = (p, attr, shape, label) => { const [x, y] = at(p); return `<g ${attr} transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${esc(label)}"><circle r="12" class="hit"/>${shape}`; };
+  const words = (p) => `${p.arcName}, ${p.status}`;
+  const labelAt = placeLabels(places.map((p) => { const [x, y] = at(p).map(Number); return { x, y, text: words(p) }; }), size.w);
   return `<path class="streets" d="${roads}"/>${walked}`
     + around.map((p, i) => `${spot(p, `data-around="${i}"`, '<rect x="-4" y="-4" width="8" height="8" class="solid"/>', `${p.name}, ${p.kind}`)}</g>`).join('')
-    + places.map((p, i) => `${spot(p, `data-place="${i}"`, SHAPE[p.status], `${p.name}: ${p.status}, ${p.key}`)}<text y="-11">${p.status}</text></g>`).join('');
+    + places.map((p, i) => `${spot(p, `data-place="${i}"`, SHAPE[p.status], `${p.name}: ${p.status}, ${p.key}`)}<text x="${labelAt[i].dx}" y="${labelAt[i].dy}">${esc(words(p))}</text></g>`).join('');
 }
