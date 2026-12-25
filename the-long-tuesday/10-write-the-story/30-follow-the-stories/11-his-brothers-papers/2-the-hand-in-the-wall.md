@@ -1,0 +1,39 @@
+---
+with: [teo, luis, clerk]
+lives_at: [food]
+opens: [mailbox, boat]
+names: [teo]
+gives: [envelope]
+source: Collyer brothers
+by: Wikipedia
+read_more: https://en.wikipedia.org/wiki/Collyer_brothers
+drawn_from: In 1942 a bank sent people to evict the Collyers. The police broke down the door and met a solid wall of junk, floor to ceiling. Langley was in a clearing inside it. He wrote a check for the whole mortgage without a word and told everyone to leave.
+---
+
+## promise
+
+A hand is coming out of the newspapers
+
+## glimpse
+
+Behind the shop counter, old newspapers are stacked to the ceiling. There is one gap. A hand comes out and takes a coffee.
+
+## scene
+
+You are at the counter of a shop. Behind it, bundles of newspapers go up to the ceiling, with one gap the size of a mail slot.
+
+A man with three watches on one arm reads from a notice. "Nine months' rent," he says. A hand comes out of the gap with a check. He reads both sides.
+
+"Teo," says a voice behind the papers, "who else?"
+
+The man in the green apron looks at you. The hand comes out again, with an envelope. It has a coffee ring on the back.
+
+"Throw that away for me," says the voice. "In the can with the bell on it."
+
+## if fail
+
+The man with the watches passes you on his way out. He looks at all three, and then at you. "Late," he says, "on two of them."
+
+## recap
+
+A hand behind a wall of newspapers paid the rent, then gave you an envelope to throw away.

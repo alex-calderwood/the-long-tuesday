@@ -1,0 +1,41 @@
+---
+with: [clerk, wendell, goose]
+lives_at: [water]
+closes: true
+source: Exploits and Opinions of Dr. Faustroll, Pataphysician
+by: Alfred Jarry
+read_more: https://fr.wikisource.org/wiki/Gestes_et_opinions_du_docteur_Faustroll/Texte_entier
+drawn_from: Chapter 6 (in French). The doctor explains why a sieve floats: the mesh is dipped in wax and the skin of the water stretches across each hole. Any water that gets in runs out again through the bottom. Then he says they will be traveling on dry land.
+---
+
+## promise
+
+They are putting it in the water
+
+## glimpse
+
+Two men are pushing a copper boat into the water. Daylight is coming through the bottom. The goose is already aboard.
+
+## scene
+
+You are at the edge of the water. Close up, the boat is nothing but holes, each one wide enough for a pin.
+
+"It's waxed," says Wendell. "It has never been wet."
+
+They push it in. The water swells up in every hole, and stops there. The boat floats.
+
+The man with three watches takes off his shoes and steps in. He sits down the other way around, facing front.
+
+"You'll have to push," says Wendell. "Instead of pull."
+
+"I'd like to see where I'm going," says the man with three watches.
+
+They head out, not very straight. The goose honks twice.
+
+## if fail
+
+Wendell shouts back to you from the boat. "Next time," he says, "we won't hold the doors."
+
+## recap
+
+The copper boat floats. The man with three watches turned around on the seat and rowed it out.

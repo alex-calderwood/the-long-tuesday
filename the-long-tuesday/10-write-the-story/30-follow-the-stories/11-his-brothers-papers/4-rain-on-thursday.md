@@ -1,0 +1,45 @@
+---
+with: [teo, luis]
+lives_at: [green]
+closes: true
+source: Collyer brothers
+by: Wikipedia
+read_more: https://en.wikipedia.org/wiki/Collyer_brothers
+drawn_from: A reporter asked Langley Collyer in 1942 about the bundles of newspapers. He said he was saving them for his brother Homer, who was blind, so that Homer could catch up on the news when his sight came back. It never did. Here it does.
+---
+
+## promise
+
+A man is reading old news aloud
+
+## glimpse
+
+On a park bench, a man with a patch over one eye is reading a newspaper aloud. The paper has gone brown.
+
+## scene
+
+You are on the path beside a park bench. Luis has a plastic patch taped over his right eye, and a newspaper held up close to the left one. Teo sits next to him with a bundle on his knees. The date on the front page is eleven years ago.
+
+"It says rain on Thursday," says Luis.
+
+"It did rain," says Teo.
+
+"Don't tell me."
+
+He reads page two aloud, with the tire advertisements. Then he folds the paper and hands it over. Teo takes a receipt out of his apron and crosses off a line on the back. He unties the string and gives his brother Friday.
+
+## if carrying envelope
+
+Luis notices the envelope in your hand. He holds it up to his good eye and checks the address. "Still the can on the corner," he says, and gives it back.
+
+## if closed mailbox
+
+Ines sits down at the other end of the bench with her clipboard. "Not much new," she says. "You?" Luis lowers the newspaper.
+
+## if closed boat
+
+A copper boat rolls by on the path behind them. Luis watches it until it has gone around the bend. Then he turns back to the front page, to see if he missed something.
+
+## recap
+
+Luis can see again, and he is reading eleven years of newspapers in order.
