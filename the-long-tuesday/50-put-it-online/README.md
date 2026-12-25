@@ -4,6 +4,8 @@ Turn the repo into plain files a phone can open from a link, and publish them.
 
 - `10-bundle-the-game.js`: Builds dist/: the page, its scripts and the story, ready to serve as plain files.
 - `20-serve-it-here.js`: npm run serve — look at dist/ on this computer, at http://localhost:8787
+- `25-check-the-icon.mjs`: For the headless walks: the info icon covers no text, button or framed part, at two phone sizes and three scroll positions.
+- `35-walk-past-headless.mjs`: Runs past a place and back with a small story of its own: a glimpse, silence, the scene, two arcs opened, a name in the menu. Builds and serves its own copy.
 - `30-walk-it-headless.mjs`: Plays a walk in a headless browser at 390 px with a pretend phone, against a running copy of the game (needs Playwright; see the top of the file).
 - `80-answer-addresses.test.js`: The test of the Pages Function behind street addresses (`functions/api/geocode.js`): Photon first, Nominatim when it fails, a day's cache, bad input refused.
 - `90-keep-the-time-picker.mjs`: Release s3g: opens the time field on the run setup, makes the game redraw (a new location reading, the verdict), and checks the field is the same field with focus, so a phone's picker stays open.

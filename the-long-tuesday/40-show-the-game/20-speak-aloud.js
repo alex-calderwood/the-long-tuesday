@@ -20,7 +20,8 @@ export function chunk(text, max = 220) {
 // The voice. It hands the phone one piece at a time and keeps the rest here, so what is about a place can be dropped when that place
 // is behind you, and the sentence being spoken still finishes.
 //   about: the storylet whose place this is about; it goes a sentence at a time.
-//   queue: after everything already waiting. first: ahead of it. quiet: instead of it. With none of these it cuts in at once.
+//   whole: told to the end whatever comes, so nothing goes ahead of it and drop leaves it.
+//   queue: after everything already waiting. first: ahead of it (but not of a telling that is to be whole). quiet: instead of it. With none of these it cuts in at once.
 const QUIET_MS = 1500; // some phones never say that a piece has ended: this long after it began, silence means it has
 export function makeVoice(synth, { Utterance = typeof SpeechSynthesisUtterance === 'undefined' ? null : SpeechSynthesisUtterance, now = () => performance.now() } = {}) {
   let muted = false;
@@ -35,17 +36,19 @@ export function makeVoice(synth, { Utterance = typeof SpeechSynthesisUtterance =
   };
   const stop = () => { waiting = []; current = null; if (synth) synth.cancel(); };
   return {
-    speak(text, { queue = false, first = false, quiet = false, about = null } = {}) {
+    speak(text, { queue = false, first = false, quiet = false, about = null, whole = false } = {}) {
       if (!synth || muted || !text) return;
-      const pieces = (about ? sentencesOf(text) : chunk(text)).map((t) => ({ text: t, about }));
+      const pieces = (about ? sentencesOf(text) : chunk(text)).map((t) => ({ text: t, about, whole }));
       if (!queue && !first && !quiet) stop();
-      waiting = first ? [...pieces, ...waiting] : quiet ? pieces : [...waiting, ...pieces];
+      const i = waiting.findLastIndex((p) => p.whole) + 1;
+      waiting = first ? [...waiting.slice(0, i), ...pieces, ...waiting.slice(i)] : quiet ? pieces : [...waiting, ...pieces];
       next();
     },
     // Forget what is still waiting about a place. Returns it, so it can be said if the player turns around.
     drop(about) {
-      const gone = waiting.filter((p) => p.about === about);
-      waiting = waiting.filter((p) => p.about !== about);
+      const isGone = (p) => p.about === about && !p.whole;
+      const gone = waiting.filter(isGone);
+      waiting = waiting.filter((p) => !isGone(p));
       return gone.map((p) => p.text).join(' ');
     },
     tick() { if (current && !synth.speaking && !synth.pending && now() - current.at >= QUIET_MS) { current = null; next(); } },

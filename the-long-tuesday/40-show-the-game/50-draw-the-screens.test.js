@@ -33,7 +33,7 @@ test('the menu holds what you carry, what has happened with its place, where you
   assert.ok(html.includes('A can of soup') && html.includes('It is warm.') && html.includes(hub.things[0].icon));
   assert.match(html, /Recap hub 1\. <span class="at">Place hub\/1<\/span>[\s\S]*Recap hub 2\./);
   assert.match(html, /Find some lunch\./);
-  assert.match(html, /<h3>Place hub\/2, \d+:\d\d<\/h3><p class="small">Ann, An orange cat<\/p><p>&quot;Ann,&quot; says a voice\.<\/p>/);
+  assert.match(html, /<h3>Place hub\/2, \d+:\d\d<\/h3><p class="small">Ann, an orange cat<\/p><p>&quot;Ann,&quot; says a voice\.<\/p>/);
 });
 test('a part of the menu with nothing in it is left out, and nothing else is in it', () => {
   const empty = screens.menu({ ...base, story: hub, session: begin(startSession(hub, { mode: 'run' }), hub) });

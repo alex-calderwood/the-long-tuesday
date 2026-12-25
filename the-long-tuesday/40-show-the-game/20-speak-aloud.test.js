@@ -70,3 +70,12 @@ test('muted, nothing is said or kept; muting stops everything', () => {
   voice.speak('Three.'); voice.setMuted(false);
   assert.deepEqual(synth.said, ['One.']);
 });
+test('whole: true is told to the end: nothing goes ahead of it, and dropping its place leaves it', () => {
+  const { synth, voice } = rig();
+  voice.speak('One. Two. Three.', { quiet: true, about: 'a/1', whole: true });
+  voice.speak('Later.', { queue: true });
+  voice.speak('See this.', { first: true, about: 'b/1' });
+  assert.equal(voice.drop('a/1'), '');
+  for (let i = 0; i < 5; i++) synth.finish();
+  assert.deepEqual(synth.said, ['One.', 'Two.', 'Three.', 'See this.', 'Later.']);
+});

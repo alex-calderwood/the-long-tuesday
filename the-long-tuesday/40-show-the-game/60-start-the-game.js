@@ -4,8 +4,9 @@ import * as S from '../30-tell-the-story/30-play-the-session.js';
 import { groupLevel } from '../30-tell-the-story/10-judge-the-group.js';
 import { planTurns } from '../30-tell-the-story/10-judge-the-group.js';
 import { spreadLines } from '../30-tell-the-story/60-time-the-narration.js';
-import { recap } from '../30-tell-the-story/40-recap-the-story.js';
-import { speak, setMuted, isMuted, stop, isSpeaking, canSpeak } from './20-speak-aloud.js';
+import * as P from '../30-tell-the-story/32-keep-the-places.js';
+import { addReading, walkOf } from '../30-tell-the-story/08-log-the-walk.js';
+import { speak, drop, setMuted, isMuted, stop, isSpeaking, canSpeak } from './20-speak-aloud.js';
 import { makeUpdater, isSafeMoment } from './80-update-itself.js';
 import { watchSpeed, browserKind } from './30-feel-the-pace.js';
 import { GAME_NAME } from './05-name-the-game.js';
@@ -13,7 +14,8 @@ import { saveGame, loadGame, forgetGame, usePretendKey } from './40-keep-the-ses
 import { makeMap } from './70-load-the-map.js';
 import { newNav, step, withOptions, withNowhere, withWhere, withHeading } from '../35-find-your-way/60-follow-the-walk.js';
 import { whereAmI, tileKey } from '../35-find-your-way/20-read-the-tiles.js';
-import { pickTargets, arrivalRadius } from '../35-find-your-way/30-pick-the-targets.js';
+import { pickTargets, arrivalRadius, hasArrived } from '../35-find-your-way/30-pick-the-targets.js';
+import { watchPlaces, isPassed } from '../35-find-your-way/65-pass-the-places.js';
 import { newTelling, hear, newMove, watchMove, watchAway, OPENING_METERS, SCENE_METERS, SCENE_WAIT_SECONDS } from '../35-find-your-way/70-move-on.js';
 import { sayOptions, sayFound } from '../35-find-your-way/50-say-it-short.js';
 import { formatDistance } from '../35-find-your-way/10-measure-the-ground.js';
@@ -29,6 +31,7 @@ import { tripLine, verdictLine, clockText } from '../37-get-there-on-time/60-say
 import { distanceMeters, bearingDegrees } from '../35-find-your-way/10-measure-the-ground.js';
 
 const app = document.getElementById('app');
+const about = document.querySelector('.about'); // the one info icon: put into each screen after it is drawn
 const aboutBody = document.getElementById('about-body');
 if (aboutBody) aboutBody.innerHTML = aboutHtml();
 // ?pretend=1 is the test walk (45-look-behind-the-game): a pretend position, and a saved game of its own.
@@ -49,6 +52,9 @@ let saved = null;
 let nav = null; // the walk, while you are choosing by walking
 let mapData = null;
 let navCell = null;
+let passing = null; // which places you are running past, or have run past (35-find-your-way/65)
+let unsaid = {}; // what was left to say about a place when you ran past it, for if you turn around
+let comingBack = new Set(); // places already told that you have turned back toward
 let compassOn = false;
 const map = makeMap();
 // Get there on time (37-get-there-on-time). draft: the setting before a walk. route: this round's street distances.
@@ -58,7 +64,7 @@ let route = null; // { region, local, fields: { thing: field }, direct, v, stop 
 
 const onRun = () => !!(session && session.mode === 'run');
 const walking = () => !!(onRun() && screen === 'choose' && nav);
-const told = () => screen === 'opening' || screen === 'found'; // moves on by itself
+const movesOnByItself = () => screen === 'opening' || screen === 'found'; // moves on by itself
 const tripNowLine = () => {
   const t = session && session.trip;
   if (!t || !route || !walking()) return null;
@@ -94,7 +100,10 @@ function patchWhilePicking() {
 function render() {
   if (pickingTime()) { redrawAfterPicker = true; patchWhilePicking(); return; }
   redrawAfterPicker = false;
+  const aboutFocused = !!about && about.contains(document.activeElement);
   document.body.classList.toggle('dark', walking()); app.innerHTML = screens[screen](view());
+  const slot = app.querySelector('[data-about]');
+  if (slot && about) { slot.append(about); if (aboutFocused) about.querySelector('summary').focus({ preventScroll: true }); }
 }
 app.addEventListener('focusout', (ev) => { if (ev.target.matches && ev.target.matches('input[type="time"]')) setTimeout(() => { if (redrawAfterPicker && !pickingTime()) render(); }, 0); });
 // Reaching a goal and moving on is a wipe, boxes, blinds or a slide. Anything asked for while one is under way is drawn at once.
@@ -104,20 +113,22 @@ let moving = false, moves = 0;
 const settle = () => { render(); window.scrollTo(0, 0); };
 function go(name) {
   clearTimer(); tmp.addingPlayer = false;
+  if (about && name !== screen) about.open = false;
   // There is nothing to walk to in lifting: the engine puts forward the beat it ranks first. No button picks.
   if (name === 'choose' && !onRun() && session && session.phase === 'choose' && session.offer && session.offer.length) {
     const key = session.offer[0];
     session = S.chooseLead(session, key, 'rank');
-    setUpWorkoutEffort(); speak(`${tmp.effort.ex.name}. ${S.beatOf(story, key).lead}`, { queue: true });
+    const b = S.beatOf(story, key);
+    setUpWorkoutEffort(); speak(`${tmp.effort.ex.name}. ${b.isScene ? b.glimpse : b.lead}`, { queue: true });
     persist(); name = 'effort';
   }
   const from = screen;
   screen = name;
-  if (told()) watchScene();
-  // Choosing by walking: a fresh walk each round, kept while you look at What I have or the recap and come back.
+  if (movesOnByItself()) watchScene();
+  // Choosing by walking: a fresh walk each round, kept while you look at the menu and come back.
   const fresh = name === 'choose' && onRun() && (!nav || nav.round !== session.round);
   if (fresh) nav = { ...newNav(), round: session.round };
-  if (onRun() && (name === 'choose' || told())) keepAwake(); // a sleeping screen stops the location readings
+  if (onRun() && (name === 'choose' || movesOnByItself())) keepAwake(); // a sleeping screen stops the location readings
   // A phone standing still may send nothing more, so the walk starts from the last reading.
   if (fresh && gps.coords) onFix(gps.coords);
   if (moving || !movesBetween(from, name)) { settle(); return; }
@@ -126,13 +137,14 @@ function go(name) {
 }
 
 // ---------- moving on without a button ----------
-// The opening or a scene has come up (or come up again after What I have): the telling is timed from now.
+// The opening or a scene has come up (or come up again after the menu): the telling is timed from now.
 function watchScene() {
   const same = scene && scene.screen === screen && scene.round === session.round && scene.startedAt === session.startedAt;
-  const text = screen === 'opening' ? story.opening.opening : [G.listGoals(session, story).payoff, session.last.text, session.last.fragment && session.last.fragment.text].filter(Boolean).join(' ');
+  const text = screen === 'opening' ? story.opening.opening : [G.listGoals(session, story).payoff, session.last.text, session.last.fragment && session.last.fragment.text, session.last.more].filter(Boolean).join(' ');
   const move = same ? scene.move : newMove(screen === 'found' && tmp.place ? { place: tmp.place, at: gps.pos } : { at: screen === 'opening' ? gps.pos : null });
   scene = { screen, round: session.round, startedAt: session.startedAt, telling: newTelling(text, Date.now()), move };
 }
+const STAY_METERS = 30;
 function moveOn() {
   scene = null; tmp.place = null;
   if (screen === 'opening') { session = S.begin(session, story); persist(); go('choose'); return; }
@@ -140,10 +152,18 @@ function moveOn() {
   session = S.nextRound(session, story); persist(); go('choose');
 }
 setInterval(() => {
-  if (!told() || !scene) return;
+  if (!movesOnByItself() || !scene) return;
   const now = Date.now();
   scene.telling = hear(scene.telling, { voice: !isMuted() && canSpeak(), speaking: isSpeaking(), now });
   const over = scene.telling.overAt;
+  // Told to the end and still here: there may be more to see.
+  if (over != null && screen === 'found' && P.hasMore(session, story, session.last.key) && (!tmp.place || (gps.pos && distanceMeters(gps.pos, tmp.place) <= STAY_METERS))) {
+    const more = P.tellMore(session, story, session.last.key, now);
+    session = more.session; persist(); render();
+    speak(more.text, { queue: true, about: session.last.key, whole: true });
+    scene.telling = newTelling(more.text, now);
+    return;
+  }
   if (over != null && (screen === 'opening' || now - over >= SCENE_WAIT_SECONDS * 1000)) moveOn();
 }, 250);
 // The story ends: by "End the walk", at the destination, or with nothing left to tell.
@@ -160,7 +180,9 @@ const setText = (id, t) => { const el = document.getElementById(id); if (el) el.
 const weave = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean);
 const mmss = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
-function speakFound() { speak(session.last.text); if (session.last.fragment) speak(session.last.fragment.text, { queue: true }); }
+// What is told at a place is told whole, even to somebody who runs on. A sentence already being spoken finishes first.
+const tellHere = (...texts) => speak(texts.filter(Boolean).join(' '), { quiet: true, about: session.last.key, whole: true });
+const speakFound = () => tellHere(session.last.text, session.last.fragment && session.last.fragment.text);
 // Queued, so nothing being told is cut off.
 function speakEnding() { speak(session.ending.text, { queue: true }); for (const x of session.ending.settled || []) speak(x.text, { queue: true }); }
 
@@ -169,7 +191,7 @@ function setUpWorkoutEffort() {
   const ex = S.moveFor(story, session.current);
   const b = S.beatOf(story, session.current);
   tmp.reports = {};
-  tmp.effort = { kind: 'workout', ex, turns: planTurns(session.players, settings.dumbbells), turn: 0, remaining: ex.seconds, started: false, between: false, last: 0, schedule: spreadLines(ex.seconds, weave(b.lines, ex.lines)), spoken: 0, text: '' };
+  tmp.effort = { kind: 'workout', ex, turns: planTurns(session.players, settings.dumbbells), turn: 0, remaining: ex.seconds, started: false, between: false, last: 0, schedule: spreadLines(ex.seconds, weave(b.lines || [], ex.lines)), spoken: 0, text: '' };
 }
 function tickWorkout() {
   const e = tmp.effort;
@@ -187,6 +209,8 @@ function tickWorkout() {
   }
 }
 
+function runTheClock() { tmp.effort.last = performance.now(); keepAwake(); timer = setInterval(tickWorkout, 250); }
+
 // ---------- actions ----------
 const actions = {
   enter() { go('home'); },
@@ -196,8 +220,8 @@ const actions = {
     if (session && session.phase !== 'ended') saved = { mode: session.mode, session };
     go('home');
   },
-  have() { if (screen === 'have') return; tmp.haveBack = screen; go('have'); },
-  backFromHave() { go(tmp.haveBack || 'home'); },
+  menu() { if (screen === 'menu') return; tmp.menuBack = screen; tmp.setRunning = !!timer; go('menu'); },
+  backFromMenu() { go(tmp.menuBack || 'home'); if (tmp.setRunning && screen === 'effort') runTheClock(); }, // a set waits while you look
   // The only place the phone's location is first asked for: a tap on "Use my location".
   useLocation() { startGps(); startCompass(); render(); },
   compass() { compassOn = false; startCompass(); },
@@ -218,7 +242,7 @@ const actions = {
     const dest = draft.dest || (gps.pos ? { name: 'home', lat: gps.pos.lat, lon: gps.pos.lon } : null);
     const by = dest && !draft.blocked && ['ok', 'tight', 'late', 'loop'].includes(draft.kind) ? nextTime(draft.by, Date.now()) : null;
     if (by && by - Date.now() <= WINDOW_SECONDS * 1000) session = { ...session, trip: { ...newTrip({ dest, by, setting: settings.pace, now: Date.now(), loop }), direct: draft.kind === 'late' } };
-    route = null;
+    route = null; passing = null; unsaid = {}; comingBack = new Set();
     persist(); go('opening'); speak(story.opening.opening);
   },
   beginWorkout() {
@@ -246,9 +270,7 @@ const actions = {
     const e = tmp.effort;
     e.started = true; e.between = false; e.last = performance.now(); e.spoken = 0; e.text = '';
     e.remaining = e.ex.seconds;
-    render();
-    keepAwake();
-    timer = setInterval(tickWorkout, 250);
+    render(); runTheClock();
   },
   setDone() { clearTimer(); stop(); go('report'); },
   report(el) { tmp.reports[el.dataset.player] = el.dataset.level; render(); },
@@ -266,9 +288,6 @@ const actions = {
   },
   endWalk() { stop(); endStory(); },
   again() { stop(); endGps(); nav = null; forgetGame(); session = null; saved = null; persist(); go('home'); },
-  recap() { if (screen === 'recap') return; tmp.recapBack = screen; go('recap'); speak(recap(session || { done: [] }, story).spoken); },
-  speakRecap() { speak(recap(session || { done: [] }, story).spoken); },
-  backFromRecap() { stop(); go(tmp.recapBack || 'home'); },
 };
 
 app.addEventListener('click', (ev) => {
@@ -307,7 +326,7 @@ app.addEventListener('keydown', (ev) => {
   }
 });
 
-document.addEventListener('visibilitychange', () => { if (!document.hidden && (timer || walking() || (onRun() && told()))) keepAwake(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (timer || walking() || (onRun() && movesOnByItself()))) keepAwake(); });
 
 function startGps() {
   endGps();
@@ -346,12 +365,12 @@ async function tripVerdict() {
 }
 
 const DWELL_SECONDS = 60;
-const longestText = (keys) => Math.max(0, ...keys.map((k) => { const b = S.beatOf(story, k); return Math.max(...Object.values(b.levels).map((t) => String(t).length)); })) ;
+const longestText = (keys) => Math.max(0, ...keys.map((k) => { const b = S.beatOf(story, k); return b.isScene ? b.scene.length : Math.max(...Object.values(b.levels).map((t) => String(t).length)); }));
 const textOfLength = (n) => 'w '.repeat(Math.round(n / 6)); // about six letters a word, for timing the stop
 const live = (o, pos) => ({ ...o, dist: distanceMeters(pos, o), bearing: bearingDegrees(pos, o) });
 
 // The ways for this round when there is a destination: street distances from here, to the destination and from each way.
-async function tripWays(data, next, round) {
+async function tripWays(data, next, round, { held, avoid }) {
   const s0 = session, n0 = nav;
   let t = session.trip;
   const now = Date.now();
@@ -367,11 +386,11 @@ async function tripWays(data, next, round) {
   const toHere = (c) => streetMeters(local, hereField, c);
   const toDest = (c) => routes.meters(region, c);
   const direct = toDest(here);
-  const stop = tripStop(t, textOfLength(longestText(next.map((x) => x.id))));
+  const stop = tripStop(t, textOfLength(longestText([...held.map((x) => x.thing), ...next.map((x) => x.id)])));
   const p = tripPlan(t, { now, direct, stop });
   if (t.direct && canRecover(t, p)) t = { ...t, direct: false, lateBy: null, lateSince: null, said: null };
   const plan = { ...p, slack: t.direct ? 0 : p.slack, dest: t.dest, toHere, toDest };
-  const options = pickWays(here, data, next, { round, plan }).map((o) => ({ ...o, toDest: o.thing === DEST ? 0 : toDest(o) }));
+  const options = pickWays(here, data, next, { round, plan, held, avoid }).map((o) => ({ ...o, toDest: o.thing === DEST ? 0 : toDest(o) }));
   const fields = Object.fromEntries(options.filter((o) => o.thing !== DEST).map((o) => [o.thing, distanceField(local, o)]));
   t = startLeg(t, { now, slack: plan.slack, meters: Object.fromEntries(options.map((o) => [o.thing, o.thing === DEST ? direct : toHere(o)])) });
   session = { ...session, trip: t };
@@ -403,9 +422,9 @@ function arriveDest() {
 }
 
 // ---------- choosing by walking ----------
-// What waits at the places you are shown: the three beats the engine offers (started stories first),
-// with the kinds of place each happens at.
-const nextBeats = () => S.offerFor(session, story).map((key) => ({ id: key, livesAt: S.beatOf(story, key).livesAt || [] }));
+// What waits at the places you are shown: the storylets the engine offers beside those already waiting near you, with the kinds of place
+// each happens at.
+const nextBeats = (held) => S.offerFor(session, story, Date.now(), { skip: held.map((h) => h.thing) }).map((key) => ({ id: key, livesAt: S.beatOf(story, key).livesAt || [] }));
 
 async function loadMapAndPick() {
   const round = nav.round;
@@ -416,8 +435,12 @@ async function loadMapAndPick() {
   mapData = data; navCell = tileKey(lat, lon);
   if (!covered) nav = withNowhere(nav, 'outside');
   else {
-    const next = nextBeats();
-    const options = session.trip ? await tripWays(data, next, session.round + nav.rerolls) : pickTargets(nav.pos, data, next, { round: session.round + nav.rerolls });
+    // A storylet you only ran past is still at its place while you could turn around; a place already told is left out while there are others.
+    session = P.forgetFar(session, nav.pos);
+    const held = P.waitingNear(session, story, nav.pos);
+    const avoid = P.toldNear(session, nav.pos).map((x) => x.name);
+    const next = nextBeats(held);
+    const options = session.trip ? await tripWays(data, next, session.round + nav.rerolls, { held, avoid }) : pickTargets(nav.pos, data, next, { round: session.round + nav.rerolls, held, avoid });
     if (!options || !nav || nav.round !== round || nav.rerolls !== rerolls || screen !== 'choose') return;
     if (!options.length) nav = withNowhere(nav, 'empty');
     else {
@@ -425,14 +448,18 @@ async function loadMapAndPick() {
       const places = nav.options.filter((o) => o.thing !== DEST);
       session = S.setOffer(session, story, places.map((o) => o.thing));
       const t = session.trip;
-      session = G.setGoal(session, story, places, { pace: settings.pace, ...(t ? { latest: t.by - margin((t.by - Date.now()) / 1000) * 1000 } : {}) });
+      // Never toward a place you have just run past.
+      session = G.setGoal(session, story, places.filter((o) => !o.passed), { pace: settings.pace, ...(t ? { latest: t.by - margin((t.by - Date.now()) / 1000) * 1000 } : {}) });
       persist();
       const goal = G.currentGoal(session, story);
-      if (goal) speak(goal.line, { queue: true });
+      if (goal && goal.id !== tmp.goalSaid) speak(goal.line, { queue: true }); // new ways can keep the same goal: it is not said twice
+      tmp.goalSaid = goal ? goal.id : null;
       const promises = G.listGoals(session, story).promises;
       const promiseOf = (o) => (o.thing === DEST ? '' : promises[o.thing] || S.beatOf(story, o.thing).promise);
-      const words = nav.options.filter(promiseOf).map((o) => `${promiseOf(o)} ${o.name}.`).join(' ');
-      speak(words || sayOptions(nav.options), { queue: true });
+      // Each is about its own place, so running past one stops what is left about that one only. What you have just run past is not said again.
+      const toSay = nav.options.filter((o) => !o.passed);
+      if (toSay.some(promiseOf)) for (const o of toSay) speak(promiseOf(o) && `${promiseOf(o)}. ${o.name}.`.replace(/([.!?])\./, '$1'), { queue: true, about: o.thing });
+      else speak(sayOptions(toSay), { queue: true });
     }
   }
   if (nav.pos) nav = withWhere(nav, whereAmI(nav.pos, data));
@@ -441,14 +468,16 @@ async function loadMapAndPick() {
 
 // New ways from where you are: you walked away from all of them, or there was nothing here.
 function reroll() {
+  for (const o of nav.options) drop(o.thing);
   session = G.setGoal(session, story, [], { fresh: true });
-  nav = { ...nav, rerolls: nav.rerolls + 1, phase: 'finding', away: null };
+  nav = { ...nav, rerolls: nav.rerolls + 1, phase: 'finding', away: null, seen: null };
   render(); loadMapAndPick();
 }
 
 function onFix(c) {
   const fix = { lat: c.latitude, lon: c.longitude, t: Date.now(), accuracy: c.accuracy, speed: c.speed, heading: c.heading };
-  if (onRun() && told() && scene) {
+  if (onRun() && session.phase !== 'ended') session = { ...session, walk: addReading(walkOf(session), fix, session.startedAt) };
+  if (onRun() && movesOnByItself() && scene) {
     const m = watchMove(scene.move, fix, screen === 'opening' ? OPENING_METERS : SCENE_METERS);
     scene.move = m.move;
     if (m.moved) moveOn();
@@ -456,7 +485,7 @@ function onFix(c) {
   }
   if (!walking()) return;
   const first = !nav.pos;
-  const r = step(nav, fix, { pace: settings.pace });
+  const r = step(nav, fix, { pace: settings.pace, hush: hushed });
   nav = r.nav;
   if (first) { loadMapAndPick(); return; }
   if (mapData) {
@@ -464,6 +493,7 @@ function onFix(c) {
     const cell = tileKey(nav.pos.lat, nav.pos.lon);
     if (cell !== navCell) { navCell = cell; map.around(nav.pos.lat, nav.pos.lon).then((d) => { mapData = d.data; }); }
   }
+  if (!r.arrived && nav.phase === 'ready') lookAround(fix);
   if (r.arrived && r.arrived.thing === DEST) { arriveDest(); return; }
   // At the destination when it is not one of the ways: a minute there (not just passing through) ends the walk too.
   if (session.trip && !r.arrived) {
@@ -485,20 +515,69 @@ function onFix(c) {
     if (distanceMeters(nav.pos, tmp.emptyAt) >= 60) { tmp.emptyAt = null; reroll(); return; }
   }
   paintNav();
-  for (const line of r.say) speak(line, { queue: true });
+  for (const line of r.say) speak(line, { queue: true, about: r.about });
   if (r.arrived) arrive(r.arrived, r.level);
+}
+
+// The distance to a place you have run past is not said, nor the last one before a scene that will tell you itself.
+const hushed = (o, meters) => isPassed(passing, o.thing) || (o.thing !== DEST && meters <= 50 && !!S.beatOf(story, o.thing).isScene);
+
+// Running past a place, and turning back for it.
+function lookAround(fix) {
+  const toldHere = P.toldNear(session, fix).filter((t) => !nav.options.some((o) => o.thing === t.thing));
+  const isTold = (o) => toldHere.some((t) => t.thing === o.thing);
+  const w = watchPlaces(passing, fix, [...nav.options.filter((o) => o.thing !== DEST), ...toldHere]);
+  passing = w.state;
+  let redraw = false;
+  const show = (seen) => { nav = { ...nav, seen }; redraw = true; };
+  for (const { kind, option } of w.events) {
+    const key = option.thing;
+    if (kind === 'passed') {
+      const left = drop(key);
+      if (left) unsaid[key] = left;
+      if (nav.seen && nav.seen.key === key) show(null);
+      comingBack.delete(key);
+      if (!isTold(option)) session = P.noteAt(session, 'passed', option);
+    } else if (isTold(option)) {
+      if (kind === 'back') comingBack.add(key);
+    } else if (kind === 'glimpse') {
+      const g = P.glimpseAt(session, story, option);
+      session = g.session;
+      if (g.text) { show({ key, text: g.text }); speak(g.text, { first: true, about: key }); }
+    } else if (kind === 'back') {
+      session = P.noteAt(session, 'turned back', option);
+      const { glimpse } = S.beatOf(story, key);
+      if (glimpse) show({ key, text: glimpse });
+      if (unsaid[key]) speak(unsaid[key], { first: true, about: key });
+      delete unsaid[key];
+    }
+  }
+  // Back at a place whose scene you have had: more of it, if there is more.
+  for (const o of toldHere.filter((t) => comingBack.has(t.thing) && hasArrived(fix, t, fix.accuracy))) {
+    comingBack.delete(o.thing);
+    session = P.noteAt(session, 'returned', o);
+    const more = P.tellMore(session, story, o.thing);
+    session = more.session;
+    if (more.text) { show({ key: o.thing, text: more.text }); speak(more.text, { first: true, about: o.thing }); }
+  }
+  if (redraw) render();
+  if (w.events.length) persist();
 }
 
 function arrive(option, level) {
   const name = nameOf(option.thing);
-  session = S.finishEffort(S.chooseLead(session, option.thing, 'place'), story, level, { place: option.kind });
+  const before = (session.told || []).length;
+  session = S.finishEffort(S.chooseLead(session, option.thing, 'place'), story, level, { place: option.kind, where: option.name });
+  session = P.arriveAt(session, option);
   session = G.resolveGoal(session, story, option);
+  passing = null; unsaid = {}; comingBack = new Set(); tmp.goalSaid = null;
   if (session.trip) session = { ...session, trip: arriveAt(session.trip, { now: Date.now(), thing: option.thing, meters: route ? streetMeters(route.local, route.hereField, nav.pos) : null }) };
   tmp.place = { lat: option.lat, lon: option.lon };
-  persist(); go('found');
+  // The goal's own words here are told first, so they come first in the script.
   const payoff = G.listGoals(session, story).payoff;
-  if (payoff) { speak(payoff); speak(sayFound(name, session.last.text), { queue: true }); } else speak(sayFound(name, session.last.text));
-  if (session.last.fragment) speak(session.last.fragment.text, { queue: true });
+  if (payoff) { const t = P.noteTold(session, story, 'payoff', option, payoff).told; session = { ...session, told: [...t.slice(0, before), t.at(-1), ...t.slice(before, -1)] }; }
+  persist(); go('found');
+  tellHere(payoff, S.beatOf(story, option.thing).isScene ? session.last.text : sayFound(name, session.last.text), session.last.fragment && session.last.fragment.text);
 }
 
 // Updates the numbers and arrows in place, so the screen is live without being redrawn.

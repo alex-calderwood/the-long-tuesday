@@ -1,14 +1,23 @@
-Keep the rules of one play-through (rounds, which beats are on offer, levels, callbacks, recap, ending) apart from any screen, so they can be tested alone.
+Keep the rules of one play-through (rounds, which storylets are on offer, what each leaves you with, ending) apart from any screen, so they can be tested alone.
 
 ## Files
 
 - `05-a-tiny-story.fixture.js`: Three small stories and three people, just big enough to test the engine. Not real writing.
+- `05-a-tiny-hub.fixture.js`: Three small arcs in the new format, one of which opens the other two. For the tests and the headless walk.
+- `05-read-a-condition.js`: Reads a condition as a writer wrote it.
+- `06-sift-the-log.js`: The shapes a walk can make, each with a name and a plain sentence, found in the log.
+- `08-log-the-walk.js`: The log of the walk itself: places reached, run past, turned back for, returned to; standing still, loops, speeding up.
+- `09-know-the-names.js`: Whether a text says somebody's name, and what to call them before it is learned.
 - `10-judge-the-group.js`: How a group of players becomes one level, and how shared dumbbells are passed round.
 - `20-judge-the-hold.js`: How much of the time you held the pace, as a level.
 - `30-play-the-session.js`: The session (a choice is refused unless it says it was made by going to a place, by turning, or, where there is nothing to walk to, by the engine's own ranking; never by a button): the next beat of each story on offer, played at a level, stories closing, people carrying over.
 - `07-name-the-positions.js`: The four positions of an arc, and how many arcs may be open at once.
-- `76-chain-the-arcs.js`: The arcs: each arrival opens an arc or takes an open one a step, so every arc closes; arcs left open at the end are settled.
-- `40-recap-the-story.js`: "So far": the recap line of each beat played, in order.
+- `32-keep-the-places.js`: What waits at which place: glimpsed, told, more to tell, and how near you must be to turn around.
+- `41-split-the-sentences.js`: Cuts a text into sentences, never inside a quotation, and finds the ones that hold talk.
+- `77-open-the-arcs.js`: Each arc's state (not open, open, in progress, finished), who opened it and its next storylets.
+- `80-keep-the-goals.js`: The goal of each walk, and the goal's own sentence for how it went.
+- `85-explain-a-storylet.js`: Why a storylet can or cannot come up right now: each condition, whether it holds, and whether it is a trigger.
+- `76-chain-the-arcs.js`: The old micro-events: each arrival opens an arc or takes an open one a step, so every arc closes; arcs left open at the end are settled.
 - `50-pick-the-ending.js`: Which ending? A rule the writers can read.
 - `60-time-the-narration.js`: When each pre-written line is spoken during a set or a stretch.
-- `70-list-what-i-have.js`: What the player has at a glance: people met, with the last thing that happened with each, and stories started.
+- `70-fill-the-menu.js`: What the menu holds: what you carry, what has happened, where you are headed, the script.

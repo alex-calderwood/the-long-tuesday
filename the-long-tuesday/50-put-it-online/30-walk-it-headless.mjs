@@ -4,6 +4,7 @@
 // The pretend phone puts the player in Washington Square and gives the game the readings you choose; the clock is
 // the browser's fake one, so waits take no time. The voice is stubbed: nothing is said aloud.
 import { mkdirSync } from 'node:fs';
+import { iconTrouble } from './25-check-the-icon.mjs';
 import { stepToward, distanceMeters, bearingDegrees } from '../35-find-your-way/10-measure-the-ground.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
@@ -64,15 +65,20 @@ const walk = async (p, from, to, done, steps = 250) => {
 // A point `meters` further on than `b`, in line from `a`.
 const beyond = (a, b, meters) => { const d = distanceMeters(a, b) || 1; const f = (d + meters) / d; return { lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f }; };
 
+const iconOn = async (page, name) => { const wrong = await iconTrouble(page); check(`the icon covers nothing: ${name}`, !wrong.length, wrong.slice(0, 3).join('; ')); };
+
 // ---- a walk ----
 const p = await newPage();
 await p.goto(BASE + '/'); await p.waitForSelector('.landing');
 check('nothing asks for location on the landing page', (await p.evaluate(() => window.__geo)) === 0);
+await iconOn(p, 'landing');
 await setUpWalk(p);
+await iconOn(p, 'run setup');
 check('the run setup has no practice, stretch or speed source', !/practice|stretch|speed from/i.test(await text(p)));
 await p.click('[data-act=beginRun]');
 await p.evaluate(() => { window.__taps.length = 0; });
-check('the opening is told with no play button', (await screenNow(p)) === 'opening' && (await acts(p)) === 'have mute recap', await acts(p));
+check('the opening is told with no play button', (await screenNow(p)) === 'opening' && (await acts(p)) === 'menu mute', await acts(p));
+await iconOn(p, 'opening');
 await shot(p, '01-opening');
 await p.click('.about summary');
 await until(p, async () => /Build [0-9a-f]{7}/.test(await text(p, '#about-body')), 5);
@@ -85,8 +91,9 @@ let pos = START;
 pos = (await walk(p, START, { lat: START.lat + 0.001, lon: START.lon }, async () => (await screenNow(p)) === 'choose', 6)).pos;
 check('walking about 15 m brings up the ways', (await screenNow(p)) === 'choose' && distanceMeters(START, pos) <= 30, `${Math.round(distanceMeters(START, pos))} m`);
 await p.waitForSelector('.way');
-check('three ways, with only system controls', (await p.locator('.way').count()) === 3 && /^(compass )?have mute$/.test(await acts(p)), await acts(p));
+check('three ways, with only system controls', (await p.locator('.way').count()) === 3 && /^(compass )?menu mute$/.test(await acts(p)), await acts(p));
 check('walking screen: two tones only', (await tones(p)).length <= 2, (await tones(p)).join(' | '));
+await iconOn(p, 'ways');
 await shot(p, '02-ways');
 
 let scenes = 0;
@@ -99,8 +106,8 @@ for (let i = 0; i < 5; i++) {
   scenes++;
   const scene = await text(p);
   if (LEVEL_WORDS.test(scene)) check(`scene ${scenes} prints no level word or list`, false, scene.slice(0, 200));
-  if ((await acts(p)) !== 'have mute recap') check(`scene ${scenes} has no play button`, false, await acts(p));
-  if (scenes === 1) await shot(p, '03-scene');
+  if ((await acts(p)) !== 'menu mute') check(`scene ${scenes} has no play button`, false, await acts(p));
+  if (scenes === 1) { await iconOn(p, 'scene'); await shot(p, '03-scene'); }
   if (scenes % 2 === 1) {
     // walk on past the place
     const on = await walk(p, pos, beyond(pos, target, 80), async () => (await screenNow(p)) === 'choose', 30);
@@ -133,24 +140,49 @@ const away = await walk(p, pos, far, async () => (await screenNow(p)) === 'choos
 check('walking away from all three picks new ones', away.ok && (await screenNow(p)) === 'choose', `after ${Math.round(distanceMeters(pos, away.pos))} m, gap ${most} degrees`);
 pos = away.pos;
 
-await p.click('[data-act=have]');
-check('What I have holds the one End the walk', (await p.locator('[data-act=endWalk]').count()) === 1 && /End the walk/i.test(await text(p)));
-check('What I have prints no level word or list', !LEVEL_WORDS.test(await text(p)) && !/\bdone\b|\d of \d$/im.test(await text(p)));
-await shot(p, '04-what-i-have');
+await p.click('[data-act=menu]');
+check('the menu holds the one End the walk', (await p.locator('[data-act=endWalk]').count()) === 1 && /End the walk/i.test(await text(p)));
+check('the menu prints no level word or list', !LEVEL_WORDS.test(await text(p)) && !/\bdone\b|\d of \d$/im.test(await text(p)));
+const parts = await p.locator('#app h2').allInnerTexts();
+check('the menu says what has happened, where you are headed and the script', /happened/i.test(parts.join()) && /script/i.test(parts.join()) && parts.every((x) => /what you carry|what has happened|where you are headed|script/i.test(x)), parts.join(' | '));
+check('the menu has only Back, End the walk and the voice', (await acts(p)) === 'backFromMenu endWalk mute', await acts(p));
+await iconOn(p, 'menu');
+await shot(p, '04-menu');
 await p.click('[data-act=endWalk]');
 check('End the walk ends it', (await screenNow(p)) === 'ended');
+await iconOn(p, 'ending');
 await shot(p, '05-ending');
 check('walk: no page errors', p.errors.length === 0, p.errors.join('; '));
 
 // ---- lifting ----
 const l = await newPage();
-await l.goto(BASE + '/'); await l.click('[data-act=enter]'); await l.click('[data-act=workoutSetup]');
+await l.goto(BASE + '/'); await l.click('[data-act=enter]');
+await iconOn(l, 'home');
+await l.click('[data-act=workoutSetup]');
+await iconOn(l, 'lifting setup');
+await l.click('[data-act=addSetupPlayer]');
 await l.click('[data-act=beginWorkout]');
 check('lift: the opening is followed by the first move, with nothing pressed', await until(l, async () => (await screenNow(l)) === 'effort'));
-await l.click('[data-act=startEffort]'); await wait(l, 2); await l.click('[data-act=setDone]');
+await iconOn(l, 'lifting');
+await l.click('[data-act=startEffort]'); await wait(l, 2);
+const clock = () => text(l, '#clock');
+await l.click('[data-act=menu]');
+const parked = await l.evaluate(() => window.__trip().screen);
+await wait(l, 20); await l.click('[data-act=backFromMenu]');
+const left = await clock(); await wait(l, 3);
+check('lift: a set waits while the menu is open, and goes on after it', parked === 'menu' && /:[345]\d$/.test(left) && (await clock()) !== left, `${left} then ${await clock()}`);
+await l.click('[data-act=setDone]');
 check('lift: the report says why it asks, in plain words', /can't see you lift/.test(await text(l)) && /Did the whole set/i.test(await text(l)) && /Stopped early/i.test(await text(l)));
-await shot(l, '06-lifting-report');
-await l.click('[data-act=report][data-level=fail]'); await l.click('[data-act=doneReport]');
+const goOn = l.locator('[data-act=doneReport]');
+await iconOn(l, 'lifting report');
+check('lift: no way on before anybody has answered', (await goOn.count()) === 0);
+await shot(l, '06-lifting-report-before');
+await l.locator('[data-act=report][data-level=fail]').nth(0).click();
+check('lift: nor when one of two has', (await goOn.count()) === 0);
+await l.locator('[data-act=report][data-level=slip]').nth(1).click();
+check('lift: it comes when both have', (await goOn.count()) === 1);
+await shot(l, '06-lifting-report-after');
+await goOn.click();
 check('lift: a set stopped early still gets its scene', (await screenNow(l)) === 'found' && !LEVEL_WORDS.test(await text(l)));
 check('lift: then the next move comes by itself', await until(l, async () => (await screenNow(l)) === 'effort', 240));
 check('lift: no page errors', l.errors.length === 0, l.errors.join('; '));
@@ -165,7 +197,8 @@ await q.click('[data-act=beginRun]');
 await until(q, async () => (await screenNow(q)) === 'choose');
 await fix(q, SF, 0);
 await q.waitForSelector('text=Outside New York');
-check('outside New York: it says so, with Try again and Back', (await acts(q)) === 'have home mute tryAgain', await acts(q));
+check('outside New York: it says so, with Try again and Back', (await acts(q)) === 'home menu mute tryAgain', await acts(q));
+await iconOn(q, 'outside New York');
 await shot(q, '07-outside-new-york');
 await q.click('[data-act=home]');
 check('Back goes home, with the walk there to continue', /Continue your walk/i.test(await text(q)));

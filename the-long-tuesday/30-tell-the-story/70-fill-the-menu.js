@@ -17,7 +17,7 @@ export function fillTheMenu(session, story) {
   const happened = (session.done || []).map((d) => byKey.get(d.key)).filter((b) => b && b.recap).map((b) => ({ key: b.key, text: b.recap, where: placeName(told.find((t) => t.key === b.key && t.kind === 'scene')) }));
   const { current } = listGoals(session, story);
 
-  const cast = (ids) => ids.map((id) => story.people.find((p) => p.id === id)).filter(Boolean).map((p) => capital(calledNow(p, session.named)));
+  const cast = (ids) => ids.map((id) => story.people.find((p) => p.id === id)).filter(Boolean).map((p, i) => (i ? String : capital)(calledNow(p, session.named)));
   const script = [];
   let head = null; // the place being told, so what follows at the same place goes under the same heading
   for (const t of told) {

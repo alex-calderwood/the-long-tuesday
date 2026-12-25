@@ -23,8 +23,9 @@ export function withOptions(nav, options) {
 export const withNowhere = (nav, why) => ({ ...nav, phase: 'nowhere', options: [], why });
 export const withWhere = (nav, where) => ({ ...nav, where });
 
-// A reading { lat, lon, t, accuracy, speed, heading } from the phone. Returns { nav, say, arrived }.
-export function step(nav, fix, { pace }) {
+// A reading { lat, lon, t, accuracy, speed, heading } from the phone. Returns { nav, say, about, arrived }.
+// hush(option, meters): true when the distance to that place is not to be said. about: the way that `say` is about.
+export function step(nav, fix, { pace, hush = () => false }) {
   const prev = nav.pos;
   const pos = { lat: fix.lat, lon: fix.lon, t: fix.t, accuracy: fix.accuracy };
   // The phone's own speed when it has one, else the distance between readings over their time.
@@ -36,6 +37,7 @@ export function step(nav, fix, { pace }) {
   else if (prev && speed > 1 && distanceMeters(prev, pos) > 3) next = withHeading(next, bearingDegrees(prev, pos), 'gps');
 
   const say = [];
+  let about = null;
   let arrived = null;
   if (next.phase === 'ready') {
     next.options = nav.options.map((o) => live(o, pos));
@@ -43,11 +45,13 @@ export function step(nav, fix, { pace }) {
     if (!arrived) {
       for (let i = 0; i < next.options.length; i++) {
         const m = milestoneCrossed(nav.options[i].dist ?? Infinity, next.options[i].dist);
-        if (m) say.push(sayMilestone(next.options[i], next.options[i].dist));
+        if (!m || say.length || hush(next.options[i], m)) continue;
+        say.push(sayMilestone(next.options[i], next.options[i].dist));
+        about = next.options[i].thing;
       }
     }
   }
-  return { nav: next, say: say.slice(0, 1), arrived, level: arrived ? legLevel(next.leg) : null };
+  return { nav: next, say, about, arrived, level: arrived ? legLevel(next.leg) : null };
 }
 
 export { sayFound };

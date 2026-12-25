@@ -104,3 +104,14 @@ test('no map here, or nothing near, is its own state with a reason', () => {
   assert.equal(step(n, fix(start, 1000), { pace: 2 }).arrived, null);
   assert.equal(withWhere(n, { label: 'X' }).where.label, 'X');
 });
+
+test('a distance can be hushed, and what is said names the place it is about', () => {
+  const at = { lat: 40.73, lon: -73.99 }, north = (m) => ({ lat: at.lat + m / 111195, lon: at.lon });
+  const start = withOptions(step(newNav(), { ...at, t: 0, accuracy: 5 }, { pace: 2 }).nav, [{ thing: 'a/1', kind: 'food', name: 'Deli', ...north(205) }]);
+  const fix = { ...north(10), t: 5000, accuracy: 5 };
+  const said = step(start, fix, { pace: 2 });
+  assert.deepEqual([said.say.length, said.about], [1, 'a/1']);
+  const asked = [];
+  const hushed = step(start, fix, { pace: 2, hush: (o, m) => { asked.push([o.thing, m]); return true; } });
+  assert.deepEqual([hushed.say, hushed.about, asked], [[], null, [['a/1', 200]]]);
+});

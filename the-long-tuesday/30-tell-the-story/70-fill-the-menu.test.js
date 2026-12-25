@@ -26,11 +26,11 @@ test('the script: a heading for each place, who is there, and each sentence that
   let s = arrive(begin(), 'hub/1', 2000);
   assert.deepEqual(fillTheMenu(s, story).script, [], 'nobody has said anything yet');
   s = tellMore(s, story, 'hub/1', 2500).session;
-  assert.deepEqual(fillTheMenu(s, story).script, [{ key: 'hub/1', where: 'hub/1 place', time: 2000, cast: ['A woman in a red hat', 'An orange cat'], lines: ['"Still here?" she asks.'] }]);
+  assert.deepEqual(fillTheMenu(s, story).script, [{ key: 'hub/1', where: 'hub/1 place', time: 2000, cast: ['A woman in a red hat', 'an orange cat'], lines: ['"Still here?" she asks.'] }]);
   s = arrive(S.nextRound(s, story), 'hub/2', 3000);
   const m = fillTheMenu(s, story);
   assert.deepEqual(m.script.map((x) => x.lines), [['"Still here?" she asks.'], ['"Ann," says a voice.', '"Give them the can."']]);
-  assert.deepEqual(m.script[1].cast, ['Ann', 'An orange cat'], 'her name has been learned');
+  assert.deepEqual(m.script[1].cast, ['Ann', 'an orange cat'], 'her name has been learned');
   assert.equal(m.script[0].cast[0], 'Ann', 'and it is used from then on');
 });
 test('a glimpse is in the script too, when somebody speaks in it, and it is not among the things that happened', () => {
