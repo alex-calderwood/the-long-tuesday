@@ -1,4 +1,4 @@
-// Plays the test walk in one tab and reads /admin in another, against a running copy of the game.
+// Plays the test walk in one tab and reads /admin in another, against a running copy of the game. The clock of both is a stand-in.
 //   PLAYWRIGHT=/path/to/playwright/index.mjs node 50-put-it-online/45-walk-the-admin.mjs <base url> <screenshot dir>
 import { mkdirSync } from 'node:fs';
 
@@ -13,6 +13,12 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 await context.addInitScript(() => { if (window.speechSynthesis) { window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel = () => {}; } });
 const errors = [], outside = [];
 context.on('request', (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) outside.push(r.url()); });
+await context.clock.install();
+// Let both pages' clock run until something is true, for at most so many seconds of it.
+const until = async (page, test, arg, most = 120) => {
+  for (let s = 0; s < most; s++) { if (await page.evaluate(test, arg)) return; await context.clock.runFor(1000); }
+  throw new Error(`not in ${most} seconds: ${test}`);
+};
 const newPage = async () => {
   const p = await context.newPage();
   p.on('pageerror', (e) => errors.push(e.message));
@@ -59,16 +65,16 @@ await shoot('01-no-game');
 const game = await newPage();
 await game.goto(`${BASE}/?pretend=1`);
 await game.click('[data-act=enter]'); await game.click('[data-act=runSetup]'); await game.click('[data-act=useLocation]');
-await game.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
+await until(game, () => !document.querySelector('[data-act=beginRun]').disabled);
 await game.click('[data-act=beginRun]');
 await game.selectOption('[data-pretend=factor]', '10');
 await game.selectOption('[data-pretend=speed]', '3.5');
-await game.waitForSelector('.way', { timeout: 60000 });
-const found = () => game.waitForFunction(() => window.__trip().screen === 'found', null, { timeout: 90000 });
-const choosing = () => game.waitForFunction(() => window.__trip().screen === 'choose' && window.__trip().ways.length, null, { timeout: 90000 });
+await until(game, () => !!document.querySelector('.way'));
+const found = () => until(game, () => window.__trip().screen === 'found', null, 600);
+const choosing = () => until(game, () => window.__trip().screen === 'choose' && window.__trip().ways.length, null, 600);
 
-await admin.waitForFunction(() => /test walk/.test(document.querySelector('#now').textContent), null, { timeout: 10000 });
-await admin.waitForFunction(() => document.querySelector('#map [data-place]'), null, { timeout: 10000 });
+await until(admin, () => /test walk/.test(document.querySelector('#now').textContent));
+await until(admin, () => document.querySelector('#map [data-place]'));
 check('ways on offer: it follows the test walk without a reload', true);
 check('ways on offer: they are on the map as waiting', /waiting/.test(await admin.locator("#map").textContent()));
 check('ways on offer: their storylets are active', (await inState('active')) > 0);
@@ -76,11 +82,11 @@ check('ways on offer: their storylets are active', (await inState('active')) > 0
 await game.click('[data-pretend="0"]');
 await found();
 await game.click('[data-pretend=stand]');
-await admin.waitForFunction(() => [...document.querySelectorAll('#map [data-place] text')].some((t) => t.textContent.endsWith(', told')) && document.querySelector('#map #path'), null, { timeout: 10000 });
+await until(admin, () => [...document.querySelectorAll('#map [data-place] text')].some((t) => t.textContent.endsWith(', told')) && document.querySelector('#map #path'));
 check('after a scene: the map has the path and a told place', true);
 check('after a scene: an arc is in progress', /In progress/.test(await words('#now')));
 await choosing();
-await admin.waitForFunction(() => [...document.querySelectorAll('#storylets summary')].some((s) => s.textContent.includes(': past.')), null, { timeout: 10000 });
+await until(admin, () => [...document.querySelectorAll('#storylets summary')].some((s) => s.textContent.includes(': past.')));
 const past = await inState('past');
 check('after a scene: a storylet is past', past >= 1, `${past}`);
 
@@ -105,7 +111,7 @@ check('the filter by state', (await count('#storylets details')) === past);
 await admin.locator('#storylets summary').first().click();
 await game.click('[data-pretend="1"]');
 await found();
-await admin.waitForFunction((n) => document.querySelectorAll('#storylets details').length > n, past, { timeout: 10000 });
+await until(admin, (n) => document.querySelectorAll('#storylets details').length > n, past);
 check('states change while the page is open', (await count('#storylets details')) > past);
 check('an opened storylet stays open', (await count('#storylets details[open]')) === 1);
 await admin.selectOption('#by-state', '');

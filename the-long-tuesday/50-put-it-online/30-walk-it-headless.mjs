@@ -25,7 +25,7 @@ const pretendPhone = `(() => {
 })();`;
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
-const newPage = async ({ save = null, fake = true } = {}) => {
+const newPage = async ({ save = null } = {}) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   await c.addInitScript(pretendPhone);
   if (save) await c.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('running-story-game', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(save));
@@ -33,7 +33,7 @@ const newPage = async ({ save = null, fake = true } = {}) => {
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
   p.on('console', (m) => m.type() === 'error' && !/favicon|404/.test(m.text()) && p.errors.push(m.text()));
-  if (fake) await p.clock.install();
+  await p.clock.install();
   return p;
 };
 const text = (p, sel = '#app') => p.locator(sel).innerText();
@@ -218,7 +218,7 @@ check('an old practice save carries on as a walk', await until(o, async () => (a
 check('old save: no page errors', o.errors.length === 0, o.errors.join('; '));
 
 // ---- the test walk ----
-const a = await newPage({ fake: false });
+const a = await newPage();
 await a.goto(BASE + '/admin/');
 check('/admin asks not to be indexed', (await a.locator('meta[name=robots][content=noindex]').count()) === 1);
 await shot(a, '08-admin');
@@ -226,20 +226,20 @@ await a.evaluate(() => localStorage.setItem('running-story-game', '{"mine":true}
 await a.click('text=Walk it from your chair');
 await a.waitForSelector('#pretend');
 await a.click('[data-act=enter]'); await a.click('[data-act=runSetup]'); await a.click('[data-act=useLocation]');
-await a.waitForFunction(() => !document.querySelector('[data-act=beginRun]').disabled);
+await until(a, () => a.evaluate(() => !document.querySelector('[data-act=beginRun]').disabled));
 await a.click('[data-act=beginRun]');
 await a.selectOption('[data-pretend=factor]', '10');
 await a.selectOption('[data-pretend=speed]', '3.5');
-await a.waitForSelector('.way', { timeout: 30000 });
+await until(a, () => a.locator('.way').count(), 600);
 await shot(a, '09-test-walk-ways');
 let played = 0;
 for (let i = 0; i < 4; i++) {
-  await a.waitForSelector('.way', { timeout: 90000 });
+  await until(a, () => a.locator('.way').count(), 600);
   await a.click(`[data-pretend="${i % 3}"]`);
-  await a.waitForFunction(() => window.__trip().screen === 'found', null, { timeout: 90000 });
+  await until(a, async () => (await screenNow(a)) === 'found', 600);
   played++;
   if (i % 2) await a.click('[data-pretend=stand]');
-  await a.waitForFunction(() => window.__trip().screen === 'choose', null, { timeout: 90000 });
+  await until(a, async () => (await screenNow(a)) === 'choose', 600);
 }
 check('the test walk plays scenes from the strip', played === 4, `${played}`);
 const stored = await a.evaluate(() => [localStorage.getItem('running-story-game'), !!localStorage.getItem('running-story-pretend')]);
