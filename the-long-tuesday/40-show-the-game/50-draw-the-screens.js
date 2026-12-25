@@ -17,23 +17,27 @@ const mmss = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.ceil(Math.
 export const LEVEL_WORD = { success: 'success', slip: 'slip', fail: 'fail' };
 
 const header = (v, { inGame }) => `
-<header class="bar"><span>${esc(GAME_NAME)}</span><span>
+<header class="bar"><span></span><span>
 ${inGame ? '<button class="link" data-act="have">What I have</button> <button class="link" data-act="recap">So far</button> ' : ''}<button class="link" data-act="mute">${v.muted ? 'Voice off' : 'Voice on'}</button></span></header>`;
 
 const ARROW = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 L60 34 H41 V61 H23 V34 H4 Z"/></svg>';
-export const CREDIT = '<p class="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the ODbL.</p>';
+// What sits behind the one small icon: privacy, licence, map credit and the build id. Nothing else carries them.
+export const aboutHtml = () => `<p>The game and your progress stay on this phone. The one thing sent out is a street address you type, to an address lookup (Photon, OpenStreetMap data) through this site.</p>
+<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the ODbL.</p>
+<p>GPL-3.0-only. <a href="./ATTRIBUTION.txt">Attribution</a>, <a href="./LICENSE.txt">licence</a>.</p>
+<p>Build ${BUILD}.</p>`;
 export const turnFor = (o, heading) => (typeof heading === 'number' ? turnNeeded(o.bearing, heading) : o.bearing);
 
 function navScreen(v) {
   const n = v.nav;
-  const top = `<header class="bar"><span>${esc(GAME_NAME)}</span><span><button class="link" data-act="have">What I have</button> <button class="link" data-act="mute">${v.muted ? 'Voice off' : 'Voice on'}</button></span></header>`;
-  if (n.phase === 'finding') return `${top}<p class="you">Finding you</p><div class="where" id="where">...</div><p class="walk-note">Keep still a moment.</p>${CREDIT}`;
+  const top = `<header class="bar"><span></span><span><button class="link" data-act="have">What I have</button> <button class="link" data-act="mute">${v.muted ? 'Voice off' : 'Voice on'}</button></span></header>`;
+  if (n.phase === 'finding') return `${top}<p class="you">Finding you</p><div class="where" id="where">...</div><p class="walk-note">Keep still a moment.</p>`;
   if (n.phase === 'nowhere') {
     const title = { outside: 'Only New York City', nogps: 'No location' }[n.why] || 'No places near';
     const words = { outside: '', nogps: LOCATION_WORDS[v.gps && v.gps.status] || 'No location from your phone.' }[n.why] || 'Nothing named within walking distance.';
     return `${top}<h1>${title}</h1>
 ${words ? `<p>${esc(words)}</p>` : ''}
-<div class="row"><button class="primary" data-act="usePractice">Use practice mode</button>${n.why === 'empty' ? '<button data-act="newPlaces">Look again</button>' : ''}</div>${CREDIT}`;
+<div class="row"><button class="primary" data-act="usePractice">Use practice mode</button>${n.why === 'empty' ? '<button data-act="newPlaces">Look again</button>' : ''}</div>`;
   }
   const promises = listGoals(v.session, v.story).promises;
   // Each way shows what waits there: the storylet's icon, and the promise of going (the goal's, on a choice leg).
@@ -42,11 +46,11 @@ ${words ? `<p>${esc(words)}</p>` : ''}
   return `${top}
 <p class="you">You are on</p>
 <div class="where" id="where">${esc(n.where && n.where.label ? n.where.label : 'Off the named streets')}</div>
-${goalBlock(v)}
+${v.tripLine ? `<p class="trip" id="trip">${esc(v.tripLine)}</p>` : ''}${goalBlock(v)}
 ${ways}
 <p class="north-up" id="north-up">${n.headingFrom ? '' : 'Arrows point north until you start walking.'}</p>
 <p>${n.headingFrom === 'compass' || !v.canCompass ? '' : '<button class="link" data-act="compass">Turn on compass</button> '}<button class="link" data-act="newPlaces">Other places</button></p>
-${CREDIT}`;
+`;
 }
 
 // A storylet's own drawing when it has one, else its story's.
@@ -93,8 +97,7 @@ ${goalBlock(v, { full: true }) ? `<h2>Goals</h2>${goalBlock(v, { full: true })}`
     return `${header(v, { inGame: false })}
 <h1>${esc(GAME_NAME)}</h1>
 <div class="row"><button class="primary" data-act="runSetup">Run</button><button data-act="workoutSetup">Lift</button></div>
-${s ? `<p><button class="link" data-act="resume">Continue (${s.mode === 'run' ? 'run' : 'lift'}, round ${s.session.round})</button></p>` : ''}
-<p class="small">Nothing leaves this phone. GPL-3.0-only. <a href="./ATTRIBUTION.txt">Attribution</a>, <a href="./LICENSE.txt">licence</a>. Build ${BUILD}.</p>`;
+${s ? `<p><button class="link" data-act="resume">Continue (${s.mode === 'run' ? 'run' : 'lift'}, round ${s.session.round})</button></p>` : ''}`;
   },
 
   runSetup(v) {
@@ -109,8 +112,8 @@ ${PACES.map((p) => `<label><input type="radio" name="pace" data-set="pace" value
 <h2>Speed from</h2>
 <label><input type="radio" name="source" data-set="source" value="gps" ${st.source === 'gps' ? 'checked' : ''}> My phone's location</label>
 <label><input type="radio" name="source" data-set="source" value="practice" ${st.source === 'practice' ? 'checked' : ''}> Practice, standing still. Tap "Easing off" when you would slow down.</label>
-${st.source === 'gps' ? locationBlock(v) : ''}
-<div class="row"><button class="primary" data-act="beginRun" ${st.source === 'gps' && gps.status !== 'granted' ? 'disabled' : ''}>Begin</button><button data-act="home">Back</button></div>`;
+${st.source === 'gps' ? locationBlock(v) + tripBlock(v) : ''}
+<div class="row"><button class="primary" data-act="beginRun" ${st.source === 'gps' && (gps.status !== 'granted' || (v.trip && v.trip.blocked)) ? 'disabled' : ''}>Begin</button><button data-act="home">Back</button></div>`;
   },
 
   workoutSetup(v) {
@@ -121,8 +124,7 @@ ${st.source === 'gps' ? locationBlock(v) : ''}
 <ul class="lines">${st.setupPlayers.map((n, i) => `<li>${esc(n)} <button class="link" data-act="removeSetupPlayer" data-i="${i}">remove</button></li>`).join('')}</ul>
 ${st.setupPlayers.length < MAX_PLAYERS ? `<div class="row"><input type="text" id="newname" placeholder="A name" aria-label="Player name" maxlength="20"><button data-act="addSetupPlayer">Add</button></div>` : ''}
 <h2>Dumbbells</h2>
-<select data-set="dumbbells" aria-label="Number of dumbbells">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${st.dumbbells === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
-<p class="small">Fewer dumbbells than players: take turns, and copy the move without weight while you wait.</p>
+<select data-set="dumbbells" aria-label="Number of dumbbells">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${st.dumbbells === n ? 'selected' : ''}>${n}</option>`).join('')}</select>${st.dumbbells < st.setupPlayers.length ? '\n<p class="small">Fewer dumbbells than players: take turns, and copy the move without weight while you wait.</p>' : ''}
 <div class="row"><button class="primary" data-act="beginWorkout" ${st.setupPlayers.length ? '' : 'disabled'}>Begin</button><button data-act="home">Back</button></div>`;
   },
 
@@ -132,22 +134,11 @@ ${paras(v.story.opening.opening)}
 <div class="row"><button class="primary" data-act="begin">Go out</button></div>`;
   },
 
+  // Choosing is walking: the three ways on the screen are places to go to. Where nobody can walk (practice, lifting) the page never
+  // shows this screen: the engine puts forward its first-ranked beat. There is no button that picks a story.
   choose(v) {
     if (v.nav) return navScreen(v);
-    const s = v.session;
-    const run = s.mode === 'run';
-    return `${header(v, { inGame: true })}
-<div class="stack">
-${s.offer.map((key) => {
-      const b = beatOf(v.story, key);
-      if (run) return `<button class="choice" data-act="pick" data-beat="${key}">${storyIcon(v, key)}<strong>${esc(b.promise || b.storyName)}</strong><span>${esc(b.lead)}</span></button>`;
-      const ex = moveFor(v.story, key);
-      return `<button class="choice" data-act="pick" data-beat="${key}">${storyIcon(v, key)}<strong>${esc(ex.name)}</strong><span>${esc(b.lead)}</span><span class="small">Swap: ${esc(ex.swap)}</span></button>`;
-    }).join('')}
-</div>
-${s.mode === 'workout' ? `<p class="small">${s.players.map((p) => esc(p.name)).join(', ')}. ${s.players.length < MAX_PLAYERS ? '<button class="link" data-act="addPlayerPrompt">Add a player</button>' : ''}</p>${v.tmp.addingPlayer ? addPlayerForm() : ''}` : ''}
-<hr>
-<div class="row"><button data-act="finish">Stop here</button></div>`;
+    return header(v, { inGame: true });
   },
 
   effort(v) {
@@ -175,7 +166,7 @@ ${s.players.length < MAX_PLAYERS ? `<p><button class="link" data-act="addPlayerP
     return `${header(v, { inGame: true })}
 ${s.goals && s.goals.payoff ? paras(s.goals.payoff) + '<hr>' : ''}<h1${f.closes ? ' data-closed="true"' : ''}>${storyIcon(v, f.key, 'inline')}${esc(f.storyName)}</h1>
 <p class="meta">${LEVEL_WORD[f.level]}${v.tmp.note ? `. ${esc(v.tmp.note)}` : ''}</p>
-${paras(f.text)}
+${paras(f.text)}${f.fragment ? `\n<hr><div class="fragment" data-arc="${esc(f.fragment.arc)}" data-at="${esc(f.fragment.at)}">${icon(f.fragment, 'inline')}${paras(f.fragment.text)}</div>` : ''}
 <div class="row">
 ${left ? '<button class="primary" data-act="next">On</button>' : '<button class="primary" data-act="finish">Home</button>'}
 ${left ? '<button data-act="finish">Stop here</button>' : ''}
@@ -193,10 +184,11 @@ ${recapBlock(r)}
   ended(v) {
     const s = v.session;
     const e = s.ending;
+    const here = v.tmp && v.tmp.arrivedLine ? `<p class="meta" id="arrived">${esc(v.tmp.arrivedLine)}</p>` : '';
     const closed = closedStories(s, v.story).map((id) => v.story.stories.find((x) => x.id === id));
     return `${header(v, { inGame: false })}
 <h1>${esc(e.name)}</h1>
-${paras(e.text)}
+${here}${paras(e.text)}${(e.settled || []).length ? `\n<hr>${e.settled.map((x) => `<div class="fragment" data-settled="${esc(x.arc)}">${icon(x, 'inline')}${paras(x.text)}</div>`).join('')}` : ''}
 ${closed.length ? `<hr><ul class="things">${closed.map((x) => `<li class="thing found">${icon(x)}<span class="label"><strong>${esc(x.name)}</strong></span></li>`).join('')}</ul>` : ''}
 <div class="row"><button class="primary" data-act="again">Again</button></div>`;
   },
@@ -208,10 +200,23 @@ function locationBlock(v) {
   const steps = locationSteps(g.status, v.browser);
   const speed = g.status === 'granted' && g.speed != null ? `Location on. ${g.speed.toFixed(1)} m/s.` : words;
   return `<div id="gps-status" class="location">
-${words ? `<p>${esc(speed)}</p>` : '<p class="small">Nothing leaves the phone.</p>'}
+${words ? `<p>${esc(speed)}</p>` : ''}
 ${steps.length ? `<ol>${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
 <div class="row">${g.status === 'asking' || g.status === 'granted' ? '' : `<button class="primary" data-act="useLocation">${g.status === 'idle' ? 'Use my location' : 'Try again'}</button>`}<button data-act="usePractice">Practice instead</button></div>
 </div>`;
+}
+
+// Get there on time (37-get-there-on-time): where to and by when. Both can stay empty.
+// v.trip: { query, results: [{ name, kind, placeKind }], dest: { name }, by: '18:30', verdict: 'one line', blocked }
+export function tripBlock(v) {
+  const t = v.trip || {};
+  const results = (t.results || []).map((r, i) => `<li><button class="link" data-act="pickDest" data-i="${i}">${esc(r.name)}</button></li>`).join('');
+  return `<h2>To</h2>
+${t.dest ? `<p id="to-dest">${esc(t.dest.name)} <button class="link" data-act="clearDest">Clear</button></p>` : `<input type="search" id="to-q" aria-label="Destination" placeholder="Place or street" value="${esc(t.query || '')}" autocomplete="off">
+<ul class="lines" id="to-list">${results}</ul>`}
+<h2>By</h2>
+<input type="time" data-set="by" aria-label="Arrive by" value="${esc(t.by || '')}">
+<p id="to-verdict">${esc(t.verdict || '')}</p>`;
 }
 
 const recapBlock = (r) => (r.lines.length ? `<p>${esc(r.intro)}</p><ul class="lines">${r.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><p><button class="link" data-act="speakRecap">Read it aloud</button></p>` : `<p>${esc(r.intro)}</p>`);
@@ -230,7 +235,7 @@ ${e.started ? `
 <p class="say" id="line">${esc(e.text || '')}</p>
 ${st.source === 'practice' ? `<div class="row"><button id="easing" data-act="easing" aria-pressed="${e.easing}">Easing off</button></div>` : '<p class="meta" id="speed"></p>'}
 ` : `
-<div class="row"><button class="primary" data-act="startEffort">Start</button><button data-act="backToChoose">Back</button></div>`}`;
+<div class="row"><button class="primary" data-act="startEffort">Start</button></div>`}`;
 }
 
 export const heldText = (e) => `Held the pace for ${Math.round(e.hold.held)} of ${Math.round(e.hold.elapsed)} seconds so far. ${e.inBand ? 'Holding.' : 'Not holding.'}`;
@@ -256,7 +261,7 @@ ${e.started ? `
 <p class="say">Pass the weights.</p>
 <div class="row"><button class="primary" data-act="startEffort">Start turn ${e.turn + 1}</button></div>
 ` : `
-<div class="row"><button class="primary" data-act="startEffort">Start</button><button data-act="backToChoose">Back</button></div>`}`;
+<div class="row"><button class="primary" data-act="startEffort">Start</button></div>`}`;
 }
 
 export { planTurns };

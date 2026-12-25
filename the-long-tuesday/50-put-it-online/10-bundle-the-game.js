@@ -6,6 +6,7 @@ import { mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, rmSy
 import { readStory } from '../20-check-the-story/10-read-the-writing.js';
 import { findTheGaps } from '../20-check-the-story/20-find-the-gaps.js';
 import { GAME_NAME } from '../40-show-the-game/05-name-the-game.js';
+import { makeSearchIndex } from '../37-get-there-on-time/10-find-the-destination.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const isCode = (f) => /\.(js|css)$/.test(f) && !/\.test\.js$/.test(f) && !/fixture/.test(f);
@@ -23,12 +24,16 @@ export function bundle(outDir = join(root, 'dist'), { story = readStory(join(roo
   copyFolder(join(root, '40-show-the-game'), join(outDir, '40-show-the-game'));
   copyFolder(join(root, '30-tell-the-story'), join(outDir, '30-tell-the-story'));
   copyFolder(join(root, '35-find-your-way'), join(outDir, '35-find-your-way'));
+  copyFolder(join(root, '37-get-there-on-time'), join(outDir, '37-get-there-on-time'));
   // The map tiles, as plain files the page fetches from this same site.
   const tiles = join(root, '60-map-the-city', 'tiles');
   mkdirSync(join(outDir, 'map'), { recursive: true });
   for (const f of readdirSync(tiles)) copyFileSync(join(tiles, f), join(outDir, 'map', f));
+  // The destination search: every street name with its tiles, and every named place, made from the tiles themselves.
+  const tileKeys = JSON.parse(readFileSync(join(tiles, 'index.json'), 'utf8')).tiles;
+  writeFileSync(join(outDir, 'map', 'search.json'), JSON.stringify(makeSearchIndex(tileKeys.map((k) => JSON.parse(readFileSync(join(tiles, `${k}.json`), 'utf8'))))));
   copyFileSync(join(root, '60-map-the-city', 'MAP-DATA.txt'), join(outDir, 'MAP-DATA.txt'));
-  copyFolder(join(root, '20-check-the-story'), join(outDir, '20-check-the-story'), ['20-find-the-gaps.js']);
+  copyFolder(join(root, '20-check-the-story'), join(outDir, '20-check-the-story'), ['20-find-the-gaps.js', '22-find-the-fragment-gaps.js']);
   const html = readFileSync(join(root, '40-show-the-game', 'index.html'), 'utf8').replace(/(src|href)="\.\//g, '$1="./40-show-the-game/').replace('{{GAME_NAME}}', GAME_NAME.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
   writeFileSync(join(outDir, 'index.html'), html);
   // The open page asks for this every minute and reloads itself, between legs, when it changes.

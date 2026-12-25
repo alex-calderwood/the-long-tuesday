@@ -1,4 +1,4 @@
-# running-story
+# The Long Tuesday
 
 Tell a surreal story that you earn by running or lifting, with every word written in advance.
 
@@ -12,23 +12,27 @@ Copy a file in `10-write-the-story/` and change its words. Run `npm run check` t
 
 ### 10 Write the story
 
-All the words live here as plain Markdown files: one per person, a folder per small story with one file per beat, one per move and one per ending, so writers can add to them without touching code.
+All the words live here as plain Markdown files: one per person, a folder per small story with one file per beat, a set of short chained fragments (micro-events) in arcs, one per move and one per ending, so writers can add to them without touching code. The odd bits the fragments are drawn from, each checked against a source, are in `research/ODD-BITS.md`.
 
 ### 20 Check the story
 
-Reading those files into one story and listing every gap keeps a half-written beat from ever reaching a player: every beat at every level, every person back at least once in another story (the cat most), every story able to close, nothing waiting on something that can never happen, and no dashes for the voice to trip on.
+Reading those files into one story and listing every gap keeps a half-written beat from ever reaching a player: every beat at every level, every person back at least once in another story (the cat most), every story able to close, nothing waiting on something that can never happen, no dashes for the voice to trip on, and every arc of micro-events able to be told start to finish and closed from anywhere.
 
 ### 30 Tell the story
 
-The engine is the rules of a session (opening, rounds, which beats are on offer, playing a beat at a level, callbacks to earlier beats, recap, ending), kept free of any screen so the same story works for running and for lifting and can be tested on its own.
+The engine is the rules of a session (opening, rounds, which beats are on offer, playing a beat at a level, callbacks to earlier beats, recap, ending), plus the arcs: every arrival moves one arc one step, so each arc that opens is closed, and an arc left open when the session ends is closed on the last screen. It is kept free of any screen so the same story works for running and for lifting and can be tested on its own.
 
 ### 35 Find your way
 
-When you run, the choices are made by walking: the phone's location says where you are, three real places nearby are offered as arrows with live distances, and the beat waiting at the place you reach first is the one you play.
+When you run, the choices are made by walking: the phone's location says where you are, at least three real places nearby are offered as arrows with live distances (the search widens, step by step to 3 km, until there are three), and the beat waiting at the place you reach first is the one you play. A story choice is made only by going to a place or by turning; no button on the screen picks a story (in practice and lifting, where nobody walks, the game puts forward the beat it ranks first), and the check refuses a page that has one.
+
+### 37 Get there on time
+
+Before a run you can set a place in New York and a time to be there by. A place or street is found offline, in an index made from the map tiles; a street address (a house number and a street) is sent to the game's own `/api/geocode` (a small Cloudflare Pages Function, `functions/api/geocode.js`), which asks the free Photon geocoder, and Nominatim if Photon fails. Only the words you typed leave the phone. Street distances come from the tiles' own street network, never the straight line. Each round offers only places you can visit and still arrive on time, at the pace this walk has measured. While there is time to spare, the ways wander; as it runs out, they bend toward the destination, which becomes the last way. Reaching it ends the story. If you fall behind, the game says so in a few words and sends you straight there. Without a destination the game plays exactly as before.
 
 ### 40 Show the game
 
-The page opens on a landing picture with only the game's name, then turns the engine's state into plain screens a phone can read, with no copy that explains the game. "What I have" shows the people you have met (icon, name, the last thing that happened with them) and the stories you have started. It speaks the pre-written lines aloud, asks for location only when you tap "Use my location", and keeps only your game in progress. The name is one line in `40-show-the-game/05-name-the-game.js`.
+The page opens on a landing picture with only the game's name, then turns the engine's state into plain screens a phone can read, with no copy that explains the game. "What I have" shows the people you have met (icon, name, the last thing that happened with them) and the stories you have started. Reaching a goal and moving on is a wipe, boxes that grow and shrink, blinds or a slide, in the same two tones and with no words, and not at all when the phone asks for reduced motion. It speaks the pre-written lines aloud, asks for location only when you tap "Use my location", and keeps only your game in progress. The name is one line in `40-show-the-game/05-name-the-game.js`.
 
 ### 60 Map the city
 
@@ -36,7 +40,7 @@ OpenStreetMap data for New York City, cut into about 1,200 small static tiles (a
 
 ### 50 Put it online
 
-A small build copies the page, its scripts and the story into `dist/`, which is plain files that any static host can serve. A live copy is at https://running-story.pages.dev.
+A small build copies the page, its scripts and the story into `dist/`, which is plain files that Cloudflare Pages serves at https://running-story.pages.dev. The live game is built from this repository's `main` and nothing else; https://running-story.pages.dev/version.json names the commit it was built from.
 
 ## Commands
 

@@ -2,7 +2,7 @@
 import { compassWord, formatDistance } from './10-measure-the-ground.js';
 import { KIND_LABEL } from './30-pick-the-targets.js';
 
-const kindWord = (o) => KIND_LABEL[o.kind] || 'Place';
+const kindWord = (o) => (o.kind === 'dest' ? o.name : KIND_LABEL[o.kind] || 'Place'); // the destination says its own name
 
 // "Park, north. Corner, east." Nothing else.
 export const sayOptions = (options) => options.map((o) => `${kindWord(o)}, ${compassWord(o.bearing)}.`).join(' ');

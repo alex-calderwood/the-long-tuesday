@@ -5,6 +5,7 @@ export const PLACE_KINDS = ['green', 'water', 'transit', 'faith', 'books', 'civi
 export const MIN_BEATS = 3;
 import { parseCondition } from '../30-tell-the-story/05-read-a-condition.js';
 import { patternExists, PATTERNS } from '../30-tell-the-story/06-sift-the-log.js';
+import { findFragmentGaps } from './22-find-the-fragment-gaps.js';
 
 // An icon is a plain SVG drawing: it has a viewBox and nothing that runs or loads from outside.
 export function iconProblem(icon) {
@@ -64,6 +65,7 @@ export function findTheGaps(story) {
   const beatKeys = new Set();
   const flagsSet = new Set();
   for (const s of stories) for (const b of s.beats || []) { beatKeys.add(b.key); for (const f of b.sets || []) flagsSet.add(f); }
+  for (const f of story.fragments || []) for (const x of f.sets || []) flagsSet.add(x);
   const allStoryIds = new Set(stories.map((s) => s.id));
   // A condition a writer wrote: it must read as one of the forms, and name things that exist.
   const conditionProblem = (text) => {
@@ -204,6 +206,8 @@ export function findTheGaps(story) {
   const noticedUsed = new Set();
   for (const s of stories) for (const b of s.beats || []) for (const n of b.needs || []) { const c = parseCondition(n); const i = c && (c.type === 'not' ? c.inner : c); if (i && i.type === 'noticed' && c.type !== 'not') noticedUsed.add(i.pattern); }
   if (noticedUsed.size) for (const p of PATTERNS) if (!p.name.includes('<') && !noticedUsed.has(p.name)) gap('30-follow-the-stories/', `pattern ${p.name}: no storylet needs "noticed ${p.name}" (${p.says})`);
+
+  findFragmentGaps(story, { personIds, conditionProblem, iconProblem, PLACE_KINDS, noDash, gap });
 
   const beatCount = stories.reduce((t, s) => t + (s.beats || []).length, 0);
   return { beatCount, storyCount: stories.length, passageTotal, passageDone, appearances, gaps };

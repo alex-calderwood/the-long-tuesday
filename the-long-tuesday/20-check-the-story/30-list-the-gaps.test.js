@@ -36,3 +36,22 @@ test('every person and story has its own icon, and no two are the same drawing',
   assert.ok(icons.every((i) => i && i.startsWith('<svg')));
   assert.equal(new Set(icons).size, icons.length);
 });
+
+test('the real micro-events: at least thirty, in whole arcs, each with its own drawing, text and a person from the cast', () => {
+  const f = story.fragments;
+  assert.ok(f.length >= 30, `${f.length} micro-events`);
+  assert.ok(story.arcs.length >= 6, `${story.arcs.length} arcs`);
+  assert.equal(new Set(f.map((x) => x.icon)).size, f.length, 'no two micro-events share a drawing');
+  assert.ok(f.every((x) => /soft/.test(x.icon)), 'every drawing is two-tone');
+  assert.equal(new Set(f.map((x) => x.id)).size, f.length);
+  const people = new Set(f.flatMap((x) => x.with));
+  for (const p of story.people) assert.ok(people.has(p.id), `${p.id} is in no micro-event`);
+  assert.ok(f.filter((x) => x.needs.length || x.takes.length).length >= 3, 'some micro-events wait on earlier ones or on state');
+});
+
+test('the real micro-events serve every kind of position, and between them most kinds of place', () => {
+  const f = story.fragments;
+  for (const pos of ['opening', 'development', 'turn', 'closure']) assert.ok(f.filter((x) => x.at === pos).length >= 8, pos);
+  const kinds = new Set(f.flatMap((x) => x.fits));
+  assert.ok(kinds.size >= 8, [...kinds].join(','));
+});

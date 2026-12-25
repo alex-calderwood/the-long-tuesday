@@ -64,6 +64,7 @@ export const FOLDERS = {
   stories: '30-follow-the-stories',
   goals: '35-set-goals',
   moves: '40-choose-moves',
+  fragments: '37-chain-the-fragments',
   endings: '50-end-the-story',
 };
 
@@ -174,5 +175,27 @@ export function readStory(root) {
     file: f.file,
   }));
 
-  return { opening, people, stories, exercises, endings, goals };
+  // Micro-events: each arc is a folder (arc.md names it), each fragment one file in it with the drawing beside it.
+  // A fragment with no "arcs:" belongs to the arc whose folder it is in.
+  let arcs, fragments;
+  if (existsSync(join(root, FOLDERS.fragments))) {
+    arcs = []; fragments = [];
+    for (const dir of folders(join(root, FOLDERS.fragments))) {
+      const base = `${FOLDERS.fragments}/${dir}`;
+      const head = existsSync(join(root, base, 'arc.md')) ? read(`${base}/arc.md`) : { file: `${base}/arc.md`, meta: {}, sections: {} };
+      const arc = str(head.meta.id);
+      arcs.push({ id: arc, name: str(head.meta.name), file: head.file });
+      for (const f of textFiles(join(root, base)).filter((x) => x !== 'arc.md')) {
+        const m = read(`${base}/${f}`);
+        const own = list(m.meta.arcs);
+        fragments.push({
+          id: str(m.meta.id), arcs: own.length ? own : (arc ? [arc] : []), at: str(m.meta.at), fits: list(m.meta.fits), with: list(m.meta.with),
+          needs: list(m.meta.needs), after: list(m.meta.after), takes: list(m.meta.takes), gives: list(m.meta.gives), sets: list(m.meta.sets),
+          settles: yes(m.meta.settles), text: str(m.sections.text), icon: iconOf(m.file), file: m.file,
+        });
+      }
+    }
+  }
+
+  return { opening, people, stories, exercises, endings, goals, arcs, fragments };
 }

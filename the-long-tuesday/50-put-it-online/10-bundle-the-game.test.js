@@ -1,9 +1,14 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, existsSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync as makeTempDir, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bundle } from './10-bundle-the-game.js';
+
+// Every temp build is removed when the file's tests end (667 were left behind, 4.7 GB, before 2026-12-21).
+const made = [];
+const mkdtempSync = (prefix) => { const d = makeTempDir(prefix); made.push(d); return d; };
+after(() => { for (const d of made) rmSync(d, { recursive: true, force: true }); });
 
 test('builds a folder that can be served as it is: page, scripts, story, licence', () => {
   const out = mkdtempSync(join(tmpdir(), 'running-story-'));
@@ -71,6 +76,15 @@ test('the map comes with the build: every tile, the index, and the ODbL notice, 
   for (const f of ['10-measure-the-ground.js', '60-follow-the-walk.js', '30-pick-the-targets.js']) assert.ok(existsSync(join(out, '35-find-your-way', f)), f);
   assert.deepEqual(readdirSync(join(out, '35-find-your-way')).filter((f) => /\.test\.js$/.test(f)), []);
   assert.ok(existsSync(join(out, '40-show-the-game', '70-load-the-map.js')));
+});
+
+test('the destination search comes with the build: an index made from the tiles, and the code to get there on time', () => {
+  const out = mkdtempSync(join(tmpdir(), 'running-story-'));
+  bundle(out);
+  const idx = JSON.parse(readFileSync(join(out, 'map', 'search.json'), 'utf8'));
+  assert.ok(idx.streets.length > 11000 && idx.places.length > 11000 && idx.tiles.length > 1000);
+  for (const f of ['10-find-the-destination.js', '20-measure-the-streets.js', '30-budget-the-time.js', '40-bend-the-route.js', '50-keep-the-trip.js', '60-say-the-time.js']) assert.ok(existsSync(join(out, '37-get-there-on-time', f)), f);
+  assert.deepEqual(readdirSync(join(out, '37-get-there-on-time')).filter((f) => /\.test\.js$/.test(f)), []);
 });
 
 test('the build says which version it is, and asks the server to always revalidate', () => {

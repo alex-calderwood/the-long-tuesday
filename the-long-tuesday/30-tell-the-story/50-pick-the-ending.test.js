@@ -7,7 +7,7 @@ import { pickEnding, ENDING_RULE } from './50-pick-the-ending.js';
 const story = tinyStory();
 const run = (keys, level = 'success') => {
   let s = S.begin(S.startSession(story, { mode: 'run' }), story);
-  for (const k of keys) s = S.nextRound(S.finishEffort(S.chooseLead(s, k), story, level), story);
+  for (const k of keys) s = S.nextRound(S.finishEffort(S.chooseLead(s, k, 'place'), story, level), story);
   return s;
 };
 

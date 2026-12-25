@@ -23,6 +23,7 @@ export const storyOf = (story, key) => story.stories.find((s) => s.beats.some((b
 export { CONDITION_FORMS, parseCondition } from './05-read-a-condition.js';
 import { parseCondition } from './05-read-a-condition.js';
 import { sift } from './06-sift-the-log.js';
+import { advance, settle, arcsOf } from './76-chain-the-arcs.js';
 const countsDone = (state, storyId) => (state.done || []).filter((d) => d.story === storyId).length;
 export function holds(text, state, story, now = Date.now()) {
   const c = typeof text === 'string' ? parseCondition(text) : text;
@@ -75,7 +76,7 @@ export function addPlayer(state, name) {
 
 export function startSession(story, { mode, players = [], now = Date.now() }) {
   if (!['run', 'workout'].includes(mode)) throw new Error(`unknown mode "${mode}"`);
-  let s = { mode, phase: 'opening', round: 0, players: [], nextPlayer: 1, done: [], offer: [], current: null, last: null, ending: null, flags: [], log: [], startedAt: now };
+  let s = { mode, phase: 'opening', round: 0, players: [], nextPlayer: 1, done: [], offer: [], current: null, last: null, ending: null, flags: [], log: [], arcs: [], startedAt: now };
   for (const name of players) s = addNamedPlayer(s, name);
   return s;
 }
@@ -145,7 +146,12 @@ export function setOffer(state, story, keys) {
   return { ...state, offer: [...keys] };
 }
 
-export function chooseLead(state, key) {
+// How a choice may be made. 'place': the player went to the place where the beat waits. 'turn': the player turned toward it.
+// 'rank': nobody can move (practice, lifting), so the engine puts forward the beat it ranks first. Never a button.
+export const CHOICE_WAYS = ['place', 'turn', 'rank'];
+
+export function chooseLead(state, key, via) {
+  if (!CHOICE_WAYS.includes(via)) throw new Error('A choice is made only by going to a place or by turning, never by a button.');
   need(state, ['choose'], 'choose');
   if (!state.offer.includes(key)) throw new Error(`"${key}" is not on offer this round`);
   return { ...state, phase: 'effort', current: key };
@@ -167,7 +173,7 @@ export function finishEffort(state, story, level, { place, now = Date.now() } = 
   const flags = [...(state.flags || [])];
   for (const f of sets) if (!flags.includes(f)) flags.push(f);
   const event = { round: state.round, at: now - (state.startedAt ?? now), kind: 'beat', key: b.key, level, place: place || (b.livesAt || [])[0] || null, with: [...(b.with || [])], sets };
-  return {
+  const after = {
     ...state,
     phase: 'found',
     current: null,
@@ -177,6 +183,9 @@ export function finishEffort(state, story, level, { place, now = Date.now() } = 
     done: [...state.done, { key: b.key, story: b.story, n: b.n, level, round: state.round }],
     last: { kind: 'beat', key: b.key, story: b.story, storyName: b.storyName, n: b.n, of: b.of, closes: !loose && b.n === b.of, loose, with: [...(b.with || [])], level, text },
   };
+  // Every arrival closes some distance: one arc opens, or one open arc takes a step (76-chain-the-arcs).
+  const arc = advance(after, story, { place: event.place, now });
+  return arc.fragment ? { ...arc.state, last: { ...after.last, fragment: arc.fragment } } : after;
 }
 
 // A saved game from any earlier build carries on: new keys get safe defaults, beats that no longer exist are let go,
@@ -189,7 +198,7 @@ export function upgradeSave(saved, story, now = Date.now()) {
   if (Array.isArray(saved.done)) {
     const done = saved.done.filter((d) => d && known.has(d.key));
     const log = Array.isArray(saved.log) ? saved.log.filter((e) => known.has(e.key)) : done.map((d) => { const b = known.get(d.key); return { round: d.round, at: 0, kind: 'beat', key: d.key, level: d.level, place: (b.livesAt || [])[0] || null, with: [...(b.with || [])], sets: [...(b.sets || [])] }; });
-    s = { ...saved, ...base, done, log, flags: Array.isArray(saved.flags) ? saved.flags : [...new Set(log.flatMap((e) => e.sets || []))], startedAt: typeof saved.startedAt === 'number' ? saved.startedAt : now };
+    s = { ...saved, ...base, done, log, flags: Array.isArray(saved.flags) ? saved.flags : [...new Set(log.flatMap((e) => e.sets || []))], arcs: (Array.isArray(saved.arcs) ? saved.arcs : []).filter((a) => a && arcsOf(story).has(a.id)), startedAt: typeof saved.startedAt === 'number' ? saved.startedAt : now };
     if (saved.phase === 'opening' && !done.length) return { ...s, round: 0, phase: 'opening', offer: [], current: null, last: null };
     if (saved.phase === 'ended') return { ...s, round: saved.round, phase: 'ended', ending: saved.ending };
     const lastOk = saved.last && known.has(saved.last.key);
@@ -197,7 +206,7 @@ export function upgradeSave(saved, story, now = Date.now()) {
     if (saved.phase === 'effort' && known.has(saved.current) && (saved.offer || []).includes(saved.current)) return { ...s, offer: saved.offer.filter((k) => known.has(k)) };
   } else {
     if (saved.phase === 'ended') return null;
-    s = { ...base, done: [], flags: [], log: [], startedAt: now, last: null };
+    s = { ...base, done: [], flags: [], log: [], arcs: [], startedAt: now, last: null };
     if (saved.phase === 'opening') return { ...s, round: 0, phase: 'opening', offer: [], current: null };
   }
   const c = { ...s, phase: 'choose', current: null, last: null };
@@ -218,5 +227,7 @@ export function nextRound(state, story) {
 
 export function finishStory(state, story) {
   if (state.phase === 'ended') throw new Error('the story has already ended');
-  return { ...state, phase: 'ended', current: null, offer: [], ending: pickEnding(state, story) };
+  // No arc is left hanging: each one still open is closed by the fragment written to settle it.
+  const closed = settle(state, story);
+  return { ...closed.state, phase: 'ended', current: null, offer: [], ending: { ...pickEnding(state, story), settled: closed.settled } };
 }

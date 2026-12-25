@@ -6,17 +6,25 @@ Write everything a player will read or hear here, as plain Markdown, so the stor
 
 `opening.md` holds the opening and the two recap lines that frame "what you know so far".
 
-### 20 Find things
+### 20 Meet the people
 
-One file per thing you find: why you run toward it, lines spoken during the stretch, what you find at each level, and its one-line recap.
+One file and one drawing per person who comes back from story to story. Nobody is introduced.
 
-### 30 Combine things
+### 30 Follow the stories
 
-One file per pair of things, with a passage at each level, a one-line recap and a lean (tender, strange or silly) that helps choose the ending.
+A folder per small story: `story.md`, `story.svg`, and one file per beat, each written three ways (success, slip, fail). A story marked `kind: loose` holds storylets that wait on conditions.
+
+### 35 Set goals
+
+One file per goal said at the start of a walk, each pointing at a story or a kind of place.
+
+### 37 Chain the fragments
+
+A folder per arc of micro-events, short fragments chained opening, development, turn, closure. Every arrival moves one arc one step, so each opened arc is closed. See [MICRO-EVENTS.md](MICRO-EVENTS.md).
 
 ### 40 Choose moves
 
-One file per workout move: the reason the story needs it, a knee-friendly swap, and narration lines for during the set. Each move finds one thing.
+One file per workout move: the reason the story needs it, a knee-friendly swap, and narration lines for during the set.
 
 ### 50 End the story
 

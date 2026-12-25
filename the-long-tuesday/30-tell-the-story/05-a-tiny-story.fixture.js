@@ -25,3 +25,15 @@ export function tinyStory() {
     ],
   };
 }
+
+// Micro-events for the arc tests: four arcs (a, b, c, d) of four steps. Each step of arcs a to c has one event that fits water and one that fits green;
+// arc d opens only once somewhere by transit has been visited. Event ids are "<arc><step>-<kind>". Not real writing.
+export const POSITIONS = ['opening', 'development', 'turn', 'closure'];
+export function tinyArcs() {
+  const ev = (arc, i, kind, more = {}) => ({ id: `${arc}${i + 1}-${kind}`, arcs: [arc], at: POSITIONS[i], fits: [kind], with: [], takes: [], gives: [], needs: [], after: [], sets: [], text: `text ${arc}${i + 1} ${kind}`, settles: i === 3, icon: ICON(4 + i), ...more });
+  const out = [];
+  for (const arc of ['a', 'b', 'c']) for (let i = 0; i < 4; i++) for (const kind of ['water', 'green']) out.push(ev(arc, i, kind, i === 0 ? { gives: [`${arc}-thing`] } : {}));
+  for (let i = 0; i < 4; i++) out.push(ev('d', i, 'transit', i === 0 ? { needs: ['visited transit'], gives: ['d-thing'] } : {}));
+  return out;
+}
+export const tinyStoryWithArcs = () => ({ ...tinyStory(), fragments: tinyArcs() });

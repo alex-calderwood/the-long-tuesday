@@ -41,7 +41,7 @@ const pretendPhone = `(() => {
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
 const newPage = async () => {
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ['accelerometer', 'gyroscope', 'magnetometer'] });
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce', permissions: ['accelerometer', 'gyroscope', 'magnetometer'] });
   await c.addInitScript(pretendPhone);
   const p = await c.newPage();
   p.errors = [];
@@ -87,7 +87,10 @@ check('the three places are the ones the pretend-picker expects', expected.every
 const dists0 = await p.locator('.way .num').allInnerTexts();
 check('each way shows a distance', dists0.every((d) => /\d+(\.\d)? (ft|mi)/.test(d)), dists0.join(' | '));
 check('no story choice buttons on the screen', (await p.locator('[data-act=pick]').count()) === 0 && !/Each way leads to something different/.test(await text(p)));
-check('map credit is shown', /OpenStreetMap contributors/.test(await text(p)));
+check('map credit is not on the walking screen', !/OpenStreetMap contributors/.test(await text(p)));
+await p.click('.about summary');
+check('map credit, licence and build id are behind the one small icon', /OpenStreetMap contributors/.test(await text(p, '#about-body')) && /GPL-3\.0-only/.test(await text(p, '#about-body')) && /Build s3/.test(await text(p, '#about-body')));
+await p.click('.about summary');
 check('walking screen: two tones only', (await tones(p)).length <= 2, (await tones(p)).join(' | '));
 check('S1: the walk opens with a goal', (await p.locator('#goal').count()) === 1, (await text(p, '#goal').catch(() => '')).trim());
 check('S2: every way states its promise', (await p.locator('.way .promise').count()) === 3, (await p.locator('.way .promise').allInnerTexts()).join(' | '));
@@ -146,53 +149,36 @@ await s.click('[data-act=beginRun]');
 check('the opening does not explain', !(await explains(s)), (await text(s)).slice(0, 200).replace(/\n/g, ' | '));
 await s.screenshot({ path: `${SHOTS}/${prefix}11-opening.png`, fullPage: true });
 await s.click('[data-act=begin]');
-await s.screenshot({ path: `${SHOTS}/${prefix}12-first-choice.png`, fullPage: true });
-const seen = {};
-let looseAt = null, reloadKept = null; const looseFired = [];
-let closedAt = null, returnAt = null, catAt = null, rounds = 0, explaining = [];
-for (; rounds < 20; rounds++) {
-  await s.waitForSelector('[data-act=pick]');
-  if (await explains(s)) explaining.push(`choose ${rounds + 1}`);
-  // S2: once a loose storylet is on offer, take it, to see one fire.
-  const loose = s.locator('[data-act=pick][data-beat^="cat/"]');
-  const pickIt = looseFired.length < 3 && (await loose.count()) ? loose.first() : s.locator('[data-act=pick]').first();
-  const key = await pickIt.getAttribute('data-beat');
-  if (key.startsWith('cat/')) { looseFired.push(key); looseAt = looseFired.join(', '); }
-  await pickIt.click();
+// Nobody walks in practice, so no button picks a story: the game goes straight to the beat it ranks first.
+check('practice: no story choice buttons, the first beat is already up', (await s.locator('[data-act=pick]').count()) === 0 && (await s.locator('[data-act=startEffort]').count()) === 1);
+await s.screenshot({ path: `${SHOTS}/${prefix}12-first-beat-waiting.png`, fullPage: true });
+let closedAt = null, reloadKept = null, rounds = 0, explaining = [];
+for (; rounds < 24; rounds++) {
+  await s.waitForSelector('[data-act=startEffort]');
+  if (await explains(s)) explaining.push(`beat ${rounds + 1}`);
   await s.click('[data-act=startEffort]');
   await s.waitForSelector('[data-act=next], [data-act=finish].primary', { timeout: 15000 });
-  if (await explains(s)) explaining.push(`beat ${key}`);
-  const b = beatOf(key);
-  const story0 = key.split('/')[0];
-  const back = (b.with || []).find((w) => w !== 'cat' && seen[w] && !seen[w].has(story0));
-  for (const w of b.with || []) (seen[w] = seen[w] || new Set()).add(story0);
+  if (await explains(s)) explaining.push(`found ${rounds + 1}`);
   const n = String(rounds + 1).padStart(2, '0');
-  if (rounds === 0) await s.screenshot({ path: `${SHOTS}/${prefix}13-first-beat-${key.replace('/', '-')}.png`, fullPage: true });
-  if (!catAt && (b.with || []).includes('cat')) { catAt = key; await s.screenshot({ path: `${SHOTS}/${prefix}14-the-cat-${key.replace('/', '-')}.png`, fullPage: true }); }
-  if (!returnAt && back) { returnAt = `${back} in ${key}`; await s.screenshot({ path: `${SHOTS}/${prefix}15-someone-returns-${back}-${key.replace('/', '-')}.png`, fullPage: true }); }
-  if (!closedAt && (await s.locator('h1[data-closed=true]').count())) { closedAt = key; await s.screenshot({ path: `${SHOTS}/${prefix}16-a-story-closes-${key.replace('/', '-')}.png`, fullPage: true }); }
-  if (key.startsWith('cat/')) await s.screenshot({ path: `${SHOTS}/${prefix}24-storylet-${key.replace('/', '-')}.png`, fullPage: true });
+  if (rounds === 0) await s.screenshot({ path: `${SHOTS}/${prefix}13-first-beat.png`, fullPage: true });
+  if (!closedAt && (await s.locator('h1[data-closed=true]').count())) { closedAt = `round ${rounds + 1}`; await s.screenshot({ path: `${SHOTS}/${prefix}16-a-story-closes.png`, fullPage: true }); }
   if (rounds === 4) {
-    // S2: a reload in the middle of a session keeps everything played so far.
+    // A reload in the middle of a session keeps everything played so far.
     const before = await s.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
     const doneOf = (j) => { const g = Object.values(JSON.parse(j)).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => v && v.session); return g ? g.session.done.length : -1; };
     await s.reload();
     await s.waitForSelector('[data-act=enter]'); await s.click('[data-act=enter]');
     await s.click('[data-act=resume]');
-    await s.waitForSelector('[data-act=next]');
+    await s.waitForSelector('[data-act=next], [data-act=startEffort]');
     const after = await s.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
     reloadKept = `${doneOf(before)} beats before, ${doneOf(after)} after`;
-    check('S2: a reload mid-session keeps progress', doneOf(before) === 5 && doneOf(after) === 5, reloadKept);
-    await s.screenshot({ path: `${SHOTS}/${prefix}25-after-reload.png`, fullPage: true });
+    check('a reload mid-session keeps progress', doneOf(before) === 5 && doneOf(after) === 5, reloadKept);
+    if (await s.locator('[data-act=next]').count() === 0) { await s.click('[data-act=startEffort]'); await s.waitForSelector('[data-act=next], [data-act=finish].primary', { timeout: 15000 }); }
   }
-  if (closedAt && returnAt && catAt && looseFired.includes('cat/2') && rounds >= 9) break;
+  if (closedAt && rounds >= 9) break;
   await s.click('[data-act=next]');
 }
 check('a story closed in the session', !!closedAt, `${closedAt} after ${rounds + 1} rounds`);
-check('someone came back in a later beat of another story', !!returnAt, returnAt || '');
-check('the cat turned up', !!catAt, catAt || '');
-check('S2: a loose storylet fired', !!looseAt, looseAt || '');
-check('S2: a promise and its payoff: the cat goes in the red door, then the red door opens', looseFired.includes('cat/1') && looseFired.includes('cat/2'), looseFired.join(' '));
 check('no explaining copy on any choice or beat', explaining.length === 0, explaining.join(', '));
 await s.click('[data-act=have]');
 check('What I have: people with icons and names, stories with icons and names', (await s.locator('[data-person] svg').count()) >= 3 && (await s.locator('[data-story] svg').count()) >= 2 && (await s.locator('[data-story][data-closed=true]').count()) >= 1);
@@ -207,35 +193,14 @@ check('the ending does not explain', !(await explains(s)), (await text(s)).slice
 await s.screenshot({ path: `${SHOTS}/${prefix}19-ending.png`, fullPage: true });
 check('session: no page errors', s.errors.length === 0, s.errors.join('; '));
 
-// S2b: story sifting. Prefer storylets that happen by the water; the game should notice and pay it off.
-const w = await newPage();
-await w.goto(BASE + '/?stretch=2'); await w.click('[data-act=enter]');
-if (process.env.EXPECT_BUILD) check(`home footer says Build ${process.env.EXPECT_BUILD}.`, (await text(w)).includes(`Build ${process.env.EXPECT_BUILD}.`));
-await w.click('[data-act=runSetup]'); await w.check('input[name=source][value=practice]'); await w.click('[data-act=beginRun]'); await w.click('[data-act=begin]');
-const sifted = []; const orders = [];
-for (let r = 0; r < 18 && sifted.length < 2; r++) {
-  await w.waitForSelector('[data-act=pick]');
-  const keys = await w.locator('[data-act=pick]').evaluateAll((els) => els.map((e) => e.getAttribute('data-beat')));
-  const key = keys.find((k) => k.startsWith('noticed/')) || keys.find((k) => (beatOf(k).livesAt || [])[0] === 'water') || keys.find((k) => k === 'cat/1' || k === 'lastcar/1') || keys[0];
-  if (key.startsWith('noticed/')) { sifted.push(key); orders.push(keys.join(' ')); }
-  await w.click(`[data-act=pick][data-beat="${key}"]`); await w.click('[data-act=startEffort]');
-  await w.waitForSelector('[data-act=next]', { timeout: 15000 });
-  if (key.startsWith('noticed/')) await w.screenshot({ path: `${SHOTS}/${prefix}26-sifted-${key.replace('/', '-')}.png`, fullPage: true });
-  await w.click('[data-act=next]');
-}
-check('S2b: the walk noticed water twice, then always water, and paid each off', sifted.includes('noticed/1') && sifted.includes('noticed/2'), `${sifted.join(', ')}; offers when it fired: ${orders.join(' / ')}`);
-check('S2b: a noticed storylet is offered right after the story under way', orders.every((o) => /^\S+ noticed\//.test(o) || /^noticed\//.test(o)), orders.join(' / '));
-check('S2b: no page errors', w.errors.length === 0, w.errors.join('; '));
-
 // One lifting round.
 const l = await newPage();
 await l.goto(BASE + '/'); await l.click('[data-act=enter]'); await l.click('[data-act=workoutSetup]');
 check('lift setup does not explain', !(await explains(l)));
 await l.click('[data-act=beginWorkout]'); await l.click('[data-act=begin]');
-check('lift choice: three moves, each with a lead and a swap', (await l.locator('[data-act=pick]').count()) === 3 && /Swap:/.test(await text(l)));
+check('lift: no story choice buttons, the first move is already up, with its lead and swap', (await l.locator('[data-act=pick]').count()) === 0 && /Swap:/.test(await text(l)));
 check('lift choice does not explain', !(await explains(l)));
 await l.screenshot({ path: `${SHOTS}/${prefix}20-lift-choice.png`, fullPage: true });
-await l.locator('[data-act=pick]').first().click();
 await l.screenshot({ path: `${SHOTS}/${prefix}21-lift-move.png`, fullPage: true });
 await l.click('[data-act=startEffort]'); await l.waitForTimeout(1500); await l.click('[data-act=setDone]');
 await l.click('[data-act=report][data-level=slip]'); await l.click('[data-act=doneReport]');
@@ -256,7 +221,7 @@ await q.waitForSelector('text=Only New York City');
 check('outside New York: it says so, and offers practice mode', (await q.locator('[data-act=usePractice]').count()) === 1);
 await q.screenshot({ path: `${SHOTS}/${prefix}23-outside-new-york.png`, fullPage: true });
 await q.click('[data-act=usePractice]');
-check('practice mode brings the old buttons back', (await q.locator('[data-act=pick]').count()) === 3);
+check('practice mode has no story choice buttons: the first beat is up', (await q.locator('[data-act=pick]').count()) === 0 && (await q.locator('[data-act=startEffort]').count()) === 1);
 check('outside run: no page errors', q.errors.length === 0, q.errors.join('; '));
 await browser.close();
 console.log('PASS', ok.length); ok.forEach((x) => console.log('  ok  ', x));

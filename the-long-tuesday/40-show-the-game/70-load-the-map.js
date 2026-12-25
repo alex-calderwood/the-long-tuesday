@@ -20,6 +20,8 @@ export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
     return d;
   }
   return {
+    // Any tiles by key, merged (a walk with a destination loads the box around it). Missing ones are empty.
+    async load(keys) { return mergeTiles(await Promise.all(keys.map(loadTile))); },
     // The map around you, and whether your own tile is on it at all.
     async around(lat, lon) {
       const idx = await loadIndex();

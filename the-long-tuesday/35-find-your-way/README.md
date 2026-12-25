@@ -4,7 +4,7 @@ Turn the phone's location into a walk: say where you are, offer three real place
 
 - `10-measure-the-ground.js`: Distances, directions and how to say them. Pure maths on {lat, lon} points; no phone, no map.
 - `20-read-the-tiles.js`: Reads the map tiles (60-map-the-city) and says where you are. Pure: give it the tile JSON.
-- `30-pick-the-targets.js`: Which three real places to offer, and which next beat waits at each. The direction you walk is the choice.
+- `30-pick-the-targets.js`: Which three real places to offer, and which next beat waits at each. The direction you walk is the choice. Always at least three: it looks within 700 m, then 1,000, 1,400, 2,000 and 3,000 m, stopping at the first radius with three places that suit their beats; if none has, at the first with three of any kind. Past 3 km nothing more is offered.
 - `40-judge-the-leg.js`: How well you moved on the way to a place: the share of your moving time spent at or above the pace.
 - `50-say-it-short.js`: What the phone says out loud while you walk: as few words as possible.
 - `60-follow-the-walk.js`: The walk to a place, as plain state. Feed it each reading from the phone; it says what changed and what to say.

@@ -10,6 +10,8 @@ Show the story on a phone as plain screens, read it aloud, measure the pace, and
 - `45-draw-the-landing.js`: The picture on the opening screen: a runner on a road toward a lone door.
 - `50-draw-the-screens.js`: Every screen is a plain function from the game's current state to HTML text, with no copy that explains the game.
 - `70-load-the-map.js`: Fetches map tiles from this site's own files, once each, and keeps them. No map service, no key.
+- `75-route-the-trip.js`: Get there on time, the page's side: fetches the destination search index and the tiles around a trip, and keeps the street distances to the destination.
+- `55-move-between-screens.js`: Moving between screens when a goal is reached: a wipe, boxes that grow and shrink, blinds, a slide. Two tones, no words, under a second; skipped when the phone asks for reduced motion (the styles are in `10-look-brutal.css`).
 - `60-start-the-game.js`: Wires the screens to the story engine. All the writing comes from story.json, built from 10-write-the-story.
 
 ## Location, and why it said "refused"

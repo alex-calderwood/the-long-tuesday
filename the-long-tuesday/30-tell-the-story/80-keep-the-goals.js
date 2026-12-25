@@ -31,10 +31,12 @@ export const secondsAllowed = (dist, pace) => Math.max(60, Math.ceil(dist / (Mat
 
 // Pick this walk's goal from those that fit the ways on offer, preferring ones not used yet and rotating the kind of leg.
 // Keeps the leg you have if it still fits (a reload), unless fresh is asked for.
-export function setGoal(session, story, options, { fresh = false, pace = 2.2, now = Date.now() } = {}) {
+// latest: with an arrive-by time, a timed leg is set only if its clock ends by then (milliseconds).
+export function setGoal(session, story, options, { fresh = false, pace = 2.2, now = Date.now(), latest = Infinity } = {}) {
   const g = goalsOf(session);
   const fits = (goal) => options.some((o) => pointsAt(goal, o));
-  if (!fresh && g.current) { const cur = goalById(story, g.current); if (cur && fits(cur)) return with_(session, { ...g, payoff: null }); }
+  const clockFits = !g.timer || g.timer.start + g.timer.secs * 1000 <= latest;
+  if (!fresh && g.current && clockFits) { const cur = goalById(story, g.current); if (cur && fits(cur)) return with_(session, { ...g, payoff: null }); }
   const base = { ...g, current: null, timer: null, promises: null, payoff: null };
   const used = new Set(g.log.map((x) => x.id));
   const spin = (session.round || 0) + g.log.length;
@@ -66,7 +68,9 @@ export function setGoal(session, story, options, { fresh = false, pace = 2.2, no
     const pick = pool[spin % pool.length];
     if (leg === 'timed') {
       const o = options.find((x) => pointsAt(pick, x));
-      return with_(session, { ...base, current: pick.id, timer: { start: now, secs: secondsAllowed(o.dist || 300, pace) } });
+      const secs = secondsAllowed(o.dist || 300, pace);
+      if (now + secs * 1000 > latest) continue;
+      return with_(session, { ...base, current: pick.id, timer: { start: now, secs } });
     }
     return with_(session, { ...base, current: pick.id });
   }

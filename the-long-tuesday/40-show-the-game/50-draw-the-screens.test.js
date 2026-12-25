@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
-import { tinyStory } from '../30-tell-the-story/05-a-tiny-story.fixture.js';
+import { tinyStory, tinyStoryWithArcs } from '../30-tell-the-story/05-a-tiny-story.fixture.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, finishStory } from '../30-tell-the-story/30-play-the-session.js';
-import { screens } from './50-draw-the-screens.js';
-import { GAME_NAME } from './05-name-the-game.js';
+import { screens, aboutHtml } from './50-draw-the-screens.js';
+import { GAME_NAME, BUILD } from './05-name-the-game.js';
 import { LOCATION_WORDS } from './30-feel-the-pace.js';
 
 const story = tinyStory();
 const base = { story, settings: { pace: 2.2, stretch: 60, source: 'practice', dumbbells: 2, setupPlayers: ['Player 1'] }, tmp: {}, gps: { status: 'idle', speed: null, at: 0 }, saved: null, muted: false, stretchOptions: [20, 60] };
 const played = (keys, mode = 'run') => {
   let s = begin(startSession(story, { mode, players: mode === 'workout' ? ['A'] : [] }), story);
-  keys.forEach((k, i) => { s = finishEffort(chooseLead(s, k), story, ['success', 'slip', 'fail'][i % 3]); if (i < keys.length - 1) s = nextRound(s, story); });
+  keys.forEach((k, i) => { s = finishEffort(chooseLead(s, k, 'place'), story, ['success', 'slip', 'fail'][i % 3]); if (i < keys.length - 1) s = nextRound(s, story); });
   return s;
 };
 const count = (html, re) => (html.match(re) || []).length;
@@ -71,28 +71,6 @@ test('no screen explains the game: home, setups, opening, choosing, finding, lif
   assert.equal(screens.combine, undefined, 'no combining screen');
 });
 
-test('choosing in practice shows the next beat of each story on offer, by its icon, name and lead', () => {
-  const html = screens.choose({ ...base, session: played(['one/1']) && nextRound(played(['one/1']), story) });
-  assert.equal(count(html, /data-act="pick"/g), 3);
-  assert.match(html, /data-beat="one\/2"/);
-  assert.ok(html.includes('lead one/2'));
-  assert.ok(html.includes(story.stories[0].icon));
-});
-
-test('a storylet with its own icon shows that icon on the choice, not its story\'s', () => {
-  const st = JSON.parse(JSON.stringify(story));
-  st.stories[0].beats[1].icon = '<svg viewBox="0 0 64 64"><path d="M9 9"/></svg>';
-  const html = screens.choose({ ...base, story: st, session: nextRound(played(['one/1']), st) });
-  assert.ok(html.includes('<path d="M9 9"/>'));
-});
-
-test('lifting: the choice is the move for that beat, with its lead and the knee-friendly swap', () => {
-  const html = screens.choose({ ...base, session: begin(startSession(story, { mode: 'workout', players: ['A'] }), story) });
-  assert.match(html, /Move [ab]/);
-  assert.ok(html.includes('lead one/1'));
-  assert.match(html, /swap/);
-});
-
 test('a beat found shows the story name, the level, and the text; the last beat of a story says it closed, without explaining', () => {
   const html = screens.found({ ...base, session: played(['one/1']) });
   assert.ok(html.includes('One') && html.includes('one/1 success'));
@@ -103,7 +81,7 @@ test('a beat found shows the story name, the level, and the text; the last beat 
 
 test('the page title and the header both come from the one name constant', () => {
   assert.ok(screens.home(base).includes(`<h1>${GAME_NAME}</h1>`));
-  assert.ok(screens.home(base).includes(`<span>${GAME_NAME}</span>`));
+  assert.ok(!screens.home(base).includes(`<span>${GAME_NAME}</span>`), 'the name is not repeated in the bar');
   const root = fileURLToPath(new URL('..', import.meta.url));
   assert.match(readFileSync(join(root, '40-show-the-game/index.html'), 'utf8'), /<title>\{\{GAME_NAME\}\}<\/title>/);
 });
@@ -168,9 +146,18 @@ test('the arrow points at the bearing, and turns with the compass', () => {
   assert.match(screens.choose({ ...base, session: run(), nav: turned }), new RegExp(`--turn:${t}deg`));
 });
 
-test('the walking screen credits OpenStreetMap and says so before there is a compass', () => {
+test('the map credit, licence, privacy note and build id sit behind one small icon, not on the screens; the walking screen says so before there is a compass', () => {
   const html = screens.choose({ ...base, session: run(), nav: walking(), canCompass: true });
-  assert.match(html, /© <a href="https:\/\/www\.openstreetmap\.org\/copyright">OpenStreetMap contributors<\/a>, under the ODbL/);
+  assert.doesNotMatch(html, /OpenStreetMap|GPL|Build s3|Nothing leaves/);
+  assert.doesNotMatch(screens.home(base), /OpenStreetMap|GPL|Build s3|Nothing leaves/);
+  const about = aboutHtml();
+  assert.match(about, /© <a href="https:\/\/www\.openstreetmap\.org\/copyright">OpenStreetMap contributors<\/a>, under the ODbL/);
+  assert.match(about, /GPL-3\.0-only/);
+  assert.match(about, /ATTRIBUTION\.txt/);
+  assert.match(about, /LICENSE\.txt/);
+  assert.match(about, new RegExp(`Build ${BUILD}`));
+  assert.match(about, /street address you type/, 'it says what leaves the phone, now that an address does');
+  assert.match(readFileSync(new URL('./index.html', import.meta.url), 'utf8'), /<details class="about"><summary aria-label="About this game">i<\/summary>/);
   assert.match(html, /Arrows point north until you start walking/);
   assert.match(html, /data-act="compass"/);
 });
@@ -185,9 +172,28 @@ test('before the first reading, outside the map, and with nothing near each say 
   assert.match(empty, /data-act="newPlaces"/);
 });
 
-test('practice mode keeps the buttons: without a walk the choose screen is the old one', () => {
-  const html = screens.choose({ ...base, session: run(), nav: null });
-  assert.equal(count(html, /data-act="pick"/g), 3);
+// Item 7: no on-screen button picks a story. Choosing is walking to a place (or turning); in practice and lifting the engine puts forward its first beat.
+const CHOICE_BUTTON = /data-act="pick"|data-beat=|class="choice"/;
+test('no screen has a button that picks a story, in any mode, at any point of a session', () => {
+  const run = () => begin(startSession(story, { mode: 'run' }), story);
+  const lift = () => begin(startSession(story, { mode: 'workout', players: ['A'] }), story);
+  const s = played(['one/1', 'two/1', 'three/1']);
+  const views = [
+    ['landing', base], ['home', base], ['runSetup', base], ['workoutSetup', base],
+    ['opening', { ...base, session: startSession(story, { mode: 'run' }) }],
+    ['choose', { ...base, session: run() }], ['choose', { ...base, session: lift() }],
+    ['found', { ...base, session: s }], ['have', { ...base, session: s }], ['recap', { ...base, session: s }],
+    ['ended', { ...base, session: finishStory(s, story) }],
+  ];
+  for (const [name, v] of views) assert.doesNotMatch(screens[name](v), CHOICE_BUTTON, name);
+  assert.doesNotMatch(screens.choose({ ...base, session: run() }), /class="primary"|data-act="(startEffort|begin)"/, 'without a walk the choose screen offers nothing to press but its header');
+});
+
+test('the source of the screens and the page has no button that picks a story, and no way to go back and pick another', () => {
+  for (const f of ['50-draw-the-screens.js', '60-start-the-game.js']) {
+    const src = readFileSync(new URL(`./${f}`, import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+    assert.doesNotMatch(src, /data-act="pick"|data-act="backToChoose"|class="choice"/, f);
+  }
 });
 
 test('the look is two tones: black and electric yellow, and nothing else, in the page and the pictures', () => {
@@ -214,4 +220,53 @@ test('goal: shows on the walking screen with a running list, and in What I have'
   assert.match(html, /met: the grass/); assert.match(html, /dropped: the door/);
   assert.doesNotMatch(goalBlock({ session, story }, { full: true }), /Water line/);
   assert.equal(goalBlock({ session: { found: [] }, story }), '');
+});
+
+test('an arrival with a micro-event shows it under the beat, with its icon; one without shows nothing extra', () => {
+  const st = tinyStoryWithArcs();
+  let s = begin(startSession(st, { mode: 'run', now: 0 }), st);
+  s = finishEffort(chooseLead(s, s.offer[0], 'place'), st, 'success', { place: 'water', now: 1 });
+  const f = s.last.fragment;
+  assert.ok(f, 'the arrival opened an arc');
+  const html = screens.found({ ...base, story: st, session: s });
+  assert.match(html, new RegExp(`data-arc="${f.arc}"`));
+  assert.match(html, /data-at="opening"/);
+  assert.ok(html.includes(f.text));
+  assert.ok(html.includes(f.icon));
+  assert.equal(count(screens.found({ ...base, session: played(['one/1']) }), /data-arc=/g), 0);
+});
+
+test('the ending tells how each arc left open was settled, and shows nothing when none was', () => {
+  const st = tinyStoryWithArcs();
+  let s = begin(startSession(st, { mode: 'run', now: 0 }), st);
+  s = finishEffort(chooseLead(s, s.offer[0], 'place'), st, 'success', { place: 'water', now: 1 });
+  const ended = finishStory(s, st);
+  const html = screens.ended({ ...base, story: st, session: ended });
+  assert.equal(count(html, /data-settled=/g), ended.ending.settled.length);
+  assert.ok(ended.ending.settled.length >= 1);
+  for (const x of ended.ending.settled) assert.ok(html.includes(x.text));
+  assert.equal(count(screens.ended({ ...base, session: finishStory(played(['one/1']), story) }), /data-settled=/g), 0);
+});
+
+test('the goose is opaque: filled with the page tone, so the road drawn behind it does not show through', () => {
+  const landing = readFileSync(new URL('./45-draw-the-landing.js', import.meta.url), 'utf8');
+  assert.equal((landing.match(/style="fill:var\(--paper\)"/g) || []).length, 2, 'both goose body paths are filled');
+  const icon = readFileSync(new URL('../10-write-the-story/30-follow-the-stories/80-the-goose-at-the-bus-stop/story.svg', import.meta.url), 'utf8');
+  assert.match(icon, /class="soft solid"/);
+  // every bird drawn in the game is opaque: the goose icons and both pigeons
+  const root = fileURLToPath(new URL('../10-write-the-story/', import.meta.url));
+  for (const f of ['30-follow-the-stories/80-the-goose-at-the-bus-stop/1-the-stop.svg', '30-follow-the-stories/80-the-goose-at-the-bus-stop/4-afloat.svg', '37-chain-the-fragments/70-the-enlisted/2-pigeon.svg', '30-follow-the-stories/90-whose-cat/3-a-pigeon.svg']) {
+    assert.match(readFileSync(join(root, f), 'utf8'), /class="soft solid"/, f);
+  }
+  assert.match(readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8'), /\.icon \.solid \{ fill: var\(--paper\)/);
+});
+
+test('addresses in the destination list are left-aligned and the list has no bullets', () => {
+  const css = readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8');
+  assert.match(css, /#to-list \.link \{[^}]*text-align: left/);
+  assert.match(css, /#to-list \{[^}]*list-style: none/);
+});
+
+test('the about icon steps out of the way while a field has focus, so it never covers a clear button', () => {
+  assert.match(readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8'), /body:has\(input:focus, select:focus\) \.about:not\(\[open\]\) \{ display: none; \}/);
 });

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { distanceMeters, angleBetween } from './10-measure-the-ground.js';
-import { candidates, pickTargets, hasArrived, arrivalRadius, MIN_APART_DEGREES } from './30-pick-the-targets.js';
+import { candidates, pickTargets, hasArrived, arrivalRadius, MIN_APART_DEGREES, RADII, MAX_RADIUS, COMPATIBLE_CAP } from './30-pick-the-targets.js';
 
 const me = { lat: 40.73, lon: -74 };
 // a place `m` meters from me toward `deg` (0 north, 90 east)
@@ -64,4 +64,78 @@ test('you arrive inside 30 m, or inside your phone\'s own doubt up to 50 m', () 
   assert.equal(hasArrived(me, place('green', 'P', 25, 0), 5), true);
   assert.equal(arrivalRadius(500), 50);
   assert.equal(arrivalRadius(undefined), 30);
+});
+
+// Item 9: every screen shows at least three ways. The search widens step by step until three compatible places are found
+// (up to COMPATIBLE_CAP); failing that, until three places of any kind are found (up to MAX_RADIUS).
+const sparse = (list) => ({ streets: [], corners: [], places: list });
+const kindsOf = { umbrella: ['transit'], moon: ['water'], goose: ['green'] };
+const three = [{ id: 'umbrella', livesAt: kindsOf.umbrella }, { id: 'moon', livesAt: kindsOf.moon }, { id: 'goose', livesAt: kindsOf.goose }];
+
+test('the steps widen from 700 m to a cap, and the compatible search stops short of it', () => {
+  assert.deepEqual(RADII, [700, 1000, 1400, 2000, 3000]);
+  assert.equal(MAX_RADIUS, 3000);
+  assert.equal(COMPATIBLE_CAP, 1400);
+});
+
+test('three compatible places inside the first radius: nothing widens, the answer is what it always was', () => {
+  const d = sparse([place('transit', 'T', 300, 0), place('water', 'W', 400, 120), place('green', 'G', 500, 240)]);
+  const o = pickTargets(me, d, three, { round: 1 });
+  assert.equal(o.length, 3);
+  assert.ok(o.every((x) => x.fit && x.dist <= 700));
+});
+
+test('only one compatible place at 700 m: it widens until three compatible ones are found', () => {
+  const d = sparse([place('transit', 'T', 300, 0), place('water', 'W', 900, 120), place('green', 'G', 1300, 240), place('food', 'Cafe', 200, 60)]);
+  const o = pickTargets(me, d, three, { round: 1 });
+  assert.equal(o.length, 3);
+  assert.deepEqual(o.map((x) => x.name).sort(), ['G', 'T', 'W']);
+  assert.ok(o.every((x) => x.fit));
+});
+
+test('no compatible place at the first radius at all: it widens, and finds three compatible ones', () => {
+  const d = sparse([place('food', 'Cafe', 200, 0), place('art', 'Gallery', 300, 120), place('books', 'Library', 400, 240), place('transit', 'T', 1000, 30), place('water', 'W', 1100, 150), place('green', 'G', 1200, 270)]);
+  const o = pickTargets(me, d, three, { round: 1 });
+  assert.deepEqual(o.map((x) => x.name).sort(), ['G', 'T', 'W']);
+});
+
+test('no three compatible places within the compatible cap: three places of any kind, at the first radius that has three', () => {
+  const d = sparse([place('food', 'Cafe', 200, 0), place('art', 'Gallery', 300, 120), place('books', 'Library', 400, 240), place('transit', 'T', 2500, 30)]);
+  const o = pickTargets(me, d, three, { round: 1 });
+  assert.equal(o.length, 3);
+  assert.deepEqual(o.map((x) => x.name).sort(), ['Cafe', 'Gallery', 'Library']);
+});
+
+test('nothing compatible and the three places only exist past 1 km: it widens to find them', () => {
+  const d = sparse([place('food', 'Cafe', 1500, 0), place('art', 'Gallery', 1800, 120), place('books', 'Library', 2200, 240)]);
+  const o = pickTargets(me, d, three, { round: 1 });
+  assert.equal(o.length, 3);
+  assert.ok(o.every((x) => !x.fit));
+});
+
+test('places crowded into one direction count as one: it widens until three are 60 degrees apart', () => {
+  const d = sparse([place('transit', 'T', 300, 0), place('water', 'W', 350, 10), place('green', 'G', 400, 20), place('green', 'G2', 1500, 140), place('green', 'G3', 1600, 260)]);
+  const o = pickTargets(me, d, three, { round: 1 });
+  assert.equal(o.length, 3);
+  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) assert.ok(angleBetween(o[i].bearing, o[j].bearing) >= MIN_APART_DEGREES);
+});
+
+test('past the cap (3 km) nothing more is offered: fewer than three ways show, and none when nothing is within reach', () => {
+  const d = sparse([place('transit', 'T', 300, 0), place('water', 'W', 3500, 120), place('green', 'G', 4000, 240)]);
+  const o = pickTargets(me, d, three, { round: 1 });
+  assert.deepEqual(o.map((x) => x.name), ['T']);
+  assert.deepEqual(pickTargets(me, sparse([place('green', 'Far', 3500, 0)]), three, { round: 1 }), []);
+});
+
+test('with fewer beats waiting than three, only that many ways are offered (a way is a beat)', () => {
+  const d = sparse([place('transit', 'T', 300, 0), place('water', 'W', 400, 120), place('green', 'G', 500, 240)]);
+  assert.equal(pickTargets(me, d, three.slice(0, 2), { round: 1 }).length, 2);
+});
+
+test('it widens inside a keep filter too (the time budget of a trip), and the same walk always gives the same ways', () => {
+  const d = sparse([place('transit', 'T', 300, 0), place('water', 'W', 900, 120), place('green', 'G', 1300, 240), place('green', 'Barred', 400, 300)]);
+  const keep = (c) => c.name !== 'Barred';
+  const a = pickTargets(me, d, three, { round: 1, keep });
+  assert.deepEqual(a.map((x) => x.name).sort(), ['G', 'T', 'W']);
+  assert.deepEqual(a, pickTargets(me, d, three, { round: 1, keep }));
 });

@@ -5,7 +5,7 @@ import * as S from './30-play-the-session.js';
 
 const story = tinyStory();
 const start = (mode = 'run', players) => S.begin(S.startSession(story, { mode, players }), story);
-const play = (s, key, level = 'success') => S.finishEffort(S.chooseLead(s, key), story, level);
+const play = (s, key, level = 'success') => S.finishEffort(S.chooseLead(s, key, 'place'), story, level);
 const playOn = (s, key, level) => S.nextRound(play(s, key, level), story);
 
 test('a session opens on the opening, then offers the first beat of up to three stories', () => {
@@ -92,8 +92,8 @@ test('the whole session can be played to the last beat of every story; then ther
 
 test('you can only choose what is on offer, and change your mind before the effort', () => {
   const s = start();
-  assert.throws(() => S.chooseLead(s, 'one/2'), /not on offer/);
-  const back = S.chooseAgain(S.chooseLead(s, 'one/1'));
+  assert.throws(() => S.chooseLead(s, 'one/2', 'place'), /not on offer/);
+  const back = S.chooseAgain(S.chooseLead(s, 'one/1', 'place'));
   assert.equal(back.phase, 'choose');
   assert.deepEqual(back.offer, s.offer);
 });
@@ -157,7 +157,7 @@ const withLoose = () => {
   return st;
 };
 const begin2 = (st) => S.begin(S.startSession(st, { mode: 'run', now: 0 }), st);
-const play2 = (st, s, key, level = 'success', place) => S.finishEffort(S.chooseLead(s, key), st, level, { place, now: 1000 });
+const play2 = (st, s, key, level = 'success', place) => S.finishEffort(S.chooseLead(s, key, 'place'), st, level, { place, now: 1000 });
 
 test('conditions read the state: round, met, flags, levels, visited, minutes, closed, not', () => {
   const st = withLoose();
@@ -282,4 +282,20 @@ test('recency: a new story with someone from the last beat waits behind one with
   let s = begin2(st);
   s = S.nextRound(play2(st, s, 'one/1'), st); // cat and ann
   assert.ok(S.salience(s, st, 'two/1') < S.salience(s, st, 'three/1'));
+});
+
+// Item 7: a story choice is made only by going to a place or by turning. Never by pressing a button.
+test('a choice is made by arriving at a place, by turning, or (where nobody can move) by the engine\'s own ranking', () => {
+  for (const via of ['place', 'turn', 'rank']) assert.equal(S.chooseLead(start(), 'one/1', via).current, 'one/1');
+});
+
+test('a choice made any other way is refused: by a button, or by saying nothing', () => {
+  const s = start();
+  for (const via of ['button', 'tap', 'click', '', undefined, null]) assert.throws(() => S.chooseLead(s, 'one/1', via), /going to a place or by turning/, String(via));
+  assert.throws(() => S.chooseLead(s, 'one/1'), /going to a place or by turning/);
+});
+
+test('the ranked choice is the first beat of the offer, the one the engine puts forward', () => {
+  const s = start();
+  assert.equal(S.chooseLead(s, s.offer[0], 'rank').current, s.offer[0]);
 });

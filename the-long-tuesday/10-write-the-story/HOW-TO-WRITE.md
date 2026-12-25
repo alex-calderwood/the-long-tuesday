@@ -93,9 +93,6 @@ min_avg: 1.3         (optional: average level over all beats played)
 ## ending
 ```
 
-<<<<<<< HEAD
-## The rules, in words
-=======
 ### A goal: `35-set-goals/NN-name.md`
 
 ```
@@ -111,8 +108,11 @@ Round the corner, someone is waiting for the light.
 
 Every walk opens with one goal, said aloud and shown on the walking screen. The game picks, from the goals that point at one of the three ways it is showing, one it has not used yet. Keep the line to one or two short sentences, coy, never explaining. It counts as met when you arrive at what it points at: the place where that thing waits (`thing`) or any place of that kind (`kind`). It counts as dropped when you arrive somewhere else, or end the story on the way. The running list (met and dropped, with the `short` words) shows on the walking screen and in What I have. Write at least 12. The check refuses a goal with no line, no `short`, no target, both targets, an unknown thing, or an unknown kind.
 
+### A micro-event: `37-chain-the-fragments/NN-arc-name/N-name.md` and `N-name.svg`
+
+A micro-event is a short fragment, two or three sentences, that plays under a beat when you arrive. Fragments chain into arcs of four steps (opening, development, turn, closure), and every arrival moves one arc one step, so each arc is told over a walk and every arc that opens is closed. Each arc is a folder with an `arc.md` (`id` and `name`) and its fragments. [MICRO-EVENTS.md](MICRO-EVENTS.md) has the whole format and one worked example. Same voice as the beats: coy, implied, never explaining, and the recurring cast. The oddity comes from `research/ODD-BITS.md`; the words are your own.
+
 ## The three rules, in words
->>>>>>> goals-s1
 
 **What a level is.** In run mode you hold a pace for a stretch, or walk to a real place at pace. Held for more than 85% of it is success, half or more is slip, less than half is fail. In workout mode every player taps success, slip or fail, and the group's level is the most common tap. If two levels tie, the lower one wins.
 
