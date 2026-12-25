@@ -17,9 +17,9 @@ A pipe runs along the ground and up into a shower head, by the water. There are 
 
 ## scene
 
-You are by the water. A pipe comes along the ground from the street, turns up at the edge, and ends in a shower head.
+You are by the water. A pipe comes along the ground, turns up at the edge, and ends in a shower head.
 
-A man in a shower cap and rubber boots gives the tap half a turn, tests the water with his wrist, and steps back.
+A man in a shower cap turns the tap and tests the water with his wrist.
 
 The first duck walks in under it, turns around once, and walks out. Then the second one does.
 

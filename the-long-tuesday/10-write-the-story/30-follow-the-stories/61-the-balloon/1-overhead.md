@@ -17,11 +17,11 @@ The sky over the square is pale yellow and quilted, and it starts at the tops of
 
 ## scene
 
-You are in the square, and the light is yellow. There is a balloon where the sky was. It comes down as far as the lampposts and goes off over the roofs on every side, and there is no end to it.
+You are in the square, and the light is yellow. There is a balloon where the sky was. It comes down to the lampposts and goes off over the roofs on every side.
 
 A child has climbed a lamppost and is pushing it with one finger. It goes in. It comes out again.
 
-On a bench, a man is wiping off a small bicycle pump and putting it away in his coat.
+On a bench, a man is putting a small bicycle pump away in his coat.
 
 ## recap
 

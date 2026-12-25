@@ -15,6 +15,6 @@ Interested in it, the way people are in a small animal. In the last storylet the
 ## goals for the writing
 
 - It is described once, exactly, and after that it is only the spool.
-- It says four words in the whole arc, and laughs.
+- It says three words in the whole arc, and laughs.
 - Storylet 2 has no talking in it. It starts with the noise of the spool on the sidewalk.
 - The thread is what gets passed down.

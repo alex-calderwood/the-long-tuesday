@@ -1,6 +1,6 @@
 # Plan for the storylets
 
-Fiction comes first: surreal and magical realist stories, with history and odd facts beside them. Fifty-four storylets are written, marked (written) below, and the arcs that are not come next. The first table holds 94 storylets and the second 34. The history arcs planned earlier wait in reserve.
+Fiction comes first: surreal and magical realist stories, with history and odd facts beside them. A hundred and one storylets are written, marked (written) below. The first table holds 94 storylets and the second 34. The history arcs planned earlier wait in reserve.
 
 ## Hubs and what they open
 

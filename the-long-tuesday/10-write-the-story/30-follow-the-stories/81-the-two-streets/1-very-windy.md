@@ -17,9 +17,9 @@ Brown coats are hurrying. Blue coats are strolling. They share one sidewalk, and
 
 ## scene
 
-You are on the corner, in the middle of two crowds. The brown coats walk fast and look at the ground. The blue coats stroll and look straight ahead. They pass through each other, and nobody touches.
+You are on the corner, in the middle of two crowds. The brown coats walk fast and look at the ground. The blue coats stroll and look straight ahead. Nobody touches.
 
-Then a man in brown walks into a woman in blue. Her bag splits, and there are oranges all over the sidewalk.
+Then a man in brown walks into a woman in blue. There are oranges all over the sidewalk.
 
 [a man in brown] "Windy," he says to another man in brown.
 

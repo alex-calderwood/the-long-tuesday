@@ -25,7 +25,7 @@ You are on the corner, behind four people who are listening to a gray dog.
 
 The dog looks at the four people. [graydog] "Woof," it says.
 
-She clips the leash on. At the curb the dog looks left, then right, then at the light, and pulls her across.
+She clips the leash on. At the curb the dog looks both ways and pulls her across.
 
 ## recap
 

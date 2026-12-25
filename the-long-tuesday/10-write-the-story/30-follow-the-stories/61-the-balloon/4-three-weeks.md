@@ -18,7 +18,7 @@ The balloon is settling over the grass, very slowly. A man has his thumb on the 
 
 ## scene
 
-Hiss. You are at the edge of the grass, and the balloon is coming down on it, over the benches and the trash cans. The man with the small pump is kneeling at the valve.
+Hiss. You are at the edge of the grass, and the balloon is coming down on it, over the benches. The man with the small pump is at the valve.
 
 A woman puts down her suitcase.
 

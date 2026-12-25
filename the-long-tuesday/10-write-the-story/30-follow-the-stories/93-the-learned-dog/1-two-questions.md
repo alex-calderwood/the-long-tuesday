@@ -17,7 +17,7 @@ A gray dog is sitting up at a café table, across from a man with a notebook. Th
 
 ## scene
 
-You are in a café, by a table for two. A gray dog has one chair and a man with a notebook has the other.
+You are in a café. A gray dog has one side of a small table and a man with a notebook has the other.
 
 [a man with a notebook] "Were you a person before?" says the man.
 
@@ -27,7 +27,7 @@ The man writes that down. [a man with a notebook] "What happens to us when we di
 
 [graydog] "I'm a dog," says the dog. "Are you having the rest of that?"
 
-He looks at his sandwich for a time. Then he turns the plate around and pushes it across.
+He looks at his sandwich, and pushes the plate across.
 
 ## recap
 

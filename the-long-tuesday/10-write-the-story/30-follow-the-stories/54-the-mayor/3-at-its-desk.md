@@ -21,7 +21,7 @@ Beep. Beep. Beep. You are at the edge of the square, and a garbage truck is back
 
 People on the benches wave. A man takes his hat off.
 
-The woman with the pencil in her hair comes after it at a run, with two mailbags. She puts them down next to you.
+The woman with the pencil in her hair runs in after it with two mailbags.
 
 [marge] "It's meant to be at its desk," she says.
 

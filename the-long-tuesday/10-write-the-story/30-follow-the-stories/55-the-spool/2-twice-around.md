@@ -23,7 +23,7 @@ A cat comes around after the thread. A small boy comes after the cat. A woman wi
 
 They go twice around a lamppost.
 
-At the crosswalk the spool stops for the light, and so do all the others, in order. It changes. They go.
+At the crosswalk the spool stops for the light. They all do, in order. It changes. They go.
 
 ## recap
 

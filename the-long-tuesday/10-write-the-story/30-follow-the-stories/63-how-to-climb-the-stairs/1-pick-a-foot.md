@@ -17,13 +17,11 @@ Eleven people are lined up at the bottom of some stairs. A man in a good gray su
 
 ## scene
 
-You are at the station, near some steps. Eleven people are standing in a row at the bottom, and the man in the good gray suit is behind them.
+You are at the station, near some steps. Eleven people are standing in a row at the bottom, in front of the man in the good gray suit.
 
 [stairsman] "Pick a foot," he says. "Good. Put it on the first step. Now fetch the other one."
 
-Eleven people go up one step. Somebody claps.
-
-[a woman with groceries] "Where does the other one go?" says a woman with groceries, on one leg.
+[a woman with groceries] "Fetch it where?" says a woman with groceries, on one leg.
 
 [stairsman] "Next to the first. Not past it," he says. "Past it is Thursday."
 

@@ -17,9 +17,9 @@ Thirty gray people are standing in line outside, all side view. Another thirty a
 
 ## scene
 
-You are outside the station, by a line of gray people. They are all standing sideways. From the front there is not much to see.
+You are outside the station, by a line of gray people. They are all standing sideways.
 
-There is another line fifty feet away.
+There is another line down the block.
 
 [a gray woman] "It stops here," says a woman in this one.
 
@@ -27,7 +27,7 @@ There is another line fifty feet away.
 
 A small engine comes puffing around the corner, no higher than a dog, with nine gray cars behind it. It stops exactly halfway.
 
-The two lines look at each other, side view.
+The two lines look at each other.
 
 ## recap
 
