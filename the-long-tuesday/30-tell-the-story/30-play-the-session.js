@@ -107,6 +107,9 @@ export function available(state, story, now = Date.now()) {
   return out;
 }
 
+const NOTICED = /^noticed\s/;
+const waitsOnNoticed = (story, key) => (beatOf(story, key).needs || []).some((c) => NOTICED.test(c.trim()));
+
 // Salience: how well a storylet fits this moment. Each condition it waits on and that holds counts 3,
 // one waiting on something the log noticed counts 4 more, the start of an arc that a storylet has just opened counts 4, a story already under way counts 5 and how far along it is;
 // a person (not the cat) who was in the last beat counts 2 against, so the same face does not turn up twice running.
@@ -114,7 +117,7 @@ export function salience(state, story, key) {
   const b = beatOf(story, key);
   const s = storyOf(story, key);
   const needs = b.needs || [];
-  let score = SALIENCE.need * needs.length + SALIENCE.noticed * needs.filter((c) => /^noticed\s/.test(c.trim())).length;
+  let score = SALIENCE.need * needs.length + SALIENCE.noticed * needs.filter((c) => NOTICED.test(c.trim())).length;
   if (!s.loose && countIn(state, s.id) > 0) score += SALIENCE.underWay + countIn(state, s.id);
   if (countIn(state, s.id) === 0 && openersOf(story, s.id).length) score += SALIENCE.opened;
   const last = (state.log || []).at(-1);
@@ -126,7 +129,11 @@ export function salience(state, story, key) {
 // and new stories rotate each round so a fresh one is always on offer when nothing else fits.
 // skip: storylets left out, because they already wait at a place near the player.
 export function offerFor(state, story, now = Date.now(), { skip = [] } = {}) {
-  const avail = available(state, story, now).filter((k) => !skip.includes(k));
+  const all = available(state, story, now).filter((k) => !skip.includes(k));
+  // Being noticed is only funny now and then: straight after a storylet that waited on something noticed, the others like it wait a round.
+  const last = (state.log || []).at(-1);
+  const others = last && waitsOnNoticed(story, last.key) ? all.filter((k) => !waitsOnNoticed(story, k)) : all;
+  const avail = others.length >= OFFER_SIZE ? others : all;
   const started = avail.filter((k) => !storyOf(story, k).loose && countIn(state, storyOf(story, k).id) > 0)
     .sort((a, b) => countIn(state, storyOf(story, b).id) - countIn(state, storyOf(story, a).id));
   const fresh = avail.filter((k) => !storyOf(story, k).loose && !started.includes(k));

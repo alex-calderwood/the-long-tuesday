@@ -133,7 +133,7 @@ What the walk noticed. One storylet for each of the fourteen shapes the game can
 | stood-still | Since breakfast | Symposium |
 | walked-a-loop | The same bun | Three Men in a Boat, chapter 6 |
 | slow-then-fast | Rubber overshoes | The Man of the Crowd |
-| slow-twice | The turtle is in front | The Paris of the Second Empire in Baudelaire |
+| slow-twice | The turtle is in front | The Arcades Project |
 
 ## Endings
 
@@ -296,7 +296,7 @@ New goals are written with each arc, two for a hub and one or two for a smaller 
 | Symposium | Plato | https://www.gutenberg.org/ebooks/1600 | yes: the speech of Alcibiades |
 | Three Men in a Boat, chapter 6 | Jerome K. Jerome | https://www.gutenberg.org/ebooks/308 | yes |
 | The Man of the Crowd | Edgar Allan Poe | https://www.gutenberg.org/ebooks/2151 | yes |
-| The Paris of the Second Empire in Baudelaire | Walter Benjamin | https://www.othervoices.org/1.1/gpeaker/Flaneur.php | yes, a page of excerpts |
+| The Arcades Project | Walter Benjamin | https://www.othervoices.org/1.1/gpeaker/Flaneur.php | yes, a page of excerpts |
 | The Odyssey, book 23 | Homer | https://www.gutenberg.org/ebooks/1727 | yes |
 | Gulliver's Travels, part 2, chapter 8 | Jonathan Swift | https://www.gutenberg.org/ebooks/829 | yes |
 | The Red Shoes | Hans Christian Andersen | https://www.gutenberg.org/ebooks/1597 | yes |

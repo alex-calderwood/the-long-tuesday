@@ -5,7 +5,7 @@ needs: [noticed slow-then-fast]
 source: The Man of the Crowd
 by: Edgar Allan Poe
 read_more: https://www.gutenberg.org/ebooks/2151
-drawn_from: A man in a coffeehouse sees an old man go by in the crowd and follows him through London for a night and a day, in rubber overshoes so as not to be heard. The old man dawdles where there are people. When they thin out he rushes off so fast that it is hard to keep up.
+drawn_from: A man in a coffeehouse sees an old man go by in the crowd and follows him through London for a night and a day. Luckily he has rubber overshoes on, and they make no noise. The old man dawdles where there are people. When they thin out he rushes off so fast that it is hard to keep up.
 ---
 
 ## promise

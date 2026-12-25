@@ -260,6 +260,20 @@ test('"noticed <pattern>" is a condition, read off the event log', () => {
   assert.ok(S.holds('noticed water-twice', s, st) && !S.holds('noticed always-water', s, st));
 });
 
+test('after a storylet that waited on something the walk noticed, the next offer has none, unless too little else is left', () => {
+  const st = withLoose();
+  const plain = st.stories.at(-1).beats[0];
+  const extra = (n, needs) => st.stories.at(-1).beats.push({ ...plain, n, key: `loose/${n}`, needs, after: [], sets: [] });
+  extra(5, ['noticed water-twice']); extra(6, ['noticed water-twice']); extra(7, []); extra(8, []); extra(9, []);
+  const water = (key) => ({ key, place: 'water', with: [], level: 'success' });
+  const s = { ...S.begin(S.startSession(st, { mode: 'run', now: 0 }), st), log: [water('loose/7'), water('loose/8')] };
+  assert.ok(S.offerFor(s, st, 0).includes('loose/5'));
+  const after = { ...s, log: [...s.log, water('loose/5')], done: [{ key: 'loose/5', story: 'loose', n: 5, level: 'success' }] };
+  assert.ok(!S.offerFor(after, st, 0).includes('loose/6'));
+  const others = S.available(after, st, 0).filter((k) => k !== 'loose/6');
+  assert.ok(S.offerFor(after, st, 0, { skip: others.slice(1) }).includes('loose/6'));
+});
+
 test('salience: a storylet waiting on something the log noticed comes before a plain one; people just seen wait', () => {
   const st = withLoose();
   st.stories.at(-1).beats.push({ ...st.stories.at(-1).beats[0], n: 5, key: 'loose/5', needs: ['noticed water-twice'], sets: [] });
