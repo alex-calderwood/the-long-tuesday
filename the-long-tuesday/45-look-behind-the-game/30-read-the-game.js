@@ -1,0 +1,86 @@
+// What /admin shows, worked out from the saved game and the writing. Pure: nothing here reads the phone or writes anything.
+import { startSession, upgradeSave, salience, holds } from '../30-tell-the-story/30-play-the-session.js';
+import { explainStorylet, isTrigger, sayCondition } from '../30-tell-the-story/85-explain-a-storylet.js';
+import { parseCondition } from '../30-tell-the-story/05-read-a-condition.js';
+import { arcStates, openersOf } from '../30-tell-the-story/77-open-the-arcs.js';
+import { walkOf } from '../30-tell-the-story/08-log-the-walk.js';
+
+export const STATES = ['active', 'could match now', 'waiting', 'past'];
+// Later in this list wins when a storylet has more than one mark on the map.
+export const PLACE_STATUS = ['waiting', 'glimpsed', 'passed', 'told'];
+
+function readSave(raw) {
+  let saved;
+  try { saved = JSON.parse(raw); } catch { return null; }
+  const s = saved && saved.session;
+  if (!s || typeof s !== 'object' || !['run', 'workout'].includes(s.mode)) return null;
+  // A save from an earlier build has no time on it: the last thing that happened in it will do.
+  const at = [...(s.told || []), ...(s.log || []), ...walkOf(s).events].map((x) => (x && x.at) || 0);
+  const happened = Math.max((s.startedAt || 0) + Math.max(0, ...at), ...walkOf(s).path.map((p) => p.t || 0));
+  return { session: s, savedAt: Number(saved.savedAt) || happened };
+}
+
+// The real game or the test walk's, whichever was saved later.
+export function chooseSave(realRaw, testRaw) {
+  const found = [['real', readSave(realRaw)], ['test', readSave(testRaw)]].filter(([, s]) => s).sort((a, b) => b[1].savedAt - a[1].savedAt);
+  return found.length ? { which: found[0][0], ...found[0][1] } : { which: null, session: null, savedAt: 0 };
+}
+
+// An "## if" paragraph of a storylet. "You came slowly" and the like is only settled on arrival, so before then it does not hold.
+function ifParagraph(c, session, story, now) {
+  const parsed = parseCondition(c.when);
+  const came = (session.done || []).find((d) => d.key === c.key);
+  return { text: c.when, says: parsed ? sayCondition(parsed, story) : c.when, holds: holds(c.when, { ...session, cameAt: came && came.level }, story, now), trigger: isTrigger(c.when), words: c.text };
+}
+
+function places(session, stateOf) {
+  const marks = new Map();
+  const mark = (key, status, p) => {
+    if (!stateOf.has(key) || !p || typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
+    const was = marks.get(key);
+    if (was && PLACE_STATUS.indexOf(status) < PLACE_STATUS.indexOf(was.status)) return;
+    marks.set(key, { key, status, name: p.name || '', kind: p.kind || p.place || null, lat: p.lat, lon: p.lon });
+  };
+  const told = new Set((session.done || []).map((d) => d.key));
+  for (const w of session.ways || []) mark(w.key, told.has(w.key) ? 'told' : 'waiting', w);
+  for (const p of session.places || []) mark(p.key, p.told || told.has(p.key) ? 'told' : 'glimpsed', p);
+  const status = { arrived: 'told', glimpsed: 'glimpsed', passed: 'passed' };
+  for (const e of walkOf(session).events) if (status[e.kind]) mark(e.key, status[e.kind], e);
+  // What a place was marked as may be behind what the log knows, for one too far back to have been saved.
+  for (const m of marks.values()) if (told.has(m.key)) m.status = 'told';
+  return [...marks.values()];
+}
+
+export function viewGame(chosen, story, now = Date.now()) {
+  const saved = chosen.session && upgradeSave(chosen.session, story, now);
+  // upgradeSave lets go of storylets that are gone; ways and places of those are dropped below.
+  const session = saved ? { ...saved, ways: chosen.session.ways || [] } : startSession(story, { mode: 'run', now });
+  const states = arcStates(session, story);
+  const nameOf = (id) => ({ id, name: story.stories.find((s) => s.id === id).name });
+  const opens = (arc) => [...new Set(story.stories.find((s) => s.id === arc).beats.flatMap((b) => b.opens || []))];
+  const arcs = states.map((a) => {
+    const s = story.stories.find((x) => x.id === a.id);
+    return {
+      ...a, tone: s.tone || '', notes: s.notes || {}, keys: s.beats.map((b) => b.key),
+      spokes: opens(a.id).map(nameOf),
+      hubs: story.stories.filter((h) => opens(h.id).includes(a.id)).map((h) => nameOf(h.id)),
+    };
+  });
+  const storylets = story.stories.flatMap((s) => s.beats.map((b) => {
+    const why = explainStorylet(session, story, b.key, now);
+    return {
+      key: b.key, arc: s.id, arcName: s.name, state: why.state, conditions: why.conditions, score: salience(session, story, b.key),
+      ifs: (b.callbacks || []).map((c) => ifParagraph({ ...c, key: b.key }, session, story, now)),
+      kinds: b.livesAt || [], promise: b.promise || '', glimpse: b.glimpse || '', scene: b.scene || '', more: b.more || '', talk: b.talk || [],
+      source: b.source || '', by: b.by || '', readMore: b.readMore || '', drawnFrom: b.drawnFrom || '', file: b.file || '', opens: openersOf(story, s.id),
+    };
+  }));
+  const stateOf = new Map(storylets.map((x) => [x.key, x.state]));
+  const walk = walkOf(session);
+  return {
+    which: chosen.which, savedAt: chosen.savedAt, phase: saved ? session.phase : null, round: saved ? session.round : 0, mode: saved ? session.mode : null,
+    arcs, storylets, places: saved ? places(session, stateOf) : [], path: saved ? walk.path : [],
+  };
+}
+
+export const filterStorylets = (list, { state = '', kind = '' } = {}) => list.filter((x) => (!state || x.state === state) && (!kind || x.kinds.includes(kind)));

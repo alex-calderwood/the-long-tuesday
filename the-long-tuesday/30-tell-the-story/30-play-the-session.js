@@ -7,6 +7,8 @@ import { pickEnding } from './50-pick-the-ending.js';
 
 export const MAX_PLAYERS = 4;
 export const OFFER_SIZE = 3;
+// The weights of "salience", below. Named so /admin can say them.
+export const SALIENCE = { need: 3, noticed: 4, underWay: 5, opened: 4, sameFace: 2 };
 
 export const lowerLevel = (a, b) => LEVELS[Math.max(LEVELS.indexOf(a), LEVELS.indexOf(b))];
 
@@ -112,11 +114,11 @@ export function salience(state, story, key) {
   const b = beatOf(story, key);
   const s = storyOf(story, key);
   const needs = b.needs || [];
-  let score = 3 * needs.length + 4 * needs.filter((c) => /^noticed\s/.test(c.trim())).length;
-  if (!s.loose && countIn(state, s.id) > 0) score += 5 + countIn(state, s.id);
-  if (countIn(state, s.id) === 0 && openersOf(story, s.id).length) score += 4;
+  let score = SALIENCE.need * needs.length + SALIENCE.noticed * needs.filter((c) => /^noticed\s/.test(c.trim())).length;
+  if (!s.loose && countIn(state, s.id) > 0) score += SALIENCE.underWay + countIn(state, s.id);
+  if (countIn(state, s.id) === 0 && openersOf(story, s.id).length) score += SALIENCE.opened;
   const last = (state.log || []).at(-1);
-  if (last && (b.with || []).some((w) => w !== 'cat' && (last.with || []).includes(w)) && !(!s.loose && countIn(state, s.id) > 0)) score -= 2;
+  if (last && (b.with || []).some((w) => w !== 'cat' && (last.with || []).includes(w)) && !(!s.loose && countIn(state, s.id) > 0)) score -= SALIENCE.sameFace;
   return score;
 }
 

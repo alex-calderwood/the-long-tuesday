@@ -11,11 +11,11 @@ const pattern = (name) => PATTERNS.find((p) => p.name === name);
 export function isTrigger(text) {
   const c = parseCondition(text);
   if (!c) return false;
-  if (c.type === 'passed' || c.type === 'visited') return true;
+  if (c.type === 'passed' || c.type === 'visited' || c.type === 'level') return true;
   return c.type === 'noticed' && !!(pattern(c.pattern) || {}).trigger;
 }
 
-function sayCondition(c, story) {
+export function sayCondition(c, story) {
   const person = (id) => (story.people.find((p) => p.id === id) || { name: id }).name;
   const arc = (id) => (story.stories.find((s) => s.id === id) || { name: id }).name;
   const thing = (id) => ((story.things || []).find((t) => t.id === id) || { name: id }).name;
@@ -34,6 +34,7 @@ function sayCondition(c, story) {
     case 'minutes': return `${c.n} minutes or more have gone by`;
     case 'goals': return `${c.n} or more goals were ${c.status}`;
     case 'noticed': return (pattern(c.pattern) || {}).says || `${person(c.pattern.replace(/-twice$/, ''))} was met at two different kinds of place`;
+    case 'level': return `this place is reached ${{ success: 'at your pace', slip: 'at less than your pace', fail: 'slowly' }[c.level]}`;
     case 'flag': return `"${c.flag}" has been set by a storylet`;
     default: return '';
   }

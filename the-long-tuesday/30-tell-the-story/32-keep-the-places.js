@@ -17,7 +17,7 @@ const asOption = (p) => ({ thing: p.key, kind: p.kind, name: p.name, lat: p.lat,
 const tell = (session, story, kind, key, place, text, now) => ({ ...session, told: [...(session.told || []), { at: since(session, now), kind, key, place: place.kind || null, where: place.name || '', with: [...(beatOf(story, key).with || [])], text }] });
 
 // kind: one of EVENT_KINDS in 08-log-the-walk.
-export const noteAt = (session, kind, option, now = Date.now()) => addEvent(session, { kind, at: since(session, now), key: option.thing, place: option.kind, name: option.name });
+export const noteAt = (session, kind, option, now = Date.now()) => addEvent(session, { kind, at: since(session, now), key: option.thing, place: option.kind, name: option.name, lat: option.lat, lon: option.lon });
 
 export function glimpseAt(session, story, option, now = Date.now()) {
   const b = beat(story, option.thing);

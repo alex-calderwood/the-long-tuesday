@@ -86,7 +86,10 @@ const updater = makeUpdater({
   save: () => { persist(); try { if (session && session.phase !== 'ended') sessionStorage.setItem(RESUME_FLAG, '1'); } catch { /* fine */ } },
   reload: () => location.reload(),
 });
-const persist = () => saveGame({ settings, muted: isMuted(), mode: session && session.mode, session, tripDraft: draft.dest || draft.by ? { dest: draft.dest, by: draft.by } : null });
+const wallNow = Date.now.bind(Date); // taken before the test walk speeds up Date.now
+// savedAt and ways are for the page behind the game: which saved game is newer, and what waits where on its map. The game reads neither.
+const ways = () => (nav && nav.phase === 'ready' ? nav.options.filter((o) => o.thing !== DEST).map((o) => ({ key: o.thing, kind: o.kind, name: o.name, lat: o.lat, lon: o.lon })) : []);
+const persist = () => saveGame({ settings, muted: isMuted(), mode: session && session.mode, savedAt: wallNow(), session: session && { ...session, ways: ways() }, tripDraft: draft.dest || draft.by ? { dest: draft.dest, by: draft.by } : null });
 
 // A phone closes its time picker when the time field is replaced, so while that field has focus the screen is not redrawn;
 // it is drawn once, when the picker closes.
@@ -473,7 +476,11 @@ function reroll() {
 
 function onFix(c) {
   const fix = { lat: c.latitude, lon: c.longitude, t: Date.now(), accuracy: c.accuracy, speed: c.speed, heading: c.heading };
-  if (onRun() && session.phase !== 'ended') session = { ...session, walk: addReading(walkOf(session), fix, session.startedAt) };
+  if (onRun() && session.phase !== 'ended') {
+    const points = walkOf(session).path.at(-1);
+    session = { ...session, walk: addReading(walkOf(session), fix, session.startedAt) };
+    if (walkOf(session).path.at(-1) !== points) persist(); // each new point of the path, so the page behind the game can follow the walk
+  }
   if (onRun() && movesOnByItself() && scene) {
     const m = watchMove(scene.move, fix, screen === 'opening' ? OPENING_METERS : SCENE_METERS);
     scene.move = m.move;

@@ -15,7 +15,7 @@ test('a glimpse is told once, is kept in the script and logged, and moves nothin
   const { session: s, text } = glimpseAt(s0, story, spot('hub/1', 100), 1000);
   assert.equal(text, S.beatOf(story, 'hub/1').glimpse);
   assert.deepEqual(s.told.map((t) => [t.kind, t.key, t.where]), [['glimpse', 'hub/1', 'hub/1 stop']]);
-  assert.deepEqual(s.walk.events, [{ kind: 'glimpsed', at: 1000, key: 'hub/1', place: 'transit', name: 'hub/1 stop' }]);
+  assert.deepEqual(s.walk.events, [{ kind: 'glimpsed', at: 1000, key: 'hub/1', place: 'transit', name: 'hub/1 stop', ...north(100) }]);
   for (const k of ['done', 'log', 'named', 'carrying', 'offer', 'round']) assert.deepEqual(s[k], s0[k], k);
   const again = glimpseAt(s, story, spot('hub/1', 100), 2000);
   assert.equal(again.text, ''); assert.equal(again.session, s);
