@@ -23,7 +23,7 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 | A ladder to the moon (written) | hub | 4 | playful, a little sad | water, square, art, green | The Distance of the Moon |
 | Bats on the moon (written) | spoke | 3 | comic | books, corner, square | Great Moon Hoax, 1835 |
 | The tall man (written) | spoke | 3 | grave, kind | water, corner, faith | The Handsomest Drowned Man in the World |
-| The two streets | hub | 4 | uneasy | corner, square, civic, green | The City & the City |
+| The two streets (written) | hub | 4 | uneasy | corner, square, civic, green | The City & the City |
 | The full-size map | spoke | 3 | absurd | green, square, art | On Exactitude in Science |
 | The paper street | spoke | 3 | uneasy, thin | corner, transit, books | The Street of Crocodiles |
 | The old man in the yard | hub | 4 | uneasy, kind | corner, food, faith, green | A Very Old Man with Enormous Wings |
