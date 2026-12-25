@@ -17,15 +17,13 @@ A man is crossing the square holding an open shoebox. There is a pigeon in it. T
 
 ## scene
 
-You are in the square. A man is walking toward you, holding out an open shoebox. A pigeon is sitting in it, facing a phone. The phone shows a map, with three red dots painted on the glass.
+You are in the square. A man is walking toward you with an open shoebox. The pigeon in it is facing a phone. The phone shows a map, with three red dots painted on the glass.
 
 The pigeon pecks the dot on the left. The man turns left.
 
-It pecks the dot on the left again. He turns left again, and now he is walking between two people who are playing chess.
+It pecks left again, and now he is walking between two people who are playing chess.
 
 "Excuse me," he says. "It isn't up to me."
-
-The pigeon pecks the dot at the top. The man goes straight ahead, as far as a trash can. He stands against it, marching in place.
 
 ## recap
 

@@ -18,15 +18,11 @@ A man with three watches is taping a notice to the building. On the ledge above 
 
 ## scene
 
-You are in front of a notice on the wall of the building. The tape on it is fresh. It says:
+You are in front of a notice taped to the wall. It says:
 
-Found on Tuesday, around eleven. Meat. Area covered, one hundred yards by fifty. Two pieces were lung. Three were muscle. Two were gristle. An exploding planet has been ruled out. The owner may claim it at the side door. Bring a bag.
+Found on Tuesday, around eleven. Meat. Two pieces were lung. Three were muscle. Two were gristle. An exploding planet has been ruled out. The owner may claim it at the side door. Bring a bag.
 
-A man with three watches is smoothing down the last corner with his thumb. On the ledge above the door sit three turkey vultures, shoulder to shoulder.
-
-The one on the left hiccups. The other two look at it.
-
-The man with the watches opens an umbrella.
+A man with three watches smooths down a corner. On the ledge above him are three turkey vultures, shoulder to shoulder. One of them hiccups.
 
 ## recap
 

@@ -17,15 +17,13 @@ A brass pipe on the front of the building coughs. Out of it comes a steel can as
 
 ## scene
 
-You are in front of the building, by a brass pipe as wide as a plate. A boy in a leather apron has his ear against it.
+You are in front of the building, by a brass pipe as wide as a plate.
 
-The pipe coughs. A steel can shoots out into a basket of straw. The boy unscrews the lid. He takes out a candlestick. He takes out a wax peach. He takes out an orange cat, with a stamp on its forehead.
+It coughs. A steel can shoots out into a basket of straw. A boy in a leather apron unscrews the lid. He takes out a candlestick. He takes out a wax peach. He takes out an orange cat, with a stamp on its forehead.
 
-The cat stays where he puts it, with its fur pointing backward.
+The cat gets back into the can.
 
-Then it goes: over the boy, around the pipe, under a parked car and back into the basket. The boy puts the lid on.
-
-"Postage due," he says. "Eleven cents."
+"Postage due," says the boy. "Eleven cents."
 
 ## recap
 

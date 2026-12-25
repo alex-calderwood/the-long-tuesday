@@ -18,13 +18,11 @@ A woman in a hard hat is reading a permit on the front of the building. Most of 
 
 ## scene
 
-You are in front of the building, where a permit is taped up. The typed part says, Two pipes, small, for mail.
+You are in front of the building, by a taped-up permit. The typed part says, Two pipes, small, for mail.
 
-The rest is in pen. Two pipes, crossed out. One pipe. Small, crossed out. Large. Large enough to stand up in. With chairs. With lamps. With piano. The last line is in green ink. With fish, six.
+The rest is in pen. Small, crossed out. Large. Large enough to stand up in. With chairs. With piano. With fish. Every line has been stamped.
 
-Every line has been stamped.
-
-The woman in the hard hat is Dot. She follows it down with her finger. She looks along the street, one way and then the other. Then she takes a pen from behind her ear and writes, With elevator.
+The woman in the hard hat is Dot. She looks along the street, both ways. Then she takes a pen from behind her ear and writes, With elevator.
 
 ## recap
 

@@ -6,7 +6,7 @@ tone: calm, exact
 
 ## why it is here
 
-A hub, and a new version of an old story about a woman who counts pigeons. In October 1974 Georges Perec sat in one square in Paris for three days and wrote down what went by: buses, dogs, a man with a bow tie, pigeons, more buses. He was after the things nobody takes note of. A phone that follows a runner around is doing the same job, so the game ought to meet somebody who does it on purpose.
+A hub, and a new version of an old story about a woman who counts pigeons. In October 1974 Georges Perec sat in one square in Paris for three days and wrote down what went by: buses, dogs, a man with a bow tie, pigeons, more buses. He was after the things nobody takes note of. A phone that follows a runner around is doing the same job, so the game ought to meet somebody who does it on purpose. This is written from reviews of the book, not from the book itself.
 
 ## what the player should feel
 

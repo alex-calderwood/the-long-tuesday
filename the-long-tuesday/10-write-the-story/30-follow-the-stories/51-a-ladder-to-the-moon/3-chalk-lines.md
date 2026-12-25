@@ -17,11 +17,9 @@ The man with the wooden spoon is up two ladders tied together with belts. At the
 
 ## scene
 
-You are beside a wooden pole as tall as a house, with chalk lines on it. The lowest one says March. April is a little above it. May is a long way above April. June is near the top.
+You are beside a wooden pole as tall as a house, marked with chalk. The lowest one says March. April is a little above it. June is near the top.
 
-Two ladders are leaned against the pole, tied together with belts. The man with the wooden spoon climbs past June, and past the end of the pole. He holds one hand flat in the air above his head.
-
-A woman with a museum map stops and looks. "I like this one," she says to her friend.
+The man with the wooden spoon is on a ladder, higher than June and higher than the pole. He holds one hand flat in the air above his head.
 
 At the foot of the ladder is a pair of yellow boots, side by side.
 

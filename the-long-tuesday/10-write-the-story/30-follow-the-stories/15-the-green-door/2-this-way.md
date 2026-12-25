@@ -18,15 +18,13 @@ Six photographers are pointing cameras at a man with a briefcase. He is looking 
 
 ## scene
 
-You are behind a row of photographers. The man with the briefcase has a ribbon pinned to his jacket, and people keep shaking his other hand.
+You are behind a row of photographers. The man with the briefcase has a ribbon pinned to his jacket.
 
-"This way, Councilman!" shouts a photographer. "Councilman, over here!"
+"This way, Councilman!" shouts one of them. "Over here!"
 
-He is looking at a white wall behind them. It has a green door in it, with a low handle. One at a time the photographers turn around to see. One of them takes a picture of it.
+He is looking past them, at a white wall with a green door in it. One at a time the photographers turn around to see.
 
-A black car pulls up. The driver gets out and holds the back door open.
-
-The councilman looks at the car door, and at the green one.
+A black car pulls up. The driver holds the door open.
 
 "They're holding the vote for you, sir," says the driver.
 

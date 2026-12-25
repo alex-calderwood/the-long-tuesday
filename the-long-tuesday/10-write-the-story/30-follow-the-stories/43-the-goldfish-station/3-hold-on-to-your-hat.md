@@ -18,15 +18,13 @@ Every hat in the square has just blown off, all in the same direction. A bell ri
 
 ## scene
 
-You are at the edge of the square. There is a hum coming from under it. A bell rings, once.
+You are at the edge of the square. A hum is coming from under it. A bell rings, once.
 
-Every hat in the square comes off. Two baseball caps, a beret, a bride's veil and a knitted one with ears go sliding away, and people run after them.
+Every hat in the square comes off. Two baseball caps, a beret and a top hat go sliding away, and people run after them.
 
-The hum stops. The bell rings, twice. The hum starts again on a lower note.
+The bell rings, twice. The hum starts again on a lower note.
 
-Now the people stand still with their hands out, and the hats come back.
-
-A man in a top hat gets the one with ears. A small girl gets his. They look at each other across the square, and put them on.
+The people stand still with their hands out, and the hats come back. A small girl gets the top hat.
 
 ## recap
 

@@ -17,16 +17,14 @@ Small squares of red meat are landing on the sidewalk outside the café. Snap. S
 
 ## scene
 
-You are on the sidewalk outside the café. Snap. A two-inch square of red meat lands by the door. Snap, snap. Two more, on the roof of a parked car.
+You are outside the café. Snap. A two-inch square of red meat lands by the door. Snap, snap. Two more, on the roof of a parked car.
 
-A woman is sitting outside with a box of soap, wrapping each bar in paper. She puts up an umbrella and goes on wrapping. Snap, goes the umbrella. Snap.
+A woman is sitting outside, wrapping bars of soap in paper. She puts up an umbrella and goes on wrapping. Snap, goes the umbrella.
 
-Across the street a man is reading a newspaper. Nothing is landing on him. He turns the page.
+Across the street a man is reading a newspaper. Nothing is landing on him.
 
-It lasts about as long as a song. Then one last piece, twice the size. Thud.
-
-The woman folds the umbrella. She smells the next bar of soap, and wraps it twice.
+Then one last piece, twice the size. Thud.
 
 ## recap
 
-Squares of red meat fell outside one café for about as long as a song. A woman kept her soap dry with an umbrella.
+Squares of red meat fell outside one café and nowhere else. A woman kept her soap dry with an umbrella.

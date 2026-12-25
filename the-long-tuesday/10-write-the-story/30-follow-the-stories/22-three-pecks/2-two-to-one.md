@@ -17,17 +17,11 @@ A man is bending over three shoeboxes in a row, with a pigeon in each. "All in f
 
 ## scene
 
-You are in front of the building. The man with the shoebox has three of them now, in a row on the ground, with a pigeon and a phone in each.
+You are in front of the building. The man with the shoebox has three of them now, in a row on the ground, with a pigeon in each.
 
 He rings a small bell. The first pigeon pecks left. The second pigeon pecks left. The third pigeon pecks right.
 
-"Two to one," says the man. He gives the first two a kernel of corn each. The third one watches him close the bag.
-
-He stacks the boxes, picks them up, turns left, and walks into the front of the building.
-
-In the bottom box, the third pigeon pecks right.
-
-The man opens the bag again.
+"Two to one," says the man. He stacks the boxes, picks them up, turns left, and walks into the front of the building.
 
 ## recap
 

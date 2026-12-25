@@ -9,11 +9,11 @@ drawn_from: Children find a drowned man on the beach, covered in seaweed and deb
 
 ## promise
 
-A crowd is standing very still
+Eight people are carrying a very tall man
 
 ## glimpse
 
-By the water, eight people are lifting a ladder. A very tall man is lying on it, covered with tablecloths. Nobody is talking.
+By the water, eight people are lifting a very tall man on a ladder. He is covered with tablecloths. Nobody is talking.
 
 ## scene
 
