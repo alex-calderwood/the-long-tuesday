@@ -21,7 +21,7 @@ You are on the subway stairs, keeping to the right. The woman in the rubber glov
 
 A nurse gets a letter. A man carrying a ladder gets two, and takes them in his teeth. Nobody slows down.
 
-At the bottom, a boy is waiting with a sack the same size. They trade. She lifts the new one twice, to feel the weight, and nods. Then she turns around and starts back up the stairs, saying names.
+At the bottom, a boy is standing with a sack the same size. They trade. She lifts the new one twice, to feel the weight, and nods. Then she turns around and starts back up the stairs, saying names.
 
 ## recap
 

@@ -42,8 +42,8 @@ Ines sits down at the other end of the bench with her clipboard. "Not much new,"
 
 ## if closed boat
 
-A copper boat rolls by on the path behind them. Luis watches it until it has gone around the bend. Then he turns back to the front page, to see if he missed something.
+A copper boat rolls by on the path behind them. Luis watches it until it has gone around the bend. Then he turns back to the front page and reads the top line again.
 
 ## recap
 
-Luis can see again, and he is reading eleven years of newspapers in order.
+Luis read an eleven-year-old newspaper aloud on a bench, and Teo crossed off Thursday.

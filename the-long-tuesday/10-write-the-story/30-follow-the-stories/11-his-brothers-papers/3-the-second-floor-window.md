@@ -18,11 +18,11 @@ A crowd is looking up at a second floor window. Out comes a baby carriage on a r
 
 ## scene
 
-You are at the back of a crowd on the sidewalk, looking up. Teo is at a second floor window, letting things down on a rope. So far there are two accordions, a bowling ball in a soup pot, and a baby carriage full of newspapers. An orange cat climbs out and sits on the bowling ball, on the second try.
+You are at the back of a crowd on the sidewalk, looking up. Teo is at a second floor window, letting things down on a rope. So far: two accordions, a bowling ball in a soup pot, and a baby carriage full of newspapers. An orange cat climbs out and sits on the bowling ball.
 
 The front door opens. A man in slippers feels his way out.
 
-"Luis," Teo calls down. "There's a step."
+"That's my brother," Teo tells the crowd. "Luis, there's a step."
 
 "I can't see," says Luis. "I didn't move here yesterday."
 
@@ -32,4 +32,4 @@ He takes the step. "What time is the eye doctor?"
 
 ## recap
 
-Teo emptied the second floor through the window so that his brother Luis could get out to the eye doctor.
+Teo let accordions and newspapers down from a window on a rope, and his brother Luis came out in slippers.

@@ -41,7 +41,7 @@ Seed list: 28 real oddities, 24 literary ones. Found by me: 14 more (F01 to F14)
 
 ## Literary oddities (the seed list, checked lightly)
 
-- L01. Jarry, Faustroll. Status: corrected. Source: https://en.wikipedia.org/wiki/Exploits_and_Opinions_of_Dr._Faustroll%2C_Pataphysician. A voyage across a sea laid over the streets and buildings of Paris, in a copper skiff. Corrected: the page says copper skiff, not a sieve; the baboon (Bosse-de-Nage) and pataphysics are in the book.
+- L01. Jarry, Faustroll. Status: confirmed. Source: https://fr.wikisource.org/wiki/Gestes_et_opinions_du_docteur_Faustroll/Texte_entier (the book, in French), and https://en.wikipedia.org/wiki/Exploits_and_Opinions_of_Dr._Faustroll%2C_Pataphysician. A voyage across a sea laid over the streets and buildings of Paris, in a boat that is a sieve. The Wikipedia page only says copper skiff. Chapter 6 of the book says it has the shape of a long sieve ("un crible allongé"), of copper mesh dipped in paraffin, on three steel rollers. The baboon (Bosse-de-Nage) and pataphysics are in the book.
 - L02. Jarry, The Supermale. Status: confirmed. Source: https://en.wikipedia.org/wiki/Supermale_%28novel%29. The ten-thousand-mile race, cyclists against a train.
 - L03. Jarry, Ubu Roi. Status: corrected. Source: https://en.wikipedia.org/wiki/Ubu_Roi. Ubu is there; the spiral on the belly is the "gidouille" (named in a film title on the page). Tax collecting in person not on the saved page.
 - L04. Pynchon, The Crying of Lot 49. Status: confirmed. Source: https://en.wikipedia.org/wiki/The_Crying_of_Lot_49. Tristero, the muted post horn, W.A.S.T.E., a postal underground.
@@ -85,4 +85,4 @@ Seed list: 28 real oddities, 24 literary ones. Found by me: 14 more (F01 to F14)
 
 ## Tally
 
-The 28 real seed entries: 19 confirmed, 8 corrected (B05, B13, B17, B18, B22, B23, B24, B27), 1 not confirmed (B04, the East 123rd Street alligator). The 24 literary seed entries, checked lightly: 15 confirmed, 8 corrected or partly confirmed (L01, L03, L06, L11, L14, L16, L20, L21), 1 not confirmed (L05, Pynchon's V.), L24 counts as one line for two books. My 14 finds: all confirmed. Nothing marked not confirmed is relied on by a micro-event as fact; micro-events are fiction and take only the oddity.
+The 28 real seed entries: 19 confirmed, 8 corrected (B05, B13, B17, B18, B22, B23, B24, B27), 1 not confirmed (B04, the East 123rd Street alligator). The 24 literary seed entries, checked lightly: 16 confirmed, 7 corrected or partly confirmed (L03, L06, L11, L14, L16, L20, L21), 1 not confirmed (L05, Pynchon's V.), L24 counts as one line for two books. My 14 finds: all confirmed. Nothing marked not confirmed is relied on by a micro-event as fact; micro-events are fiction and take only the oddity.

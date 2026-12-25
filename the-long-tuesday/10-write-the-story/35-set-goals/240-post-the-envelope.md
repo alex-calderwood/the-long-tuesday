@@ -7,12 +7,12 @@ short: the envelope
 
 ## line
 
-You are carrying an envelope. The trash can it goes in is on a corner.
+You are carrying an envelope. It goes in a trash can on a corner, the one with a bell on it.
 
 ## reached
 
-You took the envelope straight to the corner.
+The envelope is in the mail.
 
 ## missed
 
-You went somewhere else first, with the envelope in your hand.
+You still have the envelope.

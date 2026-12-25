@@ -18,11 +18,11 @@ On the corner, a woman in rubber gloves is lifting letters out of a trash can. S
 
 ## scene
 
-You are on the corner, holding the envelope you were told to throw away. The trash can here is green wire. Somebody has painted a small blue bell on the rim.
+You are on the corner, holding the envelope. The trash can here is green wire, with a small blue bell painted on the rim.
 
-You drop the envelope in. It lands on a pile of others, all of them with stamps.
+A woman in rubber gloves is lifting letters out of it in handfuls. All of them have stamps. She sees the coffee ring on yours and holds out her hand. It goes in the sack with the rest.
 
-A woman in rubber gloves tips the can toward her and lifts the letters out in handfuls. At the bottom she finds a coffee cup. She holds it up and looks along the block, one way and then the other.
+At the bottom of the can she finds a coffee cup. She holds it up and looks along the block, one way and then the other.
 
 "This is a mailbox," she tells the block. Then she walks the cup across the street to a different can.
 
@@ -36,4 +36,4 @@ When she comes back her sack is tied, and there is still one letter in the can. 
 
 ## recap
 
-You dropped the envelope in a trash can with a bell on it, and a mail carrier collected it.
+A woman in rubber gloves was collecting mail from a trash can with a bell on it, and she took your envelope.

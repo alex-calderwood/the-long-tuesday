@@ -7,7 +7,7 @@ short: the copper boat
 
 ## line
 
-There is a copper rowboat near here, and it does not stay long in one place.
+There is a copper rowboat near here, with a goose standing in it.
 
 ## promise
 
@@ -15,12 +15,12 @@ The boat, before it moves on
 
 ## reached
 
-You got to the copper boat in time.
+You got to the copper boat before it left.
 
 ## missed
 
-You went a different way from the copper boat.
+You ended up somewhere else, and there was no copper boat there.
 
 ## late
 
-You got to the copper boat, but later than you meant to.
+You got to the copper boat after the time was up.

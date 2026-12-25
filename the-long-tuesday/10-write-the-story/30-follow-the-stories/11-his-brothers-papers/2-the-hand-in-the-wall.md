@@ -40,4 +40,4 @@ The man with the watches passes you on his way out. He looks at all three, and t
 
 ## recap
 
-A hand behind a wall of newspapers paid the rent, then gave you an envelope to throw away.
+A hand came out of a wall of newspapers with a check, and then with an envelope for you to throw away.

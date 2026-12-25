@@ -6,12 +6,12 @@ short: the newspapers
 
 ## line
 
-Somebody near here is keeping a great many old newspapers.
+There are old newspapers near here, tied up in bundles.
 
 ## reached
 
-You went to see about the old newspapers.
+You got to where the old newspapers were.
 
 ## missed
 
-You did not stop for the old newspapers that time.
+You ended up somewhere else, with no old newspapers.

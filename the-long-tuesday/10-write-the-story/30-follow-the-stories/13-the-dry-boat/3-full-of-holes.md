@@ -42,4 +42,4 @@ Wendell shouts back to you from the boat. "Next time," he says, "we won't hold t
 
 ## recap
 
-The copper boat floats. The man with three watches turned around on the seat and rowed it out.
+The copper boat floated, and the man with three watches rowed it out facing front.

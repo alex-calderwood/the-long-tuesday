@@ -31,4 +31,4 @@ She puts it back in the same envelope, crosses out her name, and writes his abov
 
 ## recap
 
-The letter you threw away reached Ines. It said not much was new, and she wrote back.
+The envelope with the coffee ring was for Ines, and the letter in it said there was not much new.

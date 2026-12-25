@@ -10,7 +10,7 @@ A spoke of His brother's papers. It starts from an instruction any runner can fo
 
 ## what the player should feel
 
-Useful. Then in on something: commuters are taking letters without breaking step, and you know what is in the sack because you put some of it there. At the end, glad about a letter with almost nothing in it.
+Useful. Then in on something: commuters are taking letters without breaking step, and you know what is in the sack because one of the letters was yours to deliver. At the end, glad about a letter with almost nothing in it.
 
 ## goals for the writing
 
