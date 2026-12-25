@@ -2,7 +2,7 @@
 
 Tell a surreal story that you earn by running or lifting, with every word written in advance.
 
-The Long Tuesday is a web page for a phone. You open a link, pick run or lift, and each round you go toward one of three real places nearby (or pick a move). What waits there is the next beat of a small story, written three ways (success, slip, fail) for how well you moved. There are nine small stories of three to five beats, 35 beats in all, and six people who turn up across them and remember what happened, a cat most of all. A session of 20 to 30 minutes closes two or three stories. Nothing is invented at play time: no AI, no network calls, no sign-in. Your game stays in the phone's local storage.
+The Long Tuesday is a web page for a phone. You open a link, pick run or lift, and you walk toward one of three real places nearby (or lift). What waits there is the next beat of a small story, written three ways (success, slip, fail) for how well you moved. There are nine small stories of three to five beats, 35 beats in all, and six people who turn up across them and remember what happened, a cat most of all. A session of 20 to 30 minutes closes two or three stories. Nothing is invented at play time: no AI, no network calls, no sign-in. Your game stays in the phone's local storage.
 
 ## Add writing
 
@@ -24,7 +24,9 @@ The engine is the rules of a session (opening, rounds, which beats are on offer,
 
 ### 35 Find your way
 
-When you run, the choices are made by walking: the phone's location says where you are, at least three real places nearby are offered as arrows with live distances (the search widens, step by step to 3 km, until there are three), and the beat waiting at the place you reach first is the one you play. A story choice is made only by going to a place or by turning; no button on the screen picks a story (in practice and lifting, where nobody walks, the game puts forward the beat it ranks first), and the check refuses a page that has one.
+When you run, the choices are made by walking: the phone's location says where you are, at least three real places nearby are offered as arrows with live distances (the search widens, step by step to 3 km, until there are three), and the beat waiting at the place you reach first is the one you play. A story choice is made only by going to a place or by turning; no button on the screen picks a story (in lifting, where there is nothing to walk to, the game puts forward the beat it ranks first), and the check refuses a page that has one.
+
+A walk is played by moving, with no button to press on the way. The opening is told and the three ways come up once you have walked about 15 m or the telling is over. A scene stays while you stand there, and the next ways come when you walk about 25 m on, or 20 s after the voice has finished (with the voice off, after a reading time worked out from the word count). Walk away from all three places for about 60 m and new ones are picked. Ending a walk is "End the walk" under What I have. A phone cannot see you lift, so after a set each player says what happened. Nothing you fail ends the game.
 
 ### 37 Get there on time
 
@@ -32,11 +34,15 @@ Before a run you can set a place in New York and a time to be there by. A place 
 
 ### 40 Show the game
 
-The page opens on a landing picture with only the game's name, then turns the engine's state into plain screens a phone can read, with no copy that explains the game. "What I have" shows the people you have met (icon, name, the last thing that happened with them) and the stories you have started. Reaching a goal and moving on is a wipe, boxes that grow and shrink, blinds or a slide, in the same two tones and with no words, and not at all when the phone asks for reduced motion. It speaks the pre-written lines aloud, asks for location only when you tap "Use my location", and keeps only your game in progress. The name is one line in `40-show-the-game/05-name-the-game.js`.
+The page opens on a landing picture with only the game's name, then turns the engine's state into plain screens a phone can read, with no copy that explains the game. "What I have" shows the people you have met (icon, name, the last thing that happened with them) and the stories you have started. Reaching a goal and moving on is a wipe, boxes that grow and shrink, blinds or a slide, in the same two tones and with no words, and not at all when the phone asks for reduced motion. It speaks the pre-written lines aloud, asks for location only when you tap "Use my location", and keeps only your game in progress. The small "i" names the commit the page was built from. The name is one line in `40-show-the-game/05-name-the-game.js`.
+
+### 45 Look behind the game
+
+To try a walk without going out, `/admin/` opens the real game with a pretend position that you steer from a strip at the bottom. It is linked from nowhere in the player's game.
 
 ### 60 Map the city
 
-OpenStreetMap data for New York City, cut into about 1,200 small static tiles (about 6 MB, 2 MB compressed), so there is no live map service, no key and no rate limit. Outside New York the game says so and offers practice mode. Map data © OpenStreetMap contributors, ODbL.
+OpenStreetMap data for New York City, cut into about 1,200 small static tiles (about 6 MB, 2 MB compressed), so there is no live map service, no key and no rate limit. Outside New York the game says so. Map data © OpenStreetMap contributors, ODbL.
 
 ### 50 Put it online
 
