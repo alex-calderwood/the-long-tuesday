@@ -19,7 +19,7 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 | The bus that does not come (written) | spoke | 3 | kind | corner, green, civic | The bus stop at the Benrath care home, Düsseldorf |
 | Car eleven (written) | hub | 4 | eerie | transit, corner, water, transit | A Subway Named Mobius |
 | Live mail (written) | spoke | 3 | light | civic, food, corner | Pneumatic tube mail in New York City |
-| The goldfish station | spoke | 3 | wonder | transit, civic, square | Beach Pneumatic Transit |
+| The goldfish station (written) | spoke | 3 | wonder | transit, civic, square | Beach Pneumatic Transit |
 | A ladder to the moon | hub | 4 | playful, a little sad | water, square, art, green | The Distance of the Moon |
 | Bats on the moon | spoke | 3 | comic | books, corner, square | Great Moon Hoax, 1835 |
 | The tall man | spoke | 3 | grave, kind | water, corner, faith | The Handsomest Drowned Man in the World |
