@@ -21,7 +21,9 @@ You are in front of the building, by the one window with its blinds up. Inside a
 
 The door behind him opens. It is the boy in the bow tie. His shoes are muddy, and the carpet is white.
 
-No sound comes through the glass. The boy says a few words. The man points his spoon at another door without turning around. The boy crosses the carpet on his heels and goes out.
+The man points his spoon at another door without turning around. The boy crosses the carpet on his heels.
+
+## more
 
 The man reaches for the salt, and sees the footprints.
 

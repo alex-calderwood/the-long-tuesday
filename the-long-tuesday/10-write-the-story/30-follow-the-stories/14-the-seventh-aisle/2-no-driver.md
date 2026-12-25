@@ -17,13 +17,11 @@ A horse and cab is stopped at the light. The driver's seat is empty. A boy in a 
 
 ## scene
 
-You are on the corner. A horse and cab is at the curb, and the driver has climbed down to talk to three other men in long coats. One of them is telling a story with his hands.
+You are on the corner. A horse and cab is at the curb. The driver has climbed down to talk to three other men in long coats, and he is telling a story with both hands.
 
-The horse looks at the driver. It looks at the boy in the bow tie on the back seat. Then it looks both ways and pulls out into the street.
+The horse looks at him. It looks at the boy in the bow tie on the back seat. Then it looks both ways and pulls out into the street.
 
-At the crosswalk it stops for a woman with a stroller. It lets a bus go first. The reins are lying on the empty seat.
-
-It turns at the next corner. The hooves go on for another block, not hurrying.
+At the crosswalk it stops for a woman with a stroller. It lets a bus go first.
 
 ## recap
 

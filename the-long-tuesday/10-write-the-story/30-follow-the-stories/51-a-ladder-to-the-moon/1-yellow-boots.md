@@ -29,4 +29,4 @@ She puts her boots back on.
 
 ## recap
 
-Two people climbed from a rowboat onto the moon, and came back down with a pan of white cheese.
+Two people climbed a ladder from a rowboat onto the moon, dug out white lumps like cream cheese, and jumped back down.

@@ -15,4 +15,4 @@ You got to the bus stop with the flowers. No bus came.
 
 ## missed
 
-You ended up somewhere else. No bus has come to the bus stop with the flowers.
+No bus has come to the stop with the flowers.

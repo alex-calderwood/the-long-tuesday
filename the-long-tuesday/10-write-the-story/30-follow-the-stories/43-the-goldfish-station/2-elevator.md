@@ -24,7 +24,7 @@ The rest is in pen. Two pipes, crossed out. One pipe. Small, crossed out. Large.
 
 Every line has been stamped.
 
-The woman in the hard hat follows it down with her finger. Her hat says DOT. She looks along the street, one way and then the other. Then she takes a pen from behind her ear and writes, With elevator.
+The woman in the hard hat is Dot. She follows it down with her finger. She looks along the street, one way and then the other. Then she takes a pen from behind her ear and writes, With elevator.
 
 ## recap
 

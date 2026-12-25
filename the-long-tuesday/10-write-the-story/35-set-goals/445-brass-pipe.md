@@ -15,4 +15,4 @@ You got to the brass pipe before the mail did.
 
 ## missed
 
-You ended up somewhere else. The mail came out of the pipe without you.
+The brass pipe is still coughing.

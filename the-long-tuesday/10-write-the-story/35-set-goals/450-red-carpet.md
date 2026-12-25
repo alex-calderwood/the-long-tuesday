@@ -15,4 +15,4 @@ You got to the stairs with the red carpet.
 
 ## missed
 
-You ended up somewhere else, with no carpet.
+The piano is still playing at the bottom of those stairs.

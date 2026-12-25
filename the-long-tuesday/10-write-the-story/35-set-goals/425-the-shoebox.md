@@ -19,7 +19,7 @@ You got to the man with the shoebox before he turned again.
 
 ## missed
 
-You ended up somewhere else, and there was no man with a shoebox there.
+The man with the shoebox has turned left again.
 
 ## late
 

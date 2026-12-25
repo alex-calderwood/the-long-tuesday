@@ -15,4 +15,4 @@ You got to the telescope. There was a line.
 
 ## missed
 
-You ended up somewhere else, and saw no bison.
+You did not get to see the bison.

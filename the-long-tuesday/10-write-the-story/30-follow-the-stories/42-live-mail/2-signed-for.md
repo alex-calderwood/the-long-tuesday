@@ -17,15 +17,13 @@ On the café counter is a folded gray suit. An orange cat with a stamp on its fo
 
 ## scene
 
-You are at the counter of the café. A steel can is lying open on it, next to a delivery slip.
+You are at the counter of the café, next to an open steel can and a delivery slip.
 
-One peach, wax. One candlestick. One suit, gray. One cat.
+The slip says, One peach, wax. One candlestick. One suit, gray. One cat.
 
-The woman behind the counter ticks the peach. She ticks the candlestick. The suit is folded in front of her, and the cat is asleep inside the jacket, with its chin on the lapel. She lifts one sleeve and puts it back.
+The woman behind the counter ticks the peach and the candlestick. The suit is folded in front of her, and the cat is asleep inside the jacket. She ticks the suit. She ticks the cat.
 
-She ticks the suit. She ticks the cat.
-
-There is one more line at the bottom. Anything not wanted, please return in the can. She reads that, and puts the can under the counter.
+There is one more line. Anything not wanted, please return in the can. She puts the can under the counter.
 
 ## recap
 

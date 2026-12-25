@@ -14,4 +14,4 @@ You got to where the old newspapers were.
 
 ## missed
 
-You ended up somewhere else, with no old newspapers.
+You did not get to the old newspapers.

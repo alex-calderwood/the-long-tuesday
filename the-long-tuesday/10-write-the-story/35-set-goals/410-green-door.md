@@ -14,4 +14,4 @@ You got to the green door.
 
 ## missed
 
-You ended up somewhere else, a good way from the green door.
+You did not get to the green door this time.

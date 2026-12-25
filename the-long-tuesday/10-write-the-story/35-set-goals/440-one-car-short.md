@@ -15,4 +15,4 @@ You got to the man with the radio. The car was still missing.
 
 ## missed
 
-You ended up somewhere else. The car is still missing.
+The car is still missing.

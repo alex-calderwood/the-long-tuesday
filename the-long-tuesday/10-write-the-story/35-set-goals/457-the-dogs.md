@@ -15,4 +15,4 @@ You got to the dogs, and to the man on the ladder.
 
 ## missed
 
-You ended up somewhere else. The dogs are still howling.
+The dogs are still howling.

@@ -15,4 +15,4 @@ You got to the square, and they were still looking up.
 
 ## missed
 
-You ended up somewhere else. In the square they are still looking up.
+In the square they are still looking up.

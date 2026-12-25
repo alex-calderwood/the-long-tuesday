@@ -15,4 +15,4 @@ You got to the bench, and you are on the list.
 
 ## missed
 
-You ended up somewhere else. She is still writing.
+She is still on the bench, writing.

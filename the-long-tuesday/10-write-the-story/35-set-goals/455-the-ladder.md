@@ -15,4 +15,4 @@ You got to the water while the ladder was still up.
 
 ## missed
 
-You ended up somewhere else, and missed the ladder.
+The ladder is still standing in the rowboat.

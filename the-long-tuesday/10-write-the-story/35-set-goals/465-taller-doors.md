@@ -15,4 +15,4 @@ You got to the doorway, and the new wood was up.
 
 ## missed
 
-You ended up somewhere else. The carpenters are still working.
+The carpenters are still working on the doorway.

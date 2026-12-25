@@ -15,4 +15,4 @@ You got to the café while meat was still coming down.
 
 ## missed
 
-You ended up somewhere else, where it was not raining meat.
+It is still raining meat outside that café.

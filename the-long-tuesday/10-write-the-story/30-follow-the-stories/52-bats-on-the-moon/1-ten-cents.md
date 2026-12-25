@@ -17,7 +17,7 @@ Outside the library, people are lined up at a telescope. "Those are the bison," 
 
 ## scene
 
-You are outside the library, beside a telescope with a line of people. A woman has one eye to it.
+You are outside the library, beside a telescope with a line of people. The sign says, Moon, ten cents. A woman has one eye to it.
 
 "It's all gray," she says.
 
@@ -25,7 +25,7 @@ You are outside the library, beside a telescope with a line of people. A woman h
 
 "Oh," she says. "Oh, yes."
 
-The next customer gets a goat with one horn. The one after that gets a herd of very small zebras.
+The next customer gets a goat with one horn. The one after that gets very small zebras.
 
 A boy in a bow tie looks for a long time. "I see a bus," he says.
 

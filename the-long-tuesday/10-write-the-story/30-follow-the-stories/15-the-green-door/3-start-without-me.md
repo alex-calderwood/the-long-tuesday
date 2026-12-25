@@ -18,9 +18,9 @@ A briefcase is standing on the path with a phone buzzing on top of it. The green
 
 ## scene
 
-You are on the path, next to a briefcase with a phone on top. The phone buzzes. The screen says, Where are you? It buzzes again. They have started.
+You are on the path, next to a briefcase with a phone on top. The phone buzzes. The screen says, Where are you? It buzzes again. The screen says, They have started.
 
-Behind it is a white wall, ten feet long, with grass all around. The green door is open a few inches.
+Behind it is a white wall, ten feet long. The green door is open a few inches.
 
 An arm in a white sleeve comes out and feels around for the phone. "Start without me," says the councilman's voice. The arm puts the phone back.
 

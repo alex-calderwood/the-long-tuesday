@@ -17,16 +17,14 @@ By the water, a subway signal on a pole has just turned from green to red. There
 
 ## scene
 
-You are at the edge of the water. A subway signal is standing here on a pole, with a wire running down it and into the water. The light is red.
+You are at the edge of the water. A subway signal is standing here on a pole, with a wire running down into the water. The light is red.
 
-A train is coming. It is not loud. The wheels go over the joints in the rails, two and two, two and two, from left to right.
+There is the sound of a train. The wheels go over the joints in the rails, two and two, two and two, from left to right.
 
-Out on the water the ducks get up, one at a time, in a line. Each one flaps for a moment and sits down again. Then the next one gets up.
+Out on the water the ducks get up, one at a time, in a line, and sit down again.
 
-A recorded voice says the name of a stop, a long way off.
-
-The light turns yellow, and then green.
+The light turns green.
 
 ## recap
 
-A signal by the water turned red, a train went by that you could hear and not see, and the light turned green.
+A signal by the water turned red. There was the sound of a train going by, and no train, and the light turned green.

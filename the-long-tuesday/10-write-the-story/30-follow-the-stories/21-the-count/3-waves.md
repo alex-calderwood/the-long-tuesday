@@ -19,11 +19,9 @@ The woman with the clipboard is sitting by the water, hands in her pockets. Behi
 
 You are at the edge of the water. The clipboard is lying on the ground with a stone on it. The page has three headings.
 
-Under Boats, she has written one. Under Birds, nineteen. Under Waves, she has written the word wave all the way down the page. By the bottom it is only a line going up and down.
+Boats, one. Birds, nineteen. Under Waves she has written the word wave, all the way down the page. By the bottom it is only a line going up and down.
 
-The woman is sitting beside it with her hands in her pockets.
-
-Behind her a man hurries by, carrying a cake box flat on both palms. He looks into the face of every person he passes. She doesn't turn around.
+The woman is looking at the water. Behind her a man hurries by with a cake box.
 
 ## recap
 

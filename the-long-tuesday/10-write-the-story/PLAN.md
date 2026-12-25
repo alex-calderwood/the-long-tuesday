@@ -1,10 +1,10 @@
 # Plan for the storylets
 
-Ten storylets are written as a sample: His brother's papers and the two arcs it opens. This is the plan for the rest. The target is at least 110. The first two tables come to 127, and the third holds 21 more to draw on when an arc does not work out.
+Fifty storylets are written: the first five hubs and the arcs they open, marked (written) below. This is the plan for the rest. The target is at least 110. The first two tables come to 127, and the third holds 21 more to draw on when an arc does not work out.
 
 ## Hubs and what they open
 
-Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, and what it hands over (a thing, an address, a person with time to spare) is the way into the smaller arcs. 100 storylets, the ten written ones included.
+Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, and what it hands over (a thing, an address, a person with time to spare) is the way into the smaller arcs. 100 storylets, the fifty written ones included.
 
 | arc | kind | storylets | tone | places | source |
 | --- | --- | --- | --- | --- | --- |
@@ -41,17 +41,17 @@ Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, a
 
 The seventh aisle. Shops a boy can only find at night. A shop with one aisle too many, and the soup can from the old story, which now starts in your hand.
 
-The green door. A man passes the same green door three times and is late for something each time. The third time he puts down his briefcase.
+The green door. A man is late every time he passes the same green door. The third time he has gone in, and his briefcase is outside.
 
 Eleven o'clock. It rains small pieces of meat on a clear morning. Two men taste it and disagree.
 
-The count. A woman writes down everything that passes one bench, and today one thing passes twice.
+The count. A woman writes down everything that passes one bench. One man with a cake box keeps passing, because he is looking for her.
 
 Three pecks. A pigeon that was trained to steer still steers. Somebody is following its directions.
 
 The bus that does not come. A bus stop put up so that people who want to go home have somewhere to wait. The goose uses it too.
 
-Car eleven. A subway train goes missing on its own line and comes back with the same passengers on the same page of the same paper.
+Car eleven. The last car of a subway train goes missing on its own line and comes back with the same passengers reading the same paper.
 
 Live mail. A cat arrives by pneumatic tube, addressed and stamped.
 
@@ -59,7 +59,7 @@ The goldfish station. A waiting room with a piano and a goldfish pond, and one c
 
 A ladder to the moon. People row out with a ladder on the night the moon is close. It is farther each time.
 
-Bats on the moon. A newspaper man describes what he sees in a telescope to a line of paying customers, one more animal each time.
+Bats on the moon. A newspaper man with a telescope sells the animals on the moon to a line of customers, until the telescope burns down.
 
 The tall man. A stranger too long for any stretcher. By the end the street has widened its doors.
 
@@ -180,7 +180,7 @@ The five endings have the same faults (the player is told about a home, a cat an
 
 ## Goals
 
-A goal has its own sentences for reached, missed and late, each true whatever else happened. Three are written for the sample: 240-post-the-envelope, 250-see-the-newspapers and 260-catch-the-boat. The first one needs `needs: [carrying envelope]` on a goal, which is new.
+A goal has its own sentences for reached, missed and late, each true whatever else happened. Twenty are written: three for the sample (240, 250 and 260) and seventeen for the next twelve arcs (400 to 465). Most of them say `needs:`, so that a goal is only given while the thing in its line can still be found.
 
 Of the 33 older goals, none can stay word for word, because none has a reached or missed sentence. These keep their line or their idea:
 
@@ -195,7 +195,7 @@ Of the 33 older goals, none can stay word for word, because none has a reached o
 | corner-light, books-place, civic-stamp, art-left, faith-quiet, transit-below | drop | They hint at somebody or something that is never there. |
 | umbrella-rain, choice-hour, timed-moon | drop | Their stories go, or the thing promised cannot be seen. |
 
-New goals are written with each arc, two or three for a hub and one for a smaller arc.
+New goals are written with each arc, two for a hub and one or two for a smaller arc.
 
 ## Sources
 
@@ -209,10 +209,13 @@ New goals are written with each arc, two or three for a hub and one for a smalle
 | Cinnamon Shops | Bruno Schulz | https://www.ebsco.com/research-starters/literature-and-writing/cinnamon-shops-bruno-schulz | yes |
 | The Door in the Wall | H. G. Wells | https://en.wikipedia.org/wiki/The_Door_in_the_Wall_(short_story) | yes |
 | Kentucky meat shower, 1876 | Wikipedia | https://en.wikipedia.org/wiki/Kentucky_meat_shower | yes |
-| An Attempt at Exhausting a Place in Paris | Georges Perec | https://en.wikipedia.org/wiki/An_Attempt_at_Exhausting_a_Place_in_Paris | yes |
+| An Attempt at Exhausting a Place in Paris | Georges Perec | https://jacket2.org/reviews/detour-more-traditional-paths-composition | yes; used in place of the Wikipedia page, which is only a few lines |
+| An Attempt at Exhausting a Place in Paris | Georges Perec | https://complete-review.com/reviews/perecg/attempt.htm | yes |
+| An Attempt at Exhausting a Place in Paris | Georges Perec | https://www.eclectica.org/v27n4/stephenson.html | yes |
 | Project Pigeon | Wikipedia | https://en.wikipedia.org/wiki/Project_Pigeon | yes |
 | The bus stop at the Benrath care home, Düsseldorf | news story, 2008 | https://globalag.igc.org/health/world/2008/fake.htm | yes |
 | A Subway Named Mobius | A. J. Deutsch | https://en.wikipedia.org/wiki/A_Subway_Named_Mobius | yes |
+| A Subway Named Mobius, the newspapers and the red lights | A. J. Deutsch | https://lucinarocketeer.substack.com/p/a-subway-named-mobius | yes |
 | Pneumatic tube mail in New York City | Wikipedia | https://en.wikipedia.org/wiki/Pneumatic_tube_mail_in_New_York_City | yes |
 | Beach Pneumatic Transit | Wikipedia | https://en.wikipedia.org/wiki/Beach_Pneumatic_Transit | yes |
 | The Distance of the Moon | Italo Calvino | https://www.ebsco.com/research-starters/literature-and-writing/distance-moon-italo-calvino | yes |
@@ -262,8 +265,10 @@ New goals are written with each arc, two or three for a hub and one for a smalle
 
 Not opened, or opened without finding what was wanted, so no arc depends on them: Letter to a Young Lady in Paris (Cortázar), the falling old women (Kharms), The Debutante (Carrington), The Box Man (Abe), and the 1904 Olympic marathon.
 
-## Questions the sample raises
+## Rules settled by the sample
 
-In the sample no arc uses the same kind of place twice, so a player who has run past a shop never hears more about that shop. This costs some stories their obvious second scene. If the game can remember which real place a storylet happened at and send the player back there, a few arcs could return to it.
+Only arriving at a storylet moves its arc on. A glimpse never does. So a later storylet can rely on what came earlier in its arc, names included. A name learned in another arc needs `named` in the conditions.
 
-An arc tells its storylets in order, so its last one can speak of what came first. If a glimpse alone can move an arc on, the scenes that use a name need `named` in their conditions.
+No arc sends the player back to one real place. If a kind of place comes up twice in an arc, the scene has to work at a different place of that kind.
+
+The map's "food" is cafés only, "art" may be a statue or a mural with no building, and "water" may be a pond. Anything else a scene needs comes with the people in it.

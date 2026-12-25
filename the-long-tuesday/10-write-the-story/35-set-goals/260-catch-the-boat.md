@@ -19,7 +19,7 @@ You got to the copper boat before it left.
 
 ## missed
 
-You ended up somewhere else, and there was no copper boat there.
+You did not get to the copper boat. The goose is still standing in it.
 
 ## late
 

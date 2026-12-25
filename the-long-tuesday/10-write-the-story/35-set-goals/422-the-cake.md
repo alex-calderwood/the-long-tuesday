@@ -15,4 +15,4 @@ You were there when the cake box was opened.
 
 ## missed
 
-You ended up somewhere else, and missed the cake.
+The cake is still in its box.

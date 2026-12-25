@@ -15,4 +15,4 @@ You were there when the people from car eleven came out.
 
 ## missed
 
-You ended up somewhere else, and missed the people from car eleven.
+You did not get to the people from car eleven.
