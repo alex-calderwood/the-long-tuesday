@@ -14,7 +14,7 @@ import { iconTrouble } from './25-check-the-icon.mjs';
 import { readStory } from '../20-check-the-story/10-read-the-writing.js';
 import { tinyHub } from '../30-tell-the-story/05-a-tiny-hub.fixture.js';
 import { properName, calledNow } from '../30-tell-the-story/09-know-the-names.js';
-import { sentencesOf, spokenLines } from '../30-tell-the-story/41-split-the-sentences.js';
+import { sentencesOf } from '../30-tell-the-story/41-split-the-sentences.js';
 import { stepToward, distanceMeters, bearingDegrees } from '../35-find-your-way/10-measure-the-ground.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
@@ -166,8 +166,9 @@ try {
   check('and nobody else', !strangers.some((x) => new RegExp(`\\b${properName(x)}\\b`).test(menu)), strangers.map((x) => properName(x)).join(', '));
   check('the menu has what was handed over', things.length > 0 && things.every((t) => menu.toUpperCase().includes(t.toUpperCase())), things.join(', '));
   check('the menu has a line for each scene, with its place', [first, opener].every((b) => menu.includes(b.recap)) && menu.toUpperCase().includes(at.name.toUpperCase()));
-  const line = spokenLines(opener.scene)[0];
-  check('the script has the line of talk as written', !!line && menu.includes(line), line);
+  const line = opener.talk.find((t) => opener.scene.includes(t.in));
+  check('the script has the line of talk, without the words around it', !!line && menu.includes(line.words), line && line.words);
+  check('and its speaker stands right above it', !!line && await p.evaluate((w) => [...document.querySelectorAll('.take p')].some((x) => x.querySelector('.who-says')?.textContent.trim() && x.textContent.endsWith(w)), line.words));
   const iconInMenu = await iconTrouble(p);
   check('the icon covers nothing in the menu', !iconInMenu.length, iconInMenu.slice(0, 3).join('; '));
   await shot('menu');

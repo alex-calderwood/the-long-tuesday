@@ -123,6 +123,13 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
     if (n && (n < SCENE_WORDS[0] || n > SCENE_WORDS[1])) gap(w, `${k}: the scene is ${n} words, it must be ${SCENE_WORDS[0]} to ${SCENE_WORDS[1]}`);
     noDash(w, k, [b.promise, b.glimpse, b.scene, b.more, b.recap, ...(b.callbacks || []).map((c) => c.text)]);
 
+    for (const t of b.talk || []) {
+      const says = `"${t.words.slice(0, 40)}"`;
+      if (!t.by) gap(w, `${k}: nobody is marked as speaking ${says} (put the speaker before it: [teo] or [a customer])`);
+      else if (!/\s/.test(t.by) && !personBy.has(t.by)) gap(w, `${k}: "${t.by}" is nobody in 20-meet-the-people (they are marked as speaking ${says}; for somebody with no file, use plain words)`);
+    }
+    for (const t of [b.glimpse, b.scene, b.more, ...(b.callbacks || []).map((c) => c.text)]) for (const m of String(t || '').match(/\[[^\]]*\]?/g) || []) gap(w, `${k}: the mark ${m} must stand right before a quotation`);
+
     for (const id of b.opens || []) if (!stories.some((x) => x.id === id)) gap(w, `${k}: "opens: ${id}" is not an arc`);
     for (const t of [...(b.gives || []), ...(b.takes || [])]) if (!thingIds.has(t)) gap(w, `${k}: "${t}" is not a thing in 25-carry-the-things`);
     for (const t of b.takes || []) if (!all(stories).some(({ b: o }) => o !== b && (o.gives || []).includes(t))) gap(w, `${k}: takes "${t}", which is never given by another storylet`);

@@ -136,3 +136,12 @@ test('HOW-TO-WRITE.md lists every shape of a walk', async () => {
   const doc = readFileSync(new URL('../10-write-the-story/HOW-TO-WRITE.md', import.meta.url), 'utf8');
   for (const p of PATTERNS) if (!p.name.includes('<')) assert.ok(doc.includes(`\`${p.name}\``), p.name);
 });
+
+test('every quotation says who speaks, somebody real or in plain words, and the mark stands right before it', () => {
+  const said = (glimpse) => { const st = tinyHub(); st.stories[0].beats[0] = scene('hub', 1, { with: ['ann', 'cat'], livesAt: ['transit'], glimpse }); return findTheGaps(st).gaps.map((g) => g.what).filter((x) => /speak|mark/.test(x)); };
+  assert.deepEqual(said('[ann] "Taxi!" she shouts.'), []);
+  assert.deepEqual(said('[a man on a bike] "Taxi!" he shouts.'), []);
+  assert.match(said('"Taxi!" she shouts.').join(), /nobody is marked as speaking/);
+  assert.match(said('[anne] "Taxi!" she shouts.').join(), /"anne" is nobody/);
+  assert.match(said('[ann] She shouts "Taxi!" at a bus.').join(), /right before/);
+});

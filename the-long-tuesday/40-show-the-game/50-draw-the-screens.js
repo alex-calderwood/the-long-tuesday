@@ -102,7 +102,7 @@ ${aboutFoot}
 ${part('carry', 'What you carry', m.carrying.length && `<ul class="things">${m.carrying.map((t) => `<li class="thing found" data-thing="${esc(t.id)}">${icon(t)}<span class="label"><strong>${esc(t.name)}</strong><span class="small">${esc(t.text)}</span></span></li>`).join('')}</ul>`)}${
   part('happened', 'What has happened', m.happened.length && `<ol class="lines">${m.happened.map((h) => `<li>${esc(h.text)}${h.where ? ` <span class="at">${esc(h.where)}</span>` : ''}</li>`).join('')}</ol>`)}${
   part('headed', 'Where you are headed', m.goal && `<p>${esc(m.goal)}</p>`)}${
-  part('script', 'Script', m.script.length && m.script.map((x) => `<div class="take"><h3>${esc(x.where)}${x.where ? ', ' : ''}${clockText(x.time)}</h3>${x.cast.length ? `<p class="small">${esc(x.cast.join(', '))}</p>` : ''}${x.lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>`).join(''))}<div class="row"><button class="primary" data-act="backFromMenu">Back</button>${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
+  part('script', 'Script', m.script.length && m.script.map((x) => `<div class="take"><h3>${esc(x.where)}${x.where ? ', ' : ''}${clockText(x.time)}</h3>${x.lines.map((l) => `<p>${l.who ? `<span class="who-says">${esc(l.who)}</span>` : ''}${esc(l.words)}</p>`).join('')}</div>`).join(''))}<div class="row"><button class="primary" data-act="backFromMenu">Back</button>${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
   },
 
   home(v) {

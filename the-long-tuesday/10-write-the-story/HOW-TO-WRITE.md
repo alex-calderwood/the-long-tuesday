@@ -43,7 +43,7 @@ You are at the top of the subway stairs, next to the recycling bin. A man in a g
 
 A woman on her way out of the station offers him the paper she has just finished. He looks at the date.
 
-"Got it," he says. "Do you have last Thursday?"
+[teo] "Got it," he says. "Do you have last Thursday?"
 
 She does not have last Thursday. He ties his papers up with string and carries them off down the block, with his chin on top.
 
@@ -117,6 +117,18 @@ tone: kind, with some comedy about furniture
 An arc has two storylets or more. One storylet can open other arcs, like the hub of a wheel: `opens: [mailbox, boat]`. The game then offers the next part of the arc the player is in beside the ones that have just opened.
 
 An arc whose `story.md` says `kind: loose` has no order and no last storylet. Each one plays by itself, once, when what it needs is true.
+
+## Who is speaking
+
+The Script part of the menu puts a speaker on every line, so the file says who it is. The speaker goes in square brackets right before the first quotation of a paragraph:
+
+```
+[teo] "Got it," he says. "Do you have last Thursday?"
+
+A phone rings. [a customer] "Is that you?" she says.
+```
+
+Use the id of somebody in `20-meet-the-people`, or plain words for anybody else: `[a customer]`, `[the radio]`, `[a sign]`. A mark covers the other quotations in its paragraph. If a second person speaks in the same paragraph, they get their own mark. Nobody sees or hears the marks. Use the id even before the player knows the name: the script says "A man in a green apron" until then. The check finds a quotation with no speaker.
 
 ## People, and learning their names
 

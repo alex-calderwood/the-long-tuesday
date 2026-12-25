@@ -4,6 +4,7 @@
 // "## section" headings. No dependencies.
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { markStorylet } from '../30-tell-the-story/42-say-who-speaks.js';
 
 const scalar = (v) => {
   v = v.trim();
@@ -125,7 +126,7 @@ export function readStory(root) {
     const id = str(head.meta.id);
     const beats = textFiles(join(root, base)).filter((f) => f !== 'story.md').map((f, i) => {
       const b = read(`${base}/${f}`);
-      return {
+      const storylet = {
         n: i + 1,
         key: `${id}/${i + 1}`,
         isScene: isScene(b), // the new format; an old beat has a lead and three levels instead
@@ -155,6 +156,7 @@ export function readStory(root) {
         callbacks: Object.keys(b.sections).filter((k) => /^if\s+/.test(k)).map((k) => ({ when: k.replace(/^if\s+/, '').trim(), text: str(b.sections[k]) })),
         file: b.file,
       };
+      return storylet.isScene ? markStorylet(storylet) : storylet;
     });
     return { id, name: str(head.meta.name), loose: str(head.meta.kind) === 'loose', tone: str(head.meta.tone), notes: notesOf(head.sections), icon: iconOf(head.file), beats, file: head.file };
   });

@@ -1,8 +1,9 @@
 // Three small arcs in the new format: a hub whose second storylet opens two spokes. Just big enough to test with. Not real writing.
+import { markStorylet } from './42-say-who-speaks.js';
 const ICON = (r) => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}"/></svg>`;
 // Forty words and a line of talk, so it passes the check's lengths.
 const FILL = 'You are standing by the door with one hand on the rail and the other in your pocket. The street is quiet for a minute. Then a bus goes by with nobody on it but the driver, who waves.';
-export const scene = (arc, n, more = {}) => ({
+export const scene = (arc, n, more = {}) => markStorylet({
   n, key: `${arc}/${n}`, isScene: true, with: [], livesAt: ['food'], after: [], needs: [], sets: [], names: [], opens: [], gives: [], takes: [], closes: false,
   promise: `Promise ${arc} ${n}`, glimpse: `Glimpse ${arc} ${n}. It has a second sentence.`, scene: `Scene ${arc} ${n}. ${FILL}`, more: '', recap: `Recap ${arc} ${n}.`,
   callbacks: [], lead: '', lines: [], levels: { success: '', slip: '', fail: '' },
@@ -22,12 +23,12 @@ export function tinyHub() {
     things: [{ id: 'can', name: 'A can of soup', text: 'It is warm.', icon: ICON(8), file: 't/can.md' }],
     stories: [
       arc('hub', 'The hub', [
-        scene('hub', 1, { with: ['ann', 'cat'], livesAt: ['transit'], more: 'More hub 1. "Still here?" she asks.' }),
-        scene('hub', 2, { with: ['ann', 'cat'], livesAt: ['food'], names: ['ann'], gives: ['can'], opens: ['left', 'right'], more: 'More hub 2. They are still at the door.', scene: `"Ann," says a voice. "Give them the can." Ann does. ${FILL}` }),
+        scene('hub', 1, { with: ['ann', 'cat'], livesAt: ['transit'], more: 'More hub 1. [ann] "Still here?" she asks.' }),
+        scene('hub', 2, { with: ['ann', 'cat'], livesAt: ['food'], names: ['ann'], gives: ['can'], opens: ['left', 'right'], more: 'More hub 2. They are still at the door.', scene: `[a voice] "Ann," says a voice. "Give them the can." Ann does.\n\n[ann] "Here," she says. ${FILL}` }),
         scene('hub', 3, { with: ['ann', 'cat'], livesAt: ['green'], closes: true, callbacks: [{ when: 'fail', text: 'You came slowly.' }, { when: 'carrying can', text: 'The can is still warm.' }, { when: 'closed left', text: 'Bob waves.' }] }),
       ]),
       arc('left', 'The left spoke', [
-        scene('left', 1, { with: ['cat', 'bob'], livesAt: ['corner'], takes: ['can'], names: ['bob'], scene: `"Bob!" somebody shouts. ${FILL}` }),
+        scene('left', 1, { with: ['cat', 'bob'], livesAt: ['corner'], takes: ['can'], names: ['bob'], scene: `[a neighbor] "Bob!" somebody shouts. ${FILL}` }),
         scene('left', 2, { with: ['bob'], livesAt: ['books'], closes: true }),
       ]),
       arc('right', 'The right spoke', [

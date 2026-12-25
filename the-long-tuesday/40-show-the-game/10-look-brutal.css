@@ -43,7 +43,8 @@ h3 { font-size: 0.95rem; font-weight: 900; text-transform: uppercase; line-heigh
 ol.lines { padding-left: 1.6rem; }
 ol.lines li { margin: 0.6rem 0; }
 .lines .at { display: block; font-size: 0.85rem; font-weight: 900; text-transform: uppercase; }
-.take p { margin: 0 0 0.4rem; }
+.take p { margin: 0 0 0.7rem; }
+.take .who-says { display: block; font-size: 0.85rem; font-weight: 900; }
 hr { border: 0; border-top: 4px solid var(--ink); margin: 1.6rem 0; }
 
 /* Icons: one drawing per thing, in the ink tone, always beside its words. Not found yet is dashed, not faded. */
