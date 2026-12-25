@@ -65,9 +65,11 @@ hr { border: 0; border-top: 4px solid var(--ink); margin: 1.6rem 0; }
 .location li { margin: 0.3rem 0; }
 
 /* The opening screen: just the name and the picture. */
-.landing { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; text-align: left; }
+.landing { min-height: calc(100svh - 4.8rem); display: flex; flex-direction: column; justify-content: space-between; text-align: left; }
 .landing h1 { font-size: clamp(3.2rem, 20vw, 6.5rem); margin: 0.2rem 0 0.6rem; }
-.landing-art { width: 100%; height: auto; max-height: 50vh; color: var(--ink); }
+/* The picture hangs from the top edge and runs to both sides of the phone, so the legs come in from outside the screen. */
+.landing-art { width: calc(100% + 2rem); height: auto; max-height: 56vh; margin: -0.8rem -1rem 0; color: var(--ink); }
+@media (max-height: 700px) { .landing-art { max-height: 38svh; } .landing h1 { font-size: clamp(2.6rem, 17vw, 5rem); } .landing .row { margin: 0.5rem 0 0; } }
 .big-button { width: 100%; font-size: 1.6rem; min-height: 4.4rem; }
 
 /* Walking: where you are, three ways to go, how far each is. Nothing else. */

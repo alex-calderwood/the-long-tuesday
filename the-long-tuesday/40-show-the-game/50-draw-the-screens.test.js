@@ -248,9 +248,10 @@ test('the ending tells how each arc left open was settled, and shows nothing whe
   assert.equal(count(screens.ended({ ...base, session: finishStory(played(['one/1']), story) }), /data-settled=/g), 0);
 });
 
-test('the goose is opaque: filled with the page tone, so the road drawn behind it does not show through', () => {
+test('every bird is opaque, so nothing drawn behind it shows through, and the opening picture is solid shapes', () => {
   const landing = readFileSync(new URL('./45-draw-the-landing.js', import.meta.url), 'utf8');
-  assert.equal((landing.match(/style="fill:var\(--paper\)"/g) || []).length, 2, 'both goose body paths are filled');
+  assert.match(landing, /<svg class="landing-art"[^>]*fill="currentColor" stroke="none"/);
+  assert.doesNotMatch(landing, /<circle[^>]*r="1[0-9]"/, 'no round head: the runner is never a stick figure');
   const icon = readFileSync(new URL('../10-write-the-story/30-follow-the-stories/80-the-goose-at-the-bus-stop/story.svg', import.meta.url), 'utf8');
   assert.match(icon, /class="soft solid"/);
   // every bird drawn in the game is opaque: the goose icons and both pigeons
