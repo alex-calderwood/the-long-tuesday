@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-Two men are launching a rowboat that is full of holes
+Two men are pushing a rowboat into the water with a goose standing in it
 
 ## glimpse
 

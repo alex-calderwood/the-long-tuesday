@@ -7,6 +7,7 @@ import { tinyHub } from '../engine/05-a-tiny-hub.fixture.js';
 import { tinyStory } from '../engine/05-a-tiny-story.fixture.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, finishStory } from '../engine/30-play-the-session.js';
 import { screens, goalBlock } from './50-draw-the-screens.js';
+import { esc } from './48-draw-the-parts.js';
 import { GAME_NAME } from './05-name-the-game.js';
 import { LOCATION_WORDS } from './30-feel-the-pace.js';
 
@@ -33,11 +34,13 @@ test('the menu holds what you carry, what has happened with its place, where you
   assert.ok(html.includes('A can of soup') && html.includes('It is warm.') && html.includes(hub.things[0].icon));
   assert.match(html, /<span class="at">Place hub\/1<\/span>Recap hub 1\.[\s\S]*Recap hub 2\./);
   assert.match(html, /Find some lunch\./);
-  assert.match(html, /<h3>Place hub\/2, \d+:\d\d<\/h3><p class="speech"><span class="who-says">A voice<\/span><span class="said">Ann\. Give them the can\.<\/span><\/p><p class="speech"><span class="who-says">Ann<\/span><span class="said">Here\.<\/span><\/p>/);
+  const script = html.slice(html.indexOf('id="script"'));
+  assert.match(script, /<h3>Place hub\/2, \d+:\d\d<\/h3><p class="take-title">/);
+  for (const k of [1, 2]) for (const x of hub.stories[0].beats[k - 1].scene.split('\n\n')) assert.ok(script.includes(`<p>${esc(x)}</p>`), x);
 });
 test('a part of the menu with nothing in it is left out, and nothing else is in it', () => {
   const empty = screens.menu({ ...base, story: hub, session: begin(startSession(hub, { mode: 'run' }), hub) });
-  assert.doesNotMatch(empty, /<h2>/);
+  assert.deepEqual([...empty.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]), ['Script'], 'the opening has been read');
   assert.deepEqual(acts(empty), ['backFromMenu', 'endWalk', 'settings']);
   assert.doesNotMatch(screens.menu({ ...base, session: null }), /<h2>/);
   const html = screens.menu({ ...base, story: hub, session: inHub('hub/1') });
@@ -45,26 +48,26 @@ test('a part of the menu with nothing in it is left out, and nothing else is in 
   assert.doesNotMatch(html, /\bAnn\b/, 'her name has not been learned');
 });
 
-test('the landing screen is the name, a drawing, and one button', () => {
+test('the landing screen is the name, a drawing, one button, and a small link to the credits under it', () => {
   const html = screens.landing(base);
   assert.equal(count(html, /<h1/g), 1);
   assert.match(html, new RegExp(`<h1 class="name"><svg class="logo"[^>]*aria-label="${GAME_NAME}"[^>]*>(<g[^>]*>(<path[^>]*>)+</g>)+</svg></h1>`), "the name, drawn");
   assert.match(html, /<svg[^>]*viewBox/);
-  assert.equal(count(html, /<button/g), 1);
+  assert.equal(count(html, /<button/g), 2);
+  assert.match(html, /data-act="enter">Start<[\s\S]*class="link" data-act="credits">Credits</);
   assert.doesNotMatch(html, /<p>/);
 });
 
 // Copy that tells the player what the game is, what is about to happen, or how it works.
 const EXPLAINING = /surreal|written in advance|made up while you play|you earn|find out what|each way leads|each move leads|every pair|combine|what you know so far|the result depends|each round you|hold it well|ease off and|leads to:|is about to/i;
 
-test('no screen explains the game: home, setups, opening, choosing, finding, lifting, the end', () => {
+test('no screen explains the game: home, setups, choosing, finding, lifting, the end', () => {
   const s = played(['one/1']);
   const w = played(['one/1'], 'workout');
   const pages = {
     home: screens.home(base),
     runSetup: screens.runSetup(base),
     workoutSetup: screens.workoutSetup(base),
-    opening: screens.opening({ ...base, session: startSession(story, { mode: 'run' }) }),
     choose: screens.choose({ ...base, session: begin(startSession(story, { mode: 'run' }), story) }),
     chooseLift: screens.choose({ ...base, session: begin(startSession(story, { mode: 'workout', players: ['A'] }), story) }),
     found: screens.found({ ...base, session: s }),
@@ -146,21 +149,21 @@ test('a walk with no destination starts with a loose direction and nothing else;
   const loose = { name: 'Elm Pond', kind: 'water', bearing: 90, dist: 700, word: 'east', ...here };
   const html = screens.choose({ ...base, session: run(), nav: { ...walking(), options: [], loose } });
   assert.equal(count(html, /data-way="/g), 1);
-  assert.match(html, /data-way="loose"[\s\S]*>East<[\s\S]*Toward<\/b> Elm Pond[\s\S]*Any direction is fine\./);
+  assert.match(html, /data-way="loose"[\s\S]*>East<[\s\S]*Toward<\/b> Elm Pond[\s\S]*Go ahead and begin your jog\./);
+  for (const [pace, word] of [[1.4, 'walk'], [3, 'run']]) assert.match(screens.choose({ ...base, settings: { ...base.settings, pace }, session: run(), nav: { ...walking(), options: [], loose } }), new RegExp(`begin your ${word}\\.`));
+  assert.doesNotMatch(screens.choose({ ...base, session: { ...run(), round: 2 }, nav: { ...walking(), options: [], loose } }), /begin your/, 'only at the start');
   assert.match(screens.choose({ ...base, session: run(), nav: { ...walking(), options: [] } }), /Go in any direction\./);
   const dest = { thing: '@destination', kind: 'dest', name: 'Home', lat: 40.74, lon: -73.99, dist: 900, bearing: 10, from: 900 };
   const there = screens.choose({ ...base, session: run(), nav: { ...walking(), options: [dest], loose } });
   assert.equal(count(there, /data-way="/g), 1);
-  assert.doesNotMatch(there, /Elm Pond|Any direction|places/);
+  assert.doesNotMatch(there, /Elm Pond|begin your|places/);
 });
 
 test('the arrow points at the bearing, and turns with the compass', () => {
   const nav = walking();
-  const b0 = Math.round(nav.options[0].bearing);
-  assert.match(screens.choose({ ...base, session: run(), nav }), new RegExp(`--turn:${b0}deg`), 'no heading yet: north is up');
-  const turned = withHeading(nav, 90, 'compass');
-  const t = Math.round(((nav.options[0].bearing - 90 + 540) % 360) - 180);
-  assert.match(screens.choose({ ...base, session: run(), nav: turned }), new RegExp(`--turn:${t}deg`));
+  const b = (((nav.options[0].bearing + 540) % 360) - 180).toFixed(1);
+  assert.match(screens.choose({ ...base, session: run(), nav }), new RegExp(`class="ground" transform="rotate\\(0.0 [\\s\\S]*?class="arrow"[^>]*rotate\\(${b}`), 'no heading yet: north is up');
+  assert.match(screens.choose({ ...base, session: run(), nav: withHeading(nav, 90, 'compass') }), new RegExp(`class="ground" transform="rotate\\(-90.0 [\\s\\S]*?class="arrow"[^>]*rotate\\(${b}`), 'the whole compass turns');
 });
 
 test('what leaves the phone and the build id are on the credits page, not on the screens; the walking screen says so before there is a compass', () => {
@@ -172,7 +175,7 @@ test('what leaves the phone and the build id are on the credits page, not on the
   assert.match(about, /address you type/, 'it says what leaves the phone');
   assert.match(about, /roughly where you are, to about 10 km[\s\S]*US Census Bureau’s lookup/);
   assert.doesNotMatch(readFileSync(new URL('./index.html', import.meta.url), 'utf8'), /About this game/);
-  assert.match(html, /Arrows point north until you start walking/);
+  assert.doesNotMatch(html, /Arrows point north/);
   assert.match(html, /data-act="compass"/);
 });
 
@@ -190,12 +193,36 @@ test('before the first reading, with no map, and with no location each say so pl
 
 // A walk is played by moving: the only buttons on its screens are system controls.
 const acts = (html) => [...new Set([...html.matchAll(/data-act="(\w+)"/g)].map((m) => m[1]))].sort();
-test('the walking, opening and scene screens have no play buttons', () => {
-  const opening = screens.opening({ ...base, session: startSession(story, { mode: 'run' }) });
-  assert.deepEqual(acts(opening), ['menu', 'settings']);
+test('the opening is told over the first thing there is to do, and stays until the first scene', () => {
+  const s = run(), nav = walking(), begins = /<p>It begins\.<\/p>/;
+  assert.equal(screens.opening, undefined, 'no screen of its own, with nothing on it to do');
+  const loose = { ...nav, options: [], loose: { word: 'north', bearing: 0, name: 'the park', kind: 'green' } };
+  assert.match(screens.choose({ ...base, session: s, nav: loose }), /<p>It begins\.<\/p>[\s\S]*place-card[\s\S]*Go ahead and begin/);
+  assert.match(screens.choose({ ...base, session: s, nav: { ...nav, phase: 'finding', pos: null } }), begins);
+  assert.match(screens.choose({ ...base, session: s, nav }), begins, 'a storylet coming up takes nothing away');
+  assert.doesNotMatch(screens.choose({ ...base, session: { ...s, round: 2 }, nav: loose }), begins);
+  const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
+  const effort = { ex: story.exercises[0], turns: [{ holders: ['p1'], mirrors: [] }], turn: 0, remaining: 30, started: false };
+  assert.match(screens.effort({ ...base, session: lift, tmp: { effort } }), /<p>It begins\.<\/p><h1>[\s\S]*data-act="startEffort"/);
+  assert.doesNotMatch(screens.effort({ ...base, session: lift, tmp: { effort: { ...effort, started: true } } }), begins);
+});
+test('nothing being read goes away by itself: a scene waits for Continue, and one you walk away from stays under the arrows', () => {
+  assert.match(screens.found({ ...base, session: played(['one/1']) }), /<button class="primary" data-act="moveOn">Continue</);
+  const reading = { name: 'One', text: 'The first part.\n\nThe <second> part.' };
+  const html = screens.choose({ ...base, session: { ...run(), round: 2, reading }, nav: walking() });
+  assert.match(html, /place-card[\s\S]*id="still-reading"><h2>One<\/h2><p>The first part\.<\/p><p>The &lt;second&gt; part\.<\/p>/);
+  assert.doesNotMatch(screens.choose({ ...base, session: run(), nav: walking() }), /still-reading/);
+  const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
+  const effort = { ex: story.exercises[0], turns: [{ holders: ['p1'], mirrors: [] }], turn: 0, remaining: 30, started: true, said: ['Line one.', 'Line two.'] };
+  for (const name of ['effort', 'report']) assert.match(screens[name]({ ...base, session: lift, tmp: { effort } }), /id="lines"><p>Line one\.<\/p><p>Line two\.<\/p>/, name);
+  // No clock moves the game to another screen, apart from the end of a set.
+  const game = readFileSync(new URL('./60-start-the-game.js', import.meta.url), 'utf8');
+  for (const [, body] of game.matchAll(/setInterval\(\(\) => \{([\s\S]*?)\n\}, \d+\)/g)) assert.doesNotMatch(body, /moveOn\(|go\(|endStory\(/);
+});
+test('the walking and scene screens have no play buttons', () => {
   assert.deepEqual(acts(screens.choose({ ...base, session: run(), nav: walking(), canCompass: true })), ['compass', 'menu', 'settings']);
-  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1']) })), ['menu', 'settings']);
-  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1'], 'workout') })), ['menu', 'settings']);
+  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1']) })), ['menu', 'moveOn', 'settings'], 'Continue, for somebody standing still');
+  assert.deepEqual(acts(screens.found({ ...base, session: played(['one/1'], 'workout') })), ['menu', 'moveOn', 'settings']);
 });
 
 test('ending a walk lives in the menu, once', () => {
@@ -226,7 +253,6 @@ test('no screen has a button that picks a story, in any mode, at any point of a 
   const s = played(['one/1', 'two/1', 'three/1']);
   const views = [
     ['landing', base], ['home', base], ['runSetup', base], ['workoutSetup', base],
-    ['opening', { ...base, session: startSession(story, { mode: 'run' }) }],
     ['choose', { ...base, session: run() }], ['choose', { ...base, session: lift() }],
     ['found', { ...base, session: s }], ['menu', { ...base, session: s }],
     ['ended', { ...base, session: finishStory(s, story) }],
@@ -244,14 +270,17 @@ test('the source of the screens and the page has no button that picks a story, a
 
 test('the look is two tones: black and electric yellow, and nothing else, in the page and the pictures', () => {
   const dir = fileURLToPath(new URL('.', import.meta.url));
-  const css = readFileSync(join(dir, '10-look-brutal.css'), 'utf8') + readFileSync(join(dir, '12-draw-the-parts.css'), 'utf8');
+  const css = readFileSync(join(dir, '08-share-the-look.css'), 'utf8') + readFileSync(join(dir, '10-look-brutal.css'), 'utf8');
   const colors = new Set((css.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) || []).map((c) => c.toLowerCase()));
   assert.deepEqual([...colors].sort(), ['#0a0a0a', '#ffe500']);
-  assert.doesNotMatch(css, /box-shadow|text-shadow|gradient|opacity|border-radius:\s*[1-9]/);
+  assert.doesNotMatch(css, /box-shadow|text-shadow|gradient|opacity/);
+  // Only what shows the way is round: the bar that shortens, and the compass, which is drawn.
+  const round = [...css.matchAll(/([^{}]+)\{[^{}]*border-radius:\s*[1-9][^{}]*\}/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim());
+  assert.deepEqual(round, ['.how-far .length', '.how-far .length i']);
   // HOW-IT-LOOKS.md: no broken lines, no capitals, no frame inside a frame, and bold only for the two numbers read on the move.
   const admin = readFileSync(join(dir, '../backstage/15-look-plain.css'), 'utf8');
   assert.doesNotMatch(css + admin, /dashed|dotted|dasharray|uppercase/);
-  assert.deepEqual((css + admin).match(/^.*font-weight: (?!400)[^;]+/gm).map((l) => l.split(' {')[0]), ['.big', '.place-card .num']);
+  assert.deepEqual((css + admin).match(/^.*font-weight: (?!400)[^;]+/gm).map((l) => l.split(' {')[0]), ['.big']);
   const art = readFileSync(join(dir, '45-draw-the-landing.js'), 'utf8');
   assert.doesNotMatch(art, /#[0-9a-f]{3,6}|opacity|rgb/i);
   const svgs = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? svgs(join(d, f)) : f.endsWith('.svg') ? [join(d, f)] : []));
@@ -289,6 +318,22 @@ test('every bird is opaque, so nothing drawn behind it shows through, and the op
   assert.match(readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8'), /\.icon \.solid \{ fill: var\(--paper\)/);
 });
 
+test('what the game and the admin page both use is written once, in the design library, and each page loads it first', () => {
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const library = read('./08-share-the-look.css');
+  for (const part of [/--arrow:/, /#0a0a0a/, /#ffe500/, /"Helvetica Neue"/, /\.back::before/, /button\.primary, a\.band\.primary \{/]) {
+    assert.match(library, part);
+    for (const own of ['./10-look-brutal.css', '../backstage/15-look-plain.css']) assert.doesNotMatch(read(own), part, own);
+  }
+  for (const page of ['./index.html', '../backstage/index.html']) assert.match(read(page).match(/<link rel="stylesheet" href="([^"]*)"/)[1], /08-share-the-look\.css$/, page);
+});
+
+test('every Back is the shared one', () => {
+  for (const f of readdirSync(new URL('.', import.meta.url)).filter((x) => x.endsWith('.js') && !x.endsWith('.test.js') && x !== '48-draw-the-parts.js')) assert.doesNotMatch(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'), />Back</, f);
+  assert.match(screens.credits(base), /<button class="back" data-act="backFromCredits">Back</);
+  assert.match(readFileSync(new URL('../backstage/index.html', import.meta.url), 'utf8'), /<a class="band back"[^>]*>Back to the game</);
+});
+
 test('addresses in the destination list are left-aligned and the list has no bullets', () => {
   const css = readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8');
   assert.match(css, /#to-list \.link \{[^}]*text-align: left/);
@@ -299,7 +344,7 @@ test('the settings are their icon alone, at the end of the bar of every screen, 
   const s = played(['one/1']);
   const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
   const effort = { ex: story.exercises[0], turns: [{ holders: ['p1'], mirrors: [] }], turn: 0, remaining: 30, started: false };
-  const pages = { runSetup: base, workoutSetup: base, opening: { ...base, session: startSession(story, { mode: 'run' }) }, choose: { ...base, session: run(), nav: walking() }, effort: { ...base, session: lift, tmp: { effort } }, report: { ...base, session: lift }, found: { ...base, session: s }, menu: { ...base, session: s }, ended: { ...base, session: finishStory(s, story) } };
+  const pages = { runSetup: base, workoutSetup: base, choose: { ...base, session: run(), nav: walking() }, effort: { ...base, session: lift, tmp: { effort } }, report: { ...base, session: lift }, found: { ...base, session: s }, menu: { ...base, session: s }, ended: { ...base, session: finishStory(s, story) } };
   for (const [name, v] of Object.entries(pages)) {
     assert.match(screens[name](v), /data-act="settings" aria-label="Settings"><svg class="settings-sign"[^>]*>(<path[^>]*>)+<\/svg><\/button><\/header>/, name);
   }
@@ -315,7 +360,7 @@ test('on the lifting report the way on appears once everybody has answered, and 
   s = chooseLead(s, s.offer[0], 'rank');
   assert.doesNotMatch(screens.report({ ...base, session: s, tmp: { reports: { p1: 'fail' } } }), /doneReport|Go on/);
   assert.match(screens.report({ ...base, session: s, tmp: { reports: { p1: 'fail', p2: 'slip' } } }), /data-act="doneReport">Go on with the story</);
-  const css = readFileSync(new URL('./10-look-brutal.css', import.meta.url), 'utf8');
+  const css = ['08-share-the-look.css', '10-look-brutal.css'].map((f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8')).join('');
   assert.doesNotMatch(css, /line-through/);
   assert.match(css, /button\.primary:disabled::after \{ display: none/, 'a button that leads nowhere yet has no arrow');
 });
@@ -354,12 +399,26 @@ test('the settings turn the music and the voice on and off, and link to the page
   assert.doesNotMatch(html, /\.\/admin\//);
   assert.match(screens.settings({ ...base, dev: true }), /href="\.\/admin\/">Admin</);
 });
+test('the credits list every inspiration in the story files once, by title, with its link', () => {
+  const from = (inspiration, by, readMore) => ({ inspiration, by, readMore });
+  const html = screens.credits({ ...base, story: { stories: [
+    { from: from('The Nose', 'Nikolai Gogol', ['https://example.org/nose', 'https://example.org/2']), beats: [from('The Nose', 'Nikolai Gogol', 'https://example.org/nose'), from('A Letter & a Reply', 'Somebody', 'https://example.org/letter')] },
+    { from: from('', '', []), beats: [from('Moby-Dick', 'Herman Melville', 'javascript:x')] },
+  ], endings: [from('Homecoming', 'Franz Kafka', 'https://example.org/home')] } });
+  const list = html.match(/<ul class="works">(.*?)<\/ul>/s)[1];
+  assert.deepEqual([...list.matchAll(/<li>(?:<a [^>]*>)?([^<]*)/g)].map((m) => m[1]), ['Homecoming', 'A Letter &amp; a Reply', 'Moby-Dick', 'The Nose']);
+  assert.match(list, /<a href="https:\/\/example\.org\/nose">The Nose<\/a><small>Nikolai Gogol<\/small>/);
+  assert.doesNotMatch(list, /javascript/);
+});
 test('every credit is on the credits page, reached from the settings, and on no other screen', () => {
   const html = screens.credits(base);
-  for (const x of ['Endless Moons', 'OpenStreetMap contributors', 'Photon', 'Census', 'RiTa', 'Daniel C. Howe', 'https://nonsens.ing', 'https://www.ericdidierbolton.com', 'Vibecoded with Claude', 'GPL-3.0-only', 'ATTRIBUTION.txt', 'LICENSE.txt']) assert.ok(html.includes(x), x);
+  for (const x of ['Endless Moons', 'OpenStreetMap contributors', 'Photon', 'Census', 'RiTa', 'Daniel C. Howe', 'https://nonsens.ing', 'https://www.ericdidierbolton.com', 'How it was made', 'vibecoded over the course of a week', 'storylets-you-want-them', 'GPL-3.0-only', 'ATTRIBUTION.txt', 'LICENSE.txt']) assert.ok(html.includes(x), x);
   assert.match(html, /Alex<br>Calderwood<\/a><i>Developer<\/i>[\s\S]*Eric<br>Bolton<\/a><i>Developer<\/i>/);
-  assert.ok(html.indexOf('Vibecoded with Claude') > html.indexOf('Your data') && html.indexOf('Vibecoded with Claude') < html.indexOf('GPL-3.0-only'), 'just above the licence');
-  assert.match(html, /data-act="backToSettings">Back</);
+  assert.match(html, /<i>Music<\/i><a [^>]*>tricksntraps<\/a><a [^>]*>“Endless Moons”<\/a>/, 'the heading, the artist, the song');
+  assert.match(html, /architecture\.<\/p>\s*<p>For more on storylets/);
+  const order = ['Your data', 'How it was made', '>Storylet Inspiration<', 'GPL-3.0-only'].map((x) => html.indexOf(x));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.match(html, /data-act="backFromCredits">Back</);
   const s = played(['one/1']);
   for (const [name, v] of [['landing', base], ['home', base], ['runSetup', base], ['workoutSetup', base], ['settings', base], ['pickMap', base], ['menu', { ...base, session: s }], ['found', { ...base, session: s }], ['ended', { ...base, session: finishStory(s, story) }]]) assert.doesNotMatch(screens[name](v), /tricksntraps|OpenStreetMap|ODbL|GPL|CC0|RiTa/, name);
 });

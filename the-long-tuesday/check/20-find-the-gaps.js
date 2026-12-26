@@ -2,6 +2,7 @@
 export const LEVELS = ['success', 'slip', 'fail'];
 // The kinds of real place a beat can happen at. The map tiles use the same words (map).
 export const PLACE_KINDS = ['green', 'water', 'transit', 'faith', 'books', 'civic', 'food', 'square', 'art', 'corner'];
+import { findOpeningGaps } from './22-find-the-opening-gaps.js';
 import { parseCondition } from '../engine/05-read-a-condition.js';
 import { patternExists, PATTERNS } from '../engine/06-sift-the-log.js';
 import { findSceneGaps, inspirationProblems, MIN_SCENES } from './24-find-the-scene-gaps.js';
@@ -29,9 +30,6 @@ export function findTheGaps(story) {
   const people = story.people || [];
   const stories = story.stories || [];
 
-  const o = story.opening || {};
-  if (blank(o.opening)) gap(o.file || 'opening', 'the opening text is missing');
-  noDash(o.file || 'opening', 'the opening', [o.opening]);
 
   const personIds = new Set();
   for (const p of people) {
@@ -60,6 +58,7 @@ export function findTheGaps(story) {
     if (inner.type === 'level' && !inIf) return `"${text}" says how the player came, which only an "## if" can ask`;
     if (inner.type === 'named' && !personIds.has(inner.person)) return `"${text}": ${inner.person} is nobody in 20-meet-the-people`;
     if (inner.type === 'carrying' && !thingIds.has(inner.thing)) return `"${text}": ${inner.thing} is not a thing in 25-carry-the-things`;
+    if (inner.type === 'opening' && !(story.openings || []).some((o) => o.id === inner.opening)) return `"${text}": ${inner.opening} is not an opening`;
     if (inner.type === 'opened' && !allStoryIds.has(inner.story)) return `"${text}": ${inner.story} is not an arc`;
     if (inner.type === 'passed' && !PLACE_KINDS.includes(inner.kind)) return `"${text}": ${inner.kind} is not a kind of place`;
     if (inner.type === 'closed' && !allStoryIds.has(inner.story)) return `"${text}": ${inner.story} is not a story`;
@@ -139,12 +138,13 @@ export function findTheGaps(story) {
     if (typeof e.minAvg !== 'number') gap(e.file, `ending ${e.id}: min_avg must be a number, not "${e.minAvg}"`);
     for (const p of inspirationProblems(e)) gap(e.file, `ending ${e.id}: ${p}`);
     for (const k of e.unknownKeys || []) gap(e.file, `ending ${e.id}: unknown setting "${k}" (check the spelling)`);
+    for (const id of e.opening || []) if (!(story.openings || []).some((o) => o.id === id)) gap(e.file, `ending ${e.id}: "opening: ${id}" is not an opening`);
     for (const id of e.closed || []) if (!storyIds.has(id)) gap(e.file, `ending ${e.id}: "closed: ${id}" is not a story`);
     noDash(e.file, `ending ${e.id}`, [e.name, e.text]);
   }
   const last = endings[endings.length - 1];
-  if (last && ((last.closed || []).length || last.minClosed !== 0 || last.minAvg !== 0)) {
-    gap(last.file, `the last ending (${last.id}) must be the fallback: no closed, min_closed or min_avg`);
+  if (last && ((last.opening || []).length || (last.closed || []).length || last.minClosed !== 0 || last.minAvg !== 0)) {
+    gap(last.file, `the last ending (${last.id}) must be the fallback: no opening, closed, min_closed or min_avg`);
   }
 
   if (Array.isArray(story.goals)) {
@@ -174,6 +174,7 @@ export function findTheGaps(story) {
     }
   }
 
+  findOpeningGaps(story, { gap, noDash, kinds: PLACE_KINDS });
   findSceneGaps(story, { gap, noDash, iconProblem });
   findWordGaps(story, { gap, noDash });
   const every = stories.flatMap((s) => s.beats || []);

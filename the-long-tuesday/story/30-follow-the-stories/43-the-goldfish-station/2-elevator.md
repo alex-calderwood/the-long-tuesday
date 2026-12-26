@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A woman in a hard hat is changing a building permit
+A woman in a hard hat is reading a permit with most of the words crossed out
 
 ## glimpse
 

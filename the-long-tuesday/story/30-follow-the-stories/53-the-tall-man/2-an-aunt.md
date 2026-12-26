@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-Strangers are signing up to be a drowned man's family
+A man with a notebook is asking people on a corner for uncles
 
 ## glimpse
 

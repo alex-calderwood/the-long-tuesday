@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A conductor is looking for a missing subway car
+A man in a conductor's cap is asking his radio where car eleven is
 
 ## glimpse
 

@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { placesMap, placeAt, toScreen, firstView, zoomed, moved, fromScreen } from './49-draw-the-places.js';
 import { spotAt, spotHtml } from './58-pick-on-the-map.js';
-import { tagColors, tag, steps, nearness, placeCard, TAG_COLORS } from './48-draw-the-parts.js';
+import { tagColors, tag, steps, cropToDrawing, placeCard, TAG_COLORS } from './48-draw-the-parts.js';
+import { barLength } from './44-draw-the-compass.js';
 
 const pos = { lat: 39.1, lon: -94.6 };
 const size = { w: 360, h: 360 };
@@ -42,11 +43,23 @@ test('each tag has one color, the same everywhere, and no two share one until th
 test('progress squares: as many solid as are done, and long ones are scaled to fit', () => {
   assert.equal(count(steps(2, 5), /class="done"/g), 2); assert.equal(count(steps(2, 5), /<i/g), 5);
   assert.equal(count(steps(20, 40), /<i/g), 12); assert.equal(count(steps(20, 40), /class="done"/g), 6);
-  assert.deepEqual([nearness(1000, 1000), nearness(500, 1000), nearness(0, 1000), nearness(1500, 1000), nearness(5, undefined)], [0, 5, 10, 0, 0]);
+});
+test('a drawing that stands alone is cut down to its lines', () => {
+  const svg = (box) => ({ at: '0 0 64 64', getBBox: () => box, setAttribute(k, v) { if (k === 'viewBox') this.at = v; } });
+  const a = svg({ x: 6, y: 20, width: 52, height: 30.04 }); cropToDrawing(a); assert.equal(a.at, '4 18 56 34');
+  const none = svg({ x: 0, y: 0, width: 0, height: 0 }); cropToDrawing(none); assert.equal(none.at, '0 0 64 64', 'a page that is not shown has no sizes');
+});
+test('how far a place is: a bar that only shortens on the way there, on one scale for every place, with the number beside it', () => {
+  const lengths = [9000, 8000, 1600, 800, 270, 100, 50, 10, 0].map(barLength);
+  assert.deepEqual(lengths.slice(0, 2), [100, 100]); assert.equal(lengths.at(-1), 0);
+  for (let i = 2; i < lengths.length; i++) assert.ok(lengths[i] < lengths[i - 1], `${lengths}`);
+  const html = placeCard({ i: 2, turn: 0, distance: '900 ft', meters: 274, kind: 'food', label: 'Cafe', name: 'Joe', words: '' });
+  assert.match(html, new RegExp(`id="length-2" style="width:${barLength(274)}%"[\\s\\S]*id="dist-2">900 ft<`));
+  assert.doesNotMatch(placeCard({ i: 'loose', turn: 0, distance: 'North', name: '', label: '' }), /length-/, 'a direction has no distance');
 });
 test('a place card has the way, the distance and what waits, or no line for it when nothing is said', () => {
-  const o = { i: 0, turn: 45, north: 0, distance: '500 ft', kind: 'food', label: 'Cafe', name: 'Joe <3', words: 'Someone is waiting', near: 3 };
-  assert.match(placeCard(o), /--turn:45deg[\s\S]*id="dist-0">500 ft[\s\S]*Cafe[\s\S]*Joe &lt;3[\s\S]*Someone is waiting/);
+  const o = { i: 0, turn: 45, north: 0, distance: '500 ft', kind: 'food', label: 'Cafe', name: 'Joe <3', words: 'Someone is waiting', meters: 150 };
+  assert.match(placeCard(o), /class="arrow"[^>]*rotate\(45\.0[\s\S]*id="dist-0">500 ft[\s\S]*Cafe[\s\S]*Joe &lt;3[\s\S]*Someone is waiting/);
   assert.doesNotMatch(placeCard({ ...o, words: '' }), /waits-here/);
 });
 test('a tap on the map picks the ground under the finger, named for its place, its street, or neither', () => {

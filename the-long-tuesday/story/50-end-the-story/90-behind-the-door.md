@@ -13,6 +13,6 @@ You are at your own front door with the key in your hand. You don't go in yet. Y
 
 You hear the kitchen clock. You hear the refrigerator. Close to the floor, right behind the door, you hear something breathing.
 
-You open the door. The orange cat is sitting on the mat with its head on one side. It was listening to you.
+You open the door. An orange cat is sitting on the mat with its head on one side. It was listening to you.
 
-You step over it and hang your keys on the hook. The cat looks at the keys. Then it looks at the sink.
+You go in. The cat goes out, sits down on the other side of the door, and waits for you to close it.

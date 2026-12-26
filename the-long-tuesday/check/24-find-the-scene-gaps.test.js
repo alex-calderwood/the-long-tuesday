@@ -11,6 +11,10 @@ const gapsOf = (s) => findTheGaps(s).gaps.map((g) => g.what);
 const has = (s, ...res) => gapsOf(s).some((w) => res.every((re) => re.test(w)));
 const changed = (key, more) => { const s = tinyHub(); for (const a of s.stories) for (const b of a.beats) if (b.key === key) Object.assign(b, more); return s; };
 
+test('a title says only what could be seen or heard from the street', () => {
+  for (const t of ['A messenger in muddy boots is looking for somebody who left home today', 'An old man with wings is trying to take off', 'A man is too nervous to ring a doorbell', 'A man is secretly following an old man']) assert.match(unclearTitle(t), /nobody could see or hear/, t);
+  for (const t of ['A trail of muddy boot prints goes from one person to the next', 'A boy in boots too big for him is carrying a letter in both hands']) assert.equal(unclearTitle(t), null, t);
+});
 test('a hub and two spokes in the new format have no gaps', () => assert.deepEqual(gapsOf(tinyHub()), []));
 
 test('a storylet needs its inspiration, by, a https read_more and drawn_from', () => {

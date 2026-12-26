@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceMeters, bearingDegrees, turnNeeded, angleBetween, compassWord, formatDistance, speedBetween, stepToward } from './10-measure-the-ground.js';
+import { distanceMeters, bearingDegrees, turnNeeded, angleBetween, compassWord, formatDistance, useUnits, unitsFor, speedBetween, stepToward } from './10-measure-the-ground.js';
 
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} is not within ${tol} of ${b}`);
 const wsp = { lat: 40.7308, lon: -73.9973 }; // Washington Square
@@ -63,4 +63,11 @@ test('stepToward moves the right distance and never overshoots', () => {
   const p = stepToward(wsp, unionSq, 100);
   near(distanceMeters(wsp, p), 100, 0.5);
   assert.deepEqual(stepToward(wsp, unionSq, 5000), { lat: unionSq.lat, lon: unionSq.lon });
+});
+
+test('distances in meters when that is the setting, and a sensible guess before anybody has chosen', () => {
+  useUnits('meters');
+  try { assert.deepEqual([0, 12, 274, 1000, 1609, 20000].map(formatDistance), ['0 m', '10 m', '275 m', '1.0 km', '1.6 km', '20 km']); } finally { useUnits('feet'); }
+  assert.equal(formatDistance(274), '900 ft');
+  assert.deepEqual(['en-US', 'en-GB', 'en', '', undefined, 'de-DE', 'en-CA'].map(unitsFor), ['feet', 'feet', 'feet', 'feet', 'feet', 'meters', 'meters']);
 });

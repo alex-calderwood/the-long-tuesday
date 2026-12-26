@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A man is putting up a notice about meat that fell from the sky
+A man is taping up a notice under three vultures
 
 ## glimpse
 

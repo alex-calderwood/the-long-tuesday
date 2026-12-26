@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-A cat is being delivered through a pipe
+A pipe on the front of a building is coughing and meowing
 
 ## glimpse
 

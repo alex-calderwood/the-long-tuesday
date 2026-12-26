@@ -18,7 +18,7 @@ const phone = `(() => { window.__w = null; const g = navigator.geolocation;
   window.__fix = (lat, lon) => window.__w({ coords: { latitude: lat, longitude: lon, accuracy: 8, speed: 0, heading: null }, timestamp: Date.now() }); })();`;
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
 async function open(start, width = 390) {
-  const c = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: width < 600, hasTouch: width < 600 });
+  const c = await browser.newContext({ reducedMotion: 'reduce', viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: width < 600, hasTouch: width < 600 });
   await c.addInitScript(phone);
   const p = await c.newPage();
   p.errors = []; p.asked = [];
@@ -46,18 +46,19 @@ await p.waitForSelector('#to-dest');
 check('nothing asks for a time', !/By|to spare/.test(await p.innerText('#app')) && await p.locator('input[type=time]').count() === 0);
 await p.screenshot({ path: join(SHOTS, 'setup-destination.png'), fullPage: true });
 await p.click('[data-act=beginRun]');
-await p.waitForFunction(() => window.__trip().screen === 'opening');
-await p.screenshot({ path: join(SHOTS, 'opening.png'), fullPage: true });
-await p.evaluate(() => window.__fix(40.7311, -73.9973)); await p.waitForTimeout(300); await p.evaluate(() => window.__fix(40.7313, -73.9973));
 await p.waitForSelector('.way');
+check('the opening is on the screen that says where to go', /It is Tuesday/.test(await p.innerText('#app')));
 const cards = await p.evaluate(() => window.__trip().ways.map((w) => w.thing));
 check('a walk with a destination starts with that one place', cards.length === 1 && cards[0] === '@destination', cards.join(' '));
 await p.screenshot({ path: join(SHOTS, 'one-destination.png'), fullPage: true });
 
 const h = await open({ lat: 40.7308, lon: -73.9973 }); await h.click('[data-act=home]'); await h.waitForTimeout(600);
+await h.goto(BASE + '/'); await h.click('.landing [data-act=credits]'); await h.waitForSelector('.makers'); await h.click('[data-act=backFromCredits]');
+check('the opening page links to the credits, and Back returns to it', await h.waitForSelector('.landing').then(() => true, () => false));
+await h.click('[data-act=enter]'); await h.waitForTimeout(600);
 check('the start page shows the logo', await h.locator('h1.name svg.logo').count() === 1);
 await h.goto(BASE + '/'); await h.waitForSelector('.landing'); await h.screenshot({ path: join(SHOTS, 'landing.png'), fullPage: true });
-const wide = await (await browser.newContext({ viewport: { width: 1280, height: 844 } })).newPage(); await wide.goto(BASE + '/'); await wide.waitForSelector('.landing'); await wide.screenshot({ path: join(SHOTS, 'landing-1280.png') });
+const wide = await (await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 844 } })).newPage(); await wide.goto(BASE + '/'); await wide.waitForSelector('.landing'); await wide.screenshot({ path: join(SHOTS, 'landing-1280.png') });
 const errors = [...p.errors, ...h.errors];
 for (const width of [390, 1280]) {
   const q = await open({ lat: 40.7308, lon: -73.9973 }, width);
@@ -69,8 +70,8 @@ for (const width of [390, 1280]) {
   await q.click('[data-act=music]'); await q.waitForTimeout(80); await picture('settings-switch');
   check(`the music switch turns (${width})`, (await q.getAttribute('[data-act=music]', 'aria-pressed')) !== was);
   await q.click('[data-act=credits]'); await picture('credits');
-  check(`credits name both developers and RiTa (${width})`, /Alex\s+Calderwood[\s\S]*Eric\s+Bolton[\s\S]*Daniel C\. Howe[\s\S]*Vibecoded with Claude[\s\S]*Build/.test(await q.innerText('#app')));
-  await q.click('[data-act=backToSettings]'); await q.click('[data-act=backFromSettings]');
+  check(`credits name both developers and RiTa (${width})`, /Alex\s+Calderwood[\s\S]*Eric\s+Bolton[\s\S]*Daniel C\. Howe[\s\S]*How it was made[\s\S]*Inspiration[\s\S]*Collyer brothers[\s\S]*Build/.test(await q.innerText('#app')));
+  await q.click('[data-act=backFromCredits]'); await q.click('[data-act=backFromSettings]');
   check(`back from the settings is where you were (${width})`, await q.locator('#to-q').count() === 1);
   await q.click('[data-act=beginRun]'); await q.waitForTimeout(200);
   await q.evaluate(() => window.__fix(40.7311, -73.9973)); await q.waitForTimeout(300); await q.evaluate(() => window.__fix(40.7313, -73.9973));
@@ -80,6 +81,26 @@ for (const width of [390, 1280]) {
   errors.push(...q.errors);
 }
 check('no page errors', errors.length === 0, errors.join(' | '));
+// Everybody else sees the pages change: covered first, then drawn, then uncovered.
+{
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
+  const q = await c.newPage();
+  await q.goto(BASE); await q.waitForSelector('[data-act=enter]');
+  const seen = await q.evaluate(() => new Promise((done) => {
+    const app = document.getElementById('app'), was = app.innerHTML, from = performance.now();
+    let shown = 0, drawn = 0, gone = 0;
+    const look = () => {
+      const now = performance.now() - from, over = !!document.querySelector('.mv');
+      if (over && !shown) shown = now;
+      if (!drawn && app.innerHTML !== was) drawn = now;
+      if (shown && !over && !gone) gone = now;
+      if (gone || now > 4000) done({ shown, drawn, gone }); else requestAnimationFrame(look);
+    };
+    document.querySelector('[data-act=enter]').click(); look();
+  }));
+  check('the start page is covered before the next one is drawn, and it can be seen', seen.drawn - seen.shown > 300 && seen.gone - seen.drawn > 300, JSON.stringify(seen));
+  await c.close();
+}
 await browser.close();
 console.log(`${ok.length} ok, ${bad.length} bad`); for (const b of bad) console.log('BAD', b); for (const o of ok) console.log('ok ', o);
 process.exit(bad.length ? 1 : 0);

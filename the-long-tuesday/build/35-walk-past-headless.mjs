@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from './10-bundle-the-game.js';
 import { readStory } from '../check/10-read-the-writing.js';
 import { tinyHub } from '../engine/05-a-tiny-hub.fixture.js';
-import { properName, calledNow } from '../engine/09-know-the-names.js';
+import { properName } from '../engine/09-know-the-names.js';
 import { sentencesOf } from '../engine/41-split-the-sentences.js';
 import { stepToward, distanceMeters, bearingDegrees } from '../navigation/10-measure-the-ground.js';
 
@@ -137,7 +137,8 @@ try {
   await p.click('[data-act=backFromMenu]');
 
   // ---- on to the storylet that opens two arcs ----
-  check('then the walk goes on', await until(async () => (await screenNow()) === 'choose', 200));
+  await p.click('[data-act=moveOn]');
+  check('Continue goes on with the walk', await until(async () => (await screenNow()) === 'choose', 200));
   const second = (await readyWays(opener.key)).find((w) => w.thing === opener.key);
   check('the arc goes on', !!second);
   await run(second, async () => (await screenNow()) === 'found');
@@ -160,13 +161,14 @@ try {
   const menu = await text();
   const things = opener.gives.map((id) => story.things.find((t) => t.id === id).name);
   check('the menu names whoever has been named', new RegExp(`\\b${properName(hisName)}\\b`).test(menu), properName(hisName));
-  const strangers = story.people.filter((x) => properName(x) && !opener.names.includes(x.id) && calledNow(x, []) !== properName(x));
+  const strangers = story.people.filter((x) => properName(x) && !opener.names.includes(x.id) && x.seenAs);
   check('and nobody else', !strangers.some((x) => new RegExp(`\\b${properName(x)}\\b`).test(menu)), strangers.map((x) => properName(x)).join(', '));
   check('the menu has what was handed over', things.length > 0 && things.every((t) => menu.toUpperCase().includes(t.toUpperCase())), things.join(', '));
   check('the menu has a line for each scene, with its place', [first, opener].every((b) => menu.includes(b.recap)) && menu.toUpperCase().includes(at.name.toUpperCase()));
-  const line = opener.talk.find((t) => opener.scene.includes(t.in));
-  check('the script has the line of talk, without the words around it', !!line && menu.includes(line.words), line && line.words);
-  check('and its speaker stands right above it', !!line && await p.evaluate((w) => [...document.querySelectorAll('.take p')].some((x) => x.querySelector('.who-says')?.textContent.trim() && x.textContent.endsWith(w)), line.words));
+  const script = await p.evaluate(() => ({ text: document.getElementById('script').innerText.replace(/\s+/g, ' '), told: JSON.parse(localStorage.getItem('running-story-game')).session }));
+  const unseen = [script.told.opening, ...script.told.told.map((t) => t.text)].flatMap((t) => t.split('\n\n')).filter((x) => !script.text.includes(x.replace(/\s+/g, ' ').trim()));
+  check('the script has every word shown so far', script.told.told.length > 3 && !unseen.length, unseen.join(' / '));
+  check('whole scenes, not only the talk in them', script.told.told.filter((t) => t.kind === 'scene').length >= 2);
   await shot('menu');
   const kinds = await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('running-story-game')); return g.session.walk.events.map((e) => e.kind); });
   check('the walk is logged: glimpsed, passed, turned back, arrived, returned', ['glimpsed', 'passed', 'turned back', 'arrived', ...(opener.more ? ['returned'] : [])].every((k) => kinds.includes(k)), kinds.join(', '));

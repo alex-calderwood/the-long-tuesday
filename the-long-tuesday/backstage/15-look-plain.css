@@ -1,26 +1,23 @@
 /* /admin, by the same rules as the game (ui/HOW-IT-LOOKS.md): solid bands, one typeface at its regular weight, no frames. Yellow is the page
-   and everything to be read is black on white. The parts it shares with the game come from ui/12-draw-the-parts.css. */
+   and everything to be read is black on white. What it shares with the game (colors, type, buttons, Back, the parts) is in ui/08-share-the-look.css, loaded before this. */
 :root {
-  --paper: #ffffff; --page: #ffe500; --ink: #0a0a0a; --quiet: #55534b; --line: #d9d6ca; --now: #ffe500; --edge: 0rem; --arrow: polygon(0 42%, 68% 42%, 40% 14%, 54% 0, 100% 50%, 54% 100%, 40% 86%, 68% 58%, 0 58%);
-  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --paper: #ffffff; --page: var(--b); --ink: var(--a); --quiet: #55534b; --line: #d9d6ca; --now: var(--b); --edge: 0rem;
   /* One color for each tag, all light enough for black words. */
   --tag-0: #ff9ecb; --tag-1: #7fd4ff; --tag-2: #9be58a; --tag-3: #ffb066; --tag-4: #c9b0ff; --tag-5: #6fe3cf; --tag-6: #ff9a8a; --tag-7: #c8e04f; --tag-8: #a9bdff; --tag-9: #e3c69a;
 }
-* { box-sizing: border-box; }
 html { font-size: 16px; scroll-padding-top: 4.2rem; }
-body { margin: 0; background: var(--page); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.55; }
+body { background: var(--page); line-height: 1.55; }
 main { max-width: 64rem; padding: 0 1rem 6rem; min-width: 0; }
-h1, h2 { font-weight: 400; letter-spacing: -0.05em; line-height: 0.96; }
+h1, h2 { letter-spacing: -0.05em; line-height: 0.96; }
 h1 { font-size: clamp(3.4rem, 15vw, 7.5rem); margin: 0; }
 h2 { font-size: clamp(1.7rem, 6vw, 2.6rem); margin: 0 0 1rem; }
-h3 { font-size: 1.1rem; font-weight: 400; margin: 1.6rem 0 0.4rem; }
+h3 { font-size: 1.1rem; margin: 1.6rem 0 0.4rem; }
 p { margin: 0 0 0.8rem; max-width: 42rem; }
 ul, ol { margin: 0 0 0.8rem; padding-left: 1.2rem; max-width: 42rem; }
 li { margin: 0.3rem 0; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a { text-decoration-thickness: 1px; }
 a:hover { background: var(--ink); color: var(--now); }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-code { font-family: var(--mono); font-size: 0.85em; background: #f3f1e8; padding: 0.1em 0.35em; overflow-wrap: anywhere; }
+code { font-size: 0.85em; background: #f3f1e8; padding: 0.1em 0.35em; overflow-wrap: anywhere; }
 section { margin-top: 4rem; }
 .quiet { color: var(--quiet); }
 main > .quiet, section > .quiet, .filters .quiet { color: var(--ink); }
@@ -29,10 +26,8 @@ main > .quiet, section > .quiet, .filters .quiet { color: var(--ink); }
 .top { display: grid; grid-template-columns: 1fr; margin: 0 -1rem 1.5rem; padding: 1.6rem 1rem 1.4rem; border-bottom: 2px solid var(--ink); overflow: hidden; }
 .top p { margin: 0.8rem 0 0; }
 .top .landing-art { display: none; }
-.ways-out { display: flex; flex-wrap: wrap; gap: 1px; max-width: none; }
-.walk-link { flex: 1 1 18rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 26rem; background: var(--ink); color: var(--now); font-size: 1.25rem; letter-spacing: -0.02em; text-decoration: none; padding: 1.1rem 1.2rem; }
-.walk-link::after { content: ''; flex: none; width: 1.4rem; height: 1.15rem; background: currentColor; clip-path: var(--arrow); transition: transform 120ms; }
-.walk-link:hover::after { transform: translateX(0.4rem); }
+.ways-out { --paper: var(--now); display: flex; flex-wrap: wrap; gap: 1px; max-width: none; }
+.ways-out .band { --edge: 1.2rem; flex: 1 1 18rem; max-width: 26rem; font-size: 1.25rem; line-height: 1.15; }
 
 /* The parts of the page: a black bar along the top on a phone, a black column on a wide screen. */
 nav { position: sticky; top: 0; z-index: 2; display: flex; overflow-x: auto; background: var(--ink); color: var(--now); }
@@ -51,6 +46,15 @@ nav a:hover { background: var(--now); color: var(--ink); }
 .hunger { background: var(--paper); padding: 1rem 1.1rem 1.1rem; margin-top: 1px; }
 .hunger h3 { display: flex; justify-content: space-between; margin: 0 0 0.6rem; font-size: 1.3rem; letter-spacing: -0.02em; }
 .hunger p { margin: 0.7rem 0; font-size: 0.9rem; }
+/* The bar fills from the left. The cuts in it are where something new can come up: half hungry, and at its end, hungry. */
+.hunger-bar { position: relative; height: 3.2rem; background: #f3f1e8; border-bottom: 2px solid var(--ink); }
+.hunger-bar i { position: absolute; inset: 0 auto 0 0; width: var(--level); background: var(--ink); }
+.hunger-bar::before, .hunger-bar::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; width: 4px; background: var(--now); border: solid var(--ink); border-width: 0 1px; }
+.hunger-bar::before { left: calc(var(--half) - 2px); }
+.hunger-bar::after { right: 0; }
+.hunger-marks { display: grid; grid-template-columns: var(--half) 1fr 1fr; font-size: 0.8rem; line-height: 1.3; padding-top: 0.45rem; }
+.hunger-marks b { font-weight: 400; font-size: 1rem; }
+.hunger-marks span:last-child { text-align: right; }
 .spots { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1px; max-width: none; margin: 0; padding: 0; }
 .spots li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.3rem 0.6rem; margin: 0; padding: 0.7rem 0.8rem 0.8rem; background: var(--now); line-height: 1.25; }
 .spots li > .quiet { flex: 0 0 100%; font-size: 0.8rem; color: var(--ink); }
@@ -120,9 +124,10 @@ details.more > summary { font-size: 0.9rem; }
 /* Choosing what to list. */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; max-width: none; }
 .filters label { font-size: 0.9rem; }
-select, button { font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 0; min-height: 2.9rem; padding: 0.4rem 1rem; }
-select { margin-left: 0.3rem; max-width: 100%; }
-button { background: var(--ink); color: var(--now); cursor: pointer; }
+select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 0; min-height: 2.9rem; padding: 0.4rem 1rem; margin-left: 0.3rem; max-width: 100%; }
+/* The buttons here are small and solid, side by side, instead of the game's full bands. */
+button { display: inline-flex; width: auto; min-height: 2.9rem; padding: 0.4rem 1rem; border: 0; font-size: 1rem; letter-spacing: 0; background: var(--ink); color: var(--now); }
+button:focus-visible { outline-offset: 3px; }
 button:hover, button:active { background: var(--paper); color: var(--ink); }
 button.tag:hover { background: var(--ink); color: var(--now); }
 
@@ -134,7 +139,7 @@ button.tag:hover { background: var(--ink); color: var(--now); }
 .editor textarea { display: block; width: 100%; height: 70vh; min-height: 20rem; resize: vertical; padding: 1.2rem 1.4rem; border: 0; border-radius: 0; background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 1rem; line-height: 1.55; }
 .editor p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.8rem 0 0; }
 [hidden] { display: none; }
-button:disabled, button:disabled:hover { background: none; color: var(--ink); padding-left: 0; cursor: default; }
+button:disabled, button:disabled:hover { background: none; color: var(--ink); padding-left: 0; }
 
 /* What each kind of place could hold. */
 #kinds { background: var(--paper); }

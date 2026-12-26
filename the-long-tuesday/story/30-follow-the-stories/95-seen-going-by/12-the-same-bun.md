@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-Twenty people are following a man who is lost
+Twenty people in a line are stepping over half a bun, one after another
 
 ## glimpse
 

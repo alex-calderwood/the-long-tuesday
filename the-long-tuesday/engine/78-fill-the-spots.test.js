@@ -44,7 +44,7 @@ test('three spots and no more; the hook is the words of the arc, then each story
   const st = tinyHub(); st.stories[0].hook = 'Somebody is waiting';
   assert.deepEqual([H.wordsFor(st, 'hub/1'), H.wordsFor(st, 'hub/2'), H.wordsFor(story, 'hub/1')], ['Somebody is waiting', 'Promise hub 2', 'Promise hub 1']);
 });
-test('filling a spot feeds the player; one left behind is let go, and with none empty a hungry player loses the furthest', () => {
+test('filling a spot feeds the player; one left behind is let go, and none is ever let go because time has passed', () => {
   const s = H.addSpot(begun(), story, { key: 'hub/1', place: place(kind, 400) }, 2 * MIN);
   assert.equal(H.hungerOf(s, 2 * MIN), 0);
   const at = (m) => ({ lat: 40.73 + m / 111195, lon: -74 });
@@ -53,8 +53,7 @@ test('filling a spot feeds the player; one left behind is let go, and with none 
   assert.equal(H.spotsOf(H.letGo(s, story, at(800), { now: 2 * MIN, passed: () => true })).length, 0, 'run past');
   const st = tinyHub(); for (const b of st.stories.flatMap((a) => a.beats)) Object.assign(b, { opens: [], takes: [] });
   const three = { ...begun(st), spots: st.stories.map((a, i) => ({ thing: a.beats[0].key, ...at(100 * (i + 1)), from: 100 })) };
-  assert.equal(H.spotsOf(H.letGo(three, st, at(0), { now: 5 * MIN })).length, 3);
-  assert.deepEqual(H.spotsOf(H.letGo(three, st, at(0), { now: 7 * MIN })).map((x) => x.thing), three.spots.slice(0, 2).map((x) => x.thing));
+  assert.equal(H.spotsOf(H.letGo(three, st, at(0), { now: 60 * MIN })).length, 3);
 });
 test('a saved walk keeps its spots, without the ones whose storylet is gone', () => {
   const s = H.addSpot(begun(), story, { key: 'hub/1', place: place(kind, 100) }, 0);

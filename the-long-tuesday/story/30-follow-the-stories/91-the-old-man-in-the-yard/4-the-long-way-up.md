@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-An old man with wings is trying to take off
+An old man with wings is running across the grass with his elbows out
 
 ## glimpse
 

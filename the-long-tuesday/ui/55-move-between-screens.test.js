@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { KINDS, COVER_MS, REVEAL_MS, kindFor, overlayHtml, movesBetween, moveBetween } from './55-move-between-screens.js';
+import { KINDS, COVER_MS, REVEAL_MS, kindFor, overlayHtml, movesBetween, storyMoves, moveBetween } from './55-move-between-screens.js';
 
 const css = readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), '10-look-brutal.css'), 'utf8');
 
@@ -17,8 +17,9 @@ test('the way changes from one arrival to the next, and every way comes round', 
   assert.equal(kindFor(-1), 'slide');
 });
 
-test('it is short: under a second all told, so a walker is never held up', () => {
-  assert.ok(COVER_MS + REVEAL_MS <= 700 && COVER_MS >= 100 && REVEAL_MS >= 100);
+test('long enough to see and under a second all told, with the same times in the style sheet', () => {
+  assert.ok(COVER_MS + REVEAL_MS < 1000 && COVER_MS >= 350 && REVEAL_MS >= 350);
+  assert.match(css, new RegExp(`--cover: ${COVER_MS}ms; --reveal: ${REVEAL_MS}ms`));
 });
 
 test('the pictures carry no words: no text anywhere in what is drawn over the screen', () => {
@@ -30,18 +31,14 @@ test('the pictures carry no words: no text anywhere in what is drawn over the sc
   assert.equal(overlayHtml('slide'), '');
 });
 
-test('it happens where a goal is reached and the story moves on, not on setup screens or the same screen again', () => {
-  assert.ok(movesBetween('choose', 'found'));
-  assert.ok(movesBetween('effort', 'found'));
-  assert.ok(movesBetween('found', 'choose'));
-  assert.ok(movesBetween('found', 'effort'), 'practice and lifting go straight on to the next move');
-  assert.ok(movesBetween('found', 'ended'));
-  assert.ok(movesBetween('choose', 'ended'));
-  assert.ok(!movesBetween('home', 'runSetup'));
-  assert.ok(!movesBetween('runSetup', 'opening'));
+test('every change of screen moves, setup and the menu too; the same screen drawn again does not', () => {
+  for (const [a, b] of [['landing', 'home'], ['home', 'runSetup'], ['runSetup', 'choose'], ['choose', 'menu'], ['menu', 'choose'], ['choose', 'found']]) assert.ok(movesBetween(a, b), `${a} to ${b}`);
   assert.ok(!movesBetween('found', 'found'));
-  assert.ok(!movesBetween('choose', 'menu'));
-  assert.ok(!movesBetween('menu', 'choose'));
+});
+
+test('the four ways take turns only where a goal is reached or the story moves on', () => {
+  for (const [a, b] of [['choose', 'found'], ['effort', 'found'], ['found', 'choose'], ['found', 'effort'], ['found', 'ended'], ['choose', 'ended']]) assert.ok(storyMoves(a, b), `${a} to ${b}`);
+  for (const [a, b] of [['home', 'runSetup'], ['runSetup', 'choose'], ['choose', 'menu'], ['menu', 'choose'], ['found', 'found']]) assert.ok(!storyMoves(a, b), `${a} to ${b}`);
 });
 
 const spyDom = () => {
@@ -51,8 +48,8 @@ const spyDom = () => {
 
 test('covered, then the new screen is drawn, then uncovered', async () => {
   const s = spyDom();
-  await moveBetween({ dom: s.dom, render: s.render, kind: 'boxes', reduced: false, wait: s.wait });
-  assert.deepEqual(s.log, ['show boxes', 'phase cover', `wait ${COVER_MS}`, 'render', 'phase reveal', `wait ${REVEAL_MS}`, 'hide']);
+  await moveBetween({ dom: s.dom, render: s.render, kind: 'boxes', reduced: false, wait: s.wait, painted: async () => s.log.push('painted') });
+  assert.deepEqual(s.log, ['show boxes', 'phase cover', `wait ${COVER_MS}`, 'render', 'painted', 'phase reveal', `wait ${REVEAL_MS}`, 'hide']);
 });
 
 test('with reduced motion asked for, the screen is simply drawn: nothing shown, nothing waited for', async () => {

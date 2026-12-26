@@ -29,4 +29,4 @@ The Long Tuesday ("running-story") is a new work, licensed **GPL-3.0-only** (see
 
 ## What is new here
 
-The arcs and storylets, the people who come back across them, the rules for when an arc begins, the walk to a place by a time, the moves for lifting, the look of the pages, and the code. It was vibecoded with Claude, as an experiment, by Alex Calderwood and Eric Bolton.
+The arcs and storylets, the people who come back across them, the rules for when an arc begins, the walk to a place, the moves for lifting, the look of the pages, and the code. It was vibecoded with Claude, as an experiment, by Alex Calderwood and Eric Bolton.

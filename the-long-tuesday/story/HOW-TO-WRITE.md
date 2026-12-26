@@ -6,7 +6,7 @@ The story is made of storylets. A storylet is one file: one thing that is happen
 
 ## What the player gets
 
-A walk starts with the player's destination, or with a loose direction if they chose none. The game then brings up storylets at real places on the way, at most three at a time.
+A walk starts with an opening, which says where the player is going and why. The screen shows their destination, or a loose direction if they chose none. The game then brings up storylets at real places on the way, at most three at a time.
 
 - When a storylet comes up, they hear and see its title (the promise). For the first storylet of an arc this is the arc's hook, if it has one.
 - Running past, within about 60 m, they hear the glimpse, once. When they are past it they hear nothing more about that place.
@@ -14,6 +14,42 @@ A walk starts with the player's destination, or with a loose direction if they c
 - If they go to it, they hear the scene. If they stay, or come back later, they hear "more".
 
 Only going there counts. A glimpse does not move the arc on, teach a name, or hand anything over.
+
+## How a walk begins
+
+An opening is a file in `10-open-the-story/`. This is part of one, `20-the-ticket.md`:
+
+```
+---
+id: ticket
+name: A train ticket
+goes_to: [transit]
+opens: [thetrain]
+tags: [postmodern-openers]
+inspiration: The Switchman
+by: Juan José Arreola
+read_more: https://en.wikipedia.org/wiki/The_Switchman
+drawn_from: A stranger wants a train to a town called T.
+---
+
+## opening
+
+It is Tuesday $daytime. You have a train ticket.
+
+The train stops at $destination. You are going there to see if it comes.
+
+## with no destination
+
+The ticket does not say where the train stops. You are going out to find the station.
+```
+
+- `goes_to` is the kinds of place the destination can be, the same words as in `lives_at`. `any` is every destination, also a street address, whose kind the game does not know. Of the openings that fit, the game picks one at random, and one that names the kind counts twice.
+- `$destination` is the name of the place the player picked. It works only here, under `## opening`.
+- `## with no destination` is told when the player picked none. Leave it out, and the opening is only for walks with a destination.
+- `opens` names the arcs that belong to this opening. Only a walk that began with it can have them. The first storylet comes up after the first 60 m of the walk, and so does an arc that those storylets open in turn.
+- An opening raises a question, such as whether the train comes. The last storylet of its arc and an ending of its own answer it.
+
+Say where the player is going, why, and one thing they can see or hold. Six openings share a cast: the people in one arc turn up in the others, and they all stand in the same long line (`103-the-line`). There an `## if opening ticket` paragraph says hello to the player who set out with a ticket.
 
 ## A storylet
 
@@ -89,21 +125,24 @@ The player reads the title and hears the glimpse before anything else. They have
 - Say who or what it is, with something you can see: "a man in a green apron", "an old man with wings". Never start with "he", "she", "they" or "it" for somebody the player has not met.
 - Write "a door" the first time, not "the door" or "that door".
 - Leave out "too", "again", "still" and "back" when they point at something the player has not seen.
+- Write only what the player could see or hear from down the street. They cannot see what somebody wants, where they have been, what is written in a letter or who it is for. Write the thing that would lead them to it, such as muddy boot prints, and let the scene tell the rest.
 - Say what is happening, plainly and in full. If the title only makes sense after the scene, rewrite it.
 - Do this in every storylet of an arc, not only the first. Days can pass between two walks.
 
 | Instead of | Write | Why |
 | --- | --- | --- |
 | There is a paw under that door | A big black paw is reaching out from under a green door | Which door? |
-| Two men are tasting the evidence | Two men are tasting meat that fell from the sky | Evidence of what? |
+| Two men are tasting the evidence | Two men are eating small squares of meat at a card table | Evidence of what? |
 | He is taking directions from a pigeon | A man is taking directions from a pigeon in a shoebox | Who is he? |
+| A messenger in muddy boots is looking for somebody who left home today | A trail of muddy boot prints goes from one person to the next | How would they know who the messenger wants? |
+| A cat is being delivered through a pipe | A pipe on the front of a building is coughing and meowing | The cat is still inside it |
 | Everyone in the square is looking up | Thirty people are looking up at a sky full of stars | At what? |
 
 A goose is in line for the bus is a good title. The thing that happens can be as odd as you like, but the sentence has to be clear. Do not leave something out, or hint at it, to make it seem strange.
 
 The same goes for scenes, goals, endings and the lines said while lifting. A scene can use what an earlier storylet of its arc has shown, because the player has to have been there. Everything else gets introduced.
 
-`npm run check` points out titles that start with a word like "that" or "he". It is only advice and never stops a build.
+`npm run check` points out titles that start with a word like "that" or "he", or that say "looking for" or "trying to". It is only advice and never stops a build.
 
 ## An arc
 
@@ -189,7 +228,7 @@ RiTa, by Daniel C. Howe, does the choosing. The check finds a set that does not 
 
 ## Who is speaking
 
-The Script part of the menu puts a speaker on every line, so the file says who it is. The speaker goes in square brackets right before the first quotation of a paragraph:
+The file says who speaks every line, so that nobody who edits it has to guess. Players do not see the marks. The speaker goes in square brackets right before the first quotation of a paragraph:
 
 ```
 [teo] "Got it," he says. "Do you have last Thursday?"
@@ -276,6 +315,7 @@ These have to have happened already:
 - `carrying envelope`: they have it.
 - `goals met >= 2`, `goals dropped >= 3`: how the goals went.
 - `round >= 4`, `minutes >= 20`: how far into the walk.
+- `opening ticket`: how this walk began.
 - `cat-out`: a word that some storylet `sets`.
 
 Put `not` in front of any of them to turn it around. In `## if` you can also write `## if fail` (they came slowly), `## if slip` (a bit slower than their pace) or `## if success` (at their pace).
@@ -307,9 +347,9 @@ Every storylet, arc, person and thing has a drawing beside its file, with the sa
 
 A move for lifting is a file in `40-choose-moves/`: `id`, `name`, `seconds` and `do` at the top, then `## swap` (a version that is easy on the knees) and `## lines` (three or more, as `- ` items). When lifting, the player hears the glimpse, does the move, and then hears the scene.
 
-An ending is a file in `50-end-the-story/`: `id` and `name`, then the same four lines about its inspiration as a storylet (`inspiration`, `by`, `read_more`, `drawn_from`), then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. `min_closed` is how many arcs were finished. `min_avg` is how close to their own pace the player came to the scenes: 2 for a scene reached at the pace, 1 for a bit slower, 0 for slowly, averaged. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions. There has to be at least one.
+An ending is a file in `50-end-the-story/`: `id` and `name`, then the same four lines about its inspiration as a storylet (`inspiration`, `by`, `read_more`, `drawn_from`), then optional `opening: [ticket]`, `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. `min_closed` is how many arcs were finished. `min_avg` is how close to their own pace the player came to the scenes: 2 for a scene reached at the pace, 1 for a bit slower, 0 for slowly, averaged. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions. There has to be at least one.
 
-An ending is a small scene of coming home or stopping, with one thing in it that can be seen. Everybody has heard the opening, so an ending can use what is in it: the keys, the sink, the refrigerator and the orange cat. Anything else the player may not have met. An ending never says how well they did.
+An ending is a small scene of coming home or stopping, with one thing in it that can be seen. An ending with an `opening` line can use what is in that opening, and what is in the arcs it waits for. For every other ending, the player may have met nobody, so introduce everything. An ending never says how well they did.
 
 ## Check it
 

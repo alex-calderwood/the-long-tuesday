@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeWalker, makeClock, SAMPLE, SPEEDS } from './10-pretend-a-walker.js';
+import { makeWalker, makeClock, SAMPLE, SPEEDS, TIMES } from './10-pretend-a-walker.js';
 import { distanceMeters } from '../navigation/10-measure-the-ground.js';
 
 const ways = [0, 120, 240].map((deg) => ({ lat: SAMPLE.lat + (300 / 111195) * Math.cos((deg * Math.PI) / 180), lon: SAMPLE.lon + (300 / (111195 * 0.758)) * Math.sin((deg * Math.PI) / 180) }));
@@ -9,7 +9,9 @@ test('the walker starts in Washington Square and stands still', () => {
   const w = makeWalker();
   const c = w.tick(10, ways);
   assert.deepEqual([c.latitude, c.longitude, c.speed], [SAMPLE.lat, SAMPLE.lon, 0]);
-  assert.deepEqual(SPEEDS, [1.4, 2.5, 3.5]);
+  assert.deepEqual([...SPEEDS].sort((a, b) => a - b), SPEEDS);
+  assert.ok(SPEEDS.length >= 8 && SPEEDS[0] < 1.4 && SPEEDS.at(-1) >= 5, 'from a stroll to a sprint');
+  assert.deepEqual(TIMES, [1, 2, 5, 10, 15]);
 });
 
 test('walking toward a way closes on it at the chosen speed, and stops there', () => {

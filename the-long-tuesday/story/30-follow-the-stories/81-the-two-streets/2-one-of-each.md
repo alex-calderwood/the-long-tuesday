@@ -9,7 +9,7 @@ tags: [slop]
 
 ## promise
 
-A man is selling two different maps of the same place
+A man is selling one map to people in brown coats and another to people in blue
 
 ## glimpse
 

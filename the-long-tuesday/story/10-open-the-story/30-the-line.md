@@ -1,0 +1,23 @@
+---
+id: line
+name: A place in a line
+goes_to: [food, square]
+opens: [theline]
+tags: [postmodern-openers]
+inspiration: The Queue
+by: Vladimir Sorokin
+read_more: https://en.wikipedia.org/wiki/The_Queue_(Sorokin_novel)
+drawn_from: The whole novel is the talk of people standing in a line in Moscow. Nobody is sure what is being sold, and a woman comes along handing out numbers.
+---
+
+## opening
+
+It is Tuesday $daytime. There is a number on the back of your hand, in blue ink. It is 1,226.
+
+It is your neighbor's place in a line. She has been standing there since Sunday, and she has gone home to sleep. You asked her what the line is for, and she said she would know when she got to the front. It goes past $destination. You are going there to stand in it for her.
+
+## with no destination
+
+It is Tuesday $daytime. There is a number on the back of your hand, in blue ink. It is 1,226.
+
+It is your neighbor's place in a line. She has been standing there since Sunday, and she has gone home to sleep. You asked her what the line is for, and she said she would know when she got to the front. She could not tell you where it is, because it moves. You are going out to find it.

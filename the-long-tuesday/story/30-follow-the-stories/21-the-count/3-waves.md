@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-A woman with a clipboard is trying to count waves
+A clipboard is lying by the water with a stone on it
 
 ## glimpse
 

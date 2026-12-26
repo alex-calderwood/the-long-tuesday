@@ -1,10 +1,16 @@
 // Run mode: the pace you are asked to hold, and asking for the phone's location and speed.
+import { unitsNow } from '../navigation/10-measure-the-ground.js';
 export const PACES = [
   { id: 'walk', label: 'Brisk walk', speed: 1.4 },
   { id: 'jog', label: 'Easy jog', speed: 2.2 },
   { id: 'run', label: 'Run', speed: 3.0 },
 ];
 
+// Said once, at the start of a walk with no destination.
+export const beginLine = (speed) => `Go ahead and begin your ${(PACES.find((p) => p.speed === speed) || PACES[0]).id}.`;
+
+// A speed as people say it, in the units the settings ask for: "4.9 mph, 12:12 a mile".
+export const paceText = (metresPerSecond) => (unitsNow() === 'meters' ? `${(metresPerSecond * 3.6).toFixed(1)} km/h, ${perKm(metresPerSecond)} a km` : `${(metresPerSecond * 2.23694).toFixed(1)} mph, ${perKm(metresPerSecond / 1.609344)} a mile`);
 export function perKm(metresPerSecond) {
   const secs = Math.round(1000 / metresPerSecond);
   return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;

@@ -3,7 +3,11 @@ import { distanceMeters, bearingDegrees, stepToward, angleBetween } from '../nav
 
 // Where a simulated walk starts when the browser will not say where it is. The strip says that it is only a sample.
 export const SAMPLE = { lat: 40.7308, lon: -73.9973, name: 'Washington Square, New York' };
-export const SPEEDS = [1.4, 2.5, 3.5];
+// Meters a second, and what somebody going that fast is doing.
+export const PACES = [[0.9, 'Stroll'], [1.4, 'Walk'], [1.8, 'Fast walk'], [2.2, 'Slow jog'], [2.6, 'Jog'], [3, 'Easy run'], [3.5, 'Run'], [4.5, 'Fast run'], [6, 'Sprint']];
+export const SPEEDS = PACES.map(([v]) => v);
+export const FIRST_SPEED = 1.4;
+export const TIMES = [1, 2, 5, 10, 15]; // how many times as fast time can run while walking
 const METERS_PER_DEGREE = 111195;
 
 const ahead = (p, bearing, meters) => ({
@@ -25,17 +29,20 @@ function clearBearing(pos, ways, otherwise) {
 
 export function makeWalker(start = SAMPLE) {
   let pos = { lat: start.lat, lon: start.lon };
-  let speed = SPEEDS[0];
+  let speed = FIRST_SPEED;
   let walking = false;
   let target = null; // walk to it, and stop there
   let bearing = 180;
+  let named = '';
   return {
     place(p) { pos = { lat: p.lat, lon: p.lon }; },
     setSpeed(v) { speed = v; },
-    toward(i, ways) { const w = ways[i]; if (!w) return; target = { lat: w.lat, lon: w.lon }; bearing = bearingDegrees(pos, target); walking = true; },
+    toward(i, ways) { const w = ways[i]; if (!w) return; target = { lat: w.lat, lon: w.lon }; named = w.name || ''; bearing = bearingDegrees(pos, target); walking = true; },
     away(ways) { target = null; bearing = clearBearing(pos, ways, bearing); walking = true; },
     stand() { walking = false; target = null; },
     get walking() { return walking; },
+    // What it is doing now: { what: 'stand' | 'away' | 'toward', name and place of what it walks to, speed }.
+    get doing() { return !walking ? { what: 'stand', speed: 0 } : target ? { what: 'toward', name: named, ...target, speed } : { what: 'away', speed }; },
     // seconds of walking, then a reading as the phone would give it.
     tick(seconds) {
       if (walking) {

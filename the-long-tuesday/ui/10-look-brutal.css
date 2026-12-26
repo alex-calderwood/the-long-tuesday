@@ -1,23 +1,17 @@
-/* Slabs. The rules behind this file are in HOW-IT-LOOKS.md; in short: two tones; everything is a solid band from edge to edge; nothing is
-   framed; one typeface at its regular weight, sentence case, set left; bold only for numbers read on the move; one arrow, which means
-   "this leads somewhere". The pages swap the two tones (body.dark). */
-:root { --a: #0a0a0a; --b: #ffe500; --edge: 1.1rem; --arrow: polygon(0 42%, 68% 42%, 40% 14%, 54% 0, 100% 50%, 54% 100%, 40% 86%, 68% 58%, 0 58%); }
+/* The game's own screens. What they share with /admin (colors, type, buttons, Back, the parts) is in 08-share-the-look.css, loaded before this.
+   The pages swap the two tones (body.dark). */
 body { --ink: var(--a); --paper: var(--b); }
 body.dark { --ink: var(--b); --paper: var(--a); }
-* { box-sizing: border-box; }
 html { font-size: 18px; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; line-height: 1.4; }
+body { background: var(--paper); line-height: 1.4; }
 main { max-width: 34rem; margin: 0 auto; padding: 0 var(--edge) 4rem; }
-h1, h2, h3 { font-weight: 400; }
 h1 { font-size: clamp(2.6rem, 12.5vw, 4.2rem); letter-spacing: -0.05em; line-height: 0.96; margin: 1.5rem 0 1.4rem; overflow-wrap: anywhere; }
-h2 { font-size: 1.6rem; letter-spacing: -0.03em; line-height: 1.1; margin: 2.4rem 0 0.6rem; }
+/* A part of a page: a heavy line right across, then its name, well clear of the text on both sides. */
+h2 { font-size: 2.1rem; letter-spacing: -0.04em; line-height: 1; margin: 3.6rem calc(-1 * var(--edge)) 1.4rem; padding: 1.1rem var(--edge) 0; border-top: 0.5rem solid var(--ink); }
 h3 { font-size: 1rem; line-height: 1.2; margin: 1.6rem 0 0.3rem; }
 p { margin: 0 0 0.9rem; }
 strong { font-weight: 400; }
 small, .small, .meta { font-size: 0.85rem; }
-a { color: inherit; text-underline-offset: 0.2em; }
-code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* The band along the top. */
 header.bar { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; background: var(--ink); color: var(--paper); margin: 0 calc(-1 * var(--edge)); padding: 0.75rem var(--edge); font-size: 0.95rem; }
@@ -25,29 +19,6 @@ header.bar { min-height: 3.4rem; }
 header.bar button.sign { min-width: 2.75rem; min-height: 2.75rem; margin: -0.4rem -0.3rem -0.4rem auto; padding: 0.3rem; line-height: 0; text-align: right; }
 header.bar .settings-sign { width: 2rem; height: 2rem; margin: 0; }
 header.bar + p { margin-top: 1.5rem; }
-
-/* A button is a band the width of the page. Solid: the one thing to do next, with the arrow. Plain, with a line over it: anything else. */
-button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 4rem; margin: 0; padding: 0.9rem var(--edge); font: inherit; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.15; text-align: left; color: var(--ink); background: var(--paper); border: 0; border-top: 2px solid var(--ink); border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button.primary { background: var(--ink); color: var(--paper); }
-button.primary::after, button.onward::after, a.band::after { content: ''; flex: none; width: 1.5rem; height: 1.25rem; background: currentColor; clip-path: var(--arrow); transition: transform 120ms; }
-button:active:not(:disabled) { background: var(--ink); color: var(--paper); }
-button.primary:active:not(:disabled) { background: var(--paper); color: var(--ink); }
-button:focus-visible { outline-offset: -8px; }
-button.primary:focus-visible { outline-color: var(--paper); }
-button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-button[aria-pressed="true"] + button[aria-pressed="true"] { border-top-color: var(--paper); }
-button:disabled, button.primary:disabled { background: none; color: var(--ink); cursor: default; }
-button.primary:disabled::after { display: none; } /* it leads nowhere yet: no fill, no arrow */
-@media (hover: hover) {
-  button:not(.primary):not(.link):not(:disabled):hover { background: var(--ink); color: var(--paper); }
-  button.primary:not(:disabled):hover::after { transform: translateX(0.4rem); }
-}
-/* A link that is a band, like a button. */
-a.band { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; padding: 0.9rem var(--edge); border: solid var(--ink); border-width: 2px 0; font-size: 1.35rem; letter-spacing: -0.02em; text-decoration: none; }
-a.band:hover { background: var(--ink); color: var(--paper); }
-/* Words that can be tapped, in a line of others. */
-button.link, button.link:active:not(:disabled) { display: inline; width: auto; min-height: 0; padding: 0.3rem 0; border: 0; background: none; color: inherit; font-size: inherit; letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
-button.link:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
 /* Buttons one under another, edge to edge. With a field in it, the field and its button share a line. */
 .row { display: flex; flex-direction: column; margin: 2rem calc(-1 * var(--edge)) 0; }
@@ -69,7 +40,10 @@ input:not([type="radio"]):focus, select:focus { outline: 0; border-bottom-width:
 
 /* The clock of a set: a number read on the move. */
 .big { font-size: clamp(5rem, 30vw, 9rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.9; font-variant-numeric: tabular-nums; margin: 1.4rem 0 0.8rem; }
-.say { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.2; min-height: 5.5rem; margin-top: 1rem; }
+.say { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.2; margin-top: 1rem; }
+.still-reading { margin-top: 3.6rem; }
+.take + .take { margin-top: 2.2rem; padding-top: 0.2rem; border-top: 2px solid var(--ink); }
+.take-title { font-size: 1.35rem; letter-spacing: -0.02em; }
 .who { margin: 1.4rem 0; }
 .who .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 0.4rem; background: var(--ink); border: solid var(--ink); border-width: 2px 0; }
 .who .levels button { min-height: 4rem; padding: 0.5rem 0.6rem; border: 0; font-size: 1rem; }
@@ -100,8 +74,9 @@ hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 .logo { display: block; width: 100%; max-height: 34svh; }
 /* The picture hangs from the top edge and runs to both sides of the phone, so the legs come in from outside the screen. */
 .landing-art { width: calc(100% + 2 * var(--edge)); height: auto; max-height: 56vh; margin: 0 calc(-1 * var(--edge)); color: var(--ink); }
+.to-credits { margin-top: 0.7rem; font-size: 0.9rem; }
 /* On a laptop the picture gives the name some of its height, so that Start is in view. */
-@media (min-width: 600px) { .landing-art { max-height: 45svh; } .landing .logo { max-height: calc(55svh - 12.8rem); min-height: 6rem; } }
+@media (min-width: 600px) { .landing-art { max-height: 45svh; } .landing .logo { max-height: calc(55svh - 15rem); min-height: 6rem; } }
 @media (max-height: 700px) { .landing-art { max-height: 38svh; } .landing .name { margin: 0.6rem 0 0.8rem; } .landing .row { margin-top: 0.8rem; } }
 /* The settings: their icon, large, is the title. The links to other pages stand well below the switches. */
 .row.apart { margin-top: 4.5rem; }
@@ -111,22 +86,31 @@ hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 .makers { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem 1.2rem; margin: 0 calc(-1 * var(--edge)) 3.6rem; padding: 3.2rem var(--edge) 4rem; background: var(--ink); color: var(--paper); }
 .makers a { display: block; font-size: clamp(1.7rem, 8vw, 2.7rem); letter-spacing: -0.05em; line-height: 0.95; text-decoration: none; }
 .makers a:hover, .makers a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; outline-color: var(--paper); }
-.makers i, .vibe { font-family: "Bodoni 72", Didot, "Playfair Display", "Times New Roman", serif; font-style: italic; }
+.makers i { font-family: "Bodoni 72", Didot, "Playfair Display", "Times New Roman", serif; font-style: italic; }
 .makers i { display: block; margin-top: 0.7rem; font-size: 1.5rem; line-height: 1; }
 .makers small { display: block; margin-top: 0.8rem; }
-.track { grid-column: 1 / -1; }
+/* The music, well below the people and quieter. */
+.track { grid-column: 1 / -1; margin-top: 2.6rem; }
+.makers .track i { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.makers .track a { font-size: 1rem; letter-spacing: 0; line-height: 1.4; }
+.makers .track .artist { font-size: 1.15rem; letter-spacing: -0.02em; line-height: 1.2; }
+.makers .track small { margin-top: 0.3rem; font-size: 0.8rem; }
 .sources { margin-bottom: 2.8rem; }
 .sources dl { display: grid; grid-template-columns: 6.2rem 1fr; gap: 1.5rem 0.8rem; margin: 0 0 3.2rem; }
 .sources dt { font-size: 0.85rem; padding-top: 0.15rem; }
 .sources dd { margin: 0; }
 .sources dd.small { padding-top: 0.15rem; }
 .sources p { margin: 0; }
-.sources .vibe { font-size: 2.1rem; line-height: 1.05; margin: 0 0 0.7rem; }
+.sources h2 { font-size: 1.35rem; margin: 0 0 0.8rem; padding: 0; border: 0; }
+.sources h2 + p { margin-bottom: 1rem; }
+.sources p + h2 { margin-top: 3.2rem; }
+.works { margin: 0 0 3.2rem; padding: 0; list-style: none; }
+.works li { margin: 0 0 0.9rem; line-height: 1.25; }
+.works small { display: block; margin-top: 0.15rem; }
 .big-button { min-height: 5.4rem; font-size: 2rem; letter-spacing: -0.04em; }
 
 /* Walking: where you are, three ways to go, how far each is. */
 .you { margin: 1.4rem 0 0; }
-.north-up { font-size: 0.85rem; margin: 1rem 0; }
 .seen { font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.25; margin: 1.4rem 0; }
 .any-way { margin: 0 calc(-1 * var(--edge)); padding: 1rem var(--edge); border-top: 1px solid var(--ink); }
 .walk-note { font-size: 1.6rem; letter-spacing: -0.03em; line-height: 1.15; }
@@ -138,40 +122,43 @@ hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 #cannot-go { margin: 0.8rem 0 0; }
 
 /* Moving between screens (55-move-between-screens.js): transform only, the two tones, no words. */
-body.moving { overflow: hidden; }
+:root { --cover: 400ms; --reveal: 460ms; } /* as in 55-move-between-screens.js */
+body.moving { overflow-x: clip; } /* not hidden: that takes the scroll bar away and the page jumps sideways */
+.mv i { will-change: transform; }
+.mv-back { transform: scaleX(-1); }
 .mv { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
 .mv i { position: absolute; display: block; }
 .mv-wipe i { inset: 0; transform: translateX(-101%); }
 .mv-wipe i:nth-child(1) { background: var(--b); }
 .mv-wipe i:nth-child(2) { background: var(--a); }
-.mv-wipe.cover i { animation: mv-in 190ms cubic-bezier(0.7, 0, 0.3, 1) both; }
-.mv-wipe.cover i:nth-child(2) { animation-delay: 70ms; }
-.mv-wipe.reveal i { transform: translateX(0); animation: mv-out 220ms cubic-bezier(0.7, 0, 0.3, 1) both; }
-.mv-wipe.reveal i:nth-child(1) { animation-delay: 80ms; }
+.mv-wipe.cover i { animation: mv-in calc(var(--cover) * 0.72) cubic-bezier(0.7, 0, 0.3, 1) both; }
+.mv-wipe.cover i:nth-child(2) { animation-delay: calc(var(--cover) * 0.22); }
+.mv-wipe.reveal i { transform: translateX(0); animation: mv-out calc(var(--reveal) * 0.72) cubic-bezier(0.7, 0, 0.3, 1) both; }
+.mv-wipe.reveal i:nth-child(1) { animation-delay: calc(var(--reveal) * 0.22); }
 .mv-boxes i { left: 50%; top: 50%; transform: scale(0); border: 3vmax solid; }
 .mv-boxes i:nth-child(1) { width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; background: var(--b); border-color: var(--a); }
 .mv-boxes i:nth-child(2) { width: 105vmax; height: 105vmax; margin: -52.5vmax 0 0 -52.5vmax; background: var(--a); border-color: var(--b); }
 .mv-boxes i:nth-child(3) { width: 62vmax; height: 62vmax; margin: -31vmax 0 0 -31vmax; background: var(--b); border-color: var(--a); }
-.mv-boxes.cover i { animation: mv-grow 150ms cubic-bezier(0.7, 0, 0.3, 1) both; }
-.mv-boxes.cover i:nth-child(2) { animation-delay: 55ms; }
-.mv-boxes.cover i:nth-child(3) { animation-delay: 110ms; }
-.mv-boxes.reveal i { transform: scale(1); animation: mv-shrink 160ms cubic-bezier(0.7, 0, 0.3, 1) both; }
+.mv-boxes.cover i { animation: mv-grow calc(var(--cover) * 0.5) cubic-bezier(0.7, 0, 0.3, 1) both; }
+.mv-boxes.cover i:nth-child(2) { animation-delay: calc(var(--cover) * 0.22); }
+.mv-boxes.cover i:nth-child(3) { animation-delay: calc(var(--cover) * 0.44); }
+.mv-boxes.reveal i { transform: scale(1); animation: mv-shrink calc(var(--reveal) * 0.5) cubic-bezier(0.7, 0, 0.3, 1) both; }
 .mv-boxes.reveal i:nth-child(3) { animation-delay: 0ms; }
-.mv-boxes.reveal i:nth-child(2) { animation-delay: 70ms; }
-.mv-boxes.reveal i:nth-child(1) { animation-delay: 140ms; }
+.mv-boxes.reveal i:nth-child(2) { animation-delay: calc(var(--reveal) * 0.22); }
+.mv-boxes.reveal i:nth-child(1) { animation-delay: calc(var(--reveal) * 0.44); }
 .mv-blinds i { left: 0; width: 100%; height: 16.7%; transform: scaleX(0); }
 .mv-blinds i:nth-child(1) { top: 0; } .mv-blinds i:nth-child(2) { top: 16.66%; } .mv-blinds i:nth-child(3) { top: 33.33%; }
 .mv-blinds i:nth-child(4) { top: 50%; } .mv-blinds i:nth-child(5) { top: 66.66%; } .mv-blinds i:nth-child(6) { top: 83.33%; }
 .mv-blinds i:nth-child(odd) { background: var(--b); } .mv-blinds i:nth-child(even) { background: var(--a); }
 .mv-blinds.cover i:nth-child(odd) { transform-origin: left; } .mv-blinds.cover i:nth-child(even) { transform-origin: right; }
 .mv-blinds.reveal i:nth-child(odd) { transform-origin: right; } .mv-blinds.reveal i:nth-child(even) { transform-origin: left; }
-.mv-blinds.cover i { animation: mv-across 130ms cubic-bezier(0.7, 0, 0.3, 1) both; }
-.mv-blinds.reveal i { transform: scaleX(1); animation: mv-away 150ms cubic-bezier(0.7, 0, 0.3, 1) both; }
-.mv-blinds.cover i:nth-child(2), .mv-blinds.reveal i:nth-child(2) { animation-delay: 26ms; } .mv-blinds.cover i:nth-child(3), .mv-blinds.reveal i:nth-child(3) { animation-delay: 52ms; }
-.mv-blinds.cover i:nth-child(4), .mv-blinds.reveal i:nth-child(4) { animation-delay: 78ms; } .mv-blinds.cover i:nth-child(5), .mv-blinds.reveal i:nth-child(5) { animation-delay: 104ms; }
-.mv-blinds.cover i:nth-child(6), .mv-blinds.reveal i:nth-child(6) { animation-delay: 130ms; }
-.mv-slide-out { animation: mv-slide-out 260ms cubic-bezier(0.7, 0, 0.3, 1) both; }
-.mv-slide-in { animation: mv-slide-in 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.mv-blinds.cover i { animation: mv-across calc(var(--cover) * 0.48) cubic-bezier(0.7, 0, 0.3, 1) both; }
+.mv-blinds.reveal i { transform: scaleX(1); animation: mv-away calc(var(--reveal) * 0.48) cubic-bezier(0.7, 0, 0.3, 1) both; }
+.mv-blinds.cover i:nth-child(2), .mv-blinds.reveal i:nth-child(2) { animation-delay: 36ms; } .mv-blinds.cover i:nth-child(3), .mv-blinds.reveal i:nth-child(3) { animation-delay: 72ms; }
+.mv-blinds.cover i:nth-child(4), .mv-blinds.reveal i:nth-child(4) { animation-delay: 108ms; } .mv-blinds.cover i:nth-child(5), .mv-blinds.reveal i:nth-child(5) { animation-delay: 144ms; }
+.mv-blinds.cover i:nth-child(6), .mv-blinds.reveal i:nth-child(6) { animation-delay: 180ms; }
+.mv-slide-out { animation: mv-slide-out calc(var(--cover) * 0.95) cubic-bezier(0.7, 0, 0.3, 1) both; }
+.mv-slide-in { animation: mv-slide-in calc(var(--reveal) * 0.95) cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes mv-in { from { transform: translateX(-101%); } to { transform: translateX(0); } }
 @keyframes mv-out { from { transform: translateX(0); } to { transform: translateX(101%); } }
 @keyframes mv-grow { from { transform: scale(0); } to { transform: scale(1); } }
@@ -186,9 +173,15 @@ body.moving { overflow: hidden; }
 #pretend { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--a); color: var(--b); --ink: var(--b); --paper: var(--a); border-top: 2px solid var(--b); font-size: 0.8rem; }
 #pretend > * { max-width: 34rem; margin: 0 auto; }
 #pretend [hidden] { display: none !important; }
-#pretend .pretend-title { padding: 0.4rem 0.6rem; }
+#pretend .pretend-title { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: end; padding: 0.55rem 0.6rem 0.6rem; }
+#pretend .pretend-doing { grid-column: 1; font-size: 1.05rem; line-height: 1.15; letter-spacing: -0.01em; }
+#pretend .pretend-speed { grid-column: 2; grid-row: 1 / 3; text-align: right; }
+#pretend .pretend-bars { display: flex; justify-content: flex-end; align-items: flex-end; gap: 3px; height: 1.6rem; margin-bottom: 0.25rem; }
+#pretend .pretend-bars i { width: 0.5rem; border: 1px solid var(--ink); }
+#pretend .pretend-bars i.on { background: var(--ink); }
+#pretend button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 #pretend .pretend-places { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; background: var(--ink); border-top: 1px solid var(--ink); }
 #pretend .pretend-rest { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px; background: var(--ink); border: solid var(--ink); border-width: 1px 0; }
 #pretend button, #pretend select { display: block; width: 100%; min-height: 3rem; padding: 0.3rem 0.6rem; border: 0; background: var(--paper); color: var(--ink); font-size: 0.8rem; letter-spacing: 0; line-height: 1.2; }
 #pretend button[data-pretend] b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 400; }
-body.pretending main { padding-bottom: 13rem; }
+body.pretending main { padding-bottom: 15rem; }

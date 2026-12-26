@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-A man is taking turns with his own shadow
+A thin man is having coffee with another man lying flat at his feet
 
 ## glimpse
 

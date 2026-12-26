@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-A man in a wool suit keeps coming back to the same street
+There is a woman at every window on the block, watching a man in a wool suit
 
 ## glimpse
 

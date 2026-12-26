@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A pigeon in a shoebox is leading a man to a park bench
+A pigeon in a shoebox is pecking faster and faster
 
 ## glimpse
 

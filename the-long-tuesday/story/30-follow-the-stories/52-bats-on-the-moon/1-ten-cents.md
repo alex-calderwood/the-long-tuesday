@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-A man is charging ten cents to see animals on the moon
+A man is telling people at a telescope where to look for bison
 
 ## glimpse
 

@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-Two carpenters are making every doorway on a street taller
+Two carpenters are making a front doorway taller
 
 ## glimpse
 

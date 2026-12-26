@@ -9,7 +9,7 @@ tags: [slop]
 
 ## promise
 
-A woman with a clipboard is about to open the letter you mailed
+A woman with a clipboard is reading a letter outside a library
 
 ## glimpse
 

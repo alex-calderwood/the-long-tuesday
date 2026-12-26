@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-Nine very large people cannot work out how to split a bill
+Nine very large people are passing a bill around a café table
 
 ## glimpse
 

@@ -61,7 +61,6 @@ test('a game saved by the live build loads and plays on, in this build\'s real s
   const S = await import('../engine/30-play-the-session.js');
   const { readStory } = await import('../check/10-read-the-writing.js');
   const { screens } = await import('./50-draw-the-screens.js');
-  const { spokenLines } = await import('../engine/41-split-the-sentences.js');
   const story = readStory(fileURLToPath(new URL('../story', import.meta.url)));
   const known = new Set(story.stories.flatMap((x) => x.beats.map((b) => b.key)));
   const saves = JSON.parse(readFileSync(new URL('./40-a-live-save.fixture.json', import.meta.url), 'utf8'));
@@ -72,7 +71,7 @@ test('a game saved by the live build loads and plays on, in this build\'s real s
     assert.deepEqual(s.done, kept);
     assert.deepEqual(s.told.map((t) => t.key), kept.map((d) => d.key), 'everything told is in the menu again');
     const menu = screens.menu({ session: s, story, muted: false });
-    if (s.told.some((t) => spokenLines(t.text).length)) assert.match(menu, /<h2>Script<\/h2>/);
+    if (s.told.length) assert.match(menu, /<h2>Script<\/h2>/);
     if (s.phase === 'opening') s = S.begin(s, story);
     if (s.phase === 'found') { screens.found({ session: s, story, muted: false }); s = S.nextRound(s, story); }
     for (let i = 0; i < 3; i++) s = S.nextRound(S.finishEffort(S.chooseLead(s, s.offer[0], 'place'), story, 'slip', { place: 'corner', where: 'Here' }), story);

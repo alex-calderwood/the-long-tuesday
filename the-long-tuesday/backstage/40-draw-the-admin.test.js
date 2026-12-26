@@ -49,11 +49,13 @@ test('an arc says once what its storylets share: description, hook, how it begin
   assert.doesNotMatch(html, /The left spoke<\/h3>/, 'an arc with nothing in the list is left out');
   assert.match(words(arcsHtml(v, v.storylets)), /begins near a place of the kind corner/);
 });
-test('hunger says the number in steps and a word, and what is in each spot', () => {
+test('hunger is a bar with a mark where the player is half hungry, a word, and what is in each spot', () => {
   const h = { level: 0.67, minutes: 2.1, empty: 2, of: 3, spots: [{ key: 'hub/1', promise: 'A <door>', name: 'Hub stop', kind: 'transit' }] };
   const html = hungerHtml(h);
-  assert.match(html, /data-hunger="6">Half hungry/);
-  assert.equal(html.split('class="done"').length - 1, 6);
+  assert.match(html, /data-hunger="6">Half hungry, 6\d%/);
+  assert.match(html, /class="hunger-bar" role="img" aria-label="Hunger 67%: Half hungry" style="--level:67%;--half:50%"/);
+  assert.match(words(html), /Half hungry\s+after 1:00[\s\S]*Hungry\s+after 2:00/, 'two empty spots: three times as fast');
+  assert.match(hungerHtml({ ...h, level: 3 }), /Hungry, 100%<[\s\S]*--level:100%/, 'never past the end of the bar');
   assert.match(words(html), /2 minutes since the player saw something new, 2 of 3 spots empty/);
   assert.match(html, /A &lt;door&gt;/);
   assert.equal(html.split('Empty').length - 1, 2);
@@ -85,10 +87,11 @@ test('the page asks not to be indexed, has the walk at the top, and nothing in t
   assert.ok(page.indexOf('Play with a simulated location') < page.indexOf('<section'));
   assert.match(page, /HOW-TO-WRITE\.md/);
   assert.match(page, /href="\.\.\/\?continue=1">Back to the game</);
-  const css = readFileSync(new URL('./15-look-plain.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('./15-look-plain.css', import.meta.url), 'utf8') + readFileSync(new URL('../ui/08-share-the-look.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /rgba\(|box-shadow|gradient|line-through|opacity/i);
   // Every tone words are set in reads clearly on both backgrounds: 4.5 to 1 or better.
-  const tone = (name) => { const [, hex] = css.match(new RegExp(`--${name}: #([0-9a-f]{6})`)); const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const color = (name) => { const [, hex, other] = css.match(new RegExp(`--${name}: (?:#([0-9a-f]{6})|var\\(--(\\w+)\\))`)); return hex || color(other); };
+  const tone = (name) => { const hex = color(name); const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const contrast = (a, b) => (Math.max(tone(a), tone(b)) + 0.05) / (Math.min(tone(a), tone(b)) + 0.05);
   for (const [a, b] of [['ink', 'paper'], ['ink', 'page'], ['quiet', 'paper'], ['quiet', 'page'], ['ink', 'now']]) assert.ok(contrast(a, b) >= 4.5, `${a} on ${b}`);
   for (const f of ['30-read-the-game.js', '35-say-how-it-works.js', '40-draw-the-admin.js', '50-draw-the-map.js', '60-start-the-admin.js']) {

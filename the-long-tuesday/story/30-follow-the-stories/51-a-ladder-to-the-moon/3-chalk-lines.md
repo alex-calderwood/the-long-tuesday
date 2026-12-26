@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-A man on a ladder is measuring how far away the moon is
+A man at the top of a ladder is holding one hand up toward the moon
 
 ## glimpse
 

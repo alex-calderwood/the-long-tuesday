@@ -8,7 +8,7 @@ Write everything a player will read or hear here, as plain Markdown, so the stor
 
 ### 10 Open the story
 
-`opening.md` holds the opening.
+one file for each way a walk can begin: where the player is going, and why.
 
 ### 20 Meet the people
 

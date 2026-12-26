@@ -1,0 +1,148 @@
+/* The design library: everything the game and /admin both use, written once. A change here changes both. The rules behind it are in
+   HOW-IT-LOOKS.md; the HTML for the parts is in 48-draw-the-parts.js. Both pages load this first, then their own file: 10-look-brutal.css for
+   the game, ../backstage/15-look-plain.css for /admin. Those say only what is theirs, such as the size of a title.
+   Everything is drawn in --ink on --paper, so a part looks right on yellow, on black and on white: a page, or a piece of one, sets the two. */
+
+/* The two colors, the edge of the page, the arrow, and the two typefaces. */
+:root { --a: #0a0a0a; --b: #ffe500; --edge: 1.1rem; --arrow: polygon(100% 50%, 56.5% 100%, 40.3% 81.5%, 56.5% 63%, 35.5% 63%, 35.5% 50%, 29.8% 50%, 29.8% 63%, 17.7% 63%, 17.7% 50%, 12.1% 50%, 12.1% 63%, 0 63%, 0 37%, 12.1% 37%, 12.1% 50%, 17.7% 50%, 17.7% 37%, 29.8% 37%, 29.8% 50%, 35.5% 50%, 35.5% 37%, 56.5% 37%, 40.3% 18.5%, 56.5% 0); --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; }
+h1, h2, h3 { font-weight: 400; }
+a { color: inherit; text-underline-offset: 0.2em; }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* A button is a band the width of the page. Solid: the one thing to do next, with the arrow. Plain, with a line over it: anything else. */
+button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 4rem; margin: 0; padding: 0.9rem var(--edge); font: inherit; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.15; text-align: left; color: var(--ink); background: var(--paper); border: 0; border-top: 2px solid var(--ink); border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.primary, a.band.primary { background: var(--ink); color: var(--paper); }
+button.primary::after, button.onward::after, a.band::after { content: ''; flex: none; width: 1.5rem; height: 1.25rem; background: currentColor; clip-path: var(--arrow); transition: transform 120ms; }
+button:where(:not(:disabled)):active { background: var(--ink); color: var(--paper); }
+button.primary:active:not(:disabled) { background: var(--paper); color: var(--ink); }
+button:focus-visible { outline-offset: -8px; }
+button.primary:focus-visible { outline-color: var(--paper); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+button[aria-pressed="true"] + button[aria-pressed="true"] { border-top-color: var(--paper); }
+button:disabled, button.primary:disabled { background: none; color: var(--ink); cursor: default; }
+button.primary:disabled::after { display: none; } /* it leads nowhere yet: no fill, no arrow */
+@media (hover: hover) {
+  button:where(:not(.primary, .link, :disabled)):hover { background: var(--ink); color: var(--paper); }
+  button.primary:not(:disabled):hover::after, a.band:hover::after { transform: translateX(0.4rem); }
+}
+/* A link that is a band, like a button. */
+a.band { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; padding: 0.9rem var(--edge); border: solid var(--ink); border-width: 2px 0; font-size: 1.35rem; letter-spacing: -0.02em; text-decoration: none; }
+a.band:hover { background: var(--ink); color: var(--paper); }
+/* Words that can be tapped, in a line of others. */
+button.link, button.link:active:not(:disabled) { display: inline; width: auto; min-height: 0; padding: 0.3rem 0; border: 0; background: none; color: inherit; font-size: inherit; letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+button.link:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+/* The way back, the same everywhere: a solid block with the arrow pointing left, then the word. Nothing else has its arrow on the left.
+   The game writes it with backButton (48-draw-the-parts.js); a link is <a class="band back">. */
+button.back, a.back { position: relative; justify-content: flex-start; padding-left: 5.4rem; border-bottom: 2px solid var(--ink); }
+.back::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4.2rem; background: currentColor; }
+button.back::after, a.band.back::after { content: ''; position: absolute; left: 1.35rem; top: calc(50% - 0.625rem); width: 1.5rem; height: 1.25rem; background: var(--paper); clip-path: var(--arrow); transform: scaleX(-1); transition: transform 120ms; }
+button.back:active::after, a.band.back:active::after { background: var(--ink); }
+@media (hover: hover) { button.back:hover::after, a.band.back:hover::after { background: var(--ink); transform: translateX(-0.3rem) scaleX(-1); } }
+.primary:not(:disabled) + .back { border-top-color: var(--paper); } /* a cut between two solid blocks */
+
+/* What kind of place it is: a small square picture, as on a park or subway sign. */
+.kind-sign { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; background: var(--ink); color: var(--paper); }
+.kind-sign svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: miter; stroke-linecap: square; }
+
+/* A place you can go to: the compass that points to it, then how far, what it is, and what waits there. */
+.place-card { display: grid; grid-template-columns: 6.6rem 1fr; margin: 0 calc(-1 * var(--edge)); border-top: 2px solid var(--ink); }
+.place-card .way-there { display: flex; align-items: center; justify-content: center; padding: 0.9rem 0; }
+.place-card .about-it { padding: 0.9rem var(--edge) 1rem; min-width: 0; }
+/* How far a place is: a pill that shortens on the way there, with the number small beside it. */
+.how-far { display: flex; align-items: center; gap: 0.8rem; }
+.how-far .length { flex: 1; height: 1.7rem; border: 2px solid var(--ink); border-radius: 1rem; overflow: hidden; }
+.how-far .length i { display: block; height: 100%; min-width: 1.45rem; border-radius: 1rem; background: var(--ink); transition: width 300ms; }
+.place-card .num { font-size: 1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.how-far .num { flex: none; min-width: 3.6rem; text-align: right; }
+.place-card .what { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.9rem; line-height: 1.2; overflow-wrap: anywhere; }
+.place-card .what .kind-sign { align-self: flex-start; width: 2.9rem; height: 2.9rem; }
+.place-card .what .kind-sign svg { width: 2.2rem; height: 2.2rem; }
+.place-card .what b { display: block; font-weight: 400; font-size: 0.85rem; }
+/* What waits there: its own drawing under the compass, as wide as the space allows, and its words under the place. */
+.place-card .waits-here { grid-column: 1 / -1; display: grid; grid-template-columns: 6.6rem 1fr; align-items: center; border-top: 1px solid var(--ink); padding: 0.55rem 0; font-size: 1.25rem; letter-spacing: -0.015em; line-height: 1.2; }
+.place-card .waits-here .icon { justify-self: center; width: 5.7rem; height: auto; }
+.place-card .waits-here .icon svg { height: auto; max-height: 5.7rem; }
+.place-card .waits-here .promise { grid-column: 2; padding: 0 var(--edge); }
+
+/* Settings: three bars with a block on each. The blocks slide into place when the page opens, and shift under a finger or a pointer. */
+.settings-sign { display: inline-block; flex: none; width: 1.15em; height: 1.15em; fill: currentColor; vertical-align: -0.2em; margin-right: 0.4em; }
+.settings-sign .block { transition: transform 160ms steps(4); }
+button:active .settings-sign .a, button:active .settings-sign .c { transform: translateX(8px); }
+button:active .settings-sign .b { transform: translateX(-8px); }
+@media (hover: hover) { button:hover .settings-sign .a, button:hover .settings-sign .c { transform: translateX(8px); } button:hover .settings-sign .b { transform: translateX(-8px); } }
+.settings-sign.moving .block { animation: slide-right 420ms cubic-bezier(0.7, 0, 0.2, 1) backwards; }
+.settings-sign.moving .b { animation-name: slide-left; animation-delay: 90ms; }
+.settings-sign.moving .c { animation-delay: 180ms; }
+@keyframes slide-right { from { transform: translateX(-6px); } 60% { transform: translateX(8px); } }
+@keyframes slide-left { from { transform: translateX(4px); } 60% { transform: translateX(-11px); } }
+/* A switch just tapped fills, or empties, from the left. */
+.flipped { position: relative; z-index: 0; overflow: hidden; }
+.flipped::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); transform-origin: right; transform: scaleX(0); animation: uncover 240ms cubic-bezier(0.7, 0, 0.2, 1); }
+.flipped[aria-pressed="false"]::before { background: var(--ink); }
+@keyframes uncover { from { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .settings-sign.moving .block, .flipped::before { animation: none; } .settings-sign .block { transition: none; } }
+
+/* The compass. */
+.dial { --hair: 1.6; display: block; width: 5.8rem; height: 5.8rem; }
+.dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dial .sweep { fill: var(--ink); }
+.dial .rim { fill: none; stroke: var(--ink); stroke-width: var(--hair); }
+.dial .north { fill: var(--paper); }
+.dial .arrow { fill: var(--ink); stroke: var(--paper); stroke-width: var(--hair); }
+
+/* Progress: a thin line that is thick as far as you have come. */
+.steps { display: flex; align-items: flex-end; height: 0.6rem; }
+.steps i { flex: 1 1 0; min-width: 0.4rem; height: 1px; background: var(--ink); }
+.steps i.done { height: 0.6rem; }
+.steps.short { display: inline-flex; vertical-align: baseline; }
+.steps.short i { flex: none; width: 0.6rem; }
+
+/* What has happened, as stops on a line. */
+.stops { list-style: none; margin: 1rem 0; padding: 0; }
+.stops > li { position: relative; padding: 0 0 1.4rem 2.9rem; }
+.stops > li::before { content: ''; position: absolute; left: 0.9rem; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.stops > li:last-child::before { display: none; }
+.stops > li > .kind-sign { position: absolute; left: 0; top: 0; }
+.stops .at { display: block; font-size: 0.85rem; margin-bottom: 0.15rem; }
+
+/* Something said, as in a script: who, then the words. */
+
+.road-line { border: 0; height: 0.7rem; background: var(--ink); margin: 2rem calc(-1 * var(--edge)); }
+
+/* One choice out of a few: each is a band, and the one chosen is solid. */
+.pick-one { display: flex; align-items: center; gap: 0.9rem; min-height: 4rem; margin: 0 calc(-1 * var(--edge)); padding: 0.7rem var(--edge); border-top: 2px solid var(--ink); cursor: pointer; }
+.pick-one:not(:has(+ .pick-one)) { border-bottom: 2px solid var(--ink); }
+.pick-one:has(:checked) { background: var(--ink); color: var(--paper); }
+.pick-one input { position: absolute; width: 1px; height: 1px; appearance: none; margin: 0; outline: 0; }
+.pick-one:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; position: relative; z-index: 1; }
+.pick-one .pick-name { flex: 1; font-size: 1.35rem; letter-spacing: -0.02em; }
+.pick-one .pick-note { font-size: 0.85rem; text-align: right; }
+.pick-one .effort-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 1.6rem; }
+.pick-one .effort-bars i { width: 0.45rem; border-bottom: 1px solid currentColor; }
+.pick-one .effort-bars i.on { background: currentColor; }
+
+/* Words for a state or a tag. A tag's color is given by the page that shows it (backstage). */
+.badge, .tag { flex: none; display: inline-block; font-size: 0.8rem; line-height: 1; white-space: nowrap; padding: 0.35rem 0.5rem; }
+
+/* The map a destination is picked from. */
+.places-map { position: relative; margin: 0 calc(-1 * var(--edge)); background: var(--ink); color: var(--paper); }
+.places-map > svg { display: block; width: 100%; height: min(60svh, 28rem); touch-action: none; cursor: grab; }
+.places-map .roads { fill: none; stroke: var(--paper); stroke-width: 1; }
+.places-map .dot { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.places-map .pin > path { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.places-map .pin g { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.places-map .pin.on > path { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
+.places-map .pin.on g { stroke: var(--paper); }
+.places-map .you-here circle { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
+.places-map .you-here .in { fill: var(--paper); stroke: none; }
+.places-zoom { position: absolute; right: 0; top: 0; display: grid; gap: 1px; }
+.places-zoom button { justify-content: center; width: 3.2rem; min-height: 3.2rem; padding: 0; border: 0; font-size: 1.6rem; line-height: 1; }
+.place-name { flex: 1; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.place-name small { display: block; font-size: 0.85rem; letter-spacing: 0; }
+/* The place tapped, under the map: its name, then the band that goes there. */
+.tapped-place { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding: 0.9rem 0 0; }
+.tapped-place .place-name { font-size: 1.35rem; letter-spacing: -0.02em; }
+.tapped-place button { flex: none; width: calc(100% + 2 * var(--edge)); margin: 0 calc(-1 * var(--edge)); }

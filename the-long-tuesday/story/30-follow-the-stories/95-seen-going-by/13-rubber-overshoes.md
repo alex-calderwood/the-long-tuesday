@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-A man in rubber overshoes is secretly following an old man
+A man in rubber overshoes is shuffling along just behind an old man
 
 ## glimpse
 

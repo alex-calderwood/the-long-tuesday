@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-Eight people are carrying a very tall man who drowned
+Eight people are carrying a very tall man on a ladder
 
 ## glimpse
 

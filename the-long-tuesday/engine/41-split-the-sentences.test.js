@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sentencesOf, spokenLines } from './41-split-the-sentences.js';
+import { sentencesOf } from './41-split-the-sentences.js';
 
 test('sentences end at a full stop, a question or an exclamation', () => {
   assert.deepEqual(sentencesOf('One. Two? Three!\n\nFour.'), ['One.', 'Two?', 'Three!', 'Four.']);
@@ -18,7 +18,4 @@ test('curly quotes work too, and an open quotation does not run into the next pa
 });
 test('titles and initials do not end a sentence', () => {
   assert.deepEqual(sentencesOf('Mr. Bell is here. Dr. Faustroll is not.'), ['Mr. Bell is here.', 'Dr. Faustroll is not.']);
-});
-test('the spoken lines are the sentences that hold a quotation, as written', () => {
-  assert.deepEqual(spokenLines('He looks at the date.\n\n"Got it," he says. He goes.\n\nIt\'s the dogs\' bowl.'), ['"Got it," he says.']);
 });

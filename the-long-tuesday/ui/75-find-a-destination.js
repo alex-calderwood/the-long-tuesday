@@ -13,9 +13,9 @@ export function makeRoutes(map, fetchFn = (...a) => fetch(...a), base = './map/'
       // Street addresses are looked up online (only the typed text goes); names, streets and corners come from the index.
       return findDestination(index, query, { near, fetchFn: lookUp, signal });
     },
-    // A search result to a destination { name, lat, lon }, or null.
+    // A search result to a destination { name, lat, lon, kind if it is known }, or null.
     async resolve(r, near) {
-      if (r.kind === 'place' || r.kind === 'address') return { name: r.name, lat: r.lat, lon: r.lon };
+      if (r.kind === 'place' || r.kind === 'address') return { name: r.name, lat: r.lat, lon: r.lon, ...(r.placeKind ? { kind: r.placeKind } : {}) };
       const nearest = (keys, n) => (near ? [...keys].sort((a, b) => distanceMeters(near, tileMiddle(a)) - distanceMeters(near, tileMiddle(b))) : keys).slice(0, n);
       if (r.kind === 'corner') { const c = cornersOf(await map.load(nearest(r.tiles, 6)), r.a, r.b, near); return c[0] || null; }
       if (r.kind === 'street') return near ? nearestOnStreet(await map.load(nearest(r.tiles, 2)), r.name, near) : null;

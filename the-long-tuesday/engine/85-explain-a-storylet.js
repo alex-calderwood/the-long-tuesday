@@ -4,7 +4,7 @@
 // place, turning back, standing still) or something that has to have happened already. Pure.
 import { available, beatOf, holds, storyOf } from './30-play-the-session.js';
 import { parseCondition } from './05-read-a-condition.js';
-import { openersOf } from './77-open-the-arcs.js';
+import { hasToBeOpened } from './77-open-the-arcs.js';
 import { PATTERNS } from './06-sift-the-log.js';
 
 const pattern = (name) => PATTERNS.find((p) => p.name === name);
@@ -24,6 +24,7 @@ export function sayCondition(c, story) {
     case 'played': return `${c.key} has been played`;
     case 'at': return `${c.key} was reached ${{ success: 'at the pace', slip: 'at less than the pace', fail: 'slowly' }[c.level]}`;
     case 'closed': return `the arc "${arc(c.story)}" is finished`;
+    case 'opening': return `the walk began with the opening "${((story.openings || []).find((o) => o.id === c.opening) || { name: c.opening }).name}"`;
     case 'opened': return `the arc "${arc(c.story)}" has been opened`;
     case 'met': return `${person(c.person)} has appeared in a scene`;
     case 'named': return `the player has learned the name ${person(c.person)}`;
@@ -49,7 +50,7 @@ export function explainStorylet(session, story, key, now = Date.now()) {
   const add = (text) => { const c = parseCondition(text); conditions.push({ text, says: c ? sayCondition(c, story) : text, holds: holds(text, session, story, now), trigger: isTrigger(text) }); };
   const kinds = b.livesAt || [];
   conditions.push({ text: `lives_at: ${kinds.join(', ')}`, says: `the player goes to a place of the kind ${kinds.map((k) => `"${k}"`).join(' or ')}`, holds: here, trigger: true });
-  if (openersOf(story, s.id).length) add(`opened ${s.id}`);
+  if (hasToBeOpened(story, s.id)) add(`opened ${s.id}`);
   if (!s.loose && b.n > 1) add(`played ${s.id}/${b.n - 1}`);
   for (const k of b.after || []) add(`played ${k}`);
   for (const t of b.takes || []) add(`carrying ${t}`);

@@ -1,5 +1,5 @@
 // Choosing a destination on a map: tap a named place or any spot. The map loads around you, then around wherever you drag it to.
-import { esc, kindSign } from './48-draw-the-parts.js';
+import { esc, kindSign, backButton } from './48-draw-the-parts.js';
 import { mapBox, fromScreen, firstView } from './49-draw-the-places.js';
 import { movingMap } from './57-move-the-places-map.js';
 import { distanceMeters, formatDistance } from '../navigation/10-measure-the-ground.js';
@@ -9,7 +9,7 @@ export const pickMapHtml = (hasPosition = true) => `<h1>Pick a spot</h1>
 ${hasPosition ? `<p id="spot-note">Tap a place or a street. Drag to see farther.</p>
 ${mapBox('spot-map', 'Map to pick a destination on')}
 <div id="spot-picked" aria-live="polite"></div>` : '<p>Finding where you are.</p>'}
-<div class="row"><button data-act="backToSetup">Back</button></div>`;
+<div class="row">${backButton('backToSetup')}</div>`;
 
 // The spot tapped, with a name to call it by: its place, its corner, or its street.
 export function spotAt(at, place, data) {

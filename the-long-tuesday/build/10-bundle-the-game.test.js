@@ -23,6 +23,16 @@ test('builds a folder that can be served as it is: page, scripts, story, licence
   assert.match(html, /\.\/ui\/10-look-brutal\.css/);
 });
 
+test('every file a script asks for is in the build', () => {
+  const out = mkdtempSync(join(tmpdir(), 'running-story-'));
+  bundle(out);
+  const missing = [];
+  for (const f of readdirSync(out, { recursive: true }).map(String).filter((f) => f.endsWith('.js'))) {
+    for (const m of readFileSync(join(out, f), 'utf8').matchAll(/^\s*(?:import|export)\b[^'"\n]*?(?:from\s*)?['"](\.{1,2}\/[^'"]+\.js)['"]/gm)) if (!existsSync(join(out, f, '..', m[1]))) missing.push(`${f}: ${m[1]}`);
+  }
+  assert.deepEqual(missing, []);
+});
+
 test('the built story has everything the page needs and nothing from the tests', () => {
   const out = mkdtempSync(join(tmpdir(), 'running-story-'));
   bundle(out);

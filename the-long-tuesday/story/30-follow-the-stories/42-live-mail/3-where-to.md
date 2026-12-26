@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-An orange cat is choosing where to be mailed
+An orange cat is sitting in an open steel can on a corner
 
 ## glimpse
 

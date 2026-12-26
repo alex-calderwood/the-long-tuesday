@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-Two lines of paper people are waiting for the same train
+Two long lines of paper people are standing outside a station
 
 ## glimpse
 

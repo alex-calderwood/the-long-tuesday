@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readingSeconds, newTelling, hear, newMove, watchMove, OPENING_METERS, SCENE_METERS } from './70-move-on.js';
+import { readingSeconds, newTelling, hear, newMove, watchMove, SCENE_METERS } from './70-move-on.js';
 
 const home = { lat: 40.7308, lon: -73.9973 };
 const north = (m, from = home) => ({ lat: from.lat + m / 111195, lon: from.lon, accuracy: 8, speed: 1.4 });
@@ -34,14 +34,14 @@ test('a voice that never starts falls back to the reading time, and one that nev
   assert.equal(hear(stuck, { voice: true, speaking: true, now: 100000 }).overAt, 100000);
 });
 
-test('the opening moves on once you have walked about 15 m', () => {
-  assert.equal(feed([north(0), north(8), north(12)], OPENING_METERS), false);
-  assert.equal(feed([north(0), north(18), north(22)], OPENING_METERS), true);
+test('with no place, moving on is counted from where you first stood', () => {
+  assert.equal(feed([north(0), north(8), north(12)], 15), false);
+  assert.equal(feed([north(0), north(18), north(22)], 15), true);
 });
 
 test('one stray reading, or a poor one, does not move on', () => {
-  assert.equal(feed([north(0), north(40), north(1), north(2)], OPENING_METERS), false);
-  assert.equal(feed([north(0), { ...north(80), accuracy: 120 }, { ...north(90), accuracy: 120 }], OPENING_METERS), false);
+  assert.equal(feed([north(0), north(40), north(1), north(2)], 15), false);
+  assert.equal(feed([north(0), { ...north(80), accuracy: 120 }, { ...north(90), accuracy: 120 }], 15), false);
 });
 
 test('a scene moves on 25 m past the closest you came to the place', () => {

@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-A man with an umbrella is too nervous to ring a doorbell
+A man with an umbrella is holding one finger near a doorbell
 
 ## glimpse
 

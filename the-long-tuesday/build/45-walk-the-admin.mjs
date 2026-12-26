@@ -89,6 +89,7 @@ await game.click('[data-pretend=stand]');
 await until(admin, () => [...document.querySelectorAll('#map [data-place] text')].some((t) => t.textContent.endsWith(', played')) && document.querySelector('#map #path'));
 check('after a scene: the map has the path and a played place', true);
 check('after a scene: an arc is in progress', /in progress/i.test(await words('#now')));
+await game.click('[data-act=moveOn]');
 await choosing();
 await until(admin, () => document.querySelector('#storylets details[data-state=played]'));
 const past = await inState('played');
@@ -102,8 +103,9 @@ const changes = async (name, act) => { const was = await streets(); await act();
 await admin.locator('#map').scrollIntoViewIfNeeded();
 const m = await admin.locator('#map').boundingBox();
 await changes('dragging moves the map', async () => { await admin.mouse.move(m.x + 60, m.y + 60); await admin.mouse.down(); await admin.mouse.move(m.x + 160, m.y + 120, { steps: 5 }); await admin.mouse.up(); });
+await changes('the button further', () => admin.click('#further')); // a short walk is drawn as close as the map goes
 await changes('the wheel zooms', () => admin.mouse.wheel(0, -200));
-for (const id of ['closer', 'further', 'fit']) await changes(`the button ${id}`, () => admin.click(`#${id}`));
+for (const id of ['closer', 'fit']) await changes(`the button ${id}`, () => admin.click(`#${id}`));
 const linked = await admin.locator('#kinds a[data-open]').first().getAttribute('data-open');
 await admin.locator('#kinds a[data-open]').first().evaluate((el) => { const d = el.closest('details'); if (d) d.open = true; });
 await admin.locator('#kinds a[data-open]').first().click();
@@ -115,6 +117,7 @@ await admin.locator('#storylets details[data-state] summary').first().click();
 await choosing();
 await game.locator('.pretend-places button:not([hidden])').first().click();
 await found();
+await game.click('[data-act=moveOn]'); // a scene stays until somebody goes on
 await until(admin, (n) => document.querySelectorAll('#storylets details[data-state]').length > n, past);
 check('states change while the page is open', (await count('#storylets details[data-state]')) > past);
 check('an opened storylet stays open', (await count('#storylets details[data-state][open]')) === 1);

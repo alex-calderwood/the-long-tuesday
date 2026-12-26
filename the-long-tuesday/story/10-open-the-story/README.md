@@ -1,1 +1,1 @@
-Open the session with a few plain lines.
+Why the player sets out. Each file is one opening, and the game picks one that fits the destination.

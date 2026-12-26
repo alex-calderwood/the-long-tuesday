@@ -40,5 +40,5 @@ export function tellMore(session, story, key, now = Date.now()) {
 export const toldNear = (session, pos) => near(session, pos).filter((p) => p.told).map(asOption);
 export const forgetFar = (session, pos) => ({ ...session, places: near(session, pos) });
 
-// A goal's words on arrival belong to the place too, so they are in the script.
+// Anything else the player is shown goes in the script too: a title as it comes up, a goal's words on arrival, the lines said during a set.
 export const noteTold = (session, story, kind, option, text, now = Date.now()) => (text && beat(story, option.thing) ? { ...tell(session, story, kind, option.thing, option, text, now) } : session);

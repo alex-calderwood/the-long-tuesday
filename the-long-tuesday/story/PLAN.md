@@ -135,24 +135,45 @@ Seen going by. One storylet for each of the fourteen shapes the game can see in 
 | slow-then-fast | Rubber overshoes | The Man of the Crowd |
 | slow-twice | The turtle is in front | The Arcades Project |
 
+## Openings
+
+Six, tagged `postmodern-openers`. Each says where the player is going and why, opens an arc of three storylets, and has an ending. Nobody else gets those, except the line, which the other five lead into.
+
+| opening | destinations | arc | inspiration |
+| --- | --- | --- | --- |
+| A letter to get back | civic, corner, any other, none | A letter to get back | The Censors |
+| A train ticket | transit, none | A train that might come | The Switchman |
+| A place in a line | food, square, none | A line for something | The Queue |
+| A book about you | books, art, none | A book about you | The Encyclopedia of the Dead |
+| A phone call for Odette | faith, any other, none | Everybody thinks you are Odette | The House Made of Sugar |
+| The edge of town | green, water, none | News from home | The Seven Messengers |
+
+Who is in more than one of the arcs: the woman with the red pencil (letter, line, book), the old man with the lantern (ticket, line, edge of town), the messenger (letter, edge of town, and waving in the line), the man with the birthday cake (Odette, line), the woman with the cart of books (book, line).
+
 ## Endings
 
-Four, tried in this order.
+Ten, tried in this order. The first six are told when a walk began with that opening and its arc was finished.
 
 | ending | told when | inspiration |
 | --- | --- | --- |
+| An answer comes | the letter | The Censors |
+| The last stop | the ticket | The Switchman |
+| Your neighbor's place | the line | The Queue |
+| One more page | the book | The Encyclopedia of the Dead |
+| Somebody calls for you | Odette | The House Made of Sugar |
+| The soup is still on | the edge of town | The Seven Messengers |
 | Two leaves | two arcs or more were finished | The Odyssey, book 23 |
 | Mind your head | one arc was finished | Gulliver's Travels, part 2, chapter 8 |
-| Your shoes went on | most scenes were reached at the player's own pace | The Red Shoes |
+| Your shoes went out | most scenes were reached at the player's own pace | The Red Shoes |
 | Behind the door | anybody | Homecoming |
 
 Two leaves. One bedpost is a tree, and it has grown while you were out.
 
 Mind your head. After a day among larger things you duck at your own front door.
 
-Your shoes went on. You take them off and they keep walking.
+Your shoes went out. In the night they go for a walk without you.
 
-Behind the door. You listen at your own door. The orange cat from the opening is listening on the other side.
+Behind the door. You listen at your own door, and an orange cat is listening on the other side.
 
 ## In reserve
 
@@ -301,6 +322,12 @@ New goals are written with each arc, two for a hub and one or two for a smaller 
 | Gulliver's Travels, part 2, chapter 8 | Jonathan Swift | https://www.gutenberg.org/ebooks/829 | yes |
 | The Red Shoes | Hans Christian Andersen | https://www.gutenberg.org/ebooks/1597 | yes |
 | Homecoming | Franz Kafka | https://projekt-gutenberg.org/authors/franz-kafka/books/franz-kafka-erzaehlungen-ii/chapter/6 | yes, in German |
+| The Censors | Luisa Valenzuela | https://southerncrossreview.org/3/censorseng.html | yes, the whole story in English |
+| The Switchman | Juan José Arreola | https://en.wikipedia.org/wiki/The_Switchman | yes, a summary |
+| The Queue | Vladimir Sorokin | https://en.wikipedia.org/wiki/The_Queue_(Sorokin_novel) | yes, a summary |
+| The Encyclopedia of the Dead | Danilo Kiš | https://www.publishersweekly.com/9780374148263 | yes, a review |
+| The House Made of Sugar | Silvina Ocampo | https://rereadinglives.blogspot.com/2019/02/the-house-made-of-sugar-short-story-by.html | yes, a reader's summary |
+| The Seven Messengers | Dino Buzzati | https://bertrandmeyer.com/2023/03/20/the-seven-messengers/ | yes, the opening of the story in English, and a summary elsewhere |
 
 Not opened, or opened without finding what was wanted, so no arc depends on them: the falling old women (Kharms), The Box Man (Abe), The Third Policeman (Flann O'Brien), and the 1904 Olympic marathon.
 

@@ -1,5 +1,5 @@
 // Every screen is a plain function from the game's current state to HTML text.
-import { PACES, perKm, LOCATION_WORDS, locationSteps } from './30-feel-the-pace.js';
+import { PACES, beginLine, paceText, LOCATION_WORDS, locationSteps } from './30-feel-the-pace.js';
 import { logo } from './46-draw-the-logo.js';
 import { landingPicture } from './45-draw-the-landing.js';
 import { fillTheMenu } from '../engine/70-fill-the-menu.js';
@@ -9,7 +9,7 @@ import { placeLabel } from '../navigation/30-pick-the-targets.js';
 import { listGoals, secondsLeft } from '../engine/80-keep-the-goals.js';
 import { moveFor, beatOf, storyOf, closedStories, MAX_PLAYERS } from '../engine/30-play-the-session.js';
 import { planTurns } from '../engine/10-judge-the-group.js';
-import { esc, placeCard, speech, stop, steps, roadLine, pickOne, nearness } from './48-draw-the-parts.js';
+import { esc, placeCard, stop, steps, roadLine, pickOne, backButton } from './48-draw-the-parts.js';
 
 import { wordsFor } from '../engine/78-fill-the-spots.js';
 import { settingsHtml, creditsHtml, settingsSign } from './47-draw-the-settings.js';
@@ -29,14 +29,21 @@ const header = (v, { inGame = false, settings = true } = {}) => `
 // "6:30", the phone's own clock, no seconds.
 const clockText = (ms) => { const d = new Date(ms); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
 export const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export const northFor = (heading) => (typeof heading === 'number' ? turnNeeded(0, heading) : 0);
 export const turnFor = (o, heading) => (typeof heading === 'number' ? turnNeeded(o.bearing, heading) : o.bearing);
+
+// How the story begins, over the first thing there is to do: the way to go, or the first move. There until the first scene.
+const opening = (v) => (v.session.round === 1 ? paras(v.session.opening) : '');
+
+// The scene you walked away from, under what is next: walking on brings up the arrows, and never takes away what you were reading.
+const stillReading = (v) => { const r = v.session.reading; return r ? `<section class="still-reading" id="still-reading"><h2>${esc(r.name)}</h2>${paras(r.text)}</section>` : ''; };
 
 function navScreen(v) {
   const n = v.nav;
   const top = header(v, { inGame: true });
   if (n.phase === 'finding') {
-    return n.pos ? `${top}<p class="you">Loading the map around you.</p><p class="walk-note">This can take up to a minute. You can start walking.</p>`
-      : `${top}<p class="you">Finding where you are.</p><p class="walk-note">Stand still for a few seconds.</p>`;
+    return n.pos ? `${top}${opening(v)}<p class="you">Loading the map around you.</p><p class="walk-note">This can take up to a minute. You can start walking.</p>`
+      : `${top}${opening(v)}<p class="you">Finding where you are.</p><p class="walk-note">Stand still for a few seconds.</p>`;
   }
   if (n.phase === 'nowhere') {
     const title = { nomap: 'No map yet', nogps: 'Location not available' }[n.why];
@@ -46,26 +53,26 @@ function navScreen(v) {
     }[n.why];
     return `${top}<h1>${title}</h1>
 <p>${esc(words)}</p>
-<div class="row"><button class="primary" data-act="tryAgain">Try again</button><button data-act="home">Back</button></div>`;
+<div class="row"><button class="primary" data-act="tryAgain">Try again</button>${backButton('home')}</div>`;
   }
   const promises = listGoals(v.session, v.story).promises;
   // Each way shows what waits there: the storylet's icon, and the promise of going (the goal's, on a choice leg).
   const what = (o) => { let b = null; try { b = beatOf(v.story, o.thing); } catch { /* not a storylet */ } return { b, promise: promises[o.thing] || o.says || (b && wordsFor(v.story, o.thing)) || '' }; };
   const ways = n.options.map((o, i) => {
     const w = what(o);
-    return placeCard({ i, turn: turnFor(o, n.heading), distance: formatDistance(o.dist), kind: o.kind, label: placeLabel(o), name: o.name, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise, near: nearness(o.dist, o.from) });
+    return placeCard({ i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, kind: o.kind, label: placeLabel(o), name: o.name, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise });
   }).join('');
   // With no destination there is a loose direction instead: a way to face, and nothing to arrive at.
   const there = n.options.some((o) => o.thing === DEST) ? '' : n.loose
-    ? `${placeCard({ i: 'loose', turn: turnFor(n.loose, n.heading), distance: capital(n.loose.word), kind: n.loose.kind, label: 'Toward', name: n.loose.name })}<p class="any-way">Any direction is fine.</p>`
+    ? `${placeCard({ i: 'loose', turn: turnFor(n.loose, n.heading), north: northFor(n.heading), distance: capital(n.loose.word), kind: n.loose.kind, label: 'Toward', name: n.loose.name })}${v.session.round === 1 ? `<p class="any-way">${beginLine(v.settings.pace)}</p>` : ''}`
     : '<p class="walk-note">Go in any direction.</p>';
   return `${top}
+${opening(v)}
 ${goalBlock(v)}
 ${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
 ${there}${ways}
-<p class="north-up" id="north-up">${n.headingFrom ? '' : 'Arrows point north until you start walking.'}</p>
 ${n.headingFrom === 'compass' || !v.canCompass ? '' : '<p><button class="link" data-act="compass">Turn on compass</button></p>'}
-`;
+${stillReading(v)}`;
 }
 
 // A storylet's own drawing when it has one, else its story's.
@@ -92,6 +99,7 @@ export const screens = {
 ${landingPicture()}
 <h1 class="name">${logo()}</h1>
 <div class="row"><button class="primary big-button" data-act="enter">Start</button></div>
+<div class="to-credits"><button class="link" data-act="credits">Credits</button></div>
 </div>`;
   },
 
@@ -104,7 +112,7 @@ ${landingPicture()}
 ${part('carry', 'What you carry', m.carrying.length && `<ul class="things">${m.carrying.map((t) => `<li class="thing found" data-thing="${esc(t.id)}">${icon(t)}<span class="label"><strong>${esc(t.name)}</strong><span class="small">${esc(t.text)}</span></span></li>`).join('')}</ul>`)}${
   part('happened', 'What has happened', m.happened.length && `<ol class="stops">${m.happened.map((h) => stop(h.kind, h.text, h.where)).join('')}</ol>`)}${
   part('headed', 'Where you are headed', m.goal && `<p>${esc(m.goal)}</p>`)}${
-  part('script', 'Script', m.script.length && m.script.map((x) => `<div class="take"><h3>${esc(x.where)}${x.where ? ', ' : ''}${clockText(x.time)}</h3>${x.lines.map((l) => speech(l.who, l.words)).join('')}</div>`).join(''))}<div class="row"><button class="primary" data-act="backFromMenu">Back</button>${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
+  part('script', 'Script', m.script.length && m.script.map((x) => `<div class="take"><h3>${esc(x.where)}${x.where ? ', ' : ''}${clockText(x.time)}</h3>${x.lines.map((l) => (l.title ? `<p class="take-title">${esc(l.title)}</p>` : `<p>${esc(l)}</p>`)).join('')}</div>`).join(''))}<div class="row">${backButton('backFromMenu')}${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
   },
 
   home(v) {
@@ -120,9 +128,9 @@ ${s ? `<p><button class="link" data-act="resume">${s.mode === 'run' ? 'Continue 
     return `${header(v)}
 <h1>Run</h1>
 <h2>Pace</h2>
-${PACES.map((p, i) => pickOne({ name: 'pace', set: 'pace', value: p.speed, checked: st.pace === p.speed, title: p.label, note: `${p.speed} m/s, ${perKm(p.speed)} per km`, level: i + 1, of: PACES.length })).join('')}
+${PACES.map((p, i) => pickOne({ name: 'pace', set: 'pace', value: p.speed, checked: st.pace === p.speed, title: p.label, note: paceText(p.speed), level: i + 1, of: PACES.length })).join('')}
 ${locationBlock(v)}${tripBlock(v)}
-${v.starting ? `<p id="starting">${esc(v.starting)}</p>\n` : ''}<div class="row"><button class="primary" data-act="beginRun" ${v.trip && v.trip.blocked ? 'disabled' : ''}>Begin</button><button data-act="home">Back</button></div>`;
+${v.starting ? `<p id="starting">${esc(v.starting)}</p>\n` : ''}<div class="row"><button class="primary" data-act="beginRun" ${v.trip && v.trip.blocked ? 'disabled' : ''}>Begin</button>${backButton('home')}</div>`;
   },
 
   // A destination, by tapping it.
@@ -130,7 +138,7 @@ ${v.starting ? `<p id="starting">${esc(v.starting)}</p>\n` : ''}<div class="row"
 
   settings(v) { return `${header(v, { settings: false })}\n${settingsHtml(v)}`; },
 
-  credits(v) { return `${header(v, { settings: false })}\n${creditsHtml(v.build)}`; },
+  credits(v) { return `${header(v, { settings: false })}\n${creditsHtml(v.build, v.story)}`; },
 
   workoutSetup(v) {
     const st = v.settings;
@@ -141,12 +149,7 @@ ${v.starting ? `<p id="starting">${esc(v.starting)}</p>\n` : ''}<div class="row"
 ${st.setupPlayers.length < MAX_PLAYERS ? `<div class="row"><input type="text" id="newname" placeholder="A name" aria-label="Player name" maxlength="20"><button data-act="addSetupPlayer">Add</button></div>` : ''}
 <h2>Dumbbells</h2>
 <span class="pick-from"><select data-set="dumbbells" aria-label="Number of dumbbells">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${st.dumbbells === n ? 'selected' : ''}>${n}</option>`).join('')}</select></span>${st.dumbbells < st.setupPlayers.length ? '\n<p class="small">Fewer dumbbells than players: take turns, and copy the move without weight while you wait.</p>' : ''}
-<div class="row"><button class="primary" data-act="beginWorkout" ${st.setupPlayers.length ? '' : 'disabled'}>Begin</button><button data-act="home">Back</button></div>`;
-  },
-
-  opening(v) {
-    return `${header(v, { inGame: true })}
-${paras(v.session.opening)}`;
+<div class="row"><button class="primary" data-act="beginWorkout" ${st.setupPlayers.length ? '' : 'disabled'}>Begin</button>${backButton('home')}</div>`;
   },
 
   // Choosing is walking: the destination, and each place whose hook has been told. Where there is nothing to walk to (lifting) the page never
@@ -169,7 +172,8 @@ ${paras(v.session.opening)}`;
 <h1>${esc(ex.name)}</h1>
 ${s.players.map((p) => `<div class="who"><span class="name">${esc(p.name)}</span><span class="levels">${SET_SAID.map(([l, said]) => `<button data-act="report" data-player="${p.id}" data-level="${l}" aria-pressed="${reports[p.id] === l}">${said}</button>`).join('')}</span></div>`).join('')}
 ${s.players.length < MAX_PLAYERS ? `<p><button class="link" data-act="addPlayerPrompt">Add a player</button></p>${v.tmp.addingPlayer ? addPlayerForm() : ''}` : ''}
-${all ? '<div class="row"><button class="primary" data-act="doneReport">Go on with the story</button></div>' : ''}`;
+${all ? '<div class="row"><button class="primary" data-act="doneReport">Go on with the story</button></div>' : ''}
+${linesSaid(v.tmp.effort)}`;
   },
 
   found(v) {
@@ -177,7 +181,8 @@ ${all ? '<div class="row"><button class="primary" data-act="doneReport">Go on wi
     const f = s.last;
     return `${header(v, { inGame: true })}
 ${s.goals && s.goals.payoff ? paras(s.goals.payoff) + roadLine() : ''}<h1${f.closes ? ' data-closed="true"' : ''}>${storyIcon(v, f.key, 'inline')}${esc(f.storyName)}</h1>
-${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}`;
+${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}
+<div class="row"><button class="primary" data-act="moveOn">Continue</button></div>`;
   },
 
   ended(v) {
@@ -189,7 +194,8 @@ ${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}`;
 <h1>${esc(e.name)}</h1>
 ${goalOutcome(v, (x) => x.why === 'ended')}${here}${paras(e.text)}
 ${closed.length ? `${roadLine()}<ul class="things">${closed.map((x) => `<li class="thing found">${icon(x)}<span class="label"><strong>${esc(x.name)}</strong></span></li>`).join('')}</ul>` : ''}
-<div class="row"><button class="primary" data-act="again">Again</button></div>`;
+<div class="row"><button class="primary" data-act="again">Again</button></div>
+${stillReading(v)}`;
   },
 };
 
@@ -220,6 +226,9 @@ ${t.dest ? `<p id="to-dest">${esc(t.dest.name)} <button class="link" data-act="c
 
 const addPlayerForm = () => `<div class="row"><input type="text" id="newname" placeholder="A name" aria-label="Player name" maxlength="20"><button data-act="addPlayer">Add</button></div>`;
 
+// What has been said in the set. Each line is added under the last, and they stay while you answer for the set.
+const linesSaid = (e) => `<div class="say" id="lines">${((e && e.said) || []).map((t) => `<p>${esc(t)}</p>`).join('')}</div>`;
+
 function workoutEffort(v, e, b) {
   const ex = e.ex;
   const s = v.session;
@@ -227,7 +236,7 @@ function workoutEffort(v, e, b) {
   const turn = e.turns[e.turn];
   const shared = e.turns.length > 1;
   return `${header(v, { inGame: true })}
-<h1>${esc(ex.name)}</h1>
+${e.started || e.between ? '' : opening(v)}<h1>${esc(ex.name)}</h1>
 <p>${esc(v.tmp.effort.glimpse || b.glimpse)}</p>
 <p><strong>Do this:</strong> ${esc(ex.doText)}</p>
 <p><strong>Or swap in:</strong> ${esc(ex.swap)}</p>
@@ -236,11 +245,12 @@ ${shared ? `<p class="meta" id="turn">Turn ${e.turn + 1} of ${e.turns.length}: $
 ${e.started ? `
 <div class="big" id="clock">${mmss(e.remaining)}</div>
 ${steps(10 - Math.ceil((e.remaining / ex.seconds) * 10), 10, { id: 'set-done' })}
-<p class="say" id="line">${esc(e.text || '')}</p>
 <div class="row"><button data-act="setDone">Set done</button></div>
+${linesSaid(e)}
 ` : e.between ? `
 <p class="say">Pass the weights.</p>
 <div class="row"><button class="primary" data-act="startEffort">Start turn ${e.turn + 1}</button></div>
+${linesSaid(e)}
 ` : `
 <div class="row"><button class="primary" data-act="startEffort">Start</button></div>`}`;
 }

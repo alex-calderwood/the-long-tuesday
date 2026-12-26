@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-Two people are unfolding a map as big as a park
+Two people in socks are unfolding a sheet of paper as big as a tennis court
 
 ## glimpse
 

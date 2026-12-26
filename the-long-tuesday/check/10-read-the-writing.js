@@ -81,7 +81,7 @@ const folders = (dir) =>
     ? readdirSync(dir).filter((f) => statSync(join(dir, f)).isDirectory()).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     : [];
 
-const ENDING_KEYS = ['id', 'name', 'closed', 'min_closed', 'min_avg', 'inspiration', 'by', 'read_more', 'drawn_from'];
+const ENDING_KEYS = ['id', 'name', 'closed', 'min_closed', 'min_avg', 'opening', 'tags', 'inspiration', 'by', 'read_more', 'drawn_from'];
 const str = (v) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 const list = (v) => (Array.isArray(v) ? v.map(String).filter((x) => x.trim()) : typeof v === 'string' && v.trim() ? [v.trim()] : []);
 const yes = (v) => v === true || v === 'true' || v === 'yes';
@@ -100,12 +100,18 @@ export function readStory(root) {
     return existsSync(p) ? readFileSync(p, 'utf8').trim() : '';
   };
 
-  const openFile = readAll(FOLDERS.opening)[0];
-  const o = openFile ? openFile.sections : {};
-  const opening = {
-    opening: str(o.opening),
-    file: openFile ? openFile.file : `${FOLDERS.opening}/opening.md`,
-  };
+  // A walk begins with one of these: where the player is going and why. "goes_to" is the kinds of destination it fits.
+  const openings = readAll(FOLDERS.opening).map((f) => ({
+    id: str(f.meta.id),
+    name: str(f.meta.name),
+    goesTo: list(f.meta.goes_to),
+    opens: list(f.meta.opens),
+    tags: list(f.meta.tags),
+    ...inspirationOf(f.meta),
+    opening: str(f.sections.opening),
+    nowhere: str(f.sections['with no destination']),
+    file: f.file,
+  }));
 
   const people = readAll(FOLDERS.people).map((f) => ({
     id: str(f.meta.id),
@@ -168,6 +174,8 @@ export function readStory(root) {
   const endings = readAll(FOLDERS.endings).map((f) => ({
     id: str(f.meta.id),
     name: str(f.meta.name),
+    opening: list(f.meta.opening), // told only when the walk began with one of these
+    tags: list(f.meta.tags),
     closed: list(f.meta.closed),
     minClosed: f.meta.min_closed === undefined ? 0 : f.meta.min_closed,
     minAvg: f.meta.min_avg === undefined ? 0 : f.meta.min_avg,
@@ -197,5 +205,5 @@ export function readStory(root) {
 
   const words = existsSync(join(root, FOLDERS.words, 'words.md')) ? readWords(readFileSync(join(root, FOLDERS.words, 'words.md'), 'utf8')) : [];
 
-  return { words, opening, people, things, stories, exercises, endings, goals };
+  return { words, openings, people, things, stories, exercises, endings, goals };
 }

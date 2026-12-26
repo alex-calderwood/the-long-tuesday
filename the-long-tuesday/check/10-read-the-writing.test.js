@@ -33,7 +33,7 @@ test('a file with no front matter is still read, with no meta', () => {
 test('reads people, stories as folders of beats in file order, callbacks, moves and endings', () => {
   const d = mkdtempSync(join(tmpdir(), 'story-'));
   const w = (p, t) => { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), t); };
-  w('10-open-the-story/opening.md', '## opening\nHi.');
+  w('10-open-the-story/opening.md', '---\nid: start\nname: Start\ngoes_to: [food, any]\nopens: [one]\ntags: [draft]\n---\n## opening\nHi.\n## with no destination\nOut.');
   w('20-meet-the-people/10-cat.md', '---\nid: cat\nname: Cat\n---\n');
   w('20-meet-the-people/10-cat.svg', '<svg viewBox="0 0 64 64"></svg>');
   w('20-meet-the-people/20-ann.md', '---\nid: ann\nname: Ann\n---\n');
@@ -61,7 +61,8 @@ test('reads people, stories as folders of beats in file order, callbacks, moves 
   assert.equal(s.endings[0].minClosed, 1);
   assert.deepEqual(s.endings[0].unknownKeys, ['lean']);
   assert.deepEqual([s.endings[0].inspiration, s.endings[0].by, s.endings[0].readMore, s.endings[0].drawnFrom], ['A book', 'A writer', 'https://example.org/book', 'The last page.']);
-  assert.equal(s.opening.opening, 'Hi.');
+  const [o] = s.openings;
+  assert.deepEqual([o.id, o.name, o.goesTo, o.opens, o.tags, o.opening, o.nowhere], ['start', 'Start', ['food', 'any'], ['one'], ['draft'], 'Hi.', 'Out.']);
 });
 
 test('reads storylet settings: needs, sets, promise, and a loose story', () => {

@@ -73,17 +73,11 @@ await setUpWalk(p);
 check('the run setup has no practice, stretch or speed source', !/practice|stretch|speed from/i.test(await text(p)));
 await p.click('[data-act=beginRun]');
 await p.evaluate(() => { window.__taps.length = 0; });
-check('the opening is told with no play button', (await screenNow(p)) === 'opening' && (await acts(p)) === 'menu settings', await acts(p));
-await shot(p, '01-opening');
-await p.evaluate(() => { window.__taps.length = 0; });
-
-// about 15 m, and the walk begins
 let pos = START;
-pos = (await walk(p, START, { lat: START.lat + 0.001, lon: START.lon }, async () => (await screenNow(p)) === 'choose', 6)).pos;
-check('walking about 15 m begins the walk', (await screenNow(p)) === 'choose' && distanceMeters(START, pos) <= 30, `${Math.round(distanceMeters(START, pos))} m`);
 await p.waitForSelector('.way');
+check('the opening is told on the screen that says where to go, with no step taken', (await screenNow(p)) === 'choose' && /It is Tuesday/.test(await text(p)), await text(p));
 const loose = () => p.evaluate(() => window.__trip().loose);
-check('with no destination there is one loose direction, and nothing else to choose', (await p.locator('.way').count()) === 1 && !!(await loose()) && (await ways(p)).length === 0 && /Any direction is fine/.test(await text(p)), await text(p));
+check('with no destination there is one loose direction, and nothing else to choose', (await p.locator('.way').count()) === 1 && !!(await loose()) && (await ways(p)).length === 0 && /Go ahead and begin your (walk|jog|run)\./.test(await text(p)), await text(p));
 check('only system controls', /^(compass )?menu settings$/.test(await acts(p)), await acts(p));
 check('walking screen: two tones only', (await tones(p)).length <= 2, (await tones(p)).join(' | '));
 await shot(p, '02-loose-direction');
@@ -92,6 +86,7 @@ const hook = await walk(p, pos, await loose(), async () => (await ways(p)).lengt
 pos = hook.pos;
 check('after a quiet stretch a hook comes up at a real place', hook.ok, `${Math.round(distanceMeters(began, pos))} m on: ${(await ways(p)).map((w) => `${w.thing} at ${w.name}`).join(', ')}`);
 check('the hook is said', (await p.evaluate(() => window.__said)).length > saidBefore, (await p.evaluate(() => window.__said)).slice(saidBefore).join(' '));
+check('the opening is still there when a storylet comes up', /It is Tuesday/.test(await text(p)));
 await shot(p, '02-hook');
 
 let scenes = 0;
@@ -105,24 +100,26 @@ for (let i = 0; i < 5; i++) {
   scenes++;
   const scene = await text(p);
   if (LEVEL_WORDS.test(scene)) check(`scene ${scenes} prints no level word or list`, false, scene.slice(0, 200));
-  if ((await acts(p)) !== 'menu settings') check(`scene ${scenes} has no play button`, false, await acts(p));
+  if (!/^(menu moveOn|moveOn menu|menu) settings$|^menu settings moveOn$/.test(await acts(p))) check(`scene ${scenes} has only Continue`, false, await acts(p));
   if (scenes === 1) { await shot(p, '03-scene'); }
   if (scenes % 2 === 1) {
     // walk on past the place
     const on = await walk(p, pos, beyond(pos, target, 80), async () => (await screenNow(p)) === 'choose', 30);
     const went = distanceMeters(target, on.pos);
     check(`scene ${scenes}: the walk goes on when you walk on`, on.ok && went <= 75, `${Math.round(went)} m from the place`);
+    check(`scene ${scenes}: what was being read stays under the arrows`, (await p.locator('#still-reading').count()) === 1);
     pos = on.pos;
   } else {
-    // stand there: the scene stays for the reading time and 20 s more
-    await wait(p, 18);
+    // stand there: the scene stays until Continue is tapped, however long that takes
+    await wait(p, 180);
     check(`scene ${scenes}: standing there, it stays`, (await screenNow(p)) === 'found');
-    check(`scene ${scenes}: then the walk goes on by itself`, await until(p, async () => (await screenNow(p)) === 'choose', 240));
+    await p.click('[data-act=moveOn]'); await p.evaluate(() => { window.__taps.pop(); });
+    check(`scene ${scenes}: Continue goes on`, await until(p, async () => (await screenNow(p)) === 'choose', 10));
   }
   await fix(p, pos, 0);
 }
 check('at least four scenes played', scenes >= 4, `${scenes}`);
-check('nothing was pressed after Begin', (await p.evaluate(() => window.__taps.filter((t) => t !== 'SUMMARY'))).length === 0, (await p.evaluate(() => window.__taps)).join(' '));
+check('nothing was pressed after Begin but Continue, standing still', (await p.evaluate(() => window.__taps.filter((t) => t !== 'SUMMARY'))).length === 0, (await p.evaluate(() => window.__taps)).join(' '));
 
 // standing still never takes a place away; leaving it far behind does
 await until(p, async () => (await ways(p)).length > 0, 300);
@@ -155,7 +152,7 @@ await l.goto(BASE + '/'); await l.click('[data-act=enter]');
 await l.click('[data-act=workoutSetup]');
 await l.click('[data-act=addSetupPlayer]');
 await l.click('[data-act=beginWorkout]');
-check('lift: the opening is followed by the first move, with nothing pressed', await until(l, async () => (await screenNow(l)) === 'effort'));
+check('lift: the opening is told over the first move', await until(l, async () => (await screenNow(l)) === 'effort') && /It is Tuesday/.test(await text(l)));
 await l.click('[data-act=startEffort]'); await wait(l, 2);
 const clock = () => text(l, '#clock');
 await l.click('[data-act=menu]');
@@ -175,7 +172,8 @@ check('lift: it comes when both have', (await goOn.count()) === 1);
 await shot(l, '06-lifting-report-after');
 await goOn.click();
 check('lift: a set stopped early still gets its scene', (await screenNow(l)) === 'found' && !LEVEL_WORDS.test(await text(l)));
-check('lift: then the next move comes by itself', await until(l, async () => (await screenNow(l)) === 'effort', 240));
+await l.click('[data-act=moveOn]');
+check('lift: Continue brings the next move', await until(l, async () => (await screenNow(l)) === 'effort', 240));
 check('lift: no page errors', l.errors.length === 0, l.errors.join('; '));
 
 // ---- outside New York: first the live map does not come, then it does (answered here, so nothing leaves this computer) ----
@@ -238,10 +236,11 @@ let played = 0;
 for (let i = 0; i < 4; i++) {
   await until(a, async () => (await ways(a)).length > 0, 900);
   await a.locator('.pretend-places button:not([hidden])').first().click();
-  await until(a, async () => (await screenNow(a)) === 'found', 600);
+  if (!await until(a, async () => (await screenNow(a)) === 'found', 600)) break;
   played++;
   if (i % 2) await a.click('[data-pretend=stand]');
-  await until(a, async () => (await screenNow(a)) === 'choose', 600);
+  await a.click('[data-act=moveOn]'); // a scene stays until somebody goes on
+  if (!await until(a, async () => (await screenNow(a)) === 'choose', 20)) break;
 }
 check('the simulated walk plays scenes from the strip', played === 4, `${played}`);
 const stored = await a.evaluate(() => [localStorage.getItem('running-story-game'), !!localStorage.getItem('running-story-pretend')]);

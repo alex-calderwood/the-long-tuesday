@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-Twenty people on their way to work have stopped at the water
+Twenty people in office clothes are standing at the very edge of the water
 
 ## glimpse
 

@@ -15,7 +15,7 @@ export function summarise(state, story) {
 
 export function pickEnding(state, story) {
   const { closed, avg } = summarise(state, story);
-  const matches = (e) => (e.closed || []).every((id) => closed.includes(id)) && closed.length >= (e.minClosed || 0) && avg >= (e.minAvg || 0);
+  const matches = (e) => (!(e.opening || []).length || e.opening.includes(state.opener)) && (e.closed || []).every((id) => closed.includes(id)) && closed.length >= (e.minClosed || 0) && avg >= (e.minAvg || 0);
   return story.endings.find(matches) || story.endings[story.endings.length - 1];
 }
 

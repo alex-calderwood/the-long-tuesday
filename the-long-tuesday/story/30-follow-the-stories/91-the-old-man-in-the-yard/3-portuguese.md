@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-Three people are speaking Latin to an old man with wings
+Three people with thick books are bent over an old man with wings
 
 ## glimpse
 

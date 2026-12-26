@@ -9,7 +9,7 @@ tags: [slop]
 
 ## promise
 
-A boy in a café is looking for his father's wallet
+A café has a long row of shelves with a sign that says Aisle 7
 
 ## glimpse
 

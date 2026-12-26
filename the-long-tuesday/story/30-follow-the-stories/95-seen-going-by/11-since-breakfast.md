@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-People have brought their beds to watch a man stand still
+People are unrolling mats around a barefoot man who is standing still
 
 ## glimpse
 

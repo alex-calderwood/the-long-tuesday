@@ -56,5 +56,5 @@ test('what was told is kept with its words: the scene, the script and the recap 
   assert.equal(s.last.text, `You see a ${color} hat.\n\n"I like ${color}," she says.`);
   const menu = fillTheMenu(s, st);
   assert.equal(menu.happened[0].text, `Somebody liked ${color}.`);
-  assert.equal(menu.script.at(-1).lines.at(-1).words, `I like ${color}.`);
+  assert.equal(menu.script.at(-1).lines.at(-1), `"I like ${color}," she says.`);
 });

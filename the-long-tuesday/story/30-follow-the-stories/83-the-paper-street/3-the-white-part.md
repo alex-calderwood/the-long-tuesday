@@ -9,7 +9,7 @@ tags: [slop]
 
 ## promise
 
-A man made of paper is gluing a street into a book of maps
+A man made of paper has a street rolled up under his arm
 
 ## glimpse
 

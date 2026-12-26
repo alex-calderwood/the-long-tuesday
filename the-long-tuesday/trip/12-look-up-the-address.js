@@ -3,6 +3,7 @@
 // The phone asks this site's own /api/geocode (functions/api/geocode.js). `near` goes with the typed text: the player's position to a tenth
 // of a degree, about 10 km. Before there is a position the whole world is searched: no city is ever assumed.
 import { search } from './10-find-the-destination.js';
+import { placeKind } from '../navigation/25-cut-the-map.js';
 import { tileKey } from '../navigation/20-read-the-tiles.js';
 import { distanceMeters } from '../navigation/10-measure-the-ground.js';
 
@@ -65,7 +66,8 @@ const asResults = (feats, limit) => {
   for (const f of feats || []) {
     const name = composeAddress(f);
     if (!name || seen.has(name)) continue;
-    seen.add(name); out.push({ kind: 'address', name, lat: f.lat, lon: f.lon });
+    const { name: own, osm_key: key, osm_value: value } = f.props, is = placeKind({ name: own, [key]: value });
+    seen.add(name); out.push({ kind: 'address', name, lat: f.lat, lon: f.lon, ...(is ? { placeKind: is } : {}) });
   }
   return out.slice(0, limit);
 };

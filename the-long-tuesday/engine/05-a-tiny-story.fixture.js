@@ -4,7 +4,7 @@ const beat = (story, n, more = {}) => ({ n, key: `${story}/${n}`, with: [], live
 
 export function tinyStory() {
   return {
-    opening: { opening: 'It begins.' },
+    openings: [{ id: 'start', name: 'Start', goesTo: ['any'], opens: [], opening: 'It begins.', nowhere: 'It begins.' }],
     people: [
       { id: 'cat', name: 'Cat', icon: ICON(5) },
       { id: 'ann', name: 'Ann', icon: ICON(6) },

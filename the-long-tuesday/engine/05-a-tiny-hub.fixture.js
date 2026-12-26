@@ -15,7 +15,7 @@ const arc = (id, name, beats) => ({ id, name, loose: false, tone: 'plain', descr
 
 export function tinyHub() {
   return {
-    opening: { opening: 'It begins.' },
+    openings: [{ id: 'start', name: 'Start', goesTo: ['any'], opens: [], opening: 'It begins.', nowhere: 'It begins.', inspiration: 'A book', by: 'A writer', readMore: 'https://example.org/book', drawnFrom: 'The first page.' }],
     people: [
       { id: 'cat', name: 'The cat', seenAs: 'an orange cat', icon: ICON(5), file: 'p/cat.md' },
       { id: 'ann', name: 'Ann', seenAs: 'a woman in a red hat', icon: ICON(6), file: 'p/ann.md' },

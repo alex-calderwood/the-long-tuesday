@@ -3,11 +3,12 @@ Show the story on a phone as plain screens, read it aloud, ask for the location,
 ## Files
 
 - `05-name-the-game.js`: The game's name, in one line. The landing page, the page title and the header all use it.
-- `10-look-brutal.css`: The page, buttons and fields: solid bands in two tones. The rules are in `HOW-IT-LOOKS.md`.
-- `12-draw-the-parts.css`: The look of the shared parts below, used by the game and by `/admin/`.
+- `08-share-the-look.css`: The design library: the colors, type, buttons, Back and parts that the game and `/admin/` both use, each written once. The rules are in `HOW-IT-LOOKS.md`.
+- `10-look-brutal.css`: What only the game's screens have.
 - `20-speak-aloud.js`: Read the pre-written text aloud with the browser's own voice, a sentence at a time, so what is about a place can be dropped when it is behind you. Nothing is sent anywhere.
 - `30-feel-the-pace.js`: Run mode: the pace you are asked to hold, and asking for the phone's location and speed.
 - `40-keep-the-session.js`: The only thing kept on the phone is your game in progress and your settings. Nothing is sent anywhere.
+- `44-draw-the-compass.js`: The compass on a place card, how it turns, and how long a distance bar is.
 - `45-draw-the-landing.js`: The picture on the opening screen: two running legs and a goose.
 - `48-draw-the-parts.js`: The shared parts: the direction dial, the sign for each kind of place, the card for a place or a loose direction, steps done, tags.
 - `46-draw-the-logo.js`: The name on the opening page and the start page, drawn in square letters with a stretched o.

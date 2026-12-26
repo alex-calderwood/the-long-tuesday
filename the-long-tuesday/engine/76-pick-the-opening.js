@@ -1,0 +1,32 @@
+// Why the player set out. A walk begins with one opening (a file in story/10-open-the-story): a few lines that say where they are going and
+// what for. "goes_to" says which kinds of destination it fits. An opening opens arcs of its own, which no other walk has, and an ending can
+// wait for it. Which one it was is kept in session.opener. Pure.
+export const ANY = 'any'; // in "goes_to": every destination, also one whose kind is not known (a street address)
+const DESTINATION = /\$destination\b/g;
+
+const goesTo = (o, kind) => (o.goesTo || []).includes(kind);
+// The openings a walk to this place could begin with. With no destination, the ones that have words for that.
+export const openingsFor = (story, dest = null) => (story.openings || []).filter((o) => (dest ? goesTo(o, ANY) || goesTo(o, dest.kind) : !!o.nowhere));
+
+// One at random. An opening that names the kind of place the destination is counts twice.
+export function pickOpening(story, { dest = null, startedAt = 0 } = {}) {
+  const fit = openingsFor(story, dest);
+  const pool = [...fit, ...(dest ? fit.filter((o) => goesTo(o, dest.kind)) : [])];
+  const list = pool.length ? pool : story.openings || [];
+  if (!list.length) return null;
+  let h = Math.floor(startedAt % 2147483647) + 104729;
+  h = Math.imul(h ^ (h >>> 15), 2246822519); h = Math.imul(h ^ (h >>> 13), 3266489917);
+  return list[((h ^ (h >>> 16)) >>> 0) % list.length];
+}
+
+// What is told: the words for a walk with a destination, or with none. $destination is the name of the place.
+export const openingText = (o, dest = null) => (!o ? '' : dest ? o.opening : o.nowhere || o.opening);
+export const nameTheDestination = (text, dest) => (dest ? String(text || '').replace(DESTINATION, () => dest.name) : text);
+export const withoutDestination = (text) => String(text || '').replace(DESTINATION, '');
+
+// The arcs that come up without waiting for hunger, because the walk is about them: the ones its opening opens, and the ones their storylets open.
+export function arcsOfTheWalk(story, opener) {
+  const o = (story.openings || []).find((x) => x.id === opener);
+  const own = o ? o.opens || [] : [];
+  return new Set([...own, ...story.stories.filter((s) => own.includes(s.id)).flatMap((s) => s.beats.flatMap((b) => b.opens || []))]);
+}

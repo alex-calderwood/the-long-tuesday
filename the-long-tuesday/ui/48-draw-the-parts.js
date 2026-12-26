@@ -1,4 +1,5 @@
-// The parts the screens and the page behind the game share, as HTML text. Pure. How they look is in 12-draw-the-parts.css.
+// The parts the screens and the page behind the game share, as HTML text. Pure. How they look is in 08-share-the-look.css.
+import { dial, barLength } from './44-draw-the-compass.js';
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // One picture for each kind of place, drawn on a 24 by 24 grid in one line weight.
@@ -18,9 +19,12 @@ const KIND_PICTURE = {
 export const kindPicture = (kind) => `<svg viewBox="0 0 24 24" aria-hidden="true">${KIND_PICTURE[kind] || '<path d="M12 4L20 12L12 20L4 12Z"/>'}</svg>`;
 export const kindSign = (kind) => `<span class="kind-sign" data-kind="${esc(kind || '')}">${kindPicture(kind)}</span>`;
 
-const ARROW = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8L55 31L48 38L37 27V56H27V27L16 38L9 31Z"/></svg>';
-// turn: degrees to the place, as the phone is held.
-export const dial = (turn) => `<span class="dial"><span class="arrow" style="--turn:${turn.toFixed(0)}deg">${ARROW}</span></span>`;
+// A drawing in a file has empty room around it, so that all of them can stand side by side. Where one stands alone it is cut down to its lines,
+// and can be as big as its space. line: how thick they are.
+export function cropToDrawing(svg, line = 4) {
+  const b = svg.getBBox();
+  if (b.width > 0 && b.height > 0) svg.setAttribute('viewBox', [b.x - line / 2, b.y - line / 2, b.width + line, b.height + line].map((n) => Number(n.toFixed(1))).join(' '));
+}
 
 // done of total, as squares. Never more than `most`, so a long one still fits.
 export const stepsDone = (done, total, most = 12) => (total > most ? Math.min(most, Math.round((done / total) * most)) : done);
@@ -29,14 +33,11 @@ export function steps(done, total, { short = false, id = '', most = 12 } = {}) {
   return `<span class="steps${short ? ' short' : ''}"${id ? ` id="${id}"` : ''} aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i < on ? ' class="done"' : ''}></i>`).join('')}</span>`;
 }
 
-// How much of the way there is behind you, in tenths. from: how far it was when it was offered.
-export const NEARNESS = 10;
-export const nearness = (dist, from) => (from > 0 ? Math.max(0, Math.min(NEARNESS, Math.round((1 - dist / from) * NEARNESS))) : 0);
+export const howFar = (i, meters, distance) => `<div class="how-far"><span class="length" aria-hidden="true"><i id="length-${i}" style="width:${barLength(meters)}%"></i></span><span class="num" id="dist-${i}">${esc(distance)}</span></div>`;
 
-// A place to go to, or (without `near`) a direction. o: { i, turn, distance, kind, label, name, icon, words, near }.
-export const placeCard = (o) => `<div class="place-card way" data-way="${o.i}"><span class="way-there">${dial(o.turn)}</span><div class="about-it"><div class="num" id="dist-${o.i}">${esc(o.distance)}</div><div class="what">${kindSign(o.kind)}<span><b>${esc(o.label)}</b> ${esc(o.name)}</span></div></div>${o.words ? `<div class="waits-here">${o.icon || ''}<span class="promise">${esc(o.words)}</span></div>` : ''}${o.near == null ? '' : steps(o.near, NEARNESS, { id: `near-${o.i}` })}</div>`;
+// A place to go to, or (without `meters`) a direction. o: { i, turn, distance, meters, kind, label, name, icon, words }.
+export const placeCard = (o) => `<div class="place-card way" data-way="${o.i}"><span class="way-there">${dial(o.turn, o.north, o.meters)}</span><div class="about-it">${o.meters == null ? `<div class="num" id="dist-${o.i}">${esc(o.distance)}</div>` : howFar(o.i, o.meters, o.distance)}<div class="what">${kindSign(o.kind)}<span><b>${esc(o.label)}</b> ${esc(o.name)}</span></div></div>${o.words ? `<div class="waits-here">${o.icon || ''}<span class="promise">${esc(o.words)}</span></div>` : ''}</div>`;
 
-export const speech = (who, words) => `<p class="speech">${who ? `<span class="who-says">${esc(who)}</span>` : ''}<span class="said">${esc(words)}</span></p>`;
 export const stop = (kind, words, where) => `<li>${kindSign(kind)}${where ? `<span class="at">${esc(where)}</span>` : ''}${esc(words)}</li>`;
 export const roadLine = () => '<hr class="road-line">';
 // One of a few to pick. level of `of`: how hard it is, as bars.
@@ -57,3 +58,6 @@ export function tagColors(tags) {
   return colors;
 }
 export const tag = (word, colors) => `<span class="tag" data-color="${colors && colors.has(word) ? colors.get(word) : 0}">${esc(word)}</span>`;
+
+// The way back, the same on every screen: a solid block with the arrow pointing left, then the word.
+export const backButton = (act) => `<button class="back" data-act="${act}">Back</button>`;

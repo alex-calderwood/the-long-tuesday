@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-A man in a café has found a nose in a loaf of bread
+A man in a café is feeling around inside a loaf of bread
 
 ## glimpse
 

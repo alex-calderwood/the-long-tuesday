@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-Three people on a stoop are guessing why you are $movement
+Three people on a stoop are leaning out to see who is behind you
 
 ## glimpse
 

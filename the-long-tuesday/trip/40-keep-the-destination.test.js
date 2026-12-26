@@ -19,6 +19,8 @@ test('an old save with a time keeps its destination and lets go of the time; an 
   const old = { dest: { ...park, extra: 1 }, by: 5000000, setting: 1.4, legs: [], stops: [], direct: true, loop: false };
   assert.deepEqual(upgradeTrip(old), { dest: park });
   assert.deepEqual(upgradeTrip(JSON.parse(JSON.stringify(newTrip(park)))), { dest: park });
+  assert.deepEqual(upgradeTrip(newTrip({ ...park, kind: 'green' })), { dest: { ...park, kind: 'green' } }, 'the kind of place is kept');
+  assert.deepEqual(newTrip({ ...park, kind: 'dest' }), { dest: park });
   assert.equal(upgradeTrip({ ...old, loop: true }), null);
   for (const bad of [undefined, null, 'x', {}, { dest: {} }]) assert.equal(upgradeTrip(bad), null);
 });

@@ -14,6 +14,7 @@ Keep the rules of one play-through (rounds, which storylets are on offer, what e
 - `32-keep-the-places.js`: What waits at which place: glimpsed, played, more to come, and how near you must be to turn around.
 - `41-split-the-sentences.js`: Cuts a text into sentences, never inside a quotation, and finds the ones that hold talk.
 - `44-choose-the-words.js`: Puts a word where a storylet says `$color`: one from a shared set, or what is true now. Uses RiTa.
+- `76-pick-the-opening.js`: Why the player set out: one of the openings that fit the destination, and the arcs that come with it.
 - `78-fill-the-spots.js`: When an arc begins: three spots, hooks and hunger.
 - `77-open-the-arcs.js`: Each arc's state (not open, open, in progress, finished), who opened it and its next storylets.
 - `80-keep-the-goals.js`: The goal of each walk, and the goal's own sentence for how it went.

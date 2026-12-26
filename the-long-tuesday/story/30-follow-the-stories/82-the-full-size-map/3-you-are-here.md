@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A torn piece of a giant map is lying on the ground
+A torn sheet of paper as wide as a door is lying on the ground
 
 ## glimpse
 

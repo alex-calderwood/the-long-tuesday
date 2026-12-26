@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-Small squares of raw meat are falling on a café
+Small squares of red meat are falling on a café
 
 ## glimpse
 

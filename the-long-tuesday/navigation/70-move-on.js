@@ -1,9 +1,7 @@
-// What moves a walk on without a button: walking, or the telling coming to its end. Plain state, no phone, no page.
+// What moves a walk on without a button: walking, never the time. And when a telling has come to its end, so more can be told. Plain state, no phone, no page.
 import { distanceMeters } from './10-measure-the-ground.js';
 
-export const OPENING_METERS = 15; // walk this far during the opening and the ways come up
 export const SCENE_METERS = 25; // walk this far on from a place and the next ways come up
-export const SCENE_WAIT_SECONDS = 20; // standing still: this long after the telling ends
 export const WORDS_PER_SECOND = 2.5;
 export const MAX_ACCURACY = 50; // a reading less sure than this is not used
 

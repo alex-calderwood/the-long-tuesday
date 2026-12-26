@@ -26,7 +26,8 @@ export const storyOf = (story, key) => story.stories.find((s) => s.beats.some((b
 export { CONDITION_FORMS, parseCondition } from './05-read-a-condition.js';
 import { parseCondition } from './05-read-a-condition.js';
 import { sift } from './06-sift-the-log.js';
-import { isOpen, openersOf } from './77-open-the-arcs.js';
+import { isOpen, hasToBeOpened } from './77-open-the-arcs.js';
+import { pickOpening, openingText, nameTheDestination } from './76-pick-the-opening.js';
 import { walkOf, emptyWalk } from './08-log-the-walk.js';
 const countsDone = (state, storyId) => (state.done || []).filter((d) => d.story === storyId).length;
 export function holds(text, state, story, now = Date.now()) {
@@ -46,6 +47,7 @@ export function holds(text, state, story, now = Date.now()) {
     case 'noticed': return sift(state).includes(c.pattern);
     case 'named': return (state.named || []).includes(c.person);
     case 'carrying': return (state.carrying || []).includes(c.thing);
+    case 'opening': return !!state.opener && state.opener === c.opening;
     case 'opened': return isOpen(state, story, c.story);
     case 'passed': return walkOf(state).events.some((e) => e.kind === 'passed' && e.place === c.kind);
     case 'level': return state.cameAt === c.level; // set only while a storylet's "## if" paragraphs are chosen
@@ -83,10 +85,12 @@ export function addPlayer(state, name) {
   return addNamedPlayer(state, name);
 }
 
-export function startSession(story, { mode, players = [], now = Date.now() }) {
+export function startSession(story, { mode, players = [], dest = null, now = Date.now() }) {
   if (!['run', 'workout'].includes(mode)) throw new Error(`unknown mode "${mode}"`);
   let s = { mode, phase: 'opening', round: 0, players: [], nextPlayer: 1, done: [], offer: [], current: null, last: null, ending: null, flags: [], log: [], named: [], carrying: [], told: [], places: [], walk: emptyWalk(), startedAt: now };
-  s.opening = sayNow(s, story, 'opening', (story.opening || {}).opening, now);
+  const o = pickOpening(story, { dest, startedAt: now });
+  s.opener = o ? o.id : null;
+  s.opening = nameTheDestination(sayNow(s, story, 'opening', openingText(o, dest), now), dest);
   for (const name of players) s = addNamedPlayer(s, name);
   return s;
 }
@@ -113,7 +117,7 @@ const NOTICED = /^noticed\s/;
 const waitsOnNoticed = (story, key) => (beatOf(story, key).needs || []).some((c) => NOTICED.test(c.trim()));
 
 // Salience: how well a storylet fits this moment. Each condition it waits on and that holds counts 3,
-// one waiting on something the log noticed counts 4 more, the start of an arc that a storylet has just opened counts 4, a story already under way counts 5 and how far along it is;
+// one waiting on something the log noticed counts 4 more, the start of an arc that a storylet or the opening has opened counts 4, a story already under way counts 5 and how far along it is;
 // a person (not the cat) who was in the last beat counts 2 against, so the same face does not turn up twice running.
 export function salience(state, story, key) {
   const b = beatOf(story, key);
@@ -121,7 +125,7 @@ export function salience(state, story, key) {
   const needs = b.needs || [];
   let score = SALIENCE.need * needs.length + SALIENCE.noticed * needs.filter((c) => NOTICED.test(c.trim())).length;
   if (!s.loose && countIn(state, s.id) > 0) score += SALIENCE.underWay + countIn(state, s.id);
-  if (countIn(state, s.id) === 0 && openersOf(story, s.id).length) score += SALIENCE.opened;
+  if (countIn(state, s.id) === 0 && hasToBeOpened(story, s.id)) score += SALIENCE.opened;
   const last = (state.log || []).at(-1);
   if (last && (b.with || []).some((w) => w !== 'cat' && (last.with || []).includes(w)) && !(!s.loose && countIn(state, s.id) > 0)) score -= SALIENCE.sameFace;
   return score;

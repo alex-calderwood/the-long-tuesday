@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A builder is bringing walls to a building made of pipes
+A builder with a load of bricks is standing under three stories of pipes
 
 ## glimpse
 

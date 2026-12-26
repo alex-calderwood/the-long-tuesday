@@ -9,7 +9,7 @@ tags: [slop]
 
 ## promise
 
-Two people are digging up the street to find a lost subway car
+A woman is climbing out of a hole in the street with a goldfish in a cup
 
 ## glimpse
 

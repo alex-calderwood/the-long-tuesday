@@ -11,8 +11,9 @@ const FADE = 0.5; // seconds, about
 export function makeMusic({ Context = globalThis.AudioContext || globalThis.webkitAudioContext, fetchFn = (...a) => fetch(...a), url = MUSIC_URL } = {}) {
   let on = true, hidden = false, under = false, tapped = false;
   let ctx = null, gain = null, loading = null;
+  const open = () => { if (!ctx) { ctx = new Context(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); } };
   const settle = () => {
-    if (!ctx) return;
+    if (!ctx || !tapped) return;
     gain.gain.setTargetAtTime(on ? (under ? UNDER_VOICE : LOUD) : 0, ctx.currentTime, FADE);
     const go = on && !hidden;
     if (go && ctx.state !== 'running') ctx.resume().catch(() => {});
@@ -20,7 +21,7 @@ export function makeMusic({ Context = globalThis.AudioContext || globalThis.webk
   };
   const begin = () => {
     if (!Context || !on || !tapped) return null;
-    if (!ctx) { ctx = new Context(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); }
+    open();
     settle();
     // Not there this time (no connection): the next tap tries again.
     loading ||= (async () => {
@@ -35,6 +36,8 @@ export function makeMusic({ Context = globalThis.AudioContext || globalThis.webk
     return loading;
   };
   return {
+    // Opening the sound takes a browser up to half a second, in which nothing on the page moves. Done on the start page, before the first tap.
+    ready() { if (Context && on) { open(); if (ctx.state === 'running') ctx.suspend().catch(() => {}); } },
     tap() { tapped = true; return begin(); },
     isOn: () => on,
     setOn(x) { on = !!x; settle(); return begin(); },

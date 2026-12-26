@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-A man has stopped in the middle of a race to drink orange juice
+A man with a race number on his shirt is sitting down with a glass of orange juice
 
 ## glimpse
 

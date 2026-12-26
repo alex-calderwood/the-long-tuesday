@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A hyena in a torn dress is coming home from a dance
+A hyena in half a white dress is crossing the grass with shoes in its mouth
 
 ## glimpse
 

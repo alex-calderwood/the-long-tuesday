@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A wind from under the street is blowing everyone's hats off
+Every hat in a square has just blown off, all in the same direction
 
 ## glimpse
 

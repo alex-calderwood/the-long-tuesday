@@ -14,7 +14,7 @@ const arc = (id, name, r, beats) => ({ id, name, tone: 'plain', description: 'Wh
 // Two arcs of three storylets and three people.
 export function smallStory() {
   return {
-    opening: { opening: 'It begins.', file: 'opening.md' },
+    openings: [{ id: 'start', name: 'Start', goesTo: ['any'], opens: [], opening: 'It begins.', nowhere: 'It begins.', inspiration: 'A book', by: 'A writer', readMore: 'https://example.org/book', drawnFrom: 'The first page.', file: 'opening.md' }],
     people: [
       { id: 'cat', name: 'Cat', seenAs: 'a cat', icon: ICON(5), file: 'p/cat.md' },
       { id: 'ann', name: 'Ann', seenAs: 'a woman', icon: ICON(6), file: 'p/ann.md' },

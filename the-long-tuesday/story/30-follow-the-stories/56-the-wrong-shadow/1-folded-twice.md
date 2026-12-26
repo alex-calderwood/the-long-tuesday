@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-A man in a gray coat is buying another man's shadow
+A man in a gray coat is peeling up another man's shadow
 
 ## glimpse
 

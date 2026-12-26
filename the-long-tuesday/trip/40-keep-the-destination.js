@@ -15,7 +15,8 @@ export function whyNot(pos, dest) {
   return meters > FAR_METERS ? 'far' : meters < HERE_METERS ? 'here' : null;
 }
 
-export const newTrip = (dest) => ({ dest: { name: String(dest.name), lat: dest.lat, lon: dest.lon } });
+// kind: what kind of place it is (green, books), when the map or the address lookup says. The opening is picked by it.
+export const newTrip = (dest) => ({ dest: { name: String(dest.name), lat: dest.lat, lon: dest.lon, ...(dest.kind && dest.kind !== 'dest' ? { kind: String(dest.kind) } : {}) } });
 
 // A trip from a save. Saves from before 2026-12-26 also carry a time to arrive by, which is let go. A loop (a time and no destination) had
 // the starting point as its destination, so it carries on as a walk with no destination.

@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-Forty people are coming out of a subway car that went missing
+Forty people with the same old newspaper are coming out of the subway
 
 ## glimpse
 

@@ -1,5 +1,5 @@
-// Cuts a passage into sentences without cutting a quotation in two, and picks out the spoken ones. Pure.
-// Used by the voice (so it can stop at the end of a sentence) and by the Script part of the menu.
+// Cuts a passage into sentences without cutting a quotation in two. Pure.
+// Used by the voice, so it can stop at the end of a sentence.
 const SPEAKS = /\b(says?|asks?|calls?|shouts?|answers?|replies|reads?|whispers?|adds?|sings?|tells?|announces?|yells?|repeats?|writes?|mutters?)\b/;
 const TITLE = /\b(Mr|Mrs|Ms|Dr|St|No|Ave|Prof|Sgt|Jr|Sr|vs|[A-Z])\.$/;
 
@@ -30,4 +30,3 @@ function splitParagraph(p) {
 }
 
 export const sentencesOf = (text) => String(text || '').split(/\n+/).map((p) => p.trim()).filter(Boolean).flatMap(splitParagraph);
-export const spokenLines = (text) => sentencesOf(text).filter((s) => /["\u201C]/.test(s));

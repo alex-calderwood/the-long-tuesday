@@ -9,7 +9,7 @@ tags: [slop]
 
 ## promise
 
-A man with a cake box is looking for somebody
+A man with a cake box is asking every woman on the block a question
 
 ## glimpse
 

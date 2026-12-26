@@ -10,7 +10,7 @@ tags: [slop]
 
 ## promise
 
-A man in a gray suit is teaching eleven people to climb stairs
+Eleven people are lined up at some stairs while a man checks their shoes
 
 ## glimpse
 

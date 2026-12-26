@@ -78,7 +78,7 @@ test('a callback ("## if story/n") must name a real beat', () => {
 test('no em dashes or en dashes anywhere a player reads or hears', () => {
   const s = smallStory();
   s.stories[0].beats[0].scene += ' A cat \u2014 on the fridge.';
-  s.opening.opening = 'Tuesday \u2013 again.';
+  s.openings[0].opening = 'Tuesday \u2013 again.';
   s.exercises[0].lines[1] = 'Down \u2014 up.';
   assert.ok(has(s, /one\/1/, /dash/));
   assert.ok(has(s, /opening/, /dash/));

@@ -41,17 +41,25 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 ## How it looks and sounds
 
 - **A look of its own, not the usual one.** Solid slabs in two tones, regular type, one arrow. No dashed lines, no frames, little bold. The rules and where they come from are in [ui/HOW-IT-LOOKS.md](ui/HOW-IT-LOOKS.md).
+- **One design library.** What the game and the admin page both use is written once, in [ui/08-share-the-look.css](ui/08-share-the-look.css).
+- **Nothing goes away on a timer.** What is being read stays until the player taps Continue, or moves on by walking, and then it stays under the arrows. The one clock is the set in lifting.
+- **Back always looks the same, and like nothing else.** A solid block with the arrow pointing left, then the word.
 - **The game's name is a logo**, drawn to go with the picture on the opening page. Every screen that shows the name shows the logo.
 - **Settings is an icon, with no word beside it, and it moves.** Its blocks slide when the page opens or the button is pressed. Nothing moves when the phone asks for reduced motion.
 - **Music is on by default, with a switch in Settings.** It is ambient and slightly surreal, and gets quieter under the voice.
-- **Credits have one page, linked from Settings.** They appear nowhere else in the game. What leaves the phone and the build number are there too, so no other screen needs a small "i".
+- **Every change of page is animated, and slowly enough to see.** Going on is a wipe to the right, going back the same wipe to the left. Nothing is redrawn until the old page is covered. A phone set to reduced motion gets none of it.
+- **A distance is a bar first and a number second.** Settings has feet and miles, or meters and kilometers.
+- **A title says only what you could see or hear from the street.** What somebody wants, or what is in a letter, is for the scene to tell.
+- **The script in the menu holds every word of the story the player has been shown**, in order: the opening, each title, glimpses and whole scenes.
+- **A walk begins with a motivation**: where you are going and why, picked by the kind of place the destination is. It opens its own arc, and that arc leads to its own ending.
+- **Credits have one page, linked from the opening page and Settings.** They appear nowhere else in the game. The list of inspirations is made from the story files, so nobody has to keep it up to date. What leaves the phone and the build number are there too, so no other screen needs a small "i".
 
 ## The admin page
 
 - **It is for the people who write the game.** It looks like the game, with white for long reading and one color for each tag.
 - **An arc's description comes before its storylets.**
 - **It has a button back to the game.**
-- **The simulated walk stops at each place**, also at ten times the speed, so there is time to read.
+- **The simulated walk stops at each place**, also at fifteen times the speed, so there is time to read.
 - **The public site is in dev mode for now**, so Settings links to the admin page. Turn it off with `DEV_SITE` in `build/10-bundle-the-game.js`.
 
 ## The code

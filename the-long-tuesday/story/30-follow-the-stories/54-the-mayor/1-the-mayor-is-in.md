@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-An orange cat is the mayor, and people are lined up to see it
+People are lined up in front of an orange cat with a card that says Mayor
 
 ## glimpse
 

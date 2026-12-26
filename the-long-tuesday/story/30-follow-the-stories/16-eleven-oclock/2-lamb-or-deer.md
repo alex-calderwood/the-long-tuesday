@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-Two men are tasting meat that fell from the sky
+Two men are eating small squares of meat at a card table
 
 ## glimpse
 

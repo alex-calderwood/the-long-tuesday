@@ -7,7 +7,7 @@ tags: [slop]
 
 ## promise
 
-A café has been sent a cat in the mail
+An orange cat with a stamp on its forehead is asleep on a café counter
 
 ## glimpse
 

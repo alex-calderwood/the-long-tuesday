@@ -8,7 +8,7 @@ tags: [slop]
 
 ## promise
 
-A woman with a clipboard has two pages to show you
+A woman on a park bench is holding up a page in each hand
 
 ## glimpse
 

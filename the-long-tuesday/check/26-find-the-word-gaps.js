@@ -1,10 +1,11 @@
 // Part of the check: the shared word sets, and every $word in the writing. findTheGaps calls this. Pure.
 import { usesIn, FORMS, FOLLOWS } from '../engine/44-choose-the-words.js';
+import { withoutDestination } from '../engine/76-pick-the-opening.js';
 
 const FILE = '05-share-the-words/words.md';
 // Where a $word can stand. Anywhere else the player would hear the dollar sign.
 const told = (story) => [
-  [(story.opening || {}).file || 'opening.md', 'the opening', [(story.opening || {}).opening]],
+  ...(story.openings || []).map((o) => [o.file, `opening ${o.id}`, [withoutDestination(o.opening), o.nowhere]]), // $destination is the place they go to
   ...story.stories.flatMap((s) => [[s.file, `arc ${s.id}`, [s.hook]], ...(s.beats || []).map((b) => [b.file, `storylet ${b.key}`, [b.promise, b.glimpse, b.scene, b.more, b.recap, ...(b.callbacks || []).map((c) => c.text)]])]),
   ...(story.endings || []).map((e) => [e.file, `ending ${e.id}`, [e.text]]),
 ];

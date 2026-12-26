@@ -4,11 +4,11 @@ You read this game at a jog, outdoors, on a phone held at arm's length. So it is
 
 ## The rules
 
-1. **Slabs, not boxes.** Everything is a solid band from one edge of the page to the other. Bands are told apart by tone, or by one thin line. Nothing has a frame, an outline inside its edge, a rounded corner or a shadow.
+1. **Slabs, not boxes.** Everything is a solid band from one edge of the page to the other. Bands are told apart by tone, or by one thin line. Nothing has a frame, an outline inside its edge, a rounded corner or a shadow. Two things on a place card are round, because they show the way and have to stand out from everything that does not: the compass is a circle, and the distance bar is a pill.
 2. **Two tones.** Black and yellow in the game. The admin page adds white, for long reading, and one flat color for each tag.
-3. **One typeface at its regular weight.** Helvetica, sentence case, set left. Size does the work that bold and capitals would do. The credits are the one exception: "Developer" and "Vibecoded with Claude" are in a serif italic.
-4. **Bold is for numbers you read while moving.** There are two: how far a place is, and the clock of a set. A test counts them.
-5. **One arrow.** It means "this leads somewhere". On a place it turns to point the way there. A button that leads nowhere yet has no fill and no arrow, and the page says what it is waiting for.
+3. **One typeface at its regular weight.** Helvetica, sentence case, set left. Size does the work that bold and capitals would do. The credits are the one exception: what each person did, such as "Developer", is in a serif italic.
+4. **Bold is for numbers you read while moving.** There is one: the clock of a set. A test counts them. How far a place is has a bar instead, which shortens on the way there, with the number small beside it. The bars all have one scale, so two places can be compared.
+5. **One arrow.** It is cut from square slabs with narrow cuts between them, like the letters of the name, and its tail ends in pieces, like a line painted on a road. It means "this leads somewhere". On Back it points left, in a solid block at the start of the band, and nothing else has it there. A place has a compass instead: a ring as thin as the outline of the diamond, with a slab cut out of it at north, and a diamond that points at the place. The diamond is widest near the center while the place is far, and near the ring when you have almost reached it. What lies between them is filled in, always the short way round. It turns with the phone, and there are no letters or ticks on it. Under it, just as wide, is the drawing of what waits there, so the pictures make one column and the words another. A button that leads nowhere yet has no fill and no arrow, and the page says what it is waiting for.
 6. **One solid button to a screen.** It is the next thing to do. Other choices are plain bands with a line over them, or underlined words.
 7. **A field is a line to write on.** The line thickens while you write.
 8. **No broken lines.** Something not done yet is thin. Something done is thick.
@@ -24,4 +24,6 @@ You read this game at a jog, outdoors, on a phone held at arm's length. So it is
 
 Ask which slab it is. If it is not one, it is words. If it needs a new shape, use one that is here.
 
-The styles are in `10-look-brutal.css` (page, buttons, fields) and `12-draw-the-parts.css` (the parts), and `../backstage/15-look-plain.css` for the admin page.
+## Where the styles are
+
+`08-share-the-look.css` is the design library: the colors, the type, buttons, Back and the parts. The game and the admin page both load it, so a change there changes both. The HTML for the parts is in `48-draw-the-parts.js`. Each page then has a file for what is only its own: `10-look-brutal.css` for the game, `../backstage/15-look-plain.css` for the admin page. If both pages need something, it goes in the library. A test fails when one of them writes its own arrow, colors, typeface or Back.

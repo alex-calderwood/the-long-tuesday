@@ -9,4 +9,3 @@ export function mentions(text, person) {
   if (!name) return false;
   return new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(String(text || ''));
 }
-export const calledNow = (person, named) => ((named || []).includes(person.id) || !person.seenAs ? person.name : person.seenAs);

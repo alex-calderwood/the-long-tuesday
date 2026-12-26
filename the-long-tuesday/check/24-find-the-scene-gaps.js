@@ -15,6 +15,8 @@ export function unclearTitle(title) {
   if (/^the\b/i.test(t)) return 'starts with "The", as if the player already knew it';
   const that = /\b(?:under|in|on|of|at|by|to|from|with|into|behind|near|for|outside|inside) (that|those|this|these)\b/i.exec(t);
   if (that) return `says "${that[0]}", which the player cannot place yet`;
+  const inside = /\b(looking for|trying to|(?:want|hope|need)(?:s|ing)? to|about to|secretly|on (?:his|her|its|their) way to|too \w+ to|who (?:is|are) lost)\b/i.exec(t);
+  if (inside) return `says "${inside[0]}", which nobody could see or hear from the street`;
   const last = /\b(too|again)[.!?]?$/i.exec(t);
   return last ? `ends with "${last[1]}", as if the player had seen it before` : null;
 }
@@ -31,7 +33,8 @@ const all = (stories) => stories.flatMap((s) => (s.beats || []).map((b) => ({ s,
 
 // The storylets a player must have been told before `key` can come up: the ones before it in its arc, what it waits for, the storylet that
 // opened the arc. Where any of several would do (two storylets open the same arc), only what all of them share is certain.
-export function certainBefore(stories) {
+export function certainBefore(stories, openings = []) {
+  const atTheStart = (id) => openings.some((o) => (o.opens || []).includes(id)); // then nothing is certain to have come first
   const beats = new Map(all(stories).map((x) => [x.b.key, x]));
   const memo = new Map();
   const withIt = (key, seen) => new Set([key, ...before(key, seen)]);
@@ -42,7 +45,7 @@ export function certainBefore(stories) {
     if (!c) return new Set();
     if (c.type === 'played' || c.type === 'at') return shared([c.key], seen);
     if (c.type === 'closed') { const s = stories.find((x) => x.id === c.story); return new Set((s ? s.beats : []).flatMap((b) => [...withIt(b.key, seen)])); }
-    if (c.type === 'opened') return shared(openers(c.story), seen);
+    if (c.type === 'opened') return atTheStart(c.story) ? new Set() : shared(openers(c.story), seen);
     if (c.type === 'carrying') return shared(all(stories).filter(({ b }) => (b.gives || []).includes(c.thing)).map(({ b }) => b.key), seen);
     return new Set();
   }
@@ -54,7 +57,7 @@ export function certainBefore(stories) {
     const out = new Set();
     const add = (set) => { for (const k of set) out.add(k); };
     if (!s.loose) for (const p of s.beats) { if (p.key === key) break; add(withIt(p.key, on)); }
-    add(shared(openers(s.id), on));
+    if (!atTheStart(s.id)) add(shared(openers(s.id), on));
     for (const k of b.after || []) add(shared([k], on));
     for (const t of b.takes || []) add(fromCondition(`carrying ${t}`, on));
     for (const n of b.needs || []) add(fromCondition(n, on));
@@ -66,12 +69,13 @@ export function certainBefore(stories) {
 
 // Everything that can be reached at all: play whatever can be played until nothing new comes up. Conditions about how the walk goes
 // (places, minutes, goals) are taken to be possible; the ones only a storylet can bring about have to be brought about by one.
-export function reachable(stories) {
+export function reachable(stories, openings = []) {
+  const atTheStart = (id) => openings.some((o) => (o.opens || []).includes(id));
   const done = new Set();
   const list = all(stories);
   const did = (test) => list.some(({ b }) => done.has(b.key) && test(b));
   const openers = (id) => list.filter(({ b }) => (b.opens || []).includes(id));
-  const open = (id) => !openers(id).length || openers(id).some(({ b }) => done.has(b.key));
+  const open = (id) => atTheStart(id) || !openers(id).length || openers(id).some(({ b }) => done.has(b.key));
   const possible = (text) => {
     const c = parseCondition(text);
     switch (c && c.type) {
@@ -116,7 +120,7 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
     noDash(t.file, `thing ${t.id}`, [t.name, t.text]);
   }
 
-  const certain = certainBefore(stories);
+  const certain = certainBefore(stories, story.openings);
   const beatBy = new Map(all(stories).map(({ b }) => [b.key, b]));
   const namesIn = (keys) => new Set([...keys].flatMap((k) => (beatBy.get(k) || {}).names || []));
   const named = (texts) => texts.map((t) => parseCondition(t)).filter((c) => c && c.type === 'named').map((c) => c.person);
@@ -168,10 +172,11 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
     for (const p of people) for (const [part, text, known] of uses) if (!known.has(p.id) && mentions(text, p)) gap(w, `${k}: "${part}" says "${properName(p)}", a name the player cannot have learned yet (say what they look like, or add "names: [${p.id}]" or "needs: [named ${p.id}]")`);
   }
 
-  const done = reachable(stories);
+  const done = reachable(stories, story.openings);
   for (const s of stories.filter((x) => (x.beats || []).length)) {
     const openers = all(stories).filter(({ b }) => (b.opens || []).includes(s.id));
-    if (openers.length && !openers.some(({ b }) => done.has(b.key))) gap(s.file, `arc ${s.id}: nothing can open it (${openers.map(({ b }) => b.key).join(', ')} can never be reached)`);
+    const atTheStart = (story.openings || []).some((o) => (o.opens || []).includes(s.id));
+    if (openers.length && !atTheStart && !openers.some(({ b }) => done.has(b.key))) gap(s.file, `arc ${s.id}: nothing can open it (${openers.map(({ b }) => b.key).join(', ')} can never be reached)`);
     else if (s.beats.some((b) => !done.has(b.key))) gap(s.file, `arc ${s.id}: it cannot be finished, because ${s.beats.find((b) => !done.has(b.key)).key} can never be reached`);
   }
   return { scenes: scenes.length };

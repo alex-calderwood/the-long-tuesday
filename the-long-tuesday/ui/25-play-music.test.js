@@ -28,6 +28,16 @@ test('it is on to begin with, and nothing is fetched or played before the first 
   await music.tap(); await music.tap();
   assert.equal(log.started, 1, 'one loop, however many taps');
 });
+test('the sound can be opened before the first tap, so that the tap does not wait for it, and it stays silent', async () => {
+  const { log, music } = rig();
+  music.ready();
+  assert.deepEqual([log.contexts, log.asked, log.level, log.ctx.state], [1, 0, null, 'suspended']);
+  music.hide(true); music.hide(false); music.underVoice(false);
+  assert.equal(log.ctx.state, 'suspended');
+  await music.tap();
+  assert.deepEqual([log.contexts, log.started, log.ctx.state], [1, 1, 'running']);
+  const off = rig(); off.music.setOn(false); off.music.ready(); assert.equal(off.log.contexts, 0);
+});
 test('turned off, it never fetches the file; turned on again, it plays', async () => {
   const { log, music } = rig();
   music.setOn(false); await music.tap();

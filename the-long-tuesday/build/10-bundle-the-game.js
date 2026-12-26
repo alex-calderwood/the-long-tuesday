@@ -45,7 +45,7 @@ export function bundle(outDir = join(root, 'dist'), { story = readStory(join(roo
   const tileKeys = JSON.parse(readFileSync(join(tiles, 'index.json'), 'utf8')).tiles;
   writeFileSync(join(outDir, 'map', 'search.json'), JSON.stringify(makeSearchIndex(tileKeys.map((k) => JSON.parse(readFileSync(join(tiles, `${k}.json`), 'utf8'))))));
   copyFileSync(join(root, 'map', 'MAP-DATA.txt'), join(outDir, 'MAP-DATA.txt'));
-  copyFolder(join(root, 'check'), join(outDir, 'check'), ['20-find-the-gaps.js', '24-find-the-scene-gaps.js', '26-find-the-word-gaps.js']);
+  copyFolder(join(root, 'check'), join(outDir, 'check'), ['20-find-the-gaps.js', '22-find-the-opening-gaps.js', '24-find-the-scene-gaps.js', '26-find-the-word-gaps.js']);
   const html = readFileSync(join(root, 'ui', 'index.html'), 'utf8').replace(/(src|href)="\.\//g, '$1="./ui/').replace('{{GAME_NAME}}', GAME_NAME.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
   writeFileSync(join(outDir, 'index.html'), html);
   // The open page asks for this every minute and reloads itself, between legs, when it changes.
