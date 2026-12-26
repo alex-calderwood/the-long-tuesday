@@ -9,6 +9,7 @@ const AT_ONCE = 2; // blocks asked for at the same time: it is a shared public s
 export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
   const tiles = new Map(); // key -> decoded tile (or the empty tile)
   const blocks = new Map(); // block -> a promise of its tiles, or of null when it did not come
+  const refused = new Set(); // blocks this site would not ask for yet, because a lot has been asked for (429)
   let index = null;
   let asking = 0;
   const queue = [];
@@ -24,6 +25,7 @@ export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
     asking += 1;
     try {
       const r = await fetchFn(`${AREA_URL}?k=${block}`);
+      if (r.status === 429) refused.add(block); else refused.delete(block);
       return r.ok ? cutBlock(await r.json(), block) : null;
     } catch { return null; } finally { asking -= 1; if (queue.length) queue.shift()(); }
   }
@@ -55,12 +57,12 @@ export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
       return mergeTiles((await Promise.all(keys.map((k) => loadTile(k, live)))).map((d) => d || empty));
     },
     // The map around you, `meters` out (your tile and its neighbors without it), whether there is one (outside New York it can fail
-    // to come), and whether it is live.
+    // to come), whether it is live, and whether it did not come only because a lot of map has been asked for (busy).
     async around(lat, lon, meters = 0) {
       const live = await isLive([{ lat, lon }]);
       const own = await loadTile(tileKey(lat, lon), live);
       const data = mergeTiles((await Promise.all((meters ? tilesInBox([{ lat, lon }], meters) : neighborKeys(lat, lon)).map((k) => loadTile(k, live)))).map((d) => d || empty));
-      return { covered: !!own, live, data };
+      return { covered: !!own, live, data, busy: !own && refused.has(blockOf(tileKey(lat, lon))) };
     },
   };
 }

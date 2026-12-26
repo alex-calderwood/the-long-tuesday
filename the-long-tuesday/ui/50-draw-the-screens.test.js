@@ -436,3 +436,12 @@ test('no screen names a city the player may not be in', () => {
     assert.doesNotMatch(said, /New York|Manhattan/, f);
   }
 });
+
+test('when a lot of map has been asked for, the walk goes on: the screen says so kindly and has no button to press', () => {
+  const s = run();
+  const html = screens.choose({ ...base, session: s, nav: { ...withOptions({ ...newNav(), pos: { lat: 46.2, lon: -114.2 } }, []), busy: true } });
+  assert.match(html, /<p class="walk-note">Go in any direction\.<\/p>/);
+  assert.match(html, /<p class="walk-note" id="map-busy">[^<]*later[^<]*keep walking\.<\/p>/i);
+  assert.doesNotMatch(html, /tryAgain|No map yet|did not load/);
+  assert.doesNotMatch(screens.choose({ ...base, session: s, nav: withOptions({ ...newNav(), pos: { lat: 46.2, lon: -114.2 } }, []) }), /map-busy/);
+});

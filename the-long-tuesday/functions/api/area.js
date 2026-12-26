@@ -1,6 +1,9 @@
 // The map outside New York, run by Cloudflare Pages next to the pages. The page asks for one block of a fixed grid (about 5 km across);
 // this site asks Overpass (OpenStreetMap data) for the named streets and places in it and hands the answer on as it is. The page cuts it
-// into tiles. Only the block's number leaves the phone, never a position. A block is kept for 30 days.
+// into tiles. Only the block's number leaves the phone, never a position. A block is kept for 30 days. One that is not kept yet counts
+// toward a limit (../count-lookups.js); past it the answer is 429.
+import { overLimit } from '../count-lookups.js';
+
 const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const UA = 'running-story-map/1.0 (+https://running-story.pages.dev)';
 const DEGREES = 0.05; // one block: BLOCK tiles of CELL degrees (navigation/25-cut-the-map.js)
@@ -77,6 +80,8 @@ export async function onRequestGet({ request, waitUntil, deps = {} }) {
   const cache = deps.cache || (typeof caches !== 'undefined' ? caches.default : null);
   const key = new Request(`${url.origin}/api/area?k=${k}`);
   if (cache) { const hit = await cache.match(key); if (hit) return hit; }
+  const no = await overLimit('area', { request, waitUntil, deps });
+  if (no) return no;
   const text = await askForMap(box, deps);
   if (!text) return json('{"error":"unavailable"}', 502, 'no-store');
   const res = json(text, 200, `public, max-age=${KEEP}`);

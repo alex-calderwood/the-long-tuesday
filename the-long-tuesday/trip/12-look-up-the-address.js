@@ -59,7 +59,8 @@ async function features(q, index, here, fetchFn, timeoutMs, signal) {
 }
 
 // An empty list that is empty because the service did not answer says so (.failed), so the screen can tell it from "no such address".
-const failedIf = (failed, list) => { if (failed) list.failed = true; return list; };
+// .busy: it did not answer because a lot has been looked up (429).
+const failedIf = (failed, list, busy) => { if (failed || busy) list.failed = true; if (busy) list.busy = true; return list; };
 
 const asResults = (feats, limit) => {
   const seen = new Set(), out = [];
@@ -76,12 +77,14 @@ const asResults = (feats, limit) => {
 export async function lookUpAddress(query, index, { fetchFn = (...a) => fetch(...a), timeoutMs = 15000, limit = 5, near: here = null, signal } = {}) {
   const q = String(query || '').trim();
   if (stillTyping(q)) return [];
-  const ask = (words) => features(words, index, here, fetchFn, timeoutMs, signal);
+  let busy = false;
+  const watched = async (...a) => { const res = await fetchFn(...a); if (res && res.status === 429) busy = true; return res; };
+  const ask = (words) => features(words, index, here, watched, timeoutMs, signal);
   const first = await ask(q);
   const direct = asResults(first, limit);
   if (direct.length) return direct;
   const m = q.match(/^(\d+(?:-\d+)?)\s+(.+)$/);
-  if (!m || first === null) return failedIf(first === null, []);
+  if (!m || first === null) return failedIf(first === null, [], busy);
   const house = m[1], fragment = m[2].trim();
   const near = await ask(fragment);
   const streets = [];
@@ -91,7 +94,7 @@ export async function lookUpAddress(query, index, { fetchFn = (...a) => fetch(..
   }
   const exact = [];
   for (const s of streets.slice(0, 3)) exact.push(...(await ask(`${house} ${s}`) || []).filter((f) => f.props.housenumber === house));
-  return failedIf(near === null, asResults(exact, limit));
+  return failedIf(near === null, asResults(exact, limit), busy);
 }
 
 // What the destination field shows: addresses first when the text looks like one, then the offline matches.
@@ -103,6 +106,6 @@ export async function findDestination(index, query, { near = null, fetchFn, limi
   if (offline.length && !looksLikeAddress(q)) return offline;
   const online = await lookUpAddress(q, index, { fetchFn, limit, timeoutMs, near, signal });
   const out = [...online, ...offline].slice(0, limit);
-  if (online.failed && !out.length) out.failed = true; // nothing to show, and the service never answered
+  if (!out.length) failedIf(online.failed, out, online.busy); // nothing to show, and the service never answered
   return out;
 }

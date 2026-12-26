@@ -84,3 +84,16 @@ test('in New York nothing is asked for live, not even past the edge of the tiles
   await m.load(['4073_-7400', '4000_-7400'], [{ lat: 40.7308, lon: -73.9973 }]);
   assert.equal(f.asked.length, 0);
 });
+
+test('when this site says a lot has been asked for (429), the map says it is busy; a block that comes later clears it', async () => {
+  let status = 429;
+  const f = away(async () => (status === 200 ? { ok: true, status, json: async () => answer } : { ok: false, status }));
+  const m = makeMap(f);
+  const first = await m.around(SF.lat, SF.lon);
+  assert.deepEqual([first.covered, first.busy], [false, true]);
+  status = 502;
+  assert.equal((await m.around(SF.lat, SF.lon)).busy, false, 'down is not busy');
+  status = 200;
+  const then = await m.around(SF.lat, SF.lon);
+  assert.deepEqual([then.covered, then.busy], [true, false]);
+});

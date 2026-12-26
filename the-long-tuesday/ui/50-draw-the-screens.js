@@ -76,12 +76,15 @@ function navScreen(v) {
     : '<p class="walk-note">Go in any direction.</p>';
   return `${top}
 ${opening(v)}
-${goalBlock(v)}
+${n.busy ? `<p class="walk-note" id="map-busy">${MAP_BUSY}</p>\n` : ''}${goalBlock(v)}
 ${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
 ${there}${ways}
 ${n.headingFrom === 'compass' || !v.canCompass ? '' : '<p><button class="link" data-act="compass">Turn on compass</button></p>'}
 ${stillReading(v)}`;
 }
+
+// Said and shown when this site would not ask for more map yet. The walk goes on without it.
+export const MAP_BUSY = 'A lot of map has been asked for today, so the places near you will come later. Keep walking.';
 
 // A storylet's own drawing when it has one, else its story's.
 const storyIcon = (v, key, cls) => { const b = beatOf(v.story, key); return icon(b.icon ? b : storyOf(v.story, key), cls); };

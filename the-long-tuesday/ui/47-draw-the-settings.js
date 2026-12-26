@@ -34,7 +34,7 @@ export const creditsHtml = (build, story, ericFirst = false) => `<section class=
 <dt>${link('RiTa', 'https://rednoise.org/rita')}</dt><dd>By Daniel C. Howe. GPL&#8209;3.0. ${link('Licences of its parts', './language/LICENSES.txt')}</dd>
 <dt>Map</dt><dd>© ${link('OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright')}, under the ODbL.</dd>
 <dt>Addresses</dt><dd>${link('Photon', 'https://photon.komoot.io')}, by komoot, and the ${link('US Census Bureau', 'https://geocoding.geo.census.gov')}.</dd>
-<dt>Your data</dt><dd class="small">The game and your progress stay on this phone. An address you type goes to an address lookup (Photon, OpenStreetMap data) through this site, with roughly where you are, to about 10 km. A house number it does not know also goes to the US Census Bureau’s lookup. Where the game has no map of its own, the map comes from OpenStreetMap by the square of about 5 km you are in.</dd>
+<dt>Your data</dt><dd class="small">The game and your progress stay on this phone. An address you type goes to an address lookup (Photon, OpenStreetMap data) through this site, with roughly where you are, to about 10 km. A house number it does not know also goes to the US Census Bureau’s lookup. Where the game has no map of its own, the map comes from OpenStreetMap by the square of about 5 km you are in. To limit lookups, this site counts them by a scrambled form of your network address, used for an hour at most.</dd>
 </dl>
 <h2>How it was made</h2>
 <p>This game was vibecoded over the course of a week. Eric and Alex had the idea over a year earlier, to make a game that incentivized running and used a storylet architecture.</p>

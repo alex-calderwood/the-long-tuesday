@@ -1,5 +1,5 @@
 // Plays the game in a headless browser at 390 px against a running copy of it: a walk of several scenes with nothing
-// pressed after Begin, lifting, a phone outside New York whose map does not come and then does, a game saved in the old practice mode, and the test walk.
+// pressed after Begin, lifting, a phone outside New York whose map does not come and then does, or comes later because a lot has been asked for, a game saved in the old practice mode, and the test walk.
 //   PLAYWRIGHT=/path/to/playwright/index.mjs node build/30-walk-it-headless.mjs <base url> <screenshot dir>
 // The pretend phone puts the player in Washington Square and gives the game the readings you choose; the clock is
 // the browser's fake one, so waits take no time. The voice is stubbed: nothing is said aloud.
@@ -180,15 +180,16 @@ check('lift: no page errors', l.errors.length === 0, l.errors.join('; '));
 
 // ---- outside New York: first the live map does not come, then it does (answered here, so nothing leaves this computer) ----
 const q = await newPage();
-let mapUp = false;
+let mapUp = false, sorry = 502;
 const g = (...pts) => pts.map(([lat, lon]) => ({ lat, lon }));
-await q.route('**/api/area?*', (r) => (mapUp ? r.fulfill({ json: { elements: [
+const answerTheMap = (r) => (mapUp ? r.fulfill({ json: { elements: [
   ...['Oak', 'Fell', 'Hayes'].map((n, i) => ({ type: 'way', tags: { highway: 'residential', name: `${n} Street` }, geometry: g([37.773 + i * 0.002, -122.424], [37.773 + i * 0.002, -122.4194], [37.773 + i * 0.002, -122.415]) })),
   { type: 'way', tags: { highway: 'residential', name: 'Gough Street' }, geometry: g([37.77, -122.4194], [37.773, -122.4194], [37.775, -122.4194], [37.777, -122.4194]) },
   { type: 'node', tags: { leisure: 'park', name: 'West Park' }, lat: 37.7749, lon: -122.4235 },
   { type: 'node', tags: { amenity: 'cafe', name: 'East Cafe' }, lat: 37.7749, lon: -122.4155 },
   { type: 'node', tags: { amenity: 'library', name: 'North Library' }, lat: 37.7785, lon: -122.4194 },
-] } }) : r.fulfill({ status: 502, body: '{}' })));
+] } }) : r.fulfill({ status: sorry, body: '{}' }));
+await q.route('**/api/area?*', answerTheMap);
 const SF = { lat: 37.7749, lon: -122.4194 };
 await q.goto(BASE + '/'); await q.click('[data-act=enter]'); await q.click('[data-act=runSetup]');
 await q.click('[data-act=useLocation]'); await fix(q, SF, 0);
@@ -209,6 +210,33 @@ check('Try again, once the map comes, gives a direction in San Francisco', await
 // the 502 is the map this walk held back on purpose, which the browser reports as an error
 const outsideErrors = q.errors.filter((e) => !/status of 502/.test(e));
 check('outside: no page errors', outsideErrors.length === 0, outsideErrors.join('; '));
+
+// ---- a lot of map has been asked for already (429): the walk goes on without it, and the map comes by itself later ----
+{
+  mapUp = false; sorry = 429;
+  const b = await newPage();
+  await b.addInitScript(() => { window.speechSynthesis.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onend && u.onend(), 0); }; }); // each line ends, so the next is said
+  await b.route('**/api/area?*', answerTheMap);
+  await b.goto(BASE + '/'); await b.click('[data-act=enter]'); await b.click('[data-act=runSetup]');
+  await b.click('[data-act=useLocation]'); await fix(b, SF, 0);
+  await b.waitForFunction(() => /is on/.test(document.getElementById('gps-status').textContent));
+  await b.click('[data-act=beginRun]'); await fix(b, SF, 0);
+  check('busy: the note is there', await until(b, async () => (await b.locator('#map-busy').count()) === 1, 20));
+  check('busy: the walk goes on, with no button that stops it', /Go in any direction/.test(await text(b)) && !/No map yet/.test(await text(b)) && (await acts(b)) === 'compass menu settings', await acts(b));
+  await shot(b, '07-map-busy');
+  const game = () => b.evaluate(() => { const { session: x } = JSON.parse(localStorage.getItem('running-story-game')); return [x.startedAt, x.opener, x.phase].join(); });
+  const was = await game();
+  await walk(b, SF, { lat: 37.7785, lon: -122.4194 }, async () => false, 20);
+  check('busy: it is said once', (await b.evaluate(() => window.__said.filter((x) => /A lot of map/.test(x)).length)) === 1);
+  await b.reload(); await b.click('[data-act=enter]'); await b.click('[data-act=resume]'); await fix(b, SF, 0);
+  check('busy: the saved game is the same one', (await game()) === was, `${was} then ${await game()}`);
+  await until(b, async () => (await b.locator('#map-busy').count()) === 1, 20);
+  mapUp = true;
+  for (let i = 0; i < 62; i++) { await wait(b, 5); await fix(b, SF, 0); }
+  check('busy: some minutes later the map is there and the note is gone', await until(b, async () => !!(await b.evaluate(() => window.__trip().loose)) && !(await b.locator('#map-busy').count()), 20));
+  const others = b.errors.filter((e) => !/status of 429/.test(e));
+  check('busy: no page errors', others.length === 0, others.join('; '));
+}
 
 // ---- a game saved in the old practice mode ----
 const first = 'papers/1';
