@@ -70,7 +70,7 @@ for (const width of [390, 1280]) {
   await q.click('[data-act=music]'); await q.waitForTimeout(80); await picture('settings-switch');
   check(`the music switch turns (${width})`, (await q.getAttribute('[data-act=music]', 'aria-pressed')) !== was);
   await q.click('[data-act=credits]'); await picture('credits');
-  check(`credits name both developers and RiTa (${width})`, /Alex\s+Calderwood[\s\S]*Eric\s+Bolton[\s\S]*Daniel C\. Howe[\s\S]*How it was made[\s\S]*Inspiration[\s\S]*Collyer brothers[\s\S]*Build/.test(await q.innerText('#app')));
+  check(`credits name both developers and RiTa (${width})`, /(Alex\s+Calderwood[\s\S]*Eric\s+Bolton|Eric\s+Bolton[\s\S]*Alex\s+Calderwood)[\s\S]*Daniel C\. Howe[\s\S]*How it was made[\s\S]*Inspiration[\s\S]*Collyer brothers[\s\S]*Build/.test(await q.innerText('#app')));
   await q.click('[data-act=backFromCredits]'); await q.click('[data-act=backFromSettings]');
   check(`back from the settings is where you were (${width})`, await q.locator('#to-q').count() === 1);
   await q.click('[data-act=beginRun]'); await q.waitForTimeout(200);

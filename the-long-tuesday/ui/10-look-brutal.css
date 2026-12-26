@@ -42,8 +42,22 @@ input:not([type="radio"]):focus, select:focus { outline: 0; border-bottom-width:
 .big { font-size: clamp(5rem, 30vw, 9rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.9; font-variant-numeric: tabular-nums; margin: 1.4rem 0 0.8rem; }
 .say { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.2; margin-top: 1rem; }
 .still-reading { margin-top: 3.6rem; }
-.take + .take { margin-top: 2.2rem; padding-top: 0.2rem; border-top: 2px solid var(--ink); }
-.take-title { font-size: 1.35rem; letter-spacing: -0.02em; }
+
+/* The script: yellow pages, typed, with the margins of a film script. The one place with a typewriter's letters and with capitals. */
+.script { --ink: var(--a); --paper: var(--b); margin: 1.2rem calc(-1 * var(--edge)) 0; padding: 0 1.2rem 3.5rem 2.5rem; background: var(--paper); color: var(--ink); font: 1rem/1.35 "Courier Prime", "Courier New", Courier, monospace; letter-spacing: -0.02em; }
+.script p { margin: 0 0 1.35em; font-size: inherit; line-height: inherit; }
+.script .cover { display: grid; place-items: center; align-content: center; gap: 2.4rem; min-height: 21rem; margin: 0 -1.2rem 2.6rem -2.5rem; border-bottom: 2px solid var(--ink); }
+.script .cover .logo { width: 13rem; height: auto; }
+.script .cover p { margin: 0; }
+.script h3 { position: relative; margin: 0 0 1.35em; font: inherit; }
+.script .nr { position: absolute; right: calc(100% + 0.7rem); }
+.script h3, .script h4, .script .cut, .script .cut-in, .script .act { text-transform: uppercase; }
+.script .act { text-align: center; text-decoration: underline; text-underline-offset: 0.25em; }
+.script .cut { margin: 2.2em 0; text-align: right; }
+.script .speech { width: 76%; margin: 0 auto 1.35em; }
+.script .speech h4 { margin: 0 1.2rem; font: inherit; text-align: center; text-wrap: balance; }
+.script .speech p { margin: 0; }
+.script .speech .aside { padding: 0 1.6rem; }
 .who { margin: 1.4rem 0; }
 .who .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 0.4rem; background: var(--ink); border: solid var(--ink); border-width: 2px 0; }
 .who .levels button { min-height: 4rem; padding: 0.5rem 0.6rem; border: 0; font-size: 1rem; }

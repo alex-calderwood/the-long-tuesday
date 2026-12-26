@@ -36,8 +36,9 @@ const realPlace = () => new Promise((done) => {
 });
 const saved = () => { try { return ['running-story-pretend', 'running-story-game'].map((k) => localStorage.getItem(k)); } catch { return []; } };
 
-// ways: the places on screen now. atPlace: whether the game is telling the scene of a place. Returns what watchSpeed wants in place of the browser.
-export function startPretend(ways, atPlace = () => false) {
+// ways: the places on screen now. atPlace: whether the game is telling the scene of a place. from: where to start, when the player is already somewhere. Returns what watchSpeed wants
+// in place of the browser, and stop(), which takes the strip away. The clock goes on from the time it had reached, so nothing in the walk is ever in the future.
+export function startPretend(ways, atPlace = () => false, { from = null } = {}) {
   const realNow = Date.now.bind(Date);
   const clock = makeClock(realNow);
   Date.now = () => Math.round(clock.now()); // every timer in the game reads this clock
@@ -48,9 +49,10 @@ export function startPretend(ways, atPlace = () => false) {
   // Settled the first time the game asks for a location, so the browser's own question comes from that tap.
   const settle = () => { placed ||= realPlace().then((real) => { const p = real || lastPlace(saved()); if (p) walker.place(p); else sample = `, from a sample location: ${SAMPLE.name}`; ready = true; }); };
   let ready = false, sample = '';
+  if (from) { walker.place(from); ready = true; placed = Promise.resolve(); }
   // Time runs fast only while walking.
   const setTime = () => { const f = walker.walking ? fast : 1; if (clock.factor !== f) clock.setFactor(f); };
-  setInterval(() => {
+  const ticking = setInterval(() => {
     arrive(atPlace());
     setTime();
     const now = clock.now();
@@ -106,11 +108,12 @@ export function startPretend(ways, atPlace = () => false) {
     for (const b of strip.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pretend === on));
   };
   const show = () => { nameThem(); showDoing(); };
-  show(); setInterval(show, TICK_MS);
+  show(); const showing = setInterval(show, TICK_MS);
   document.body.append(strip);
   document.body.classList.add('pretending');
 
   return {
+    stop() { clearInterval(ticking); clearInterval(showing); listeners.clear(); clock.setFactor(1); strip.remove(); document.body.classList.remove('pretending'); },
     isSecureContext: true,
     permissions: undefined,
     geolocation: {

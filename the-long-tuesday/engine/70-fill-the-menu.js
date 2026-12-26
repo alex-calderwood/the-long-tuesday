@@ -1,6 +1,8 @@
 // What the player's menu holds: what you carry, what has happened (a recap line for each storylet, oldest first), where you are headed (the
-// goal you have now), and the script (every word of the story the player has been shown, under its place and time). A part with nothing in it is empty, and the page leaves it out. Pure.
+// goal you have now), and the script (every word of the story the player has been shown, under its place and time, in the parts of a film script: 43). A part with nothing in it is empty, and the page leaves it out. Pure.
 import { pickWords, fillIn } from './44-choose-the-words.js';
+import { asScript, isInside } from './43-lay-out-the-script.js';
+import { properName } from './09-know-the-names.js';
 import { listGoals } from './80-keep-the-goals.js';
 import { KIND_LABEL } from '../navigation/30-pick-the-targets.js';
 
@@ -21,11 +23,20 @@ export function fillTheMenu(session, story) {
   const script = [];
   if (session.opening) script.push({ key: '', where: '', time: session.startedAt || 0, lines: paragraphs(session.opening) });
   let head = null;
+  // A person is called what the player could call them by then: the name once a scene has taught it, and before that what anybody could see.
+  const people = new Map((story.people || []).map((p) => [p.id, p])), known = new Set();
+  const called = (by) => { const p = people.get(by); return p ? (properName(p) && !known.has(by) && p.seenAs) || p.name : by; };
+  const lay = (t, b) => paragraphs(t.text).flatMap((p) => {
+    const by = ((b && b.talk) || []).filter((x) => x.in === p || fillIn(x.in, { ...pickWords(session, story, b.story, [x.in], (session.startedAt || 0) + t.at), ...(t.words || {}) }) === p).flatMap((x) => Array(x.quotes || 1).fill(called(x.by)));
+    return asScript(p, by);
+  });
   for (const t of told) {
     if (!paragraphs(t.text).length) continue;
     if (!head || head.key !== t.key || head.where !== placeName(t)) { head = { key: t.key, where: placeName(t), time: (session.startedAt || 0) + t.at, lines: [] }; script.push(head); }
     if (t.kind === 'scene' && nameOf.get(arcOf.get(t.key))) head.lines.push({ title: nameOf.get(arcOf.get(t.key)) }); // the name over a scene
-    head.lines.push(...paragraphs(t.text));
+    const b = byKey.get(t.key);
+    if (t.kind === 'scene') { head.inside = isInside(t.text); for (const id of (b && b.names) || []) known.add(id); }
+    head.lines.push(...lay(t, b));
   }
   return { carrying, happened, goal: current ? current.line || '' : '', script };
 }

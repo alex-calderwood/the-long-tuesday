@@ -13,7 +13,7 @@ export function oneLine(parts) {
   }).join(' ');
 }
 
-// { text: without the marks, talk: [{ in: the paragraph it is said in, by, words }] }. by is '' where nobody is marked.
+// { text: without the marks, talk: [{ in: the paragraph it is said in, by, words, quotes: how many }] }. by is '' where nobody is marked.
 export function takeOutTheMarks(marked) {
   const talk = [];
   const text = String(marked || '').split('\n\n').map((p) => {
@@ -26,7 +26,7 @@ export function takeOutTheMarks(marked) {
       if (last && last.by === by) last.parts.push(words); else said.push({ by, parts: [words] });
       return all;
     });
-    for (const s of said) talk.push({ in: plain, by: s.by, words: oneLine(s.parts) });
+    for (const s of said) talk.push({ in: plain, by: s.by, words: oneLine(s.parts), quotes: s.parts.length });
     return plain;
   }).join('\n\n');
   return { text, talk };

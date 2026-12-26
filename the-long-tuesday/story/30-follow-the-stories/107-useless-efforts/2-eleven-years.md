@@ -1,0 +1,34 @@
+---
+with: [cardwoman]
+lives_at: [green, square]
+drawn_from: One entry in the catalog is a man who tried for ten years to make his dog speak. Here it is a parrot, and it was listening.
+tags: [postmodern-women]
+---
+
+## promise
+
+A man on a bench is saying good morning to a parrot, over and over
+
+## glimpse
+
+A man on a bench is saying good morning to a parrot. He says it slowly, eight times. The parrot looks at a tree.
+
+## scene
+
+You are beside a bench. A man is saying good morning to a parrot. The parrot looks at a tree.
+
+[the man with the parrot] "Eleven years," he tells you. "Not one word."
+
+The woman with the drawer of index cards is standing behind him. She has the card written already. She reads it to him, and he nods. It is all correct. She takes out her stamp.
+
+[the parrot] "Good morning," says the parrot.
+
+Nobody moves. Then the woman puts the stamp away and tears the card in half.
+
+[the man with the parrot] "You couldn't have waited?" the man says to the parrot.
+
+[the parrot] "Good morning," says the parrot.
+
+## recap
+
+A parrot spoke after eleven years, and its owner lost his place in the drawer.

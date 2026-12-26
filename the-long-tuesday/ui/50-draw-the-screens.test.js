@@ -35,8 +35,10 @@ test('the menu holds what you carry, what has happened with its place, where you
   assert.match(html, /<span class="at">Place hub\/1<\/span>Recap hub 1\.[\s\S]*Recap hub 2\./);
   assert.match(html, /Find some lunch\./);
   const script = html.slice(html.indexOf('id="script"'));
-  assert.match(script, /<h3>Place hub\/2, \d+:\d\d<\/h3><p class="take-title">/);
-  for (const k of [1, 2]) for (const x of hub.stories[0].beats[k - 1].scene.split('\n\n')) assert.ok(script.includes(`<p>${esc(x)}</p>`), x);
+  assert.match(script, /<h3><span class="nr">3<\/span>Ext\. Place hub\/2 - \d+:\d\d<\/h3><p class="act">/);
+  assert.match(script, /Fade in:[\s\S]*Cut to:/); assert.match(script, /<div class="speech"><h4>[^<]+<\/h4><p>[^"<]+<\/p><p class="aside">\([^)]+\)<\/p>/);
+  const words = (t) => t.replace(/<h4>.*?<\/h4>|<[^>]+>/g, ' ').replace(/&\w+;|&#39;/g, ' ').toLowerCase().match(/[a-z0-9]+/g).join(' ');
+  for (const k of [1, 2]) for (const x of hub.stories[0].beats[k - 1].scene.split('\n\n')) assert.ok(words(script).includes(words(esc(x))), x);
 });
 test('a part of the menu with nothing in it is left out, and nothing else is in it', () => {
   const empty = screens.menu({ ...base, story: hub, session: begin(startSession(hub, { mode: 'run' }), hub) });
@@ -149,7 +151,7 @@ test('a walk with no destination starts with a loose direction and nothing else;
   const loose = { name: 'Elm Pond', kind: 'water', bearing: 90, dist: 700, word: 'east', ...here };
   const html = screens.choose({ ...base, session: run(), nav: { ...walking(), options: [], loose } });
   assert.equal(count(html, /data-way="/g), 1);
-  assert.match(html, /data-way="loose"[\s\S]*>East<[\s\S]*Toward<\/b> Elm Pond[\s\S]*Go ahead and begin your jog\./);
+  assert.match(html, /data-way="loose"[\s\S]*Toward Elm Pond[\s\S]*>East<[\s\S]*Go ahead and begin your jog\./);
   for (const [pace, word] of [[1.4, 'walk'], [3, 'run']]) assert.match(screens.choose({ ...base, settings: { ...base.settings, pace }, session: run(), nav: { ...walking(), options: [], loose } }), new RegExp(`begin your ${word}\\.`));
   assert.doesNotMatch(screens.choose({ ...base, session: { ...run(), round: 2 }, nav: { ...walking(), options: [], loose } }), /begin your/, 'only at the start');
   assert.match(screens.choose({ ...base, session: run(), nav: { ...walking(), options: [] } }), /Go in any direction\./);
@@ -276,10 +278,11 @@ test('the look is two tones: black and electric yellow, and nothing else, in the
   assert.doesNotMatch(css, /box-shadow|text-shadow|gradient|opacity/);
   // Only what shows the way is round: the bar that shortens, and the compass, which is drawn.
   const round = [...css.matchAll(/([^{}]+)\{[^{}]*border-radius:\s*[1-9][^{}]*\}/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim());
-  assert.deepEqual(round, ['.how-far .length', '.how-far .length i']);
+  assert.deepEqual(round, ['.how-far', '.how-far i']);
   // HOW-IT-LOOKS.md: no broken lines, no capitals, no frame inside a frame, and bold only for the two numbers read on the move.
   const admin = readFileSync(join(dir, '../backstage/15-look-plain.css'), 'utf8');
-  assert.doesNotMatch(css + admin, /dashed|dotted|dasharray|uppercase/);
+  // Capitals are for the script, which is set like a film script.
+  assert.doesNotMatch((css + admin).replace(/^\.script [^\n]*$/gm, ''), /dashed|dotted|dasharray|uppercase/);
   assert.deepEqual((css + admin).match(/^.*font-weight: (?!400)[^;]+/gm).map((l) => l.split(' {')[0]), ['.big']);
   const art = readFileSync(join(dir, '45-draw-the-landing.js'), 'utf8');
   assert.doesNotMatch(art, /#[0-9a-f]{3,6}|opacity|rgb/i);
@@ -395,6 +398,10 @@ test('the settings turn the music and the voice on and off, and link to the page
   assert.match(html, /class="settings-sign moving"/);
   const tapped = screens.settings({ ...base, tmp: { flipped: 'music' }, music: false });
   assert.match(tapped, /data-act="music" aria-pressed="false" class="flipped"/);
+  // Everything that can be switched is in one block, and the ways to other pages are in the next.
+  const blocks = screens.settings({ ...base, dev: true }).match(/<div class="row.*?<\/div>/gs);
+  assert.deepEqual([...blocks[0].matchAll(/data-act="(\w+)"/g)].map((m) => m[1]), ['music', 'sounds', 'mute', 'units', 'pretend']);
+  assert.match(blocks[1], /credits[\s\S]*admin/);
   assert.doesNotMatch(tapped, /settings-sign moving/, 'the sign moves when the page opens, not at each switch');
   assert.doesNotMatch(html, /\.\/admin\//);
   assert.match(screens.settings({ ...base, dev: true }), /href="\.\/admin\/">Admin</);
@@ -414,6 +421,7 @@ test('every credit is on the credits page, reached from the settings, and on no 
   const html = screens.credits(base);
   for (const x of ['Endless Moons', 'OpenStreetMap contributors', 'Photon', 'Census', 'RiTa', 'Daniel C. Howe', 'https://nonsens.ing', 'https://www.ericdidierbolton.com', 'How it was made', 'vibecoded over the course of a week', 'storylets-you-want-them', 'GPL-3.0-only', 'ATTRIBUTION.txt', 'LICENSE.txt']) assert.ok(html.includes(x), x);
   assert.match(html, /Alex<br>Calderwood<\/a><i>Developer<\/i>[\s\S]*Eric<br>Bolton<\/a><i>Developer<\/i>/);
+  assert.match(screens.credits({ ...base, tmp: { ericFirst: true } }), /Eric<br>Bolton<\/a><i>Developer<\/i>[\s\S]*Alex<br>Calderwood<\/a><i>Developer<\/i>/, 'or the other way round');
   assert.match(html, /<i>Music<\/i><a [^>]*>tricksntraps<\/a><a [^>]*>“Endless Moons”<\/a>/, 'the heading, the artist, the song');
   assert.match(html, /architecture\.<\/p>\s*<p>For more on storylets/);
   const order = ['Your data', 'How it was made', '>Storylet Inspiration<', 'GPL-3.0-only'].map((x) => html.indexOf(x));

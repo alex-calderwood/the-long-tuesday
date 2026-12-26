@@ -7,7 +7,7 @@ tags: [postmodern-openers]
 
 ## promise
 
-A hundred people in a line are answering to numbers
+A woman on a milk crate is calling out numbers to a long line of people
 
 ## glimpse
 

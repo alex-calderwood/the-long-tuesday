@@ -8,6 +8,7 @@ Show the story on a phone as plain screens, read it aloud, ask for the location,
 - `20-speak-aloud.js`: Read the pre-written text aloud with the browser's own voice, a sentence at a time, so what is about a place can be dropped when it is behind you. Nothing is sent anywhere.
 - `30-feel-the-pace.js`: Run mode: the pace you are asked to hold, and asking for the phone's location and speed.
 - `40-keep-the-session.js`: The only thing kept on the phone is your game in progress and your settings. Nothing is sent anywhere.
+- `26-make-the-sounds.js`: The swoosh when a page moves and the press under a button, made in the browser.
 - `44-draw-the-compass.js`: The compass on a place card, how it turns, and how long a distance bar is.
 - `45-draw-the-landing.js`: The picture on the opening screen: two running legs and a goose.
 - `48-draw-the-parts.js`: The shared parts: the direction dial, the sign for each kind of place, the card for a place or a loose direction, steps done, tags.

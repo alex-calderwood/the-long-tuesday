@@ -33,10 +33,18 @@ export function steps(done, total, { short = false, id = '', most = 12 } = {}) {
   return `<span class="steps${short ? ' short' : ''}"${id ? ` id="${id}"` : ''} aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i${i < on ? ' class="done"' : ''}></i>`).join('')}</span>`;
 }
 
-export const howFar = (i, meters, distance) => `<div class="how-far"><span class="length" aria-hidden="true"><i id="length-${i}" style="width:${barLength(meters)}%"></i></span><span class="num" id="dist-${i}">${esc(distance)}</span></div>`;
 
 // A place to go to, or (without `meters`) a direction. o: { i, turn, distance, meters, kind, label, name, icon, words }.
-export const placeCard = (o) => `<div class="place-card way" data-way="${o.i}"><span class="way-there">${dial(o.turn, o.north, o.meters)}</span><div class="about-it">${o.meters == null ? `<div class="num" id="dist-${o.i}">${esc(o.distance)}</div>` : howFar(o.i, o.meters, o.distance)}<div class="what">${kindSign(o.kind)}<span><b>${esc(o.label)}</b> ${esc(o.name)}</span></div></div>${o.words ? `<div class="waits-here">${o.icon || ''}<span class="promise">${esc(o.words)}</span></div>` : ''}</div>`;
+// What waits there (or else the kind of place) is drawn at the top left, and the compass is at the top right. The headline is between
+// them. Under all three, one small line has the place and how far it is, and the bar runs along the bottom.
+const whereText = (label, name) => (label === 'Corner' ? `Corner of ${name}` : [label, name].filter(Boolean).join(', '));
+export const placeCard = (o) => {
+  const going = o.kind === 'dest' || o.meters == null; // "To" a destination, "Toward" something: the headline says it whole
+  const headline = o.words || (going ? [o.label, o.name].filter(Boolean).join(' ') : o.name || o.label);
+  const where = o.words ? whereText(o.label, o.name) : going ? '' : o.label;
+  const num = `<span class="num" id="dist-${o.i}">${esc(o.distance)}</span>`;
+  return `<div class="place-card way" data-way="${o.i}"><span class="drawing">${o.words && o.icon ? o.icon : kindSign(o.kind)}</span><div class="between"><p class="promise">${esc(headline)}</p>${where ? '' : num}</div>${dial(o.turn, o.north, o.meters)}${where ? `<div class="where"><span>${esc(where)}</span>${num}</div>` : ''}${o.meters == null ? '' : `<span class="how-far" aria-hidden="true"><i id="length-${o.i}" style="width:${barLength(o.meters)}%"></i></span>`}</div>`;
+};
 
 export const stop = (kind, words, where) => `<li>${kindSign(kind)}${where ? `<span class="at">${esc(where)}</span>` : ''}${esc(words)}</li>`;
 export const roadLine = () => '<hr class="road-line">';

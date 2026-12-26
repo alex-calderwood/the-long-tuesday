@@ -13,6 +13,7 @@ Keep the rules of one play-through (rounds, which storylets are on offer, what e
 - `30-play-the-session.js`: The session (a choice is refused unless it says it was made by going to a place, by turning, or, where there is nothing to walk to, by the engine's own ranking; never by a button): the next storylet of each arc on offer, arcs finishing, people carrying over.
 - `32-keep-the-places.js`: What waits at which place: glimpsed, played, more to come, and how near you must be to turn around.
 - `41-split-the-sentences.js`: Cuts a text into sentences, never inside a quotation, and finds the ones that hold talk.
+- `43-lay-out-the-script.js`: Turns a told paragraph into the parts of a film script: actions, speakers and what they say.
 - `44-choose-the-words.js`: Puts a word where a storylet says `$color`: one from a shared set, or what is true now. Uses RiTa.
 - `76-pick-the-opening.js`: Why the player set out: one of the openings that fit the destination, and the arcs that come with it.
 - `78-fill-the-spots.js`: When an arc begins: three spots, hooks and hunger.

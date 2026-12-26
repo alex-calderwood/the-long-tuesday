@@ -25,6 +25,7 @@ import { placeFinder, looseDirection, aimIsOld, aimNow } from '../navigation/32-
 import { formatDistance, useUnits, unitsNow, unitsFor } from '../navigation/10-measure-the-ground.js';
 import { turnFor, northFor, timeLeftText, foundHtml } from './50-draw-the-screens.js';
 import { makeMusic } from './25-play-music.js';
+import { makeSounds } from './26-make-the-sounds.js';
 import { showPickMap } from './58-pick-on-the-map.js';
 import { stillTyping, looksLikeAddress } from '../trip/12-look-up-the-address.js';
 import * as G from '../engine/80-keep-the-goals.js';
@@ -35,7 +36,8 @@ import { distanceMeters, bearingDegrees, compassWord } from '../navigation/10-me
 
 const app = document.getElementById('app');
 // ?pretend=1 is the test walk (backstage): a pretend position, and a saved game of its own.
-const pretending = new URLSearchParams(location.search).get('pretend') === '1';
+const testGame = new URLSearchParams(location.search).get('pretend') === '1'; // from the page behind the game: a saved game of its own
+let pretending = false; // whether the location is simulated now
 let phone = {}; // what stands in for the browser when asking for location
 
 let story;
@@ -66,16 +68,16 @@ let beginSoon = false; // Begin was tapped before there was a location : the wal
 let spot = null; // what was tapped on the map a destination is picked from
 let build = ''; // the commit this page was made from, for the credits
 let dev = false; // dev mode: the settings link to the page behind the game
-const music = makeMusic();
+const music = makeMusic(), sounds = makeSounds();
 
 const onRun = () => !!(session && session.mode === 'run');
 const walking = () => !!(onRun() && screen === 'choose' && nav);
 const atScene = () => screen === 'found';
 // Browsers on computers know the event too, but no reading ever comes: a compass is in something you hold.
 const hasCompass = () => typeof window.DeviceOrientationEvent !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches;
-const view = () => ({ units: unitsNow(), pretending, trip: { ...draft, blocked: cannotGo() }, starting: beginSoon && 'Starting once your location is found.', music: music.isOn(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass(), browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
+const view = () => ({ units: unitsNow(), pretending, trip: { ...draft, blocked: cannotGo() }, starting: beginSoon && 'Starting once your location is found.', music: music.isOn(), sounds: sounds.isOn(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass(), browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
 // Updating: a newer build reloads the page while nothing is being read, and the session picks up where it was.
-const RESUME_FLAG = pretending ? 'running-story-resume-pretend' : 'running-story-resume';
+const RESUME_FLAG = testGame ? 'running-story-resume-pretend' : 'running-story-resume';
 const updater = makeUpdater({
   fetchVersion: async () => (await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' })).json(),
   safe: () => isSafeMoment({ screen, walkingFix: !!(nav && nav.pos), speaking: isSpeaking(), busy: !!timer }),
@@ -86,13 +88,13 @@ const wallNow = Date.now.bind(Date); // taken before the test walk speeds up Dat
 // savedAt, at (the game's own clock, which runs faster in a simulated walk) and ways are for the page behind the game: which saved game is
 // newer, and what waits where on its map. The game reads neither.
 const ways = () => (nav && nav.phase === 'ready' ? nav.options.filter((o) => o.thing !== DEST).map((o) => ({ key: o.thing, kind: o.kind, name: o.name, lat: o.lat, lon: o.lon })) : []);
-const persist = () => saveGame({ settings, music: music.isOn(), muted: isMuted(), mode: session && session.mode, savedAt: wallNow(), at: Date.now(), session: session && { ...session, ways: ways() }, tripDraft: draft.dest ? { dest: draft.dest } : null });
+const persist = () => saveGame({ settings, music: music.isOn(), sounds: sounds.isOn(), muted: isMuted(), mode: session && session.mode, savedAt: wallNow(), simulated: pretending, ahead: Math.max(0, Date.now() - wallNow()), at: Date.now(), session: session && { ...session, ways: ways() }, tripDraft: draft.dest ? { dest: draft.dest } : null });
 
 function render() {
   if (covering) return; // the old page is still going; the new one is drawn once it is covered
   const typing = document.activeElement && document.activeElement.id === 'to-q' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   document.body.classList.toggle('dark', walking()); app.innerHTML = screens[screen](view());
-  for (const svg of app.querySelectorAll('.waits-here .icon svg')) cropToDrawing(svg);
+  for (const svg of app.querySelectorAll('.place-card .drawing .icon svg')) cropToDrawing(svg);
   // Drawing the screen again must not take the search field away from somebody typing in it.
   if (typing) { const q = document.getElementById('to-q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(...typing); } }
   if (screen === 'pickMap' && gps.pos) showPickMap(app, { pos: gps.pos, load: async (lat, lon) => (await map.around(lat, lon, SPOT_METERS)).data, onPick: (s) => { spot = s; } });
@@ -133,7 +135,9 @@ function go(name) {
   const reduced = reducedMotion();
   covering = !reduced;
   const uncover = () => { covering = false; settle(); };
-  moveBetween({ dom: motion, render: uncover, kind: storyMoves(from, name) ? kindFor(moves++) : 'wipe', back, reduced, painted, wait: (ms) => new Promise((r) => setTimeout(r, ms)) }).catch(uncover).finally(() => { moving = false; });
+  const kind = storyMoves(from, name) ? kindFor(moves++) : 'wipe';
+  if (!reduced) sounds.swoosh(kind, back);
+  moveBetween({ dom: motion, render: uncover, kind, back, reduced, painted, wait: (ms) => new Promise((r) => setTimeout(r, ms)) }).catch(uncover).finally(() => { moving = false; });
 }
 
 // ---------- a scene ----------
@@ -234,12 +238,13 @@ const actions = {
   settings() { if (screen === 'settings') return; tmp.flipped = null; tmp.settingsBack = screen; tmp.settingsRunning = !!timer; go('settings'); },
   backFromSettings() { go(tmp.settingsBack || 'home'); if (tmp.settingsRunning && screen === 'effort') runTheClock(); },
   // flipped: the switch just tapped, which draws itself changing.
-  // The simulated walk has a saved game of its own, so turning it on or off leaves the other walk as it was.
-  pretend() { persist(); location.href = pretending ? './' : './?pretend=1'; },
+  // The same walk goes on, on the same screen. Only where the location comes from changes.
+  async pretend() { await simulate(!pretending, gps.pos); persist(); tmp.flipped = 'pretend'; render(); },
   units() { useUnits(unitsNow() === 'meters' ? 'feet' : 'meters'); settings.units = unitsNow(); persist(); render(); },
+  sounds() { sounds.setOn(!sounds.isOn()); sounds.press(); persist(); tmp.flipped = 'sounds'; render(); },
   music() { music.setOn(!music.isOn()); persist(); tmp.flipped = 'music'; render(); },
   mute() { setMuted(!isMuted()); persist(); tmp.flipped = 'mute'; render(); },
-  credits() { tmp.creditsBack = screen; go('credits'); },
+  credits() { tmp.creditsBack = screen; tmp.ericFirst = Math.random() < 0.5; go('credits'); },
   backFromCredits() { go(tmp.creditsBack || 'settings'); },
   runSetup() { go('runSetup'); },
   workoutSetup() { go('workoutSetup'); },
@@ -312,9 +317,9 @@ const actions = {
 };
 
 // The browser allows sound only after a tap, so the first one anywhere starts the music. The voice turns it down.
-document.addEventListener('click', () => music.tap(), true);
-document.addEventListener('visibilitychange', () => music.hide(document.hidden));
-setInterval(() => music.underVoice(isSpeaking()), 250);
+document.addEventListener('click', (ev) => { music.tap(); sounds.tap(); if (ev.target.closest('button:not(:disabled), a[href], summary')) sounds.press(); }, true);
+document.addEventListener('visibilitychange', () => { music.hide(document.hidden); sounds.hide(document.hidden); });
+setInterval(() => { const speaking = isSpeaking(); music.underVoice(speaking); sounds.underVoice(speaking); }, 250);
 
 app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
@@ -380,6 +385,20 @@ function startGps() {
     if (walking() && nav.phase === 'finding' && !nav.pos && !['asking', 'granted'].includes(status)) { nav = withNowhere(nav, 'nogps'); }
     if (screen === 'runSetup' || walking()) render();
   }, phone);
+}
+// Turns the simulated location on or off. from: where the player is, so that a walk goes on from there.
+let changing = false;
+async function simulate(on, from) {
+  if (changing || on === pretending) return;
+  changing = true;
+  try {
+    if (on) {
+      const { startPretend } = await import('../backstage/20-show-the-strip.js');
+      phone = startPretend(() => (nav ? [...nav.options, ...(nav.loose ? [nav.loose] : [])] : []), () => screen === 'found', { from });
+    } else { phone.stop(); phone = {}; }
+    pretending = on;
+    if (stopGps) startGps();
+  } finally { changing = false; }
 }
 function endGps() { if (stopGps) stopGps(); stopGps = null; gps = { status: 'idle', speed: null, at: 0, pos: null, coords: null }; }
 
@@ -609,12 +628,10 @@ async function boot() {
   document.title = GAME_NAME;
   // The commit this build was made from, so it can be compared with the repository.
   fetch('./version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { build = v.sha; dev = !!v.dev; if (screen === 'credits') render(); if (v.live) reloadWithFiles(); }).catch(() => {});
-  if (pretending) {
-    usePretendKey();
-    const { startPretend } = await import('../backstage/20-show-the-strip.js');
-    phone = startPretend(() => (nav ? [...nav.options, ...(nav.loose ? [nav.loose] : [])] : []), () => screen === 'found');
-  }
+  if (testGame) usePretendKey();
   const g = loadGame();
+  // A simulated walk can run its clock fast. The game goes on from the time it had reached, also after the page is loaded again.
+  if (g && g.ahead > 1000 && g.session) Date.now = () => wallNow() + g.ahead;
   if (g) {
     // Older saves also carry a practice mode and a stretch length, which are let go.
     if (g.settings) { const { source: _s, stretch: _t, ...kept } = g.settings; settings = { ...settings, ...kept }; }
@@ -626,9 +643,13 @@ async function boot() {
     if (up) { const trip = upgradeTrip(up.trip); const { trip: _old, ...rest } = up; saved = { ...g, session: trip ? { ...rest, trip } : rest }; }
     if (g.tripDraft && typeof g.tripDraft === 'object') draft = { ...draft, dest: g.tripDraft.dest || null };
     if (typeof g.music === 'boolean') music.setOn(g.music);
+    if (typeof g.sounds === 'boolean') sounds.setOn(g.sounds);
   }
+  const params = new URLSearchParams(location.search);
+  if (params.has('simulate') || (g && typeof g.simulated === 'boolean' ? g.simulated : testGame)) await simulate(true, saved && saved.session.walk ? (saved.session.walk.path || []).at(-1) || null : null);
+  if (params.has('simulate')) { params.delete('simulate'); history.replaceState(null, '', `${location.pathname}?${params}`); }
   render();
-  setTimeout(() => music.ready(), 300); // once the start page is on the screen
+  setTimeout(() => { music.ready(); sounds.ready(); }, 300); // once the start page is on the screen
   await updater.start();
   setInterval(() => updater.check(), 60000);
   setInterval(() => updater.tryReload(), 4000); // a waiting update lands on the menu, the settings or before a walk, never under somebody reading

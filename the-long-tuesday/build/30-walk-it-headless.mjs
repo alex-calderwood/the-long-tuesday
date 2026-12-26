@@ -105,8 +105,9 @@ for (let i = 0; i < 5; i++) {
   if (scenes % 2 === 1) {
     // walk on past the place
     const on = await walk(p, pos, beyond(pos, target, 80), async () => (await screenNow(p)) === 'choose', 30);
-    const went = distanceMeters(target, on.pos);
-    check(`scene ${scenes}: the walk goes on when you walk on`, on.ok && went <= 75, `${Math.round(went)} m from the place`);
+    // From where the scene came up: on the way to one place another can come first, and then the scene is that one's.
+    const went = distanceMeters(there.pos, on.pos);
+    check(`scene ${scenes}: the walk goes on when you walk on`, on.ok && went <= 75, `${Math.round(went)} m from where it began, ${on.ok ? 'the arrows are back' : 'no arrows'}, ${Math.round(distanceMeters(target, there.pos))} m from the place that was aimed for`);
     check(`scene ${scenes}: what was being read stays under the arrows`, (await p.locator('#still-reading').count()) === 1);
     pos = on.pos;
   } else {
@@ -136,7 +137,8 @@ pos = away.pos;
 
 await p.click('[data-act=menu]');
 check('the menu holds the one End the walk', (await p.locator('[data-act=endWalk]').count()) === 1 && /End the walk/i.test(await text(p)));
-check('the menu prints no level word or list', !LEVEL_WORDS.test(await text(p)) && !/\bdone\b|\d of \d$/im.test(await text(p)));
+const menuWords = (await text(p)).replace(await text(p, '#script'), ''); // the script is the story's own words, which may say "done"
+check('the menu prints no level word or list', !LEVEL_WORDS.test(menuWords) && !/\bdone\b|\d of \d$/im.test(menuWords));
 const parts = await p.locator('#app h2').allInnerTexts();
 check('the menu says what has happened, where you are headed and the script', /happened/i.test(parts.join()) && /script/i.test(parts.join()) && parts.every((x) => /what you carry|what has happened|where you are headed|script/i.test(x)), parts.join(' | '));
 check('the menu has only Back, End the walk and the settings', (await acts(p)) === 'backFromMenu endWalk settings', await acts(p));
@@ -216,6 +218,28 @@ await o.goto(BASE + '/'); await o.click('[data-act=enter]');
 await o.click('[data-act=resume]'); await fix(o, START, 0);
 check('an old practice save carries on as a walk', await until(o, async () => (await o.locator('.way').count()) > 0, 20));
 check('old save: no page errors', o.errors.length === 0, o.errors.join('; '));
+
+// ---- the simulated location, switched on and off in the middle of a walk ----
+{
+  const m = await newPage();
+  await m.goto(BASE + '/'); await m.waitForSelector('.landing');
+  await setUpWalk(m); await m.click('[data-act=beginRun]'); await m.waitForSelector('.way');
+  await fix(m, START, 0);
+  await m.evaluate(() => { window.__same = true; });
+  const now = () => m.evaluate(() => { const g = JSON.parse(localStorage.getItem('running-story-game')); return { same: window.__same === true, strip: document.querySelectorAll('#pretend').length, began: g.session.startedAt, opener: g.session.opener, at: g.session.walk.path.at(-1), clock: Date.now(), on: g.simulated }; });
+  const flip = async () => { await m.click('[data-act=settings]'); await m.click('[data-act=pretend]'); await until(m, async () => /Simulated walk(On|Off)/.test((await text(m)).replace(/\s*\n\s*/g, '')), 5); await m.click('[data-act=backFromSettings]'); await wait(m, 2); };
+  const a0 = await now(); await flip();
+  await until(m, async () => (await now()).strip === 1, 10); const a1 = await now();
+  check('switching the simulated location on goes on with the same walk', a1.same && a1.on && a1.began === a0.began && a1.opener === a0.opener && (await screenNow(m)) === 'choose', JSON.stringify([a0, a1]));
+  check('and starts where the player is', distanceMeters(a0.at || START, a1.at) < 5);
+  await m.selectOption('[data-pretend=factor]', '15'); await m.click('[data-pretend=away]'); await wait(m, 6);
+  const a2 = await now(); check('it walks', distanceMeters(a1.at, a2.at) > 20 || (await wait(m, 6), distanceMeters(a1.at, (await now()).at) > 20));
+  const before = (await now()).clock; await flip(); await fix(m, START, 0);
+  const a3 = await now();
+  check('switching it off goes on with the same walk too, and time never runs back', a3.same && !a3.strip && !a3.on && a3.began === a0.began && a3.clock >= before && (await screenNow(m)) === 'choose', JSON.stringify([a3, before]));
+  await m.reload(); await m.waitForSelector('.landing'); check('and after loading the page again', !(await m.locator('#pretend').count()) && (await m.evaluate(() => Date.now())) >= before);
+  check('switching: no page errors', m.errors.length === 0, m.errors.join('; '));
+}
 
 // ---- the simulated walk ----
 const a = await newPage();

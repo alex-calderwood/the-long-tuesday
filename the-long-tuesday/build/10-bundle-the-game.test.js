@@ -110,7 +110,7 @@ test('the test walk is at /admin/, asks not to be indexed, and only the settings
   bundle(out);
   const admin = readFileSync(join(out, 'admin', 'index.html'), 'utf8');
   assert.match(admin, /<meta name="robots" content="noindex">/);
-  assert.match(admin, /href="\.\.\/\?pretend=1">Play with a simulated location</);
+  assert.match(admin, /href="\.\.\/\?pretend=1&amp;simulate=1">Play with a simulated location</);
   for (const f of ['10-pretend-a-walker.js', '20-show-the-strip.js']) assert.ok(existsSync(join(out, 'backstage', f)), f);
   const pages = [join(out, 'index.html'), ...readdirSync(join(out, 'ui')).map((f) => join(out, 'ui', f))];
   for (const f of pages.filter((x) => /\.(js|html)$/.test(x) && !x.endsWith('47-draw-the-settings.js'))) assert.doesNotMatch(readFileSync(f, 'utf8'), /admin/, f);

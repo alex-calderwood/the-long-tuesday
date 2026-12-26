@@ -27,6 +27,14 @@ const SET_SAID = [['success', 'Did the whole set'], ['slip', 'Did part of it'], 
 const header = (v, { inGame = false, settings = true } = {}) => `
 <header class="bar">${inGame ? '<button class="link" data-act="menu">Menu</button>' : '<span></span>'}${settings ? `<button class="link sign" data-act="settings" aria-label="Settings">${settingsSign()}</button>` : ''}</header>`;
 // "6:30", the phone's own clock, no seconds.
+// The script, set the way a film script is: a heading for each place with its number in the margin, what happens across the page, and what is
+// said in a narrower column under the name of who says it. The capitals are in the style sheet, so the text itself stays as it was written.
+const cue = (by) => esc(by.replace(/^(an?|the) /i, ''));
+const scriptLine = (l) => (typeof l === 'string' ? `<p>${esc(l)}</p>`
+  : l.title ? `<p class="act">${esc(l.title)}</p>`
+    : `<div class="speech">${l.by ? `<h4>${cue(l.by)}</h4>` : ''}${l.parts.map((p) => ('say' in p ? `<p>${esc(p.say)}</p>` : `<p class="aside">(${esc(p.aside)})</p>`)).join('')}</div>`);
+const scriptHtml = (script) => `<div class="script"><div class="cover">${logo()}<p>${esc(new Date(script[0].time).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}</p></div>
+<p class="cut-in">Fade in:</p>${script.map((x, i) => `<div class="take"><h3><span class="nr">${i + 1}</span>${x.where ? `${x.inside ? 'Int.' : 'Ext.'} ${esc(x.where)}` : 'Opening'} - ${clockText(x.time)}</h3>${x.lines.map(scriptLine).join('')}</div>`).join('<p class="cut">Cut to:</p>')}</div>`;
 const clockText = (ms) => { const d = new Date(ms); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
 export const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const northFor = (heading) => (typeof heading === 'number' ? turnNeeded(0, heading) : 0);
@@ -112,7 +120,7 @@ ${landingPicture()}
 ${part('carry', 'What you carry', m.carrying.length && `<ul class="things">${m.carrying.map((t) => `<li class="thing found" data-thing="${esc(t.id)}">${icon(t)}<span class="label"><strong>${esc(t.name)}</strong><span class="small">${esc(t.text)}</span></span></li>`).join('')}</ul>`)}${
   part('happened', 'What has happened', m.happened.length && `<ol class="stops">${m.happened.map((h) => stop(h.kind, h.text, h.where)).join('')}</ol>`)}${
   part('headed', 'Where you are headed', m.goal && `<p>${esc(m.goal)}</p>`)}${
-  part('script', 'Script', m.script.length && m.script.map((x) => `<div class="take"><h3>${esc(x.where)}${x.where ? ', ' : ''}${clockText(x.time)}</h3>${x.lines.map((l) => (l.title ? `<p class="take-title">${esc(l.title)}</p>` : `<p>${esc(l)}</p>`)).join('')}</div>`).join(''))}<div class="row">${backButton('backFromMenu')}${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
+  part('script', 'Script', m.script.length && scriptHtml(m.script))}<div class="row">${backButton('backFromMenu')}${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
   },
 
   home(v) {
@@ -138,7 +146,7 @@ ${v.starting ? `<p id="starting">${esc(v.starting)}</p>\n` : ''}<div class="row"
 
   settings(v) { return `${header(v, { settings: false })}\n${settingsHtml(v)}`; },
 
-  credits(v) { return `${header(v, { settings: false })}\n${creditsHtml(v.build, v.story)}`; },
+  credits(v) { return `${header(v, { settings: false })}\n${creditsHtml(v.build, v.story, v.tmp && v.tmp.ericFirst)}`; },
 
   workoutSetup(v) {
     const st = v.settings;

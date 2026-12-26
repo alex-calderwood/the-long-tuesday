@@ -54,13 +54,17 @@ test('how far a place is: a bar that only shortens on the way there, on one scal
   assert.deepEqual(lengths.slice(0, 2), [100, 100]); assert.equal(lengths.at(-1), 0);
   for (let i = 2; i < lengths.length; i++) assert.ok(lengths[i] < lengths[i - 1], `${lengths}`);
   const html = placeCard({ i: 2, turn: 0, distance: '900 ft', meters: 274, kind: 'food', label: 'Cafe', name: 'Joe', words: '' });
-  assert.match(html, new RegExp(`id="length-2" style="width:${barLength(274)}%"[\\s\\S]*id="dist-2">900 ft<`));
+  assert.match(html, new RegExp(`id="dist-2">900 ft<[\\s\\S]*id="length-2" style="width:${barLength(274)}%"`));
   assert.doesNotMatch(placeCard({ i: 'loose', turn: 0, distance: 'North', name: '', label: '' }), /length-/, 'a direction has no distance');
 });
 test('a place card has the way, the distance and what waits, or no line for it when nothing is said', () => {
   const o = { i: 0, turn: 45, north: 0, distance: '500 ft', kind: 'food', label: 'Cafe', name: 'Joe <3', words: 'Someone is waiting', meters: 150 };
-  assert.match(placeCard(o), /class="arrow"[^>]*rotate\(45\.0[\s\S]*id="dist-0">500 ft[\s\S]*Cafe[\s\S]*Joe &lt;3[\s\S]*Someone is waiting/);
-  assert.doesNotMatch(placeCard({ ...o, words: '' }), /waits-here/);
+  assert.match(placeCard(o), /class="promise">Someone is waiting<[\s\S]*class="arrow"[^>]*rotate\(45\.0[\s\S]*>Cafe, Joe &lt;3<[\s\S]*id="dist-0">500 ft[\s\S]*id="length-0"/);
+  assert.match(placeCard({ ...o, words: '' }), /class="promise">Joe &lt;3<[\s\S]*>Cafe</, 'with nothing waiting there, the place is the headline');
+  assert.match(placeCard({ ...o, words: '', kind: 'dest', label: 'To', name: 'Home' }), /class="promise">To Home</);
+  assert.match(placeCard({ ...o, label: 'Corner', name: 'Elm & Pine' }), />Corner of Elm &amp; Pine</);
+  assert.match(placeCard({ ...o, icon: '<svg id="mine"/>' }), /class="drawing"><svg id="mine"\/>/, 'the drawing of what waits there comes first');
+  assert.match(placeCard({ ...o, words: '', icon: '' }), /class="drawing"><span class="kind-sign"/, 'or the kind of place');
 });
 test('a tap on the map picks the ground under the finger, named for its place, its street, or neither', () => {
   const view = { x: 120, y: -80, across: 1500 };

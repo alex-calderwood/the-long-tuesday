@@ -47,6 +47,7 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 - **The game's name is a logo**, drawn to go with the picture on the opening page. Every screen that shows the name shows the logo.
 - **Settings is an icon, with no word beside it, and it moves.** Its blocks slide when the page opens or the button is pressed. Nothing moves when the phone asks for reduced motion.
 - **Music is on by default, with a switch in Settings.** It is ambient and slightly surreal, and gets quieter under the voice.
+- **The pages have two sounds, with a switch in Settings.** A low, soft swoosh goes with each page animation, from side to side as the picture does, and a button has a calm, short press. Nothing beeps, and neither covers the voice.
 - **Every change of page is animated, and slowly enough to see.** Going on is a wipe to the right, going back the same wipe to the left. Nothing is redrawn until the old page is covered. A phone set to reduced motion gets none of it.
 - **A distance is a bar first and a number second.** Settings has feet and miles, or meters and kilometers.
 - **A title says only what you could see or hear from the street.** What somebody wants, or what is in a letter, is for the scene to tell.

@@ -47,25 +47,25 @@ button.back:active::after, a.band.back:active::after { background: var(--ink); }
 .kind-sign { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; background: var(--ink); color: var(--paper); }
 .kind-sign svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: miter; stroke-linecap: square; }
 
-/* A place you can go to: the compass that points to it, then how far, what it is, and what waits there. */
-.place-card { display: grid; grid-template-columns: 6.6rem 1fr; margin: 0 calc(-1 * var(--edge)); border-top: 2px solid var(--ink); }
-.place-card .way-there { display: flex; align-items: center; justify-content: center; padding: 0.9rem 0; }
-.place-card .about-it { padding: 0.9rem var(--edge) 1rem; min-width: 0; }
-/* How far a place is: a pill that shortens on the way there, with the number small beside it. */
-.how-far { display: flex; align-items: center; gap: 0.8rem; }
-.how-far .length { flex: 1; height: 1.7rem; border: 2px solid var(--ink); border-radius: 1rem; overflow: hidden; }
-.how-far .length i { display: block; height: 100%; min-width: 1.45rem; border-radius: 1rem; background: var(--ink); transition: width 300ms; }
-.place-card .num { font-size: 1rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.how-far .num { flex: none; min-width: 3.6rem; text-align: right; }
-.place-card .what { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.9rem; line-height: 1.2; overflow-wrap: anywhere; }
-.place-card .what .kind-sign { align-self: flex-start; width: 2.9rem; height: 2.9rem; }
-.place-card .what .kind-sign svg { width: 2.2rem; height: 2.2rem; }
-.place-card .what b { display: block; font-weight: 400; font-size: 0.85rem; }
-/* What waits there: its own drawing under the compass, as wide as the space allows, and its words under the place. */
-.place-card .waits-here { grid-column: 1 / -1; display: grid; grid-template-columns: 6.6rem 1fr; align-items: center; border-top: 1px solid var(--ink); padding: 0.55rem 0; font-size: 1.25rem; letter-spacing: -0.015em; line-height: 1.2; }
-.place-card .waits-here .icon { justify-self: center; width: 5.7rem; height: auto; }
-.place-card .waits-here .icon svg { height: auto; max-height: 5.7rem; }
-.place-card .waits-here .promise { grid-column: 2; padding: 0 var(--edge); }
+/* A place you can go to: its drawing, the words, the compass, side by side, and the bar under all three. Low enough that where you are going
+   and three more fit on a phone without scrolling. */
+.place-card { --picture: 4rem; display: grid; grid-template-columns: var(--picture) 1fr var(--picture); align-items: start; gap: 0.7rem 0.85rem; margin: 0 calc(-1 * var(--edge)); padding: 0.9rem var(--edge) 1rem; border-top: 2px solid var(--ink); }
+.place-card .dial { width: var(--picture); height: var(--picture); }
+.place-card .drawing { display: flex; align-items: center; justify-content: center; min-height: var(--picture); }
+.place-card .drawing .icon { width: var(--picture); height: auto; }
+.place-card .drawing .icon svg { height: auto; max-height: var(--picture); }
+.place-card .drawing .kind-sign { width: var(--picture); height: var(--picture); }
+.place-card .drawing .kind-sign svg { width: 3rem; height: 3rem; }
+.place-card .between { min-width: 0; align-self: center; }
+.place-card .promise { margin: 0; font-size: clamp(1.2rem, 5.2vw, 1.6rem); letter-spacing: -0.03em; line-height: 1.08; text-wrap: pretty; overflow-wrap: break-word; }
+.place-card .where { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: -0.35rem; }
+.place-card .where, .place-card .num { font-size: 0.85rem; line-height: 1.25; }
+.place-card .num { display: block; flex: none; font-variant-numeric: tabular-nums; }
+.place-card .between .num { margin-top: 0.35rem; }
+.place-card .how-far { grid-column: 1 / -1; }
+/* How far a place is: a pill that shortens on the way there. The filled part covers the outline, so there is no seam between them. */
+.how-far { display: block; height: 0.75rem; border: 2px solid var(--ink); border-radius: 1rem; }
+.how-far i { display: block; height: 0.75rem; min-width: 0.75rem; margin: -2px; border-radius: 1rem; background: var(--ink); transition: width 300ms; }
 
 /* Settings: three bars with a block on each. The blocks slide into place when the page opens, and shift under a finger or a pointer. */
 .settings-sign { display: inline-block; flex: none; width: 1.15em; height: 1.15em; fill: currentColor; vertical-align: -0.2em; margin-right: 0.4em; }

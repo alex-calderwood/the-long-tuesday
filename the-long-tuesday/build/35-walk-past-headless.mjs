@@ -165,8 +165,9 @@ try {
   check('and nobody else', !strangers.some((x) => new RegExp(`\\b${properName(x)}\\b`).test(menu)), strangers.map((x) => properName(x)).join(', '));
   check('the menu has what was handed over', things.length > 0 && things.every((t) => menu.toUpperCase().includes(t.toUpperCase())), things.join(', '));
   check('the menu has a line for each scene, with its place', [first, opener].every((b) => menu.includes(b.recap)) && menu.toUpperCase().includes(at.name.toUpperCase()));
-  const script = await p.evaluate(() => ({ text: document.getElementById('script').innerText.replace(/\s+/g, ' '), told: JSON.parse(localStorage.getItem('running-story-game')).session }));
-  const unseen = [script.told.opening, ...script.told.told.map((t) => t.text)].flatMap((t) => t.split('\n\n')).filter((x) => !script.text.includes(x.replace(/\s+/g, ' ').trim()));
+  const script = await p.evaluate(() => ({ text: [...document.querySelectorAll('#script p')].map((p) => p.innerText).join(' '), told: JSON.parse(localStorage.getItem('running-story-game')).session }));
+  const words = (t) => t.toLowerCase().match(/[\p{L}\p{N}']+/gu).join(' '); // set like a film script, so without the quotation marks
+  const unseen = [script.told.opening, ...script.told.told.map((t) => t.text)].flatMap((t) => t.split('\n\n')).filter((x) => !words(script.text).includes(words(x)));
   check('the script has every word shown so far', script.told.told.length > 3 && !unseen.length, unseen.join(' / '));
   check('whole scenes, not only the talk in them', script.told.told.filter((t) => t.kind === 'scene').length >= 2);
   await shot('menu');

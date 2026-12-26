@@ -7,7 +7,7 @@ const lines = (text) => takeOutTheMarks(text).talk.map((t) => [t.by, t.words]);
 test('the mark is taken out of the text, and the line knows its speaker', () => {
   const r = takeOutTheMarks('He looks at the date.\n\n[teo] "Got it," he says. "Do you have last Thursday?"');
   assert.equal(r.text, 'He looks at the date.\n\n"Got it," he says. "Do you have last Thursday?"');
-  assert.deepEqual(r.talk, [{ in: '"Got it," he says. "Do you have last Thursday?"', by: 'teo', words: 'Got it. Do you have last Thursday?' }]);
+  assert.deepEqual(r.talk, [{ in: '"Got it," he says. "Do you have last Thursday?"', by: 'teo', words: 'Got it. Do you have last Thursday?', quotes: 2 }]);
 });
 test('a quotation in the middle of a paragraph, and a speaker in plain words', () => {
   const r = takeOutTheMarks('A phone rings. [a customer] "Is that you?" she says.');
