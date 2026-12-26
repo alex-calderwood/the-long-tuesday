@@ -3,11 +3,18 @@ id: count
 name: A woman who writes everything down
 tone: calm, exact
 tags: [slop]
+inspiration: An Attempt at Exhausting a Place in Paris
+by: Georges Perec
+read_more: [https://jacket2.org/reviews/detour-more-traditional-paths-composition, https://complete-review.com/reviews/perecg/attempt.htm, https://www.eclectica.org/v27n4/stephenson.html]
 ---
+
+## description
+
+A woman on a bench writes down everything that passes. Two of her pages describe things she cannot explain, a man with a shoebox and a bus stop with no buses. A man with a cake then finds her.
 
 ## why it is here
 
-A hub, and a new version of an old story about a woman who counts pigeons. In October 1974 Georges Perec sat in one square in Paris for three days and wrote down what went by: buses, dogs, a man with a bow tie, pigeons, more buses. He was after the things nobody takes note of. A phone that follows a runner around is doing the same job, so the game ought to meet somebody who does it on purpose. This is written from reviews of the book, not from the book itself.
+A new version of an old story about a woman who counts pigeons. In October 1974 Georges Perec sat in one square in Paris for three days and wrote down what went by: buses, dogs, a man with a bow tie, pigeons, more buses. He was after the things nobody takes note of. A phone that follows a runner around is doing the same job, so the game ought to meet somebody who does it on purpose. This is written from reviews of the book, not from the book itself.
 
 ## what the player should feel
 

@@ -1,9 +1,6 @@
 ---
 with: [nosey, handkerchief]
 lives_at: [civic]
-source: The Nose
-by: Nikolai Gogol
-read_more: https://www.gutenberg.org/ebooks/36238
 drawn_from: The official sees his own nose step out of a carriage in a gold-embroidered uniform, a plumed hat and a sword. He finds the courage to tell it that it is his nose. It answers that it is its own person, and that by his buttons they work in different departments.
 tags: [slop]
 ---

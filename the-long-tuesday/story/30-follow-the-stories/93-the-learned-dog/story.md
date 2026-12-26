@@ -3,11 +3,18 @@ id: learneddog
 name: A dog who answers questions
 tone: dry, comic
 tags: [slop]
+inspiration: Mason & Dixon
+by: Thomas Pynchon
+read_more: [https://gravitysrainbow.substack.com/p/mason-and-dixon-part-1-chapter-3, https://www.lrb.co.uk/v19/n14/jenny-turner/when-the-sandwich-was-still-a-new-invention]
 ---
+
+## description
+
+A dog that can talk is interviewed by a man with two large questions. It denies being able to talk when its owner comes, and in the end it sings to her.
 
 ## why it is here
 
-A spoke of The old man in the yard. Early in Thomas Pynchon's novel Mason and Dixon meet a dog that can talk, sing and reason. One of them hopes it can tell him about life after death. The dog does not have what he wants. It is a dog that talks, and that is all it is. This is written from a chapter-by-chapter reading of the novel and from a review, not from the novel itself.
+Early in Thomas Pynchon's novel Mason and Dixon meet a dog that can talk, sing and reason. One of them hopes it can tell him about life after death. The dog does not have what he wants. It is a dog that talks, and that is all it is. This is written from a chapter-by-chapter reading of the novel and from a review, not from the novel itself.
 
 ## what the player should feel
 

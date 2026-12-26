@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { markStorylet } from '../engine/42-say-who-speaks.js';
+import { readWords } from '../engine/44-choose-the-words.js';
 
 const scalar = (v) => {
   v = v.trim();
@@ -61,6 +62,7 @@ export function parseWritingFile(raw) {
 }
 
 export const FOLDERS = {
+  words: '05-share-the-words',
   opening: '10-open-the-story',
   people: '20-meet-the-people',
   things: '25-carry-the-things',
@@ -79,12 +81,14 @@ const folders = (dir) =>
     ? readdirSync(dir).filter((f) => statSync(join(dir, f)).isDirectory()).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     : [];
 
-const ENDING_KEYS = ['id', 'name', 'closed', 'min_closed', 'min_avg', 'source', 'by', 'read_more', 'drawn_from'];
+const ENDING_KEYS = ['id', 'name', 'closed', 'min_closed', 'min_avg', 'inspiration', 'by', 'read_more', 'drawn_from'];
 const str = (v) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 const list = (v) => (Array.isArray(v) ? v.map(String).filter((x) => x.trim()) : typeof v === 'string' && v.trim() ? [v.trim()] : []);
 const yes = (v) => v === true || v === 'true' || v === 'yes';
 // The one work or event a storylet or an ending is drawn from.
-const sourceOf = (meta) => ({ source: str(meta.source), by: str(meta.by), readMore: str(meta.read_more), drawnFrom: str(meta.drawn_from) });
+// An arc's storylets are mostly from one work, so its story.md says which, once, and a storylet says only its own when that is another.
+const inspirationOf = (meta, arc = null) => (arc && !meta.inspiration ? { inspiration: arc.inspiration, by: arc.by, readMore: str(meta.read_more) || arc.readMore[0] || '', drawnFrom: str(meta.drawn_from) } : { inspiration: str(meta.inspiration), by: str(meta.by), readMore: str(meta.read_more), drawnFrom: str(meta.drawn_from) });
+const arcInspiration = (meta) => ({ inspiration: str(meta.inspiration), by: str(meta.by), readMore: list(meta.read_more) });
 const notesOf = (s) => ({ why: str(s['why it is here']), feel: str(s['what the player should feel']), goals: list(s['goals for the writing']) });
 
 export function readStory(root) {
@@ -119,7 +123,7 @@ export function readStory(root) {
   const stories = folders(join(root, FOLDERS.stories)).map((dir) => {
     const base = `${FOLDERS.stories}/${dir}`;
     const head = existsSync(join(root, base, 'story.md')) ? read(`${base}/story.md`) : { file: `${base}/story.md`, meta: {}, sections: {} };
-    const id = str(head.meta.id);
+    const id = str(head.meta.id), from = arcInspiration(head.meta);
     const beats = textFiles(join(root, base)).filter((f) => f !== 'story.md').map((f, i) => {
       const b = read(`${base}/${f}`);
       const storylet = {
@@ -133,7 +137,7 @@ export function readStory(root) {
         opens: list(b.meta.opens),
         gives: list(b.meta.gives),
         takes: list(b.meta.takes),
-        ...sourceOf(b.meta),
+        ...inspirationOf(b.meta, from),
         with: list(b.meta.with),
         livesAt: list(b.meta.lives_at),
         after: list(b.meta.after),
@@ -148,7 +152,7 @@ export function readStory(root) {
       };
       return markStorylet(storylet);
     });
-    return { id, name: str(head.meta.name), loose: str(head.meta.kind) === 'loose', tone: str(head.meta.tone), tags: list(head.meta.tags), notes: notesOf(head.sections), icon: iconOf(head.file), beats, file: head.file };
+    return { id, name: str(head.meta.name), loose: str(head.meta.kind) === 'loose', tone: str(head.meta.tone), tags: list(head.meta.tags), description: str(head.sections.description), hook: str(head.sections.hook), begins: str(head.meta.begins) || 'at its place', from, notes: notesOf(head.sections), icon: iconOf(head.file), beats, file: head.file };
   });
 
   const exercises = readAll(FOLDERS.moves).map((f) => ({
@@ -168,7 +172,7 @@ export function readStory(root) {
     minClosed: f.meta.min_closed === undefined ? 0 : f.meta.min_closed,
     minAvg: f.meta.min_avg === undefined ? 0 : f.meta.min_avg,
     unknownKeys: Object.keys(f.meta).filter((k) => !ENDING_KEYS.includes(k)),
-    ...sourceOf(f.meta),
+    ...inspirationOf(f.meta),
     text: str(f.sections.ending),
     file: f.file,
   }));
@@ -191,5 +195,7 @@ export function readStory(root) {
     file: f.file,
   }));
 
-  return { opening, people, things, stories, exercises, endings, goals };
+  const words = existsSync(join(root, FOLDERS.words, 'words.md')) ? readWords(readFileSync(join(root, FOLDERS.words, 'words.md'), 'utf8')) : [];
+
+  return { words, opening, people, things, stories, exercises, endings, goals };
 }

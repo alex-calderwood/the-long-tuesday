@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placesHtml, placesMap, placeAt, toScreen, firstView, zoomed, moved, placeId, placesButton } from './49-draw-the-places.js';
+import { placesMap, placeAt, toScreen, firstView, zoomed, moved, fromScreen } from './49-draw-the-places.js';
+import { spotAt, spotHtml } from './58-pick-on-the-map.js';
 import { tagColors, tag, steps, nearness, placeCard, TAG_COLORS } from './48-draw-the-parts.js';
 
 const pos = { lat: 39.1, lon: -94.6 };
@@ -8,19 +9,6 @@ const size = { w: 360, h: 360 };
 const place = (i, kind = 'food') => ({ kind, name: `Place ${i}`, lat: pos.lat + (i + 1) / 1000, lon: pos.lon, dist: (i + 1) * 111, bearing: 0 });
 const count = (s, re) => (s.match(re) || []).length;
 
-test('every place is in the list with its kind, name and distance, and a button that goes there', () => {
-  const places = Array.from({ length: 250 }, (_, i) => place(i, i % 2 ? 'food' : 'green'));
-  const html = placesHtml(places);
-  assert.equal(count(html, /data-act="goHere"/g), 250);
-  assert.match(html, /250 places you can go to\. /);
-  assert.equal(count(html, /data-kind-pick="/g), 2, 'only the kinds that are here can be picked');
-  assert.equal(new Set(places.map(placeId)).size, 250);
-  assert.match(placesHtml([], true), /more on the way/);
-});
-test('names from the map are escaped', () => { assert.doesNotMatch(placesHtml([{ ...place(1), name: '<img src=x>' }]), /<img/); });
-test('the button says how many there are, and when it is still looking', () => {
-  assert.deepEqual([placesButton(300, false), placesButton(12, true), placesButton(0, true)], ['See all 300 places', 'See all 12 places so far', 'Finding more places']);
-});
 test('a tap finds the nearest place within a fingertip, or none', () => {
   const places = [place(0), place(5)], view = { x: 0, y: 0, across: 2000 };
   const [x, y] = toScreen(view, size, pos, places[1]);
@@ -60,4 +48,13 @@ test('a place card has the way, the distance and what waits, or no line for it w
   const o = { i: 0, turn: 45, north: 0, distance: '500 ft', kind: 'food', label: 'Cafe', name: 'Joe <3', words: 'Someone is waiting', near: 3 };
   assert.match(placeCard(o), /--turn:45deg[\s\S]*id="dist-0">500 ft[\s\S]*Cafe[\s\S]*Joe &lt;3[\s\S]*Someone is waiting/);
   assert.doesNotMatch(placeCard({ ...o, words: '' }), /waits-here/);
+});
+test('a tap on the map picks the ground under the finger, named for its place, its street, or neither', () => {
+  const view = { x: 120, y: -80, across: 1500 };
+  for (const p of [place(0), { lat: 39.09, lon: -94.61 }]) { const back = fromScreen(view, size, pos, ...toScreen(view, size, pos, p)); assert.ok(Math.abs(back.lat - p.lat) < 1e-9 && Math.abs(back.lon - p.lon) < 1e-9); }
+  const data = { streets: [{ name: 'Elm Street', points: [[39.1, -94.61], [39.1, -94.59]] }], corners: [], places: [] };
+  assert.equal(spotAt(pos, place(3), data).name, 'Place 3');
+  assert.deepEqual(spotAt(pos, null, data), { name: 'Elm Street', lat: pos.lat, lon: pos.lon, kind: 'dest' });
+  assert.equal(spotAt({ lat: 39.2, lon: -94.6 }, null, data).name, 'the spot you picked');
+  assert.match(spotHtml({ ...place(1), name: '<b>' }, pos), /&lt;b&gt;[\s\S]*data-act="useSpot">Go here/);
 });

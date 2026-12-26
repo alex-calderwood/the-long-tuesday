@@ -2,9 +2,6 @@
 with: [stairsman]
 lives_at: [faith]
 closes: true
-source: Letter to a Young Lady in Paris
-by: Julio Cortázar
-read_more: https://es.wikipedia.org/wiki/Carta_a_una_se%C3%B1orita_en_Par%C3%ADs
 drawn_from: The rabbits come faster than the man can hide them. He copes with ten of them, and the eleventh is too many. Here the eleventh is the one that gets it.
 tags: [slop]
 ---

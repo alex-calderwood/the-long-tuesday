@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [civic]
-source: Stubbs, the cat who was mayor of Talkeetna
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Stubbs_(cat)
 drawn_from: Stubbs was often said to have won a write-in campaign. A reporter pointed out that the tiny town has no real mayor, so there had been no election.
 tags: [slop]
 ---

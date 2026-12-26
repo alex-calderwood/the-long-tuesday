@@ -1,9 +1,6 @@
 ---
 with: [spooner]
 lives_at: [water]
-source: The Handsomest Drowned Man in the World
-by: Gabriel García Márquez
-read_more: https://en.wikipedia.org/wiki/The_Handsomest_Drowned_Man_in_the_World
 drawn_from: Children find a drowned man on the beach, covered in seaweed and debris from the sea. Nobody in the village knows him. They clean him, and find that he is too tall to fit easily into any of their houses.
 tags: [slop]
 ---

@@ -2,9 +2,6 @@
 with: [clerk, wendell, goose]
 lives_at: [corner, square]
 names: [wendell]
-source: Exploits and Opinions of Dr. Faustroll, Pataphysician
-by: Alfred Jarry
-read_more: https://fr.wikisource.org/wiki/Gestes_et_opinions_du_docteur_Faustroll/Texte_entier
 drawn_from: Chapters 1, 6 and 11 (in French). A bailiff comes about unpaid rent and ends up rowing the tenant's boat, a long copper sieve on three steel rollers, backward through the crowds of Paris.
 tags: [slop]
 ---

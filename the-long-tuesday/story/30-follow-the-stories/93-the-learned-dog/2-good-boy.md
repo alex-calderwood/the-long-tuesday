@@ -1,9 +1,6 @@
 ---
 with: [graydog, leash]
 lives_at: [corner]
-source: Mason & Dixon
-by: Thomas Pynchon
-read_more: https://gravitysrainbow.substack.com/p/mason-and-dixon-part-1-chapter-3
 drawn_from: The dog is said to have no owner, and is very sure of itself. Then it turns out that it has an owner after all. What it says about talking dogs is ours.
 tags: [slop]
 ---

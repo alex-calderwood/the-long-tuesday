@@ -3,9 +3,6 @@ with: [ines]
 lives_at: [corner]
 names: [ines]
 closes: true
-source: An Attempt at Exhausting a Place in Paris
-by: Georges Perec
-read_more: https://www.eclectica.org/v27n4/stephenson.html
 drawn_from: The reviewer lists people Perec saw once and never again, a man with a bow tie, a girl with a blue balloon, and wonders where they were all going. Here one of them comes back around.
 tags: [slop]
 ---

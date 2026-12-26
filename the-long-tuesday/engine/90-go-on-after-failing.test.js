@@ -1,11 +1,14 @@
 // Failing anything never ends the game.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { RiTa } from '../language/rita.js';
+import { useRita } from '../engine/44-choose-the-words.js';
 import { fileURLToPath } from 'node:url';
 import { readStory } from '../check/10-read-the-writing.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, nothingLeft, upgradeSave, carryOn } from './30-play-the-session.js';
 import { setGoal, resolveGoal, listGoals, goalsOf } from './80-keep-the-goals.js';
 
+useRita(RiTa);
 const story = readStory(fileURLToPath(new URL('../story', import.meta.url)));
 
 test('a whole session with every leg at the lowest level goes on until there is nothing left to play', () => {

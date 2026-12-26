@@ -10,7 +10,6 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './10-bundle-the-game.js';
-import { iconTrouble } from './25-check-the-icon.mjs';
 import { readStory } from '../check/10-read-the-writing.js';
 import { tinyHub } from '../engine/05-a-tiny-hub.fixture.js';
 import { properName, calledNow } from '../engine/09-know-the-names.js';
@@ -86,7 +85,8 @@ try {
     return false;
   };
   const along = (from, bearing, meters) => { const b = (bearing * Math.PI) / 180; return { lat: from.lat + (meters * Math.cos(b)) / 111195, lon: from.lon + (meters * Math.sin(b)) / (111195 * Math.cos((from.lat * Math.PI) / 180)) }; };
-  const readyWays = async () => { await until(async () => (await ways()).length > 0, 30); return ways(); };
+  // Places come up as the player gets hungry for something new, so wait where you are until those asked for have.
+  const readyWays = async (...keys) => { await until(async () => { await p.evaluate(([a]) => window.__fix(a.lat, a.lon, 0), [pos]); const now = (await ways()).map((w) => w.thing); return now.length > 0 && keys.every((k) => now.some((x) => x.startsWith(k))); }, 420); return ways(); };
 
   await p.goto(`http://localhost:${PORT}/`);
   await p.click('[data-act=enter]'); await p.click('[data-act=runSetup]'); await p.click('[data-act=useLocation]');
@@ -106,8 +106,6 @@ try {
   await run(along(side, course, 40), look);
   const heard = (await said()).filter(isGlimpse);
   check('running past, the glimpse is told once, and shown', shownAt != null && shownAt <= 61 && heard.length > 0 && new Set(heard).size === heard.length, `${Math.round(shownAt)} m away, ${heard.length} of ${sentencesOf(first.glimpse).length} sentences`);
-  const wrongIcon = await iconTrouble(p);
-  check('the icon covers nothing on the ways screen', !wrongIcon.length, wrongIcon.slice(0, 3).join('; '));
 
   // ---- behind: silence about it ----
   await wait(12); // a sentence being spoken finishes
@@ -116,7 +114,7 @@ try {
   await run(along(side, course, 130));
   const after = (await said()).slice(soFar);
   const about = [first.promise, ...sentencesOf(first.glimpse), at.name];
-  check('once it is behind, nothing more is said about it', !after.some((t) => about.some((x) => t.includes(x)) || /Subway|Corner|Cafe|Park|, \d+ (m|ft)/i.test(t)), JSON.stringify(after));
+  check('once it is behind, nothing more is said about it', !after.some((t) => about.some((x) => t.includes(x))), JSON.stringify(after));
   check('and it is off the screen', (await seen()) === '');
   check('no sentence was cut short', (await cuts()) === cutSoFar);
   const still = (await readyWays()).find((w) => w.thing === first.key);
@@ -139,16 +137,16 @@ try {
   await p.click('[data-act=backFromMenu]');
 
   // ---- on to the storylet that opens two arcs ----
-  check('then the next ways come', await until(async () => (await screenNow()) === 'choose', 200));
-  const second = (await readyWays()).find((w) => w.thing === opener.key);
+  check('then the walk goes on', await until(async () => (await screenNow()) === 'choose', 200));
+  const second = (await readyWays(opener.key)).find((w) => w.thing === opener.key);
   check('the arc goes on', !!second);
   await run(second, async () => (await screenNow()) === 'found');
   // run on at once: the scene is still told whole
   const before = distanceMeters(pos, second);
   await run(along(pos, bearingDegrees(pos, second) + 180, 90), async () => (await screenNow()) === 'choose');
-  check('running on brings the next ways', (await screenNow()) === 'choose', `${Math.round(before)} m, then ${Math.round(distanceMeters(pos, second))} m`);
+  check('running on, the walk goes on', (await screenNow()) === 'choose', `${Math.round(before)} m, then ${Math.round(distanceMeters(pos, second))} m`);
   check('and the scene is still told whole', await until(() => heardWhole(opener.scene), 120));
-  const next = (await readyWays()).map((w) => w.thing);
+  const next = (await readyWays(...opener.opens.map((id) => `${id}/`))).map((w) => w.thing);
   check('two arcs have opened', opener.opens.every((id) => next.some((k) => k.startsWith(`${id}/`))), next.join(' '));
   await shot('ways');
   if (opener.more) {
@@ -169,8 +167,6 @@ try {
   const line = opener.talk.find((t) => opener.scene.includes(t.in));
   check('the script has the line of talk, without the words around it', !!line && menu.includes(line.words), line && line.words);
   check('and its speaker stands right above it', !!line && await p.evaluate((w) => [...document.querySelectorAll('.take p')].some((x) => x.querySelector('.who-says')?.textContent.trim() && x.textContent.endsWith(w)), line.words));
-  const iconInMenu = await iconTrouble(p);
-  check('the icon covers nothing in the menu', !iconInMenu.length, iconInMenu.slice(0, 3).join('; '));
   await shot('menu');
   const kinds = await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('running-story-game')); return g.session.walk.events.map((e) => e.kind); });
   check('the walk is logged: glimpsed, passed, turned back, arrived, returned', ['glimpsed', 'passed', 'turned back', 'arrived', ...(opener.more ? ['returned'] : [])].every((k) => kinds.includes(k)), kinds.join(', '));

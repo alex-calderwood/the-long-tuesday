@@ -2,9 +2,6 @@
 with: []
 lives_at: [green]
 closes: true
-source: The City & the City
-by: China Miéville
-read_more: https://en.wikipedia.org/wiki/The_City_%26_the_City
 drawn_from: Children learn young which people and houses they are not supposed to see. The ones who have not learned yet are treated more gently.
 tags: [slop]
 ---

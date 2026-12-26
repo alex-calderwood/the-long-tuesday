@@ -1,9 +1,6 @@
 ---
 with: [teo]
 lives_at: [transit]
-source: Collyer brothers
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Collyer_brothers
 drawn_from: Langley Collyer of Harlem kept years of newspapers in bundles, and went out to collect things other people had thrown away. This storylet takes the collecting and gives it a list.
 tags: [slop]
 ---

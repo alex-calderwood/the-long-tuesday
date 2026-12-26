@@ -2,7 +2,7 @@
 with: []
 lives_at: [corner]
 needs: [noticed late-twice]
-source: Wakefield
+inspiration: Wakefield
 by: Nathaniel Hawthorne
 read_more: https://www.gutenberg.org/ebooks/13707
 drawn_from: A man with an umbrella and a small bag tells his wife to expect him for supper on Friday. He moves into the next street and stays there for twenty years. Then one rainy evening he goes up his own front steps and in at the door.

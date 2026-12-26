@@ -3,11 +3,18 @@ id: seventh
 name: A boy looking for a wallet
 tone: eerie, gentle
 tags: [slop]
+inspiration: Cinnamon Shops
+by: Bruno Schulz
+read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Sklepy_cynamonowe
 ---
+
+## description
+
+A boy is looking for his father's wallet in a café that has an aisle seven. The search takes him through the city by horse cab and through a stranger's house, and ends when his father asks which wallet he means.
 
 ## why it is here
 
-A hub. The old story had a shop with one aisle too many and a can of soup nobody had handed you. The aisle comes back, this time with a boy in it. In Bruno Schulz's story a boy is sent home from the theater to fetch his father's wallet, and the streets he knows keep turning into other streets. That is close to what this game does to a neighborhood, so it is worth an arc of its own. This is written from the story itself, in Polish, on Wikisource.
+An earlier version had a shop with one aisle too many and a can of soup nobody had handed you. The aisle comes back, this time with a boy in it. In Bruno Schulz's story a boy is sent home from the theater to fetch his father's wallet, and the streets he knows keep turning into other streets. That is close to what this game does to a neighborhood, so it is worth an arc of its own. This is written from the story itself, in Polish, on Wikisource.
 
 ## what the player should feel
 

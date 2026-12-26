@@ -13,8 +13,8 @@ const changed = (key, more) => { const s = tinyHub(); for (const a of s.stories)
 
 test('a hub and two spokes in the new format have no gaps', () => assert.deepEqual(gapsOf(tinyHub()), []));
 
-test('a storylet needs its source, by, a https read_more and drawn_from', () => {
-  for (const [more, re] of [[{ source: '' }, /"source"/], [{ by: '' }, /"by"/], [{ readMore: '' }, /"read_more"/], [{ readMore: 'http://example.org' }, /https/], [{ readMore: 'https://' }, /https/], [{ drawnFrom: ' ' }, /"drawn_from"/]]) assert.ok(has(changed('hub/1', more), /hub\/1/, re), JSON.stringify(more));
+test('a storylet needs its inspiration, by, a https read_more and drawn_from', () => {
+  for (const [more, re] of [[{ inspiration: '' }, /"inspiration"/], [{ by: '' }, /"by"/], [{ readMore: '' }, /"read_more"/], [{ readMore: 'http://example.org' }, /https/], [{ readMore: 'https://' }, /https/], [{ drawnFrom: ' ' }, /"drawn_from"/]]) assert.ok(has(changed('hub/1', more), /hub\/1/, re), JSON.stringify(more));
 });
 test('a storylet needs a promise, a glimpse, a scene, a recap and an icon', () => {
   for (const [more, re] of [[{ promise: '' }, /"promise"/], [{ glimpse: '' }, /"glimpse"/], [{ scene: '' }, /"scene"/], [{ recap: '' }, /"recap"/], [{ icon: '' }, /icon/]]) assert.ok(has(changed('hub/1', more), /hub\/1/, re), String(re));
@@ -112,8 +112,11 @@ test('the example in HOW-TO-WRITE.md is a whole storylet that would pass', () =>
   assert.ok(block, 'there is one');
   const { meta, sections } = parseWritingFile(block);
   const words = (t) => t.split(/\s+/).filter(Boolean).length;
-  for (const k of ['source', 'by', 'read_more', 'drawn_from', 'lives_at']) assert.ok(meta[k] && meta[k].length, k);
-  assert.match(meta.read_more, /^https:\/\//);
+  for (const k of ['drawn_from', 'lives_at']) assert.ok(meta[k] && meta[k].length, k);
+  const arc = parseWritingFile([...doc.matchAll(/```\n(---\n[\s\S]*?)\n```/g)].map((m) => m[1]).find((x) => /## why it is here/.test(x)));
+  for (const k of ['id', 'name', 'tone', 'inspiration', 'by', 'begins']) assert.ok(arc.meta[k], k);
+  assert.match(arc.meta.read_more, /^https:\/\//);
+  assert.ok(arc.sections.description && arc.sections.hook);
   assert.ok(words(sections.glimpse) <= 25 && words(sections.scene) >= 40 && words(sections.scene) <= 110 && sections.recap && sections.promise);
   assert.doesNotMatch(doc, /## (success|slip|lead)\b/, 'only the new format is taught');
 });

@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readingSeconds, newTelling, hear, newMove, watchMove, watchAway, OPENING_METERS, SCENE_METERS } from './70-move-on.js';
-import { distanceMeters } from './10-measure-the-ground.js';
+import { readingSeconds, newTelling, hear, newMove, watchMove, OPENING_METERS, SCENE_METERS } from './70-move-on.js';
 
 const home = { lat: 40.7308, lon: -73.9973 };
 const north = (m, from = home) => ({ lat: from.lat + m / 111195, lon: from.lon, accuracy: 8, speed: 1.4 });
@@ -52,25 +51,4 @@ test('a scene moves on 25 m past the closest you came to the place', () => {
   assert.equal(feed([north(80), north(100), north(120)], SCENE_METERS, at()), false, 'walking through to the place and a little past');
   assert.equal(feed([north(90), north(100), north(127), north(130)], SCENE_METERS, at()), true);
   assert.equal(feed([north(60), north(40), north(36)], SCENE_METERS, at()), true, 'or back the way you came');
-});
-
-const ways = [north(300), east(300)];
-const walk = (fixes, list = ways) => { let away = null, turned = false; for (const f of fixes) { const r = watchAway(away, f, list); away = r.away; turned ||= r.turnedAway; } return turned; };
-const line = (at, n, step) => Array.from({ length: n }, (_, i) => at((i + 1) * step));
-const southwest = (m) => east(-m * 0.7, north(-m * 0.7));
-
-test('walking away from every way for about 60 m asks for new ones', () => {
-  assert.equal(walk([north(0), ...line(southwest, 4, 12)]), false, '48 m is not enough');
-  assert.equal(walk([north(0), ...line(southwest, 8, 12)]), true);
-});
-
-test('heading toward one way never asks for new ones', () => {
-  assert.equal(walk([north(0), ...line((m) => north(m), 20, 12)]), false);
-});
-
-test('standing still with a jittery phone never asks for new ones', () => {
-  const jitter = Array.from({ length: 300 }, (_, i) => ({ ...southwest([0, 14, 3, 18, 6, 11][i % 6]), speed: null }));
-  assert.equal(walk(jitter), false);
-  assert.equal(walk(Array.from({ length: 100 }, (_, i) => ({ ...southwest(i % 2 ? 80 : 0), speed: 0 }))), false);
-  assert.ok(distanceMeters(home, southwest(12)) > 8);
 });

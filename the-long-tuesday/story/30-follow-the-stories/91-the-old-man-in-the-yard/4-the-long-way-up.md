@@ -2,9 +2,6 @@
 with: [oldwings]
 lives_at: [green]
 closes: true
-source: A Very Old Man with Enormous Wings
-by: Gabriel García Márquez
-read_more: https://en.wikipedia.org/wiki/A_Very_Old_Man_with_Enormous_Wings
 drawn_from: His feathers grow back. He tries to fly, clumsily at first, then gets up over the houses and is gone.
 tags: [slop]
 ---

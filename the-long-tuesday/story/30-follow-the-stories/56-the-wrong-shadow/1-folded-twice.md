@@ -1,9 +1,6 @@
 ---
 with: [noshadow]
 lives_at: [art]
-source: Peter Schlemihl
-by: Adelbert von Chamisso
-read_more: https://www.gutenberg.org/ebooks/5339
 drawn_from: A quiet man in an old gray coat asks to buy the shadow of a guest at a party. He offers a purse that always has more gold in it. Then he kneels, loosens the shadow from the grass, folds it up and puts it in his pocket.
 tags: [slop]
 ---

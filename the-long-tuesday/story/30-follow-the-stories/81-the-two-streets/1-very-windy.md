@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [corner]
-source: The City & the City
-by: China Miéville
-read_more: https://en.wikipedia.org/wiki/The_City_%26_the_City
 drawn_from: Two cities share the same ground, and some streets are in both. People in one are taught to unsee the people in the other, whom they know by their clothes and the way they walk.
 tags: [slop]
 ---

@@ -1,9 +1,6 @@
 ---
 with: [spooner]
 lives_at: [art]
-source: The Distance of the Moon
-by: Italo Calvino
-read_more: https://www.ebsco.com/research-starters/literature-and-writing/distance-moon-italo-calvino
 drawn_from: Most of the crew do not know that the moon is moving away from the earth. On their last trip, one of them who has never gone up before goes too, and does not come back with the rest.
 tags: [slop]
 ---

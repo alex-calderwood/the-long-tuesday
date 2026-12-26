@@ -1,9 +1,6 @@
 ---
 with: [oldwings]
 lives_at: [faith]
-source: A Very Old Man with Enormous Wings
-by: Gabriel García Márquez
-read_more: https://en.wikipedia.org/wiki/A_Very_Old_Man_with_Enormous_Wings
 drawn_from: The old man speaks a dialect nobody can follow. The priest tries him in Latin and grows suspicious when he does not understand it.
 tags: [slop]
 ---

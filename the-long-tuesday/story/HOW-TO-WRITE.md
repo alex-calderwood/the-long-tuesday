@@ -6,9 +6,9 @@ The story is made of storylets. A storylet is one file: one thing that is happen
 
 ## What the player gets
 
-The game puts storylets at real places near the player and shows three ways to go. What they hear depends on where they go.
+A walk starts with the player's destination, or with a loose direction if they chose none. The game then brings up storylets at real places on the way, at most three at a time.
 
-- On the way they see the promise.
+- When a storylet comes up, they hear and see its title (the promise). For the first storylet of an arc this is the arc's hook, if it has one.
 - Running past, within about 60 m, they hear the glimpse, once. When they are past it they hear nothing more about that place.
 - If they turn around, it is still there.
 - If they go to it, they hear the scene. If they stay, or come back later, they hear "more".
@@ -23,9 +23,6 @@ This is a whole one, `1-last-thursday.md`:
 ---
 with: [teo]
 lives_at: [transit]
-source: Collyer brothers
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Collyer_brothers
 drawn_from: Langley Collyer of Harlem kept years of newspapers in bundles, and went out to collect things other people had thrown away. This storylet takes the collecting and gives it a list.
 ---
 
@@ -64,13 +61,13 @@ The lines at the top, between the `---` lines:
 | `lives_at` | One to three kinds of place it can happen at: green (parks), water, transit (subway stations), faith, books (libraries), civic (post offices, fire stations, courts), food (cafes and shops), square, art (museums, theaters), corner. |
 | `needs` | Optional. What has to be true first. See Conditions. |
 | `tags` | Optional. Words of your own for sorting the writing, like `tags: [draft, funny]`. Each tag gets its own color on the admin page, which can list one tag at a time. Players never see them. |
-| `opens` | Optional. Arcs that can start once this storylet has been told. They cannot start before. |
+| `opens` | Optional. Arcs that can start once this storylet has been played. They cannot start before. |
 | `names` | Optional. People whose name the player learns in this scene. The scene has to say the name. |
 | `gives`, `takes` | Optional. Things the player carries away or hands over: ids from `25-carry-the-things/`. A storylet that takes something waits until the player has it. |
 | `sets` | Optional. A word of your own that another storylet can wait for. |
 | `closes: true` | Only on the last storylet of the arc. |
-| `source`, `by`, `read_more` | The one work or event it is drawn from, who made it, and the https address of the page you read. |
-| `drawn_from` | A sentence or two: what in the source this comes from. |
+| `drawn_from` | A sentence or two: what in the arc's inspiration this comes from. |
+| `inspiration`, `by`, `read_more` | Optional. Only when this storylet is drawn from something other than the inspiration of its arc. |
 
 The parts below it:
 
@@ -122,7 +119,7 @@ An arc is a folder in `30-follow-the-stories/`. The number in front puts it in o
   ...
 ```
 
-`story.md` has an `id`, a `name`, a `tone` and, if you like, `tags`, then three notes for whoever edits it next. Players never see the notes.
+`story.md` has the lines at the top, a description, and three notes for whoever edits it next. Players never see the description or the notes. The admin page shows the description before the storylets.
 
 ```
 ---
@@ -130,7 +127,19 @@ id: papers
 name: Two brothers and their newspapers
 tone: kind, with some comedy about furniture
 tags: [slop]
+inspiration: Collyer brothers
+by: Wikipedia
+read_more: https://en.wikipedia.org/wiki/Collyer_brothers
+begins: at its place
 ---
+
+## description
+
+What happens in the arc, in a few plain sentences.
+
+## hook
+
+A man in a green apron is collecting old newspapers
 
 ## why it is here
 
@@ -139,9 +148,44 @@ tags: [slop]
 ## goals for the writing
 ```
 
+`inspiration`, `by` and `read_more` name the one work or event the arc is drawn from, who made it, and the https address of the page you read. They count for every storylet in the arc.
+
+### How an arc begins
+
+The hook is the text that first brings up the arc. Leave `## hook` out and the title of the first storylet is used, which is often enough. Write it by the same rules as a title.
+
+`begins` says when the hook can come up:
+
+- `at its place` (or no line at all): when the player is near a place of the kind the first storylet lives at, such as water or a library.
+- `anywhere`: when the player has seen nothing new for a while, at any place nearby. Use this when the first scene works on any street.
+
+How long "a while" is depends on hunger, which the admin page shows and explains.
+
 An arc has two storylets or more. One storylet can open other arcs, like the hub of a wheel: `opens: [mailbox, boat]`. The game then offers the next part of the arc the player is in beside the ones that have just opened.
 
 An arc whose `story.md` says `kind: loose` has no order and no last storylet. Each one plays by itself, once, when what it needs is true.
+
+## Words that change
+
+Some words can differ from walk to walk. Write the name of a word set with a dollar sign:
+
+```
+A woman is out for a walk with a turtle on a $color ribbon
+```
+
+The sets are in `05-share-the-words/words.md`, one to a line. Every storylet can use every set. To add one, add a line:
+
+```
+color := [red | green | blue | yellow | purple]
+```
+
+- A set keeps its word for the whole arc in one walk, so the ribbon has the same color in the scene and in the recap.
+- `$movement` is standing, walking, jogging or running, whichever the player is doing at that moment. `$daytime` is morning, afternoon, evening or night, by the clock.
+- `$fruit.art()` puts "a" or "an" in front. `$color.cap()` starts with a capital. `$fruit.pluralize()` makes it more than one.
+- Use them in the opening, a title, a hook, a glimpse, a scene, "more", an `## if` paragraph, a recap or an ending. They do not work in goals, moves, names or things.
+- Read the sentence with every word of the set. It has to be right with all of them.
+
+RiTa, by Daniel C. Howe, does the choosing. The check finds a set that does not exist.
 
 ## Who is speaking
 
@@ -188,7 +232,7 @@ A sealed envelope with a coffee ring on the back.
 
 ## Goals
 
-`35-set-goals/NN-name.md`. Each walk opens with one goal, said aloud. The game picks one that fits the ways it is showing.
+`35-set-goals/NN-name.md`. A walk with no destination can open with a goal, said aloud. The game picks one that fits what is nearby.
 
 ```
 ---
@@ -227,7 +271,7 @@ The player makes these happen with their body. They are the triggers:
 
 These have to have happened already:
 
-- `papers/2`: that storylet was told. `closed papers`: the whole arc was. `opened boat`: the arc can start.
+- `papers/2`: that storylet was played. `closed papers`: the whole arc was. `opened boat`: the arc can start.
 - `named teo`: they know the name. `met teo`: he was in a scene.
 - `carrying envelope`: they have it.
 - `goals met >= 2`, `goals dropped >= 3`: how the goals went.
@@ -263,10 +307,10 @@ Every storylet, arc, person and thing has a drawing beside its file, with the sa
 
 A move for lifting is a file in `40-choose-moves/`: `id`, `name`, `seconds` and `do` at the top, then `## swap` (a version that is easy on the knees) and `## lines` (three or more, as `- ` items). When lifting, the player hears the glimpse, does the move, and then hears the scene.
 
-An ending is a file in `50-end-the-story/`: `id` and `name`, then the same four lines about its source as a storylet (`source`, `by`, `read_more`, `drawn_from`), then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. `min_closed` is how many arcs were finished. `min_avg` is how close to their own pace the player came to the scenes: 2 for a scene reached at the pace, 1 for a bit slower, 0 for slowly, averaged. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions. There has to be at least one.
+An ending is a file in `50-end-the-story/`: `id` and `name`, then the same four lines about its inspiration as a storylet (`inspiration`, `by`, `read_more`, `drawn_from`), then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. `min_closed` is how many arcs were finished. `min_avg` is how close to their own pace the player came to the scenes: 2 for a scene reached at the pace, 1 for a bit slower, 0 for slowly, averaged. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions. There has to be at least one.
 
 An ending is a small scene of coming home or stopping, with one thing in it that can be seen. Everybody has heard the opening, so an ending can use what is in it: the keys, the sink, the refrigerator and the orange cat. Anything else the player may not have met. An ending never says how well they did.
 
 ## Check it
 
-`npm run check` lists everything that is missing or cannot happen: a storylet or an ending without its source, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. Every goal needs its `## reached` and `## missed` sentences, and a timed one `## late`. `npm run build` refuses to build a story with gaps.
+`npm run check` lists everything that is missing or cannot happen: an arc or an ending without its inspiration, an arc without a description, a word set that does not exist, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. Every goal needs its `## reached` and `## missed` sentences, and a timed one `## late`. `npm run build` refuses to build a story with gaps.

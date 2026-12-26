@@ -3,9 +3,6 @@ with: [nosey, reader]
 lives_at: [transit]
 opens: [button, hyena]
 gives: [coat-button]
-source: The Nose
-by: Nikolai Gogol
-read_more: https://www.gutenberg.org/ebooks/36238
 drawn_from: The police stop the nose as it is leaving town by coach. It has a passport made out in an official's name. The officer takes it for a gentleman until he puts his glasses on.
 tags: [slop]
 ---

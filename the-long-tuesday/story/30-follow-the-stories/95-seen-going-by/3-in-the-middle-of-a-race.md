@@ -2,7 +2,7 @@
 with: []
 lives_at: [green]
 needs: [noticed dropped-three]
-source: Shizo Kanakuri and the 1912 Olympic marathon
+inspiration: Shizo Kanakuri and the 1912 Olympic marathon
 by: Wikipedia
 read_more: https://en.wikipedia.org/wiki/Shizo_Kanakuri
 drawn_from: About sixteen miles into the marathon in Stockholm, an exhausted runner walked into a garden party and drank orange juice for an hour. He went home to Japan without telling anybody, and Sweden listed him as missing. In 1967 he came back and finished, after more than 54 years.

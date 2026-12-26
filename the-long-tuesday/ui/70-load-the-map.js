@@ -1,7 +1,6 @@
 // Fetches map tiles, once each, and keeps them. New York's are this site's own files. Anywhere else the map comes in blocks from this
 // site's /api/area (functions/api/area.js), which asks OpenStreetMap.
-import { neighborKeys, tileKey, tileUrl, decodeTile, mergeTiles } from '../navigation/20-read-the-tiles.js';
-import { tilesInBox } from '../trip/20-measure-the-streets.js';
+import { neighborKeys, tileKey, tileUrl, decodeTile, mergeTiles, tilesInBox } from '../navigation/20-read-the-tiles.js';
 import { blockOf, cutBlock } from '../navigation/25-cut-the-map.js';
 
 export const AREA_URL = '/api/area';

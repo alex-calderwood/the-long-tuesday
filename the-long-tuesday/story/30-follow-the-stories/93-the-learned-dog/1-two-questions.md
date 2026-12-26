@@ -1,9 +1,6 @@
 ---
 with: [graydog]
 lives_at: [food]
-source: Mason & Dixon
-by: Thomas Pynchon
-read_more: https://gravitysrainbow.substack.com/p/mason-and-dixon-part-1-chapter-3
 drawn_from: Mason meets a dog that can speak and sing, and asks whether it is a human spirit come back as a dog. He is hoping for an oracle. The dog says neither yes nor no.
 tags: [slop]
 ---

@@ -10,7 +10,7 @@ test('a complete story has no gaps and counts its storylets and who comes back',
   const r = findTheGaps(smallStory());
   assert.deepEqual(r.gaps, []);
   assert.equal(r.beatCount, 6);
-  assert.equal(r.withSource, 6);
+  assert.equal(r.withInspiration, 6);
   assert.deepEqual(r.appearances, { cat: 4, ann: 2, bob: 2 });
   assert.deepEqual(r.unused, []);
 });
@@ -131,7 +131,7 @@ test('endings: at least one, known stories only, numbers that are numbers, no ty
 });
 
 test('an ending says what it is drawn from, as a storylet does', () => {
-  for (const [more, re] of [[{ source: '' }, /"source"/], [{ by: '' }, /"by"/], [{ readMore: '' }, /"read_more"/], [{ readMore: 'http://example.org' }, /https/], [{ drawnFrom: ' ' }, /"drawn_from"/]]) {
+  for (const [more, re] of [[{ inspiration: '' }, /"inspiration"/], [{ by: '' }, /"by"/], [{ readMore: '' }, /"read_more"/], [{ readMore: 'http://example.org' }, /https/], [{ drawnFrom: ' ' }, /"drawn_from"/]]) {
     const s = smallStory();
     Object.assign(s.endings[1], more);
     assert.ok(has(s, /ending some/, re), String(re));
@@ -141,7 +141,7 @@ test('an ending says what it is drawn from, as a storylet does', () => {
 // ---- storylets ----
 const looseStory = () => {
   const s = smallStory();
-  s.stories.push({ id: 'cat', name: 'Cat', loose: true, tone: 'plain', notes: { why: 'Why.', feel: 'Feel.', goals: ['Goal.'] }, icon: ICON(11), file: 's/cat/story.md', beats: [
+  s.stories.push({ id: 'cat', name: 'Cat', loose: true, tone: 'plain', description: 'What happens.', notes: { why: 'Why.', feel: 'Feel.', goals: ['Goal.'] }, icon: ICON(11), file: 's/cat/story.md', beats: [
     beat('cat', 1, { with: ['cat'], needs: ['round >= 2'], sets: ['cat-out'], promise: 'Follow it.' }),
     beat('cat', 2, { with: ['cat'], needs: ['cat-out', 'met ann', 'visited water', 'one/1 at fail', 'closed two', 'not cat-out', 'minutes >= 5', 'goals met >= 1'], promise: 'Again.' }),
   ] });

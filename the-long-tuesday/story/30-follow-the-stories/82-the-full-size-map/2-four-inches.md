@@ -1,9 +1,6 @@
 ---
 with: [socks]
 lives_at: [square]
-source: On Exactitude in Science
-by: Jorge Luis Borges
-read_more: https://en.wikipedia.org/wiki/On_Exactitude_in_Science
 drawn_from: The map was the same size as the empire and matched it point for point. Ours is slightly off.
 tags: [slop]
 ---

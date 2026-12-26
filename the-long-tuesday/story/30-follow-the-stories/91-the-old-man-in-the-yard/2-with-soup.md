@@ -2,9 +2,6 @@
 with: [oldwings, graydog]
 lives_at: [food]
 opens: [gods, learneddog]
-source: A Very Old Man with Enormous Wings
-by: Gabriel García Márquez
-read_more: https://en.wikipedia.org/wiki/A_Very_Old_Man_with_Enormous_Wings
 drawn_from: A crowd gathers to look at him, and people suggest what should be made of him, a ruler of the world or a general. The couple fence the yard and charge admission.
 tags: [slop]
 ---

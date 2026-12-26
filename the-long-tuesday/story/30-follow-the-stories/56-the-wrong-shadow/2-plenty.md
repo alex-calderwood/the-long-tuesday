@@ -1,9 +1,6 @@
 ---
 with: [noshadow]
 lives_at: [transit]
-source: Peter Schlemihl
-by: Adelbert von Chamisso
-read_more: https://www.gutenberg.org/ebooks/5339
 drawn_from: As soon as he goes out, an old woman, a sentry and a crowd of schoolboys notice that he has no shadow. He throws gold at the boys to get away. Later his servant, who is taller and stouter, walks beside him and lends him his own.
 tags: [slop]
 ---

@@ -2,9 +2,6 @@
 with: [carrier]
 lives_at: [corner]
 takes: [envelope]
-source: The Crying of Lot 49
-by: Thomas Pynchon
-read_more: https://www.litcharts.com/lit/the-crying-of-lot-49/chapter-5
 drawn_from: An old sailor asks Oedipa to post a letter to the wife he left. The box is a green trash can with a sign on it, and she waits beside it until a carrier comes to empty it.
 tags: [slop]
 ---

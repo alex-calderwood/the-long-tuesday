@@ -2,6 +2,10 @@ Write everything a player will read or hear here, as plain Markdown, so the stor
 
 ## How it works
 
+### 05 Share the words
+
+`words.md` holds the sets of words any storylet can use, such as `$color`.
+
 ### 10 Open the story
 
 `opening.md` holds the opening.
@@ -16,7 +20,7 @@ One file and one drawing per thing a storylet can hand over.
 
 ### 30 Follow the stories
 
-A folder per arc: `story.md` (what it is, and three notes on why), `story.svg`, and one file per storylet: what you see running past, what is there if you go, and the work or event it is drawn from. A storylet can open other arcs. An arc marked `kind: loose` holds storylets that wait on conditions.
+A folder per arc: `story.md` (what happens in it, its inspiration, how it begins, and three notes on why), `story.svg`, and one file per storylet: what you see running past, what is there if you go, and the work or event it is drawn from. A storylet can open other arcs. An arc marked `kind: loose` holds storylets that wait on conditions.
 
 ### 35 Set goals
 

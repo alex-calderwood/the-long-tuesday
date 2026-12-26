@@ -2,9 +2,6 @@
 with: []
 lives_at: [faith]
 closes: true
-source: The Handsomest Drowned Man in the World
-by: Gabriel García Márquez
-read_more: https://en.wikipedia.org/wiki/The_Handsomest_Drowned_Man_in_the_World
 drawn_from: After the funeral the village decides to make its doors wider, to paint the houses bright colors and to plant flowers, in memory of the man who would have had to stoop.
 tags: [slop]
 ---

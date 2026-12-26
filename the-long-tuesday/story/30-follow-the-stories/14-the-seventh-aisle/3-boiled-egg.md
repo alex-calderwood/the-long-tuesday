@@ -1,9 +1,6 @@
 ---
 with: [felix]
 lives_at: [civic]
-source: Cinnamon Shops
-by: Bruno Schulz
-read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Sklepy_cynamonowe
 drawn_from: Going to look in on a night drawing class at his school, the boy finds himself in a wing he has never seen, outside the principal's private rooms, all silk and mirrors and chandeliers. He runs across the expensive carpet and out the other side. The man with the egg is ours.
 tags: [slop]
 ---

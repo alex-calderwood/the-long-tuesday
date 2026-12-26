@@ -2,9 +2,6 @@
 with: [spooner, telescope]
 lives_at: [square]
 opens: [bats, tallman]
-source: The Distance of the Moon
-by: Italo Calvino
-read_more: https://www.ebsco.com/research-starters/literature-and-writing/distance-moon-italo-calvino
 drawn_from: Moon milk was made of, among other things, vegetable juice, tadpoles, lentils, honey, sturgeon eggs, mold and pollen. Here somebody has put it on toast.
 tags: [slop]
 ---

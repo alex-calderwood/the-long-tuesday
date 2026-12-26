@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync as makeTempDir, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bundle } from './10-bundle-the-game.js';
+import { bundle, DEV_SITE } from './10-bundle-the-game.js';
 
 // Every temp build is removed when the file's tests end (667 were left behind, 4.7 GB, before 2026-12-21).
 const made = [];
@@ -78,12 +78,12 @@ test('the map comes with the build: every tile, the index, and the ODbL notice, 
   assert.ok(existsSync(join(out, 'ui', '70-load-the-map.js')));
 });
 
-test('the destination search comes with the build: an index made from the tiles, and the code to get there on time', () => {
+test('the destination search comes with the build: an index made from the tiles, and the code to go there', () => {
   const out = mkdtempSync(join(tmpdir(), 'running-story-'));
   bundle(out);
   const idx = JSON.parse(readFileSync(join(out, 'map', 'search.json'), 'utf8'));
   assert.ok(idx.streets.length > 11000 && idx.places.length > 11000 && idx.tiles.length > 1000);
-  for (const f of ['10-find-the-destination.js', '20-measure-the-streets.js', '30-budget-the-time.js', '40-bend-the-route.js', '50-keep-the-trip.js', '60-say-the-time.js']) assert.ok(existsSync(join(out, 'trip', f)), f);
+  for (const f of ['10-find-the-destination.js', '12-look-up-the-address.js', '40-keep-the-destination.js']) assert.ok(existsSync(join(out, 'trip', f)), f);
   assert.deepEqual(readdirSync(join(out, 'trip')).filter((f) => /\.test\.js$/.test(f)), []);
 });
 
@@ -95,7 +95,7 @@ test('the build says which version it is, and asks the server to always revalida
   assert.match(readFileSync(join(out, '_headers'), 'utf8'), /Cache-Control: no-cache/);
 });
 
-test('the test walk is at /admin/, asks not to be indexed, and the game links to it nowhere', () => {
+test('the test walk is at /admin/, asks not to be indexed, and only the settings can link to it, in dev mode', () => {
   const out = mkdtempSync(join(tmpdir(), 'running-story-'));
   bundle(out);
   const admin = readFileSync(join(out, 'admin', 'index.html'), 'utf8');
@@ -103,5 +103,7 @@ test('the test walk is at /admin/, asks not to be indexed, and the game links to
   assert.match(admin, /href="\.\.\/\?pretend=1">Play with a simulated location</);
   for (const f of ['10-pretend-a-walker.js', '20-show-the-strip.js']) assert.ok(existsSync(join(out, 'backstage', f)), f);
   const pages = [join(out, 'index.html'), ...readdirSync(join(out, 'ui')).map((f) => join(out, 'ui', f))];
-  for (const f of pages) assert.doesNotMatch(readFileSync(f, 'utf8'), /admin/, f);
+  for (const f of pages.filter((x) => /\.(js|html)$/.test(x) && !x.endsWith('47-draw-the-settings.js'))) assert.doesNotMatch(readFileSync(f, 'utf8'), /admin/, f);
+  assert.equal(JSON.parse(readFileSync(join(out, 'version.json'), 'utf8')).dev, DEV_SITE);
+  assert.ok(existsSync(join(out, 'ui', 'music', 'endless-moons.m4a')), 'the music is served by the game itself');
 });

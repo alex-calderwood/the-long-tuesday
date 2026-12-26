@@ -4,9 +4,6 @@ lives_at: [food]
 opens: [mailbox, boat]
 names: [teo]
 gives: [envelope]
-source: Collyer brothers
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Collyer_brothers
 drawn_from: In 1942 a bank sent people to evict the Collyers. The police broke down the door and met a solid wall of junk, floor to ceiling. Langley was in a clearing inside it. He wrote a check for the whole mortgage without a word and told everyone to leave.
 tags: [slop]
 ---

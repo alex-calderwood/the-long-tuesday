@@ -15,8 +15,18 @@ The Long Tuesday ("running-story") is a new work, licensed **GPL-3.0-only** (see
 - **Its own attribution:** `ATTRIBUTION.md` there records that Clue Run adapts propper's story-block model under GPL-3.0-only.
 - **Ideas taken:** holding a pace for a stretch earns something; combining two things you found; a timer "practice" mode for when movement cannot be measured; a recap that says what you know so far.
 
+## RiTa
+
+- **Library:** [RiTa](https://rednoise.org/rita) 4.1.0 by Daniel C. Howe, with its companion RiScript 1.2.5, as `language/rita.js`.
+- **Licence:** GPL-3.0. The licences of the smaller libraries inside the file are in `language/LICENSES.txt`.
+- **Used for:** choosing words from the shared word sets, "a" or "an", and plurals. How the file was made is in `language/README.md`. RiTa itself was not changed.
+
+## Music
+
+- **Track:** "Endless Moons", from the [Free Surreal/Dream Music Pack](https://opengameart.org/content/free-surrealdream-music-pack) by tricksntraps on OpenGameArt.
+- **Licence:** CC0 1.0 (public domain), as the page said on 2026-12-25. No credit is asked for; it is given anyway.
+- **Changed here:** a 160-second stretch, joined end to start, in one channel, as `ui/music/endless-moons.m4a`.
+
 ## What is new here
 
-Pre-written small stories (nine of them, 35 beats, each at three levels: success, slip, fail) with six people who come back across them, a move for each beat for workouts, a group-level rule, endings chosen by a readable rule, and a web page that needs no install, sign-in or network calls.
-
-Written 2026-12-17.
+The arcs and storylets, the people who come back across them, the rules for when an arc begins, the walk to a place by a time, the moves for lifting, the look of the pages, and the code. It was vibecoded with Claude, as an experiment, by Alex Calderwood and Eric Bolton.

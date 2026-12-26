@@ -2,9 +2,6 @@
 with: [briefcase]
 lives_at: [green]
 closes: true
-source: The Door in the Wall
-by: H. G. Wells
-read_more: https://www.gutenberg.org/ebooks/456
 drawn_from: He is found dead in a deep hole dug for the railway. It had a fence around it with a small door cut in it, and the door had been left open. The friend telling the story asks whether he saw it that way. Here the door is a door, and the panthers are home. The tennis ball is theirs.
 tags: [slop]
 ---

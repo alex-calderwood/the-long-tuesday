@@ -1,9 +1,6 @@
 ---
 with: [threadspool, keyman]
 lives_at: [civic]
-source: The Cares of a Family Man
-by: Franz Kafka
-read_more: https://de.wikisource.org/wiki/Die_Sorge_des_Hausvaters
 drawn_from: A flat, star-shaped spool wound with knotted old thread of every color stands upright by means of a small bar and one of its points. It leans at the bottom of the banister. Asked its name and where it lives, it answers, and laughs, with a sound like fallen leaves.
 tags: [slop]
 ---

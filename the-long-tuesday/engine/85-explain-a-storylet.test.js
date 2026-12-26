@@ -15,12 +15,12 @@ test('waiting: each condition, whether it holds, and whether the player makes it
   assert.deepEqual(brief(x), [['lives_at: corner', false, true], ['opened left', false, false], ['carrying can', false, false]]);
   assert.ok(x.conditions.every((c) => c.says && !/undefined/.test(c.says)));
 });
-test('could match now, active, past', () => {
+test('available, active, played', () => {
   let s = playOn(begin(), story, 'hub/1', 'hub/2');
   assert.equal(explainStorylet(s, story, 'left/1').state, 'active', 'it is one of the ways');
-  assert.equal(explainStorylet({ ...s, offer: ['hub/3'] }, story, 'left/1').state, 'could match now');
+  assert.equal(explainStorylet({ ...s, offer: ['hub/3'] }, story, 'left/1').state, 'available');
   assert.deepEqual(brief(explainStorylet({ ...s, offer: [] }, story, 'left/1')), [['lives_at: corner', false, true], ['opened left', true, false], ['carrying can', true, false]]);
-  assert.equal(explainStorylet(s, story, 'hub/1').state, 'past');
+  assert.equal(explainStorylet(s, story, 'hub/1').state, 'played');
   const found = S.finishEffort(S.chooseLead(s, 'left/1', 'place'), story, 'success', { place: 'corner', now: 1 });
   assert.equal(explainStorylet(found, story, 'left/1').state, 'active', 'its scene is being told');
   assert.equal(explainStorylet(found, story, 'left/1').conditions[0].holds, true, 'you are there');

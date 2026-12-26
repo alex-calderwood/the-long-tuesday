@@ -1,10 +1,8 @@
 // What moves a walk on without a button: walking, or the telling coming to its end. Plain state, no phone, no page.
 import { distanceMeters } from './10-measure-the-ground.js';
-import { MOVING } from './40-judge-the-leg.js';
 
 export const OPENING_METERS = 15; // walk this far during the opening and the ways come up
 export const SCENE_METERS = 25; // walk this far on from a place and the next ways come up
-export const AWAY_METERS = 60; // walk this far away from every way and new ones are picked
 export const SCENE_WAIT_SECONDS = 20; // standing still: this long after the telling ends
 export const WORDS_PER_SECOND = 2.5;
 export const MAX_ACCURACY = 50; // a reading less sure than this is not used
@@ -36,23 +34,4 @@ export function watchMove(m, fix, meters) {
   const closest = m.place ? Math.min(m.closest ?? d, d) : 0;
   const over = d - closest >= Math.max(meters, fix.accuracy || 0) ? m.over + 1 : 0;
   return { move: { ...m, closest, over }, moved: over >= 2 };
-}
-
-// ---- walking away from all the ways ----
-const STEP = 8; // smaller moves are the phone wandering
-const NEARER = 10; // this much closer to any way and the count starts again
-// away: null to start. Returns { away, turnedAway }. Standing still, or jitter around one spot, never turns away:
-// the count needs real steps and ground between where it began and where you are.
-export function watchAway(away, fix, ways) {
-  if (!trusted(fix) || !ways.length || (typeof fix.speed === 'number' && fix.speed < MOVING)) return { away, turnedAway: false };
-  const at = { lat: fix.lat, lon: fix.lon };
-  const dists = ways.map((w) => distanceMeters(at, w));
-  const fresh = { from: at, last: at, walked: 0, dists };
-  if (!away || away.dists.length !== dists.length) return { away: fresh, turnedAway: false };
-  const step = distanceMeters(away.last, at);
-  if (step < Math.max(STEP, (fix.accuracy || 0) / 2)) return { away, turnedAway: false };
-  if (dists.some((d, i) => d < away.dists[i] - NEARER)) return { away: fresh, turnedAway: false };
-  const walked = away.walked + step;
-  const turnedAway = walked >= AWAY_METERS && distanceMeters(away.from, at) >= AWAY_METERS * 0.75 && dists.every((d, i) => d > away.dists[i] + NEARER);
-  return { away: turnedAway ? null : { ...away, last: at, walked }, turnedAway };
 }

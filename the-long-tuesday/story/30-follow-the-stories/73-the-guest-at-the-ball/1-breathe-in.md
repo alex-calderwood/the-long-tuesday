@@ -1,9 +1,6 @@
 ---
 with: [reader, hyenaguest]
 lives_at: [corner]
-source: The Debutante
-by: Leonora Carrington
-read_more: https://vice.com/en/article/read-these-surreal-short-stories-about-a-talking-hyena-and-an-assassination-attempt
 drawn_from: A girl who hates balls lets a hyena go to one in her place, in her dress and high heels, with gloves over its paws. The girl promises the hyena that there will be a great deal to eat.
 tags: [slop]
 ---

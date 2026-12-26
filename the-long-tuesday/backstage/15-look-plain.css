@@ -1,73 +1,86 @@
-/* /admin in the game's black and yellow. Yellow is the page, black is what holds it together, and everything to be read is black on
-   white. The parts it shares with the game come from ui/12-draw-the-parts.css. */
+/* /admin, by the same rules as the game (ui/HOW-IT-LOOKS.md): solid bands, one typeface at its regular weight, no frames. Yellow is the page
+   and everything to be read is black on white. The parts it shares with the game come from ui/12-draw-the-parts.css. */
 :root {
-  --paper: #ffffff; --page: #ffe500; --ink: #0a0a0a; --quiet: #55534b; --line: #d9d6ca; --now: #ffe500;
+  --paper: #ffffff; --page: #ffe500; --ink: #0a0a0a; --quiet: #55534b; --line: #d9d6ca; --now: #ffe500; --edge: 0rem; --arrow: polygon(0 42%, 68% 42%, 40% 14%, 54% 0, 100% 50%, 54% 100%, 40% 86%, 68% 58%, 0 58%);
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   /* One color for each tag, all light enough for black words. */
   --tag-0: #ff9ecb; --tag-1: #7fd4ff; --tag-2: #9be58a; --tag-3: #ffb066; --tag-4: #c9b0ff; --tag-5: #6fe3cf; --tag-6: #ff9a8a; --tag-7: #c8e04f; --tag-8: #a9bdff; --tag-9: #e3c69a;
 }
 * { box-sizing: border-box; }
 html { font-size: 16px; scroll-padding-top: 4.2rem; }
-body { margin: 0; background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.55; }
 main { max-width: 64rem; padding: 0 1rem 6rem; min-width: 0; }
-h1, h2 { font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.95; }
+h1, h2 { font-weight: 400; letter-spacing: -0.05em; line-height: 0.96; }
 h1 { font-size: clamp(3.4rem, 15vw, 7.5rem); margin: 0; }
 h2 { font-size: clamp(1.7rem, 6vw, 2.6rem); margin: 0 0 1rem; }
-h3 { font-size: 1rem; font-weight: 800; margin: 1.6rem 0 0.4rem; }
+h3 { font-size: 1.1rem; font-weight: 400; margin: 1.6rem 0 0.4rem; }
 p { margin: 0 0 0.8rem; max-width: 42rem; }
 ul, ol { margin: 0 0 0.8rem; padding-left: 1.2rem; max-width: 42rem; }
 li { margin: 0.3rem 0; }
-a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { background: var(--ink); color: var(--now); }
-:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 code { font-family: var(--mono); font-size: 0.85em; background: #f3f1e8; padding: 0.1em 0.35em; overflow-wrap: anywhere; }
 section { margin-top: 4rem; }
 .quiet { color: var(--quiet); }
 main > .quiet, section > .quiet, .filters .quiet { color: var(--ink); }
 
 /* The top of the page: the name, the runner from the game's first screen, and the way into a simulated walk. */
-.top { display: grid; grid-template-columns: 1fr; margin: 0 -1rem 1.5rem; padding: 1.6rem 1rem 1.4rem; border-bottom: 8px solid var(--ink); overflow: hidden; }
-.top p { font-weight: 600; margin: 0.8rem 0 0; }
+.top { display: grid; grid-template-columns: 1fr; margin: 0 -1rem 1.5rem; padding: 1.6rem 1rem 1.4rem; border-bottom: 2px solid var(--ink); overflow: hidden; }
+.top p { margin: 0.8rem 0 0; }
 .top .landing-art { display: none; }
-.walk-link { display: inline-block; background: var(--ink); color: var(--now); font-weight: 900; font-size: 1.1rem; text-decoration: none; padding: 0.9rem 1.3rem; outline: 2px solid var(--now); outline-offset: -7px; }
-.walk-link:hover { background: var(--paper); color: var(--ink); outline-color: var(--ink); }
+.ways-out { display: flex; flex-wrap: wrap; gap: 1px; max-width: none; }
+.walk-link { flex: 1 1 18rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 26rem; background: var(--ink); color: var(--now); font-size: 1.25rem; letter-spacing: -0.02em; text-decoration: none; padding: 1.1rem 1.2rem; }
+.walk-link::after { content: ''; flex: none; width: 1.4rem; height: 1.15rem; background: currentColor; clip-path: var(--arrow); transition: transform 120ms; }
+.walk-link:hover::after { transform: translateX(0.4rem); }
 
 /* The parts of the page: a black bar along the top on a phone, a black column on a wide screen. */
 nav { position: sticky; top: 0; z-index: 2; display: flex; overflow-x: auto; background: var(--ink); color: var(--now); }
-nav a { flex: none; padding: 0.8rem 0.9rem; font-size: 0.85rem; font-weight: 800; text-decoration: none; }
+nav a { flex: none; padding: 0.8rem 0.9rem; font-size: 0.85rem; text-decoration: none; }
 nav a:hover { background: var(--now); color: var(--ink); }
 
 /* The game being read. */
-#now { margin-top: 1.5rem; padding: 1rem 1.1rem; background: var(--ink); color: var(--now); font-weight: 600; }
+#now { margin-top: 1.5rem; padding: 1rem 1.1rem; background: var(--ink); color: var(--now); }
 #now > :last-child { margin-bottom: 0; }
 #now .steps i { border-color: var(--now); }
 #now .steps i.done { background: var(--now); }
 #now li { list-style: none; margin-left: -1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; }
 #now a:hover { background: var(--now); color: var(--ink); }
 
+/* Hunger: how long since anything new, and what waits in the three spots. */
+.hunger { background: var(--paper); padding: 1rem 1.1rem 1.1rem; margin-top: 1px; }
+.hunger h3 { display: flex; justify-content: space-between; margin: 0 0 0.6rem; font-size: 1.3rem; letter-spacing: -0.02em; }
+.hunger p { margin: 0.7rem 0; font-size: 0.9rem; }
+.spots { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1px; max-width: none; margin: 0; padding: 0; }
+.spots li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.3rem 0.6rem; margin: 0; padding: 0.7rem 0.8rem 0.8rem; background: var(--now); line-height: 1.25; }
+.spots li > .quiet { flex: 0 0 100%; font-size: 0.8rem; color: var(--ink); }
+.spots li > span:last-child { flex: 1; min-width: 0; }
+.spots li.empty { background: #f3f1e8; }
+.spots small { display: block; font-size: 0.8rem; }
+
 /* How many there are of each thing. */
-.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 4px; background: var(--ink); border: 4px solid var(--ink); margin-top: 1rem; }
-.counts div { background: var(--paper); padding: 0.6rem 0.8rem; font-size: 0.85rem; font-weight: 600; line-height: 1.25; }
-.counts b { display: block; font-size: 2.3rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 1px; background: var(--ink); margin-top: 1rem; }
+.counts div { background: var(--paper); padding: 0.6rem 0.8rem; font-size: 0.85rem; line-height: 1.25; }
+.counts b { display: block; font-size: 2.5rem; font-weight: 400; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
 /* A state is always a word; how it is filled only helps the eye find it. */
-.state { background: var(--paper); color: var(--quiet); border-color: var(--quiet); border-style: dashed; }
-.state[data-is="active"], .state[data-is="in progress"] { background: var(--now); border: 2px solid var(--ink); color: var(--ink); }
-.state[data-is="could match now"], .state[data-is="open"] { border: 2px solid var(--ink); color: var(--ink); }
-.state[data-is="past"], .state[data-is="finished"] { background: var(--ink); border: 2px solid var(--ink); color: var(--now); }
+.state { background: #f3f1e8; color: var(--ink); }
+.state[data-is="active"], .state[data-is="in progress"] { background: var(--now); color: var(--ink); }
+.state[data-is="available"], .state[data-is="open"] { background: var(--line); }
+.state[data-is="played"], .state[data-is="finished"] { background: var(--ink); color: var(--now); }
 
 /* A tag: its word on its color. */
-.tag { color: var(--ink); border-radius: 0 999px 999px 0; padding-right: 0.75rem; }
+.tag { color: var(--ink); }
 .tag[data-color="0"] { background: var(--tag-0); } .tag[data-color="1"] { background: var(--tag-1); } .tag[data-color="2"] { background: var(--tag-2); }
 .tag[data-color="3"] { background: var(--tag-3); } .tag[data-color="4"] { background: var(--tag-4); } .tag[data-color="5"] { background: var(--tag-5); }
 .tag[data-color="6"] { background: var(--tag-6); } .tag[data-color="7"] { background: var(--tag-7); } .tag[data-color="8"] { background: var(--tag-8); }
 .tag[data-color="9"] { background: var(--tag-9); }
-button.tag { min-height: 2.4rem; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
-button.tag[aria-pressed="true"] { outline: 4px solid var(--ink); outline-offset: 2px; }
+button.tag { min-height: 2.6rem; padding: 0 0.9rem; font-size: 0.95rem; }
+button.tag[aria-pressed="true"] { background: var(--ink); color: var(--now); }
 .tag-list { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0 0 1rem; }
 
-/* Rows that open: arcs and storylets. */
-details { background: var(--paper); border: 3px solid var(--ink); margin-top: -3px; }
+/* Arcs, and rows that open. */
+details { background: var(--paper); border-top: 1px solid var(--ink); }
 summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; padding: 0.7rem 0.9rem; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary .icon { width: 2.2rem; height: 2.2rem; flex: none; }
@@ -80,70 +93,77 @@ details[open] > summary .quiet, details[open] > summary .key { color: var(--pape
 details[open] > summary .steps i { border-color: var(--now); }
 details[open] > summary .steps i.done { background: var(--now); }
 details[open] > summary .icon .solid { fill: var(--ink); }
-summary .title { flex: 1 1 12rem; font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
+summary .title { flex: 1 1 12rem; font-size: 1.15rem; letter-spacing: -0.01em; line-height: 1.25; }
 summary .key { font-family: var(--mono); font-size: 0.8rem; color: var(--quiet); }
 .kinds-here { display: inline-flex; gap: 3px; }
 .kinds-here .kind-sign { width: 1.6rem; height: 1.6rem; }
 .kinds-here .kind-sign svg { width: 1.2rem; height: 1.2rem; }
 details[open] > summary .kind-sign { background: var(--now); color: var(--ink); }
-.group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 2.2rem 0 0.7rem; font-size: 1.25rem; font-weight: 900; line-height: 1.1; }
+.arc { margin-top: 2.4rem; background: var(--paper); border-top: 0.7rem solid var(--ink); }
+.arc > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; padding: 1.1rem 1.1rem 0; }
+.arc > header .icon { flex: none; width: 3rem; height: 3rem; }
+.arc > header h3 { flex: 1 1 12rem; margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); letter-spacing: -0.04em; line-height: 1.05; }
+.arc > .inside > p { font-size: 1.1rem; }
+.arc dl { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 0.35rem 0.8rem; max-width: 46rem; margin: 0.6rem 0 0.8rem; font-size: 0.9rem; line-height: 1.4; }
+.arc dt { color: var(--quiet); }
+.arc dd { margin: 0; }
+details.more > summary { font-size: 0.9rem; }
+.no-map #map, .no-map .under-map { display: none; }
 .inside { padding: 1.1rem 1.1rem 0.5rem; }
 .inside h3 { margin: 1.3rem 0 0.25rem; font-size: 0.9rem; }
-.scene { font-size: 1.0625rem; line-height: 1.65; border-left: 6px solid var(--now); padding-left: 0.9rem; }
+.scene { font-size: 1.15rem; line-height: 1.6; }
 .waits { list-style: none; padding: 0; }
 .waits li { position: relative; padding-left: 1.6rem; }
-.waits li::before { content: ''; position: absolute; left: 0.1rem; top: 0.4em; width: 0.8rem; height: 0.8rem; border: 2px solid var(--ink); }
+.waits li::before { content: ''; position: absolute; left: 0.1rem; top: 0.4em; width: 0.8rem; height: 0.8rem; border: 1px solid var(--ink); }
 .waits li.held::before { background: var(--ink); }
 
 /* Choosing what to list. */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; max-width: none; }
-.filters label { font-size: 0.9rem; font-weight: 700; }
-select, button { font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); min-height: 2.7rem; padding: 0.3rem 0.75rem; }
-select { margin-left: 0.3rem; max-width: 100%; border-radius: 0; }
-button { cursor: pointer; border-bottom-width: 7px; }
-button:hover { background: var(--ink); color: var(--now); }
-button:active { border-bottom-width: 3px; margin-top: 4px; }
-button.tag:hover { color: var(--ink); }
+.filters label { font-size: 0.9rem; }
+select, button { font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 0; min-height: 2.9rem; padding: 0.4rem 1rem; }
+select { margin-left: 0.3rem; max-width: 100%; }
+button { background: var(--ink); color: var(--now); cursor: pointer; }
+button:hover, button:active { background: var(--paper); color: var(--ink); }
+button.tag:hover { background: var(--ink); color: var(--now); }
 
 /* Long reading, on a white sheet. */
-.sheet { background: var(--paper); border: 4px solid var(--ink); padding: 1.2rem 1.2rem 0.6rem; }
+.sheet { background: var(--paper); padding: 1.4rem 1.4rem 0.6rem; }
 .sheet > :first-child { margin-top: 0; }
 
 /* The writing guide, to read and to edit. */
-.editor textarea { display: block; width: 100%; height: 70vh; min-height: 20rem; resize: vertical; padding: 1rem 1.1rem; border: 4px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 1rem; line-height: 1.55; }
-.editor p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.8rem 0 0; font-weight: 600; }
+.editor textarea { display: block; width: 100%; height: 70vh; min-height: 20rem; resize: vertical; padding: 1.2rem 1.4rem; border: 0; border-radius: 0; background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 1rem; line-height: 1.55; }
+.editor p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.8rem 0 0; }
 [hidden] { display: none; }
-button:disabled { background: var(--page); color: var(--ink); border-style: dashed; border-bottom-width: 3px; cursor: default; }
+button:disabled, button:disabled:hover { background: none; color: var(--ink); padding-left: 0; cursor: default; }
 
 /* What each kind of place could hold. */
-#kinds { border: 4px solid var(--ink); background: var(--paper); }
-.kind { display: grid; grid-template-columns: 2.4rem 5rem 1fr; align-items: start; gap: 0.8rem; max-width: none; margin: 0; padding: 0.7rem 0.9rem; border-top: 3px solid var(--ink); }
+#kinds { background: var(--paper); }
+.kind { display: grid; grid-template-columns: 2.4rem 5rem 1fr; align-items: start; gap: 0.8rem; max-width: none; margin: 0; padding: 0.7rem 0.9rem; border-top: 1px solid var(--ink); }
 .kind:first-child { border-top: 0; }
-.kind b { font-weight: 800; padding-top: 0.15rem; }
+.kind b { font-weight: 400; padding-top: 0.15rem; }
 .keys a { display: inline-block; font-family: var(--mono); font-size: 0.8rem; margin: 0 0.7rem 0.2rem 0; }
 
-.wide { overflow-x: auto; margin: 1rem 0 1.5rem; background: var(--paper); border: 3px solid var(--ink); }
+.wide { overflow-x: auto; margin: 1rem 0 1.5rem; background: var(--paper); }
 table { border-collapse: collapse; width: 100%; min-width: 38rem; font-size: 0.9rem; line-height: 1.45; }
 th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.9rem; }
-td { border-top: 2px solid var(--line); }
-td:first-child { font-weight: 700; }
-th { background: var(--ink); color: var(--now); font-weight: 800; }
+td { border-top: 1px solid var(--line); }
+th { background: var(--ink); color: var(--now); }
 
 /* The map. */
-#map { display: block; width: 100%; height: 60vh; min-height: 20rem; touch-action: none; cursor: grab; background: var(--paper); border: 4px solid var(--ink); }
+#map { display: block; width: 100%; height: 60vh; min-height: 20rem; touch-action: none; cursor: grab; background: var(--paper); }
 #map .streets { fill: none; stroke: #b9b5a7; stroke-width: 1.4; }
 #map #path { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .solid { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
 .ring { fill: var(--now); stroke: var(--ink); stroke-width: 2.5; }
-.dashed { stroke-dasharray: 3 3; }
+.not-yet { fill: var(--paper); stroke-width: 1; }
 #map .hit { fill: transparent; }
 #map g { cursor: pointer; }
 #map .place-pin path.plate { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
 #map .place-pin g { fill: none; stroke: var(--now); stroke-width: 2.6; }
-#map text { fill: var(--ink); stroke: var(--paper); stroke-width: 4; paint-order: stroke; font-size: 13px; font-weight: 700; text-anchor: middle; }
+#map text { fill: var(--ink); stroke: var(--paper); stroke-width: 4; paint-order: stroke; font-size: 13px; text-anchor: middle; }
 .under-map { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem 1.5rem; margin: 0.8rem 0 1rem; }
-.under-map p { margin: 0; }
-.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; font-weight: 600; }
+.under-map p { display: flex; gap: 1px; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; }
 .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
 .legend svg { width: 18px; height: 18px; }
 

@@ -2,9 +2,6 @@
 with: [teo, luis, cat]
 lives_at: [corner, square]
 names: [luis]
-source: Collyer brothers
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Collyer_brothers
 drawn_from: In 1947 the police got into the Collyer house through a second floor window, and about two thousand people stood outside to watch it being emptied. Out came baby carriages, bowling balls, accordions, bundles of newspapers and eight live cats. The Collyers did not trust doctors. In this version one of them has an appointment.
 tags: [slop]
 ---

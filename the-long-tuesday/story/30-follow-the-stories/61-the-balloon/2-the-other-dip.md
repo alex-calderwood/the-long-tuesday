@@ -2,9 +2,6 @@
 with: [robe, stairsman]
 lives_at: [corner]
 opens: [pipes, stairs]
-source: The Balloon
-by: Donald Barthelme
-read_more: https://encyclopedia.com/arts/encyclopedias-almanacs-transcripts-and-maps/balloon-donald-barthelme-1968
 drawn_from: After the arguments about what it means, some people decide to enjoy the balloon and walk, race and jump on it. In the end most use it in a practical way, as a place to meet.
 tags: [slop]
 ---

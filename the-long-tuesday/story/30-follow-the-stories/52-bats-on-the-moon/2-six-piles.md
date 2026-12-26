@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [corner]
-source: Great Moon Hoax, 1835
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Great_Moon_Hoax
 drawn_from: The New York Sun printed six articles, beginning on August 25, 1835. Among the animals were winged people who built temples. The series ended by saying that the sun had shone through the lens of the telescope and set fire to the observatory.
 tags: [slop]
 ---

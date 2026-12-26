@@ -2,9 +2,6 @@
 with: [alvarez, goose]
 lives_at: [civic]
 closes: true
-source: The bus stop at the Benrath care home, Düsseldorf
-by: The Telegraph, 2008
-read_more: https://globalag.igc.org/health/world/2008/fake.htm
 drawn_from: The idea worked so well that other homes across Germany put up stops of their own. The staff offer the coffee. In this version one of the passengers has picked up the habit.
 tags: [slop]
 ---

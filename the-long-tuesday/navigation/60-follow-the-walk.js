@@ -5,8 +5,8 @@ import { hasArrived } from './30-pick-the-targets.js';
 import { newLeg, addSample, legLevel } from './40-judge-the-leg.js';
 import { milestoneCrossed, sayMilestone } from './50-say-it-short.js';
 
-// phase: 'finding' (waiting for the first reading), 'ready' (options on screen), 'nowhere' (no map here, or nothing near)
-export const newNav = () => ({ phase: 'finding', pos: null, speed: null, heading: null, headingFrom: null, options: [], where: null, leg: newLeg(), rerolls: 0, why: null });
+// phase: 'finding' (waiting for the first reading), 'ready' (options on screen), 'nowhere' (no map here, or no location)
+export const newNav = () => ({ phase: 'finding', pos: null, speed: null, heading: null, headingFrom: null, options: [], loose: null, leg: newLeg(), why: null });
 
 // The compass wins. A heading taken from the direction you are walking is used only when there is no compass.
 export function withHeading(nav, degrees, from) {
@@ -19,10 +19,13 @@ const live = (o, pos) => ({ ...o, dist: distanceMeters(pos, o), bearing: bearing
 
 export function withOptions(nav, options) {
   return { ...nav, phase: 'ready', options: nav.pos ? options.map((o) => { const l = live(o, nav.pos); return { ...l, from: l.dist }; }) : options, // from: how far it was when offered
-    leg: newLeg(), why: null, away: null };
+    leg: newLeg(), why: null };
+}
+// The same walk with other ways on the screen: the pace so far is kept, and so is how far each was when it came up.
+export function withWays(nav, options) {
+  return { ...nav, phase: 'ready', why: null, options: options.map((o) => { const l = live(o, nav.pos), was = nav.options.find((x) => x.thing === o.thing); return { ...l, from: was ? was.from : l.dist }; }) };
 }
 export const withNowhere = (nav, why) => ({ ...nav, phase: 'nowhere', options: [], why });
-export const withWhere = (nav, where) => ({ ...nav, where });
 
 // A reading { lat, lon, t, accuracy, speed, heading } from the phone. Returns { nav, say, about, arrived }.
 // hush(option, meters): true when the distance to that place is not to be said. about: the way that `say` is about.

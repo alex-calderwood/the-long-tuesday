@@ -3,11 +3,18 @@ id: meat
 name: Meat from the sky
 tone: comic, deadpan
 tags: [slop]
+inspiration: Kentucky meat shower, 1876
+by: Wikipedia
+read_more: https://en.wikipedia.org/wiki/Kentucky_meat_shower
 ---
+
+## description
+
+Meat falls from a clear sky outside one café. People collect it, taste it and argue about what it is, and a printed notice settles the question.
 
 ## why it is here
 
-A spoke of The seventh aisle. The can of soup says to open it around eleven o'clock, and that is when it happened. On March 3, 1876, between eleven and noon, pieces of red meat fell on one farm in Kentucky for several minutes. Two men ate some to find out what it was. Pieces were sent to scientists, who wrote papers about them. The favorite explanation is vultures. Every step of the real thing was reasonable, and that is the joke.
+The can of soup says to open it around eleven o'clock, and that is when it happened. On March 3, 1876, between eleven and noon, pieces of red meat fell on one farm in Kentucky for several minutes. Two men ate some to find out what it was. Pieces were sent to scientists, who wrote papers about them. The favorite explanation is vultures. Every step of the real thing was reasonable, and that is the joke.
 
 ## what the player should feel
 

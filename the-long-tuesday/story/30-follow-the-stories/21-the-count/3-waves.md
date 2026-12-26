@@ -1,9 +1,6 @@
 ---
 with: [ines]
 lives_at: [water]
-source: An Attempt at Exhausting a Place in Paris
-by: Georges Perec
-read_more: https://jacket2.org/reviews/detour-more-traditional-paths-composition
 drawn_from: Perec starts the first morning with headings, such as Trajectories and Colors, and quietly drops them. He gives up and starts over several times in three days.
 tags: [slop]
 ---

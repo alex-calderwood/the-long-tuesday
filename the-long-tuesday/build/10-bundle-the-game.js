@@ -8,6 +8,9 @@ import { findTheGaps } from '../check/20-find-the-gaps.js';
 import { GAME_NAME } from '../ui/05-name-the-game.js';
 import { makeSearchIndex } from '../trip/10-find-the-destination.js';
 
+// Dev mode: the settings link to /admin/. The site is in dev mode for now; make this false to take the link away.
+export const DEV_SITE = true;
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const isCode = (f) => /\.(js|css)$/.test(f) && !/\.test\.js$/.test(f) && !/fixture/.test(f);
 
@@ -22,7 +25,11 @@ export function bundle(outDir = join(root, 'dist'), { story = readStory(join(roo
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   copyFolder(join(root, 'ui'), join(outDir, 'ui'));
+  mkdirSync(join(outDir, 'ui', 'music'), { recursive: true });
+  for (const f of readdirSync(join(root, 'ui', 'music'))) if (f.endsWith('.m4a')) copyFileSync(join(root, 'ui', 'music', f), join(outDir, 'ui', 'music', f));
   copyFolder(join(root, 'engine'), join(outDir, 'engine'));
+  copyFolder(join(root, 'language'), join(outDir, 'language'));
+  copyFileSync(join(root, 'language', 'LICENSES.txt'), join(outDir, 'language', 'LICENSES.txt'));
   copyFolder(join(root, 'navigation'), join(outDir, 'navigation'));
   copyFolder(join(root, 'trip'), join(outDir, 'trip'));
   // The test walk: its code, and its page at /admin/.
@@ -38,14 +45,14 @@ export function bundle(outDir = join(root, 'dist'), { story = readStory(join(roo
   const tileKeys = JSON.parse(readFileSync(join(tiles, 'index.json'), 'utf8')).tiles;
   writeFileSync(join(outDir, 'map', 'search.json'), JSON.stringify(makeSearchIndex(tileKeys.map((k) => JSON.parse(readFileSync(join(tiles, `${k}.json`), 'utf8'))))));
   copyFileSync(join(root, 'map', 'MAP-DATA.txt'), join(outDir, 'MAP-DATA.txt'));
-  copyFolder(join(root, 'check'), join(outDir, 'check'), ['20-find-the-gaps.js', '24-find-the-scene-gaps.js']);
+  copyFolder(join(root, 'check'), join(outDir, 'check'), ['20-find-the-gaps.js', '24-find-the-scene-gaps.js', '26-find-the-word-gaps.js']);
   const html = readFileSync(join(root, 'ui', 'index.html'), 'utf8').replace(/(src|href)="\.\//g, '$1="./ui/').replace('{{GAME_NAME}}', GAME_NAME.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
   writeFileSync(join(outDir, 'index.html'), html);
   // The open page asks for this every minute and reloads itself, between legs, when it changes.
   let sha = 'unknown';
   try { sha = execSync('git rev-parse --short HEAD', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* no git: the build time alone tells builds apart */ }
   const builtAt = new Date().toISOString();
-  writeFileSync(join(outDir, 'version.json'), JSON.stringify({ id: `${sha}-${builtAt}`, sha, builtAt }));
+  writeFileSync(join(outDir, 'version.json'), JSON.stringify({ id: `${sha}-${builtAt}`, sha, builtAt, dev: DEV_SITE, ...(process.env.LIVE === '1' ? { dev: true, live: true } : {}) }));
   writeFileSync(join(outDir, 'story.json'), JSON.stringify(story));
   // Always ask the server whether the page, scripts and story changed, so a reload after a deploy gets the new game.
   writeFileSync(join(outDir, '_headers'), '/*\n  Cache-Control: no-cache\n');

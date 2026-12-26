@@ -3,11 +3,19 @@ id: boat
 name: A copper rowboat
 tone: light, the silliest of the three
 tags: [slop]
+begins: anywhere
+inspiration: Exploits and Opinions of Dr. Faustroll, Pataphysician
+by: Alfred Jarry
+read_more: https://fr.wikisource.org/wiki/Gestes_et_opinions_du_docteur_Faustroll/Texte_entier
 ---
+
+## description
+
+A man with three watches rows a copper boat down the sidewalk on rollers, with a conductor steering. They land in a park, map a picnic blanket as an island, and finally reach water.
 
 ## why it is here
 
-A spoke of His brother's papers, and the one with no lesson in it. Alfred Jarry's Doctor Faustroll owes rent. The bailiff who comes to collect it is sat down at the oars of a copper sieve and rows it through Paris on dry land, with a baboon aboard who only ever says "ha ha". Here the bailiff is the man with three watches, who was paid in the shop and has the afternoon free. It is also a good sight to run past: it moves at about your speed.
+Alfred Jarry's Doctor Faustroll owes rent. The bailiff who comes to collect it is sat down at the oars of a copper sieve and rows it through Paris on dry land, with a baboon aboard who only ever says "ha ha". Here the bailiff is the man with three watches, who was paid in the shop and has the afternoon free. It is also a good sight to run past: it moves at about your speed.
 
 ## what the player should feel
 

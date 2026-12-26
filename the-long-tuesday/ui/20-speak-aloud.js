@@ -61,5 +61,7 @@ export function makeVoice(synth, { Utterance = typeof SpeechSynthesisUtterance =
 
 const voice = makeVoice(synth);
 if (synth) setInterval(voice.tick, 250);
+// An iPhone lets a page speak only once it has spoken inside a tap. Nothing is heard.
+export const wakeVoice = () => { if (synth && !isMuted()) synth.speak(new SpeechSynthesisUtterance('')); };
 export const canSpeak = () => !!synth;
 export const { speak, drop, stop, isSpeaking, isMuted, setMuted } = voice;

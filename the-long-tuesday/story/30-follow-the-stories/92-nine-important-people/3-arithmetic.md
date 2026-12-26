@@ -2,9 +2,6 @@
 with: [nine]
 lives_at: [food]
 closes: true
-source: The Sugar Frosted Nutsack
-by: Mark Leyner
-read_more: https://www.thecrimson.com/article/2012/4/10/the_sugar_frosted_nutsack_review/
 drawn_from: The gods in the book are each in charge of things, and they split into factions. The bill is ours.
 tags: [slop]
 ---

@@ -2,7 +2,7 @@
 with: []
 lives_at: [corner]
 needs: [noticed ran-past-three]
-source: The Runners-By
+inspiration: The Runners-By
 by: Franz Kafka
 read_more: https://de.wikisource.org/wiki/Die_Vor%C3%BCberlaufenden
 drawn_from: At night a man comes running toward us, and there is somebody behind him, shouting. We let them both go by. Perhaps they are doing it for fun, perhaps they are both after a third, perhaps neither knows about the other and each is only running home to bed. The page is in German.
@@ -11,7 +11,7 @@ tags: [slop]
 
 ## promise
 
-Three people on a stoop are guessing why you are running
+Three people on a stoop are guessing why you are $movement
 
 ## glimpse
 

@@ -2,7 +2,7 @@
 import { LEVELS } from '../check/20-find-the-gaps.js';
 
 export const ENDING_RULE =
-  'Endings are tried in file order and the first ending whose conditions all hold is told. The last ending is the fallback and has no conditions.';
+  'Endings are tried in file order and the first ending whose conditions are all met is played. The last ending is the fallback and has no conditions.';
 
 const POINTS = { success: 2, slip: 1, fail: 0 };
 

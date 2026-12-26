@@ -1,9 +1,6 @@
 ---
 with: [cat, marge]
 lives_at: [food]
-source: Stubbs, the cat who was mayor of Talkeetna
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Stubbs_(cat)
 drawn_from: Nagley's General Store was used as the cat's mayoral office. Cards and letters came in heaps, and 30 to 40 tourists a day came hoping to meet the mayor.
 tags: [slop]
 ---

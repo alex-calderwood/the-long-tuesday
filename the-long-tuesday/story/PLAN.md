@@ -6,7 +6,7 @@ Fiction comes first: surreal and magical realist stories, with history and odd f
 
 Each hub has one storylet that opens two smaller arcs. A hub opens at a sight, and what it hands over (a thing, an address, a person with time to spare) is the way into the smaller arcs. 90 storylets.
 
-| arc | kind | storylets | tone | places | source |
+| arc | kind | storylets | tone | places | inspiration |
 | --- | --- | --- | --- | --- | --- |
 | His brother's papers (written) | hub | 4 | kind | transit, food, corner, green | Collyer brothers |
 | The other mailbox (written) | spoke | 3 | practical, then kind | corner, transit, books | The Crying of Lot 49 |
@@ -88,7 +88,7 @@ How to climb the stairs. A man teaches stairs, one foot at a time. He has a smal
 
 Short arcs that nothing opens, and two sets of loose storylets that play once each when their conditions hold. 42 storylets, for a running total of 132.
 
-| arc | kind | storylets | tone | places | source |
+| arc | kind | storylets | tone | places | inspiration |
 | --- | --- | --- | --- | --- | --- |
 | The mayor (written) | alone | 4 | light | food, civic, square, corner | Stubbs, the cat who was mayor of Talkeetna |
 | The spool (written) | alone | 3 | quiet, odd | civic, corner, green | The Cares of a Family Man |
@@ -118,7 +118,7 @@ The cat at large. Single storylets, no order. Two from Bulgakov, one from each o
 
 Seen going by. One storylet for each of the fourteen shapes the game can see in a walk. In each, somebody at the place has noticed the same thing. Any person but the cat can be met at two kinds of place; the one storylet for that waits on the woman with the clipboard, and others could be written.
 
-| shape | storylet | source |
+| shape | storylet | inspiration |
 | --- | --- | --- |
 | water-twice | It was at the last one too | Axolotl |
 | always-water | Bank, dentist | Moby-Dick, chapter 1 |
@@ -139,7 +139,7 @@ Seen going by. One storylet for each of the fourteen shapes the game can see in 
 
 Four, tried in this order.
 
-| ending | told when | source |
+| ending | told when | inspiration |
 | --- | --- | --- |
 | Two leaves | two arcs or more were finished | The Odyssey, book 23 |
 | Mind your head | one arc was finished | Gulliver's Travels, part 2, chapter 8 |
@@ -158,7 +158,7 @@ Behind the door. You listen at your own door. The orange cat from the opening is
 
 50 storylets, for a total of 182 if all of them are written.
 
-| arc | kind | storylets | tone | places | source |
+| arc | kind | storylets | tone | places | inspiration |
 | --- | --- | --- | --- | --- | --- |
 | The rooster | alone | 3 | comic | civic, square, food | The rooster of Basel, 1474 (animal trials) |
 | The new painter | alone | 3 | comic | art, square, food | Pierre Brassau |
@@ -215,11 +215,11 @@ A goal has its own sentences for reached, missed and late, each true whatever el
 
 New goals are written with each arc, two for a hub and one or two for a smaller arc. Loose storylets have none.
 
-## Sources
+## Inspirations
 
 "Opened" means the page was loaded and the part the arc uses was found on it, on December 25, 2026. For novels and stories still under copyright the page is usually a summary or a review, not the book. Read in the original, in whole or in the part the arc uses: Faustroll, Cinnamon Shops, The Street of Crocodiles, The Door in the Wall, The Nose, Peter Schlemihl, The Shadow, The Cares of a Family Man, The Debutante, and for Seen going by and the endings everything but Axolotl, the marathon, Ferdinand Cheval and the turtles. Before a storylet is written its page is read again for the exact detail.
 
-| source | by | page | opened |
+| inspiration | by | page | opened |
 | --- | --- | --- | --- |
 | Collyer brothers | Wikipedia | https://en.wikipedia.org/wiki/Collyer_brothers | yes |
 | The Crying of Lot 49 | Thomas Pynchon | https://www.litcharts.com/lit/the-crying-of-lot-49/chapter-5 | yes |

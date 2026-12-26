@@ -8,7 +8,7 @@ import { dirname, join, extname, normalize } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, '..', 'dist');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.m4a': 'audio/mp4' };
 const port = Number(process.env.PORT || process.argv[2] || 8787);
 
 // Stands in for Cloudflare's cache until the server stops.
@@ -16,7 +16,8 @@ const kept = new Map();
 const cache = { match: async (k) => kept.get(k.url)?.clone(), put: async (k, r) => { if (kept.size >= 200) kept.delete(kept.keys().next().value); kept.set(k.url, r); } };
 
 async function answer(name, url) {
-  const { onRequestGet } = await import(`../functions/api/${name}.js`);
+  const file = new URL(`../functions/api/${name}.js`, import.meta.url);
+  const { onRequestGet } = await import(`${file.href}?v=${(await stat(file)).mtimeMs}`); // changed since: read again
   return onRequestGet({ request: new Request(new URL(url, `http://localhost:${port}`)), deps: { cache } });
 }
 
@@ -46,9 +47,18 @@ async function answerGuide(req, res) {
   return say(200, 'saved', { etag: versionOf(text) });
 }
 
+// Pages open during npm run dev, told when the game has been built again.
+const watching = new Set();
+export const tellPages = () => { for (const res of watching) res.write('event: built\ndata: now\n\n'); };
+
 createServer(async (req, res) => {
   try {
     const { pathname, search } = new URL(req.url, 'http://x');
+    if (pathname === '/live') {
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
+      res.write(': open\n\n'); watching.add(res); req.on('close', () => watching.delete(res));
+      return;
+    }
     if (pathname === '/guide') { await answerGuide(req, res); return; }
     const api = /^\/api\/([a-z]+)$/.exec(pathname);
     if (api) {

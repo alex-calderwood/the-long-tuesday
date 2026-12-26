@@ -1,9 +1,6 @@
 ---
 with: [robe]
 lives_at: [corner]
-source: Invisible Cities
-by: Italo Calvino
-read_more: https://www.litcharts.com/lit/invisible-cities/summary
 drawn_from: Armilla is a city composed entirely of plumbing, with people bathing in it.
 tags: [slop]
 ---

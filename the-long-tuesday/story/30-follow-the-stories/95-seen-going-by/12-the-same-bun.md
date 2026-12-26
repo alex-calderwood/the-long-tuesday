@@ -2,7 +2,7 @@
 with: []
 lives_at: [green, square]
 needs: [noticed walked-a-loop]
-source: Three Men in a Boat, chapter 6
+inspiration: Three Men in a Boat, chapter 6
 by: Jerome K. Jerome
 read_more: https://www.gutenberg.org/ebooks/308
 drawn_from: A man who has studied the map leads about twenty lost people around the maze at Hampton Court. They pass half a bun on the ground, and it is the same one they passed seven minutes before. A woman with a baby knows, because she threw it there.

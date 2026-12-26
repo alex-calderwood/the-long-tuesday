@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newNav, step, withOptions, withNowhere, withHeading, withWhere } from './60-follow-the-walk.js';
+import { newNav, step, withOptions, withNowhere, withHeading, withWays } from './60-follow-the-walk.js';
 import { stepToward, distanceMeters, turnNeeded } from './10-measure-the-ground.js';
 
 const start = { lat: 40.7308, lon: -73.9973 };
@@ -98,11 +98,19 @@ test('a slow walk with a long pause still arrives; at half pace the level is a f
   assert.equal(r.level, 'fail');
 });
 
-test('no map here, or nothing near, is its own state with a reason', () => {
+test('a place added on the way starts from here, and the ones already there keep how far they were at first', () => {
+  const nav = step(withWays(ready(), [park]), fix(stepToward(start, park, 100), 60000, { speed: 2 }), { pace: 2 }).nav;
+  const both = withWays(nav, [park, cafe]);
+  assert.equal(both.phase, 'ready');
+  assert.ok(both.options[0].from - both.options[0].dist > 95, 'the park was further at first');
+  assert.ok(Math.abs(both.options[1].from - both.options[1].dist) < 1);
+  assert.equal(both.leg, nav.leg, 'the pace so far is kept');
+});
+
+test('no map here, or no location, is its own state with a reason', () => {
   const n = withNowhere(step(newNav(), fix(start, 0), { pace: 2 }).nav, 'outside');
   assert.deepEqual([n.phase, n.why, n.options], ['nowhere', 'outside', []]);
   assert.equal(step(n, fix(start, 1000), { pace: 2 }).arrived, null);
-  assert.equal(withWhere(n, { label: 'X' }).where.label, 'X');
 });
 
 test('a distance can be hushed, and what is said names the place it is about', () => {

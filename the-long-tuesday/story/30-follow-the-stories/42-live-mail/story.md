@@ -3,11 +3,18 @@ id: livemail
 name: A cat in the mail
 tone: light
 tags: [slop]
+inspiration: Pneumatic tube mail in New York City
+by: Wikipedia
+read_more: https://en.wikipedia.org/wiki/Pneumatic_tube_mail_in_New_York_City
 ---
+
+## description
+
+A cat is sent through the city's old mail pipes in a steel can. It arrives, sleeps in a café, and chooses where to be sent next.
 
 ## why it is here
 
-A spoke of Car eleven, by way of the brass pipe. From 1897 to 1953 New York sent mail through pipes under the street, blown along by air at up to 35 miles an hour. On the first day the post offices sent each other a Bible, a large artificial peach, a suit of clothes, a candlestick and a live black cat. The cat was dazed for a minute and then ran for it. A supervisor wrote that he couldn't see how it had survived, but it had. This arc gives a cat the trip and lets it choose the second one.
+From 1897 to 1953 New York sent mail through pipes under the street, blown along by air at up to 35 miles an hour. On the first day the post offices sent each other a Bible, a large artificial peach, a suit of clothes, a candlestick and a live black cat. The cat was dazed for a minute and then ran for it. A supervisor wrote that he couldn't see how it had survived, but it had. This arc gives a cat the trip and lets it choose the second one.
 
 ## what the player should feel
 

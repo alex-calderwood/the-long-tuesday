@@ -2,7 +2,7 @@
 with: []
 lives_at: [water]
 needs: [noticed always-water]
-source: Moby-Dick, chapter 1
+inspiration: Moby-Dick, chapter 1
 by: Herman Melville
 read_more: https://www.gutenberg.org/ebooks/2701
 drawn_from: On a Sunday afternoon in Manhattan, crowds of people who work at desks and counters walk straight to the edge of the island and stand looking at the water, as close as they can get without falling in. The narrator wonders if the compass needles of the ships are pulling them.

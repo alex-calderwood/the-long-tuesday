@@ -3,9 +3,6 @@ with: [felix]
 lives_at: [square]
 names: [felix]
 closes: true
-source: Cinnamon Shops
-by: Bruno Schulz
-read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Sklepy_cynamonowe
 drawn_from: The cab horse, worn out, becomes as small as a wooden toy. In the main square people are out walking with their faces turned up to the sky, all silver from it, and the boy stops worrying about the wallet. Here his father is one of the people in the square.
 tags: [slop]
 ---

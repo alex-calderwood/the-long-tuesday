@@ -1,9 +1,6 @@
 ---
 with: [cat]
 lives_at: [food]
-source: Pneumatic tube mail in New York City
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Pneumatic_tube_mail_in_New_York_City
 drawn_from: After the cat came a suit of clothes, and then letters, papers and other ordinary mail. Each steel cylinder was up to two feet long and eight inches across.
 tags: [slop]
 ---

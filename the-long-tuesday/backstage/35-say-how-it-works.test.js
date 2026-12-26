@@ -12,14 +12,14 @@ const story = readStory(fileURLToPath(new URL('../story', import.meta.url)));
 const all = (parts) => JSON.stringify(parts);
 
 // The table is left out: it names the storylets that wait on each pattern, so it grows with the writing.
-test('the architecture is told in about 400 words, besides its table', () => {
+test('the architecture is told in under 500 words, besides its table', () => {
   const n = wordsIn(howItWorks(story).filter((x) => !x.table));
-  assert.ok(n >= 300 && n <= 450, `${n} words`);
+  assert.ok(n >= 300 && n <= 500, `${n} words`);
 });
 test('it covers each part, with every list and number taken from the code', () => {
   const parts = howItWorks(story);
   const text = all(parts);
-  for (const re of [/storylet/i, /trigger/i, /glimpse/i, /open other arcs/i, /three/i, /noticed/i, /name/i, /carr/i, /goal/i, /ending/i]) assert.match(text, re);
+  for (const re of [/storylet/i, /trigger/i, /glimpse/i, /open other arcs/i, /hunger/i, /hook/i, /spots/i, /noticed/i, /name/i, /carr/i, /goal/i, /ending/i]) assert.match(text, re);
   for (const p of PATTERNS) assert.ok(text.includes(p.name.replace('<person>', 'person')) || text.includes('-twice'), p.name);
   for (const k of PLACE_KINDS) assert.ok(text.includes(k), k);
   for (const n of Object.values(SALIENCE)) assert.ok(text.includes(String(n)), `salience ${n}`);

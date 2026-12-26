@@ -1,8 +1,10 @@
 # The Long Tuesday
 
-Tell a surreal story that you earn by running or lifting, with every word written in advance.
+Tell a surreal story that you earn by running or lifting, in sentences written in advance.
 
-The Long Tuesday is a web page for a phone, and works anywhere OpenStreetMap has streets. You open a link, pick run or lift, and see three real places nearby (or lift). Something is happening at each. Run past and you get a glimpse of it; go there and you get the scene. Each scene is a storylet, a piece of a small story, or arc, and some storylets open other arcs. `npm run check` says how many there are. Nothing is invented at play time: no AI and no sign-in. Your game stays in the phone's local storage; an address you type to run to leaves the phone and, outside New York, so does roughly where you are, to fetch the map.
+The Long Tuesday is a web page for a phone, and works anywhere OpenStreetMap has streets. You open a link, pick run or lift, and set off for a place you choose, or in a loose direction. On the way the game brings up things happening at real places nearby. Run past one and you get a glimpse of it; go there and you get the scene. Each scene is a storylet, a piece of a small story, or arc, and some storylets open other arcs. `npm run check` says how many there are. No AI writes anything while you play. Some words, such as a color, are picked from lists. There is no sign-in. Your game stays in the phone's local storage; an address you type to run to leaves the phone and, outside New York, so does roughly where you are, to fetch the map.
+
+Why the game is the way it is: [DESIGN.md](DESIGN.md).
 
 ## Add writing
 
@@ -18,7 +20,7 @@ All the words live here as plain Markdown files: one per person, one per thing y
 
 ### `check/`: check the story
 
-Reading those files into one story and listing every gap keeps a half-written storylet from ever reaching a player: every storylet with its parts and its source, everybody who appears back at least once, every arc able to finish, nothing waiting on something that can never happen, and no dashes for the voice to trip on. A person no storylet has yet is listed, not refused.
+Reading those files into one story and listing every gap keeps a half-written storylet from ever reaching a player: every storylet with its parts and its inspiration, everybody who appears back at least once, every arc able to finish, nothing waiting on something that can never happen, and no dashes for the voice to trip on. A person no storylet has yet is listed, not refused.
 
 ### `engine/`: tell the story
 
@@ -26,25 +28,29 @@ The engine is the rules of a session: which storylets can come up, what a scene 
 
 ### `navigation/`: find your way
 
-When you run, the choices are made by walking: the phone's location says where you are, at least three real places nearby are offered as arrows with live distances (the search widens, step by step to 3 km, until there are three), and the storylet waiting at the place you reach first is the one you play. A story choice is made only by going to a place or by turning; no button on the screen picks a story (in lifting, where there is nothing to walk to, the game puts forward the storylet it ranks first), and the check refuses a page that has one.
+When you run, the choices are made by walking. A walk starts with one arrow: to your destination, or in a loose direction toward something on the map, such as a park. As you go, the game keeps up to three spots, which are real places near you where a storylet waits. They start empty. Each is announced by its hook or title, and gets an arrow with a live distance. The next storylet of an arc you have started comes up at once. A new arc comes up when you are close to its kind of place, or when you have seen nothing new for a while. No button on the screen picks a story (in lifting, where there is nothing to walk to, the game puts forward the storylet it ranks first), and the check refuses a page that has one.
 
-A walk is played by moving, with no button to press on the way. The opening is told and the three ways come up once you have walked about 15 m or the telling is over. A scene stays while you stand there, and the next ways come when you walk about 25 m on, or 20 s after the voice has finished (with the voice off, after a reading time worked out from the word count). Walk away from all three places for about 60 m and new ones are picked. "See all places" opens a map and a list of up to 300 named places within reach, found in the map data wherever you are; tap one and it becomes a way to go. Ending a walk is "End the walk" in the menu. Nothing you fail ends the game.
+A walk is played by moving, with no button to press on the way. The walk begins once you have gone about 15 m or the opening is over. A scene stays while you stand there, and the walk goes on when you move about 25 m on, or 20 s after the voice has finished (with the voice off, after a reading time worked out from the word count). A spot more than 800 m behind you is let go. Ending a walk is "End the walk" in the menu. Nothing you fail ends the game.
 
 What you hear is tied to where you are. Within about 60 m of a place you are running past, you get its glimpse, once. When it is 25 m behind you, whatever was left to say about it is dropped, except that a sentence being spoken finishes. Turn around and it is still there, for as long as you are within about 300 m. At the place, the scene is told whole, even if you run on; if you stay, or come back, there may be more.
 
 Lifting has no places, so it tells the storylet the game ranks first: you hear its glimpse, then the lines for your move while you do the set, then, once you have said how the set went (a phone cannot see you lift), the scene with any `## if` paragraphs that hold, and after it the "more" when there is one.
 
-### `trip/`: get there on time
+### `trip/`: go somewhere
 
-Before a run you can set a place and a time to be there by. In New York, a place or street is found offline, in an index made from the map tiles; a street address (a house number and a street) is sent to the game's own `/api/geocode` (a small Cloudflare Pages Function, `functions/api/geocode.js`), which asks the free Photon geocoder, and Nominatim if Photon fails. In the United States outside New York, a house number that neither knows is looked up with the Census Bureau's free geocoder. Only the words you typed leave the phone. Anywhere else every search goes there, with your position rounded to about 10 km, and finds places up to 20 km away. Street distances come from the tiles' own street network, never the straight line. Each round offers only places you can visit and still arrive on time, at the pace this walk has measured. While there is time to spare, the ways wander; as it runs out, they bend toward the destination, which becomes the last way. Reaching it ends the story. If you fall behind, the game says so in a few words and sends you straight there. Without a destination the game plays exactly as before.
+Before a run you can set a place to go to, by typing it or picking it on a map, or set none. In New York, a place or street is found offline, in an index made from the map tiles; a street address (a house number and a street) is sent to the game's own `/api/geocode` (a small Cloudflare Pages Function, `functions/api/geocode.js`), which asks the free Photon geocoder, and Nominatim if Photon fails. In the United States outside New York, a house number that neither knows is looked up with the Census Bureau's free geocoder. The words you typed leave the phone, with your position rounded to about 10 km. Outside New York every search goes there, and finds places up to 20 km away. Reaching the destination ends the story. There is no time to be there by.
+
+### `language/`: vary the words
+
+RiTa, a library for working with words, as one local file. It picks from the shared word sets in `story/05-share-the-words/words.md`.
 
 ### `ui/`: show the game
 
-The page opens on a landing picture with only the game's name, then turns the engine's state into plain screens a phone can read, with no copy that explains the game. "Menu" holds what you carry, what has happened and where, where you are headed, and the script: every line of talk so far. People go by what you can see of them until you learn their name. Reaching a goal and moving on is a wipe, boxes that grow and shrink, blinds or a slide, in the same two tones and with no words, and not at all when the phone asks for reduced motion. It speaks the pre-written lines aloud, asks for location only when you tap "Use my location", and keeps only your game in progress. The small "i" names the commit the page was built from. The name is one line in `ui/05-name-the-game.js`.
+The page opens on a landing picture with only the game's name, then turns the engine's state into plain screens a phone can read, with no copy that explains the game. "Menu" holds what you carry, what has happened and where, where you are headed, and the script: every line of talk so far. People go by what you can see of them until you learn their name. Reaching a goal and moving on is a wipe, boxes that grow and shrink, blinds or a slide, in the same two tones and with no words, and not at all when the phone asks for reduced motion. It speaks the pre-written lines aloud, asks for location only when you tap "Use my location", and keeps only your game in progress. Settings has the music, the voice and the credits. The credits also say what leaves the phone and name the commit the page was built from. The name is one line in `ui/05-name-the-game.js`.
 
 ### `backstage/`: look behind the game
 
-To try a walk without going out, `/admin/` opens the real game with a pretend position that you steer from a strip at the bottom. It is linked from nowhere in the player's game. The same page, for whoever writes the game, shows the storylets and arcs with what each waits on, a map of your path and places, how it all works, how to add a storylet, the writing guide and what to read. It follows the game saved in that browser and writes nothing to it. Arcs and storylets carry colored tags there (`tags: [draft]` in their files). The simulated walker stops at each place and waits for you, and 10x time runs only while it walks. When you open the page with `npm run serve`, the writing guide can be edited and saved on it.
+To try a walk without going out, `/admin/` opens the real game with a pretend position that you steer from a strip at the bottom. In dev mode, Settings links to it; the public site is in dev mode for now. The same page, for whoever writes the game, shows the storylets and arcs with what each waits on, a map of your path and places, how it all works, how to add a storylet, the writing guide and what to read. It follows the game saved in that browser and writes nothing to it. Arcs and storylets carry colored tags there (`tags: [draft]` in their files). The simulated walker stops at each place and waits for you, and 10x time runs only while it walks. When you open the page with `npm run serve` or `npm run dev`, the writing guide can be edited and saved on it.
 
 ### `map/`: map the city
 
@@ -60,6 +66,7 @@ A small build copies the page, its scripts and the story into `dist/`, which is 
 - `npm run check` lists missing writing and exits 1 if there is any.
 - `npm run build` makes `dist/`; it refuses to build a story with gaps.
 - `npm run tiles` remakes the map tiles from OpenStreetMap files (see `map/README.md`).
+- `npm run dev` does the same as `serve` below, and rebuilds and reloads the page whenever a file changes.
 - `npm run serve` shows `dist/` at http://localhost:8787, answers `/api/` with the same functions Cloudflare runs, and saves the writing guide edited at http://localhost:8787/admin/ (from this computer only).
 
 ## Licence

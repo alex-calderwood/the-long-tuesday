@@ -3,11 +3,19 @@ id: hyena
 name: A hyena at a dance
 tone: sly
 tags: [slop]
+begins: anywhere
+inspiration: The Debutante
+by: Leonora Carrington
+read_more: https://vice.com/en/article/read-these-surreal-short-stories-about-a-talking-hyena-and-an-assassination-attempt
 ---
+
+## description
+
+A girl who does not want to go to a dance sends a hyena in her place, in her dress. The hyena enjoys the dance, and the girl's mother does not notice.
 
 ## why it is here
 
-A spoke of The nose. In Leonora Carrington's story a girl who hates parties sends a hyena from the zoo to her own ball, in her dress and gloves, and stays upstairs with a book. In the original the hyena's disguise costs the maid her life. Ours has a paper mask, and nobody is eaten. The sandwiches are. This is written from the story itself, as it was excerpted from The Complete Stories.
+In Leonora Carrington's story a girl who hates parties sends a hyena from the zoo to her own ball, in her dress and gloves, and stays upstairs with a book. In the original the hyena's disguise costs the maid her life. Ours has a paper mask, and nobody is eaten. The sandwiches are. This is written from the story itself, as it was excerpted from The Complete Stories.
 
 ## what the player should feel
 

@@ -3,11 +3,18 @@ id: papers
 name: Two brothers and their newspapers
 tone: kind, with some comedy about furniture
 tags: [slop]
+inspiration: Collyer brothers
+by: Wikipedia
+read_more: https://en.wikipedia.org/wiki/Collyer_brothers
 ---
+
+## description
+
+Two brothers live behind walls of old newspapers. One goes out to collect more, and the player ends up carrying an envelope for the other. At the end one brother reads an eleven-year-old paper aloud, and the other crosses off the Thursday he was missing.
 
 ## why it is here
 
-This is the hub of the sample. It replaces "The pile", which had newspapers in a bodega and never said whose they were or what for. The Collyer brothers of Harlem are remembered for the clutter and for how they died. The reason one of them gave for the newspapers is better than either: he was saving them for his blind brother, who would want to catch up on the news. This arc keeps the reason and gives the brothers a better ending.
+It replaces "The pile", which had newspapers in a bodega and never said whose they were or what for. The Collyer brothers of Harlem are remembered for the clutter and for how they died. The reason one of them gave for the newspapers is better than either: he was saving them for his blind brother, who would want to catch up on the news. This arc keeps the reason and gives the brothers a better ending.
 
 ## what the player should feel
 

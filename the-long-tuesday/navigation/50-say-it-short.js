@@ -1,11 +1,8 @@
 // What the phone says out loud while you walk: as few words as possible.
-import { compassWord, formatDistance } from './10-measure-the-ground.js';
+import { formatDistance } from './10-measure-the-ground.js';
 import { placeLabel } from './30-pick-the-targets.js';
 
 const kindWord = (o) => (o.kind === 'dest' ? o.name : placeLabel(o)); // the destination says its own name
-
-// "Park, north. Corner, east." Nothing else.
-export const sayOptions = (options) => options.map((o) => `${kindWord(o)}, ${compassWord(o.bearing)}.`).join(' ');
 
 export const MILESTONES_METERS = [200, 100, 50]; // about 650, 330 and 160 feet
 

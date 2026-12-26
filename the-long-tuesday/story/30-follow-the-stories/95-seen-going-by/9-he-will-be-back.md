@@ -2,7 +2,7 @@
 with: []
 lives_at: [corner]
 needs: [noticed same-place-again]
-source: The Uncanny
+inspiration: The Uncanny
 by: Sigmund Freud
 read_more: https://www.gutenberg.org/ebooks/34222
 drawn_from: On a hot afternoon in a small Italian town, Freud finds himself in a street with women at all the windows, and hurries out of it. He wanders for a while and is back in the same street, where people begin to notice him. He hurries off, and arrives there a third time. The book is in German.
@@ -23,7 +23,7 @@ You are on the corner. All the way up the block there are women leaning out of t
 
 [a woman at a window] "He'll be back," says the nearest one. "He's been twice. You went back to a place today yourself, didn't you? Did they wave?"
 
-The gentleman turns left at the end of the block. The women wait. One of them eats a peach.
+The gentleman turns left at the end of the block. The women wait. One of them eats $fruit.art().
 
 He comes around the corner right behind you, and stops.
 

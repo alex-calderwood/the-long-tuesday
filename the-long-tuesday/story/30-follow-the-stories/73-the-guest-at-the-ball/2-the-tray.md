@@ -1,9 +1,6 @@
 ---
 with: [hyenaguest]
 lives_at: [art]
-source: The Debutante
-by: Leonora Carrington
-read_more: https://vice.com/en/article/read-these-surreal-short-stories-about-a-talking-hyena-and-an-assassination-attempt
 drawn_from: The ball starts downstairs while the girl reads in her room. The hyena is confident that it will be a success, and sits down to dinner in the girl's place.
 tags: [slop]
 ---

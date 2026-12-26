@@ -1,6 +1,7 @@
-// Part of the check: every storylet's parts and source, the arcs they open, the things they hand over, and names used
+// Part of the check: every storylet's parts and inspiration, the arcs they open, the things they hand over, and names used
 // before the player can have learned them. findTheGaps calls this with the helpers it already has. Pure.
 import { parseCondition } from '../engine/05-read-a-condition.js';
+import { BEGINS } from '../engine/78-fill-the-spots.js';
 import { mentions, properName } from '../engine/09-know-the-names.js';
 
 export const GLIMPSE_WORDS = 25;
@@ -20,8 +21,8 @@ export function unclearTitle(title) {
 const blank = (s) => typeof s !== 'string' || s.trim() === '';
 export const countWords = (s) => String(s || '').split(/\s+/).filter(Boolean).length;
 // What is missing from the four lines that say what a storylet or an ending is drawn from.
-export function sourceProblems(x) {
-  const out = [['source', 'source'], ['by', 'by'], ['drawnFrom', 'drawn_from']].filter(([key]) => blank(x[key])).map(([, label]) => `no "${label}"`);
+export function inspirationProblems(x) {
+  const out = [['inspiration', 'inspiration'], ['by', 'by'], ['drawnFrom', 'drawn_from']].filter(([key]) => blank(x[key])).map(([, label]) => `no "${label}"`);
   if (blank(x.readMore)) out.push('no "read_more"');
   else if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(x.readMore.trim())) out.push(`"read_more" must be a whole https address, not "${x.readMore}"`);
   return out;
@@ -123,6 +124,10 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
   for (const s of stories.filter((x) => (x.beats || []).length)) {
     const notes = s.notes || {};
     if (blank(s.tone)) gap(s.file, `arc ${s.id}: no "tone" in its story.md`);
+    if (blank(s.description)) gap(s.file, `arc ${s.id}: no "## description" in its story.md, a few plain sentences on what happens`);
+    if (s.begins !== undefined && !BEGINS.includes(s.begins)) gap(s.file, `arc ${s.id}: "begins: ${s.begins}" is not one of: ${BEGINS.join(', ')}`);
+    if (s.begins === 'anywhere' && s.loose) gap(s.file, `arc ${s.id}: a loose arc has no beginning, so it cannot say where it begins`);
+    if (!blank(s.hook)) { const wrong = unclearTitle(s.hook); if (wrong) gap(s.file, `arc ${s.id}: the hook ${wrong}`); }
     if (blank(notes.why)) gap(s.file, `arc ${s.id}: no "## why it is here" in its story.md`);
     if (blank(notes.feel)) gap(s.file, `arc ${s.id}: no "## what the player should feel" in its story.md`);
     if (!(notes.goals || []).length) gap(s.file, `arc ${s.id}: no "## goals for the writing" in its story.md`);
@@ -131,7 +136,7 @@ export function findSceneGaps(story, { gap, noDash, iconProblem }) {
   for (const { b } of scenes) {
     const w = b.file, k = `storylet ${b.key}`;
     for (const part of ['promise', 'glimpse', 'scene', 'recap']) if (blank(b[part])) gap(w, `${k}: no "${part}"`);
-    for (const p of sourceProblems(b)) gap(w, `${k}: ${p}`);
+    for (const p of inspirationProblems(b)) gap(w, `${k}: ${p}`);
     if (countWords(b.glimpse) > GLIMPSE_WORDS) gap(w, `${k}: the glimpse is ${countWords(b.glimpse)} words, at most ${GLIMPSE_WORDS}`);
     const n = countWords(b.scene);
     if (n && (n < SCENE_WORDS[0] || n > SCENE_WORDS[1])) gap(w, `${k}: the scene is ${n} words, it must be ${SCENE_WORDS[0]} to ${SCENE_WORDS[1]}`);

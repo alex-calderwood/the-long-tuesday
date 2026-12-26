@@ -2,9 +2,6 @@
 with: [threadspool, keyman]
 lives_at: [green]
 closes: true
-source: The Cares of a Family Man
-by: Franz Kafka
-read_more: https://de.wikisource.org/wiki/Die_Sorge_des_Hausvaters
 drawn_from: The spool goes away for months and always comes back to the house. It harms nobody. The man finds it almost painful to think that it may outlive him. The new thread is ours.
 tags: [slop]
 ---

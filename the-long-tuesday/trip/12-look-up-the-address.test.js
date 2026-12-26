@@ -57,19 +57,18 @@ test('the same address once, however many places share it', async () => {
 });
 
 test('a hit outside the cities the game has tiles for is dropped (River Road in New Jersey)', async () => {
-  const r = await lookUpAddress('490 Riv', index, { fetchFn: stub() });
+  const r = await lookUpAddress('490 Riv', index, { fetchFn: stub(), near: wsp });
   assert.ok(!r.some((x) => /River Road/.test(x.name)), r.map((x) => x.name).join(' | '));
 });
 
-test('what leaves the phone is the address text and nothing else: a fixed city centre and box, no position, no ids', async () => {
+test('what leaves the phone is the text and roughly where you are, to about 10 km, and no ids', async () => {
   const log = [];
   await lookUpAddress('490 Riverside Drive', index, { fetchFn: stub(log), near: wsp });
   assert.equal(log.length, 1);
   const u = new URL(log[0], 'https://site.example');
   assert.equal(u.pathname, GEOCODE_URL); // the game's own site, never a third party from the browser
   assert.equal(u.origin, 'https://site.example');
-  assert.deepEqual([...u.searchParams.keys()], ['q']);
-  assert.equal(u.searchParams.get('q'), '490 Riverside Drive');
+  assert.deepEqual([...u.searchParams], [['q', '490 Riverside Drive'], ['near', '40.7,-74.0']]);
   assert.ok(!log[0].includes(String(wsp.lat)) && !log[0].includes(String(wsp.lon)), 'the player position is not sent');
 });
 
@@ -83,7 +82,7 @@ test('"<number> <short fragment>": the street is learned from the fragment, then
     if (q === '490 Riverside Drive') return { ok: true, json: async () => saved['490 Riverside Drive'] };
     return { ok: true, json: async () => ({ features: [] }) };
   };
-  const r = await lookUpAddress('490 Riv', index, { fetchFn });
+  const r = await lookUpAddress('490 Riv', index, { fetchFn, near: wsp });
   assert.ok(calls.includes('Riv') && calls.includes('490 Riverside Drive'), calls.join(' | '));
   assert.equal(r[0].name, '490 Riverside Drive, Morningside Heights');
 });
@@ -143,4 +142,25 @@ test('away from New York: the player\'s rough position goes along, far hits are 
   const r = await findDestination(index, 'bleecker st', { near: chicago, fetchFn });
   assert.deepEqual(r.map((x) => x.name), ['1 Bleecker Street, Chicago']);
   assert.equal(log[0].searchParams.get('near'), '41.9,-87.6');
+});
+
+test('before there is a location no city is assumed: the whole world is asked, nothing is dropped, and the offline New York index stays out', async () => {
+  const log = [];
+  const fetchFn = async (url) => { log.push(new URL(url, 'https://site.example')); return { ok: true, json: async () => ({ features: [{ properties: { name: 'Bleecker Street', city: 'Utica' }, geometry: { coordinates: [-75.2, 43.1] } }] }) }; };
+  const r = await findDestination(index, 'bleecker st', { fetchFn });
+  assert.deepEqual(r.map((x) => x.name), ['Bleecker Street, Utica']);
+  assert.deepEqual([...log[0].searchParams.keys()], ['q']);
+});
+test('a house number with hardly any street is not asked about', async () => {
+  const log = [];
+  for (const q of ['4', '42', '424', '424 ', '424 A', '424 Ar', 'ab']) assert.deepEqual(await findDestination(index, q, { near: wsp, fetchFn: stub(log) }), [], q);
+  assert.equal(log.length, 0);
+});
+test('typing on gives up the lookup under way, and it asks nothing more', async () => {
+  const log = [], ctl = new AbortController();
+  const fetchFn = (url, { signal }) => { log.push(url); return new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('aborted')))); };
+  const r = findDestination(null, '490 Riverside', { near: wsp, fetchFn, signal: ctl.signal });
+  ctl.abort();
+  assert.deepEqual([...await r], []);
+  assert.equal(log.length, 1);
 });

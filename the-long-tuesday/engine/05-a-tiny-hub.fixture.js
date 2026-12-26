@@ -3,7 +3,7 @@ import { markStorylet } from './42-say-who-speaks.js';
 const ICON = (r) => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}"/></svg>`;
 // Forty words and a line of talk, so it passes the check's lengths.
 const FILL = 'You are standing by the door with one hand on the rail and the other in your pocket. The street is quiet for a minute. Then a bus goes by with nobody on it but the driver, who waves.';
-const FROM = { source: 'A book', by: 'A writer', readMore: 'https://example.org/book', drawnFrom: 'The door in chapter one.' };
+const FROM = { inspiration: 'A book', by: 'A writer', readMore: 'https://example.org/book', drawnFrom: 'The door in chapter one.' };
 export const scene = (arc, n, more = {}) => markStorylet({
   n, key: `${arc}/${n}`, with: [], livesAt: ['food'], after: [], needs: [], sets: [], names: [], opens: [], gives: [], takes: [], closes: false,
   promise: `Promise ${arc} ${n}`, glimpse: `Glimpse ${arc} ${n}. It has a second sentence.`, scene: `Scene ${arc} ${n}. ${FILL}`, more: '', recap: `Recap ${arc} ${n}.`,
@@ -11,7 +11,7 @@ export const scene = (arc, n, more = {}) => markStorylet({
   ...FROM,
   icon: ICON(n), file: `30-follow-the-stories/${arc}/${n}.md`, ...more,
 });
-const arc = (id, name, beats) => ({ id, name, loose: false, tone: 'plain', notes: { why: 'Why.', feel: 'Feel.', goals: ['Goal.'] }, icon: ICON(20 + id.length), beats, file: `30-follow-the-stories/${id}/story.md` });
+const arc = (id, name, beats) => ({ id, name, loose: false, tone: 'plain', description: 'What happens.', notes: { why: 'Why.', feel: 'Feel.', goals: ['Goal.'] }, icon: ICON(20 + id.length), beats, file: `30-follow-the-stories/${id}/story.md` });
 
 export function tinyHub() {
   return {

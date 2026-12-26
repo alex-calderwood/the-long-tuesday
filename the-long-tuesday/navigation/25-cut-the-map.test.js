@@ -33,3 +33,24 @@ test('a block keeps its own tiles only, and stands an area where you can walk to
   const p = places.find((x) => x.name === 'Ring Park');
   assert.ok(Math.abs(p.lat - 41.922) < 1e-4 && Math.abs(p.lon + 87.628) < 1e-4);
 });
+
+// ---- what a live block of map holds ----
+const node = (tags, i = 0) => ({ type: 'node', lat: 39.11 + i / 1000, lon: -94.61, tags });
+const block = (elements) => [...cutBlock({ elements }, '782_-1893').values()];
+test('anything with a name that somebody could walk to is a place, called what it is', () => {
+  const list = [[{ shop: 'hardware' }, 'food', 'Shop'], [{ amenity: 'school' }, 'civic', 'School'], [{ amenity: 'fast_food' }, 'food', 'Fast food'], [{ amenity: 'fuel' }, 'food', 'Gas station'], [{ highway: 'bus_stop' }, 'transit', 'Bus stop'], [{ highway: 'trailhead' }, 'green', 'Trailhead'], [{ tourism: 'viewpoint' }, 'green', 'Viewpoint'], [{ historic: 'monument' }, 'art', 'Historic site'], [{ landuse: 'cemetery' }, 'faith', 'Cemetery'], [{ leisure: 'park' }, 'green', undefined]];
+  const places = block(list.map(([tags], i) => node({ ...tags, name: `Place ${i}` }, i / 2))).flatMap((t) => t.places);
+  list.forEach(([, kind, label], i) => { const p = places.find((x) => x.name === `Place ${i}`); assert.ok(p, `Place ${i}`); assert.deepEqual([p.kind, p.label], [kind, label], `Place ${i}`); });
+});
+test('private places, unnamed ones and kinds nobody walks to are left out', () => {
+  assert.equal(block([node({ shop: 'hardware' }), node({ tourism: 'viewpoint', name: 'Mine', access: 'private' }), node({ power: 'tower', name: 'T1' })]).flatMap((t) => t.places).length, 0);
+});
+test('an area sent as its middle is a place there', () => {
+  const [p] = block([{ type: 'way', center: { lat: 39.12, lon: -94.62 }, tags: { shop: 'mall', name: 'The Mall' } }]).flatMap((t) => t.places);
+  assert.ok(Math.abs(p.lat - 39.12) < 1e-4 && Math.abs(p.lon + 94.62) < 1e-4);
+});
+test('trails are on the map as trails; main roads and private roads are marked, private trails left out', () => {
+  const way = (tags) => ({ type: 'way', tags, geometry: [{ lat: 39.11, lon: -94.61 }, { lat: 39.115, lon: -94.615 }] });
+  const streets = block([way({ highway: 'path', name: 'Creek Trail' }), way({ highway: 'primary', name: 'Highway 9' }), way({ highway: 'residential', name: 'Gated Way', access: 'private' }), way({ highway: 'residential', name: 'Elm Street' }), way({ highway: 'track', name: 'Ranch Track', access: 'private' })]).flatMap((t) => t.streets);
+  assert.deepEqual(Object.fromEntries(streets.map((s) => [s.name, s.mark])), { 'Creek Trail': 'trail', 'Highway 9': 'busy', 'Gated Way': 'busy', 'Elm Street': undefined });
+});

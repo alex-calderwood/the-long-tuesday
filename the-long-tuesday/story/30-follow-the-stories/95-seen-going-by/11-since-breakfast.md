@@ -2,7 +2,7 @@
 with: []
 lives_at: [green]
 needs: [noticed stood-still]
-source: Symposium
+inspiration: Symposium
 by: Plato
 read_more: https://www.gutenberg.org/ebooks/1600
 drawn_from: On an army campaign, Socrates starts thinking about a problem early one morning and stands in one spot until the next dawn. In the evening some of the soldiers bring their mats outside and sleep in the open, to see if he will stand there all night.

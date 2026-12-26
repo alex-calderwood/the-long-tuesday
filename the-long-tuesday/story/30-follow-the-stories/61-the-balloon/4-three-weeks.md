@@ -2,9 +2,6 @@
 with: [pump]
 lives_at: [green]
 closes: true
-source: The Balloon
-by: Donald Barthelme
-read_more: https://encyclopedia.com/arts/encyclopedias-almanacs-transcripts-and-maps/balloon-donald-barthelme-1968
 drawn_from: The narrator meets the person he loves under the balloon when they come back from Norway. They ask if it is his. He says it has to do with how he felt while they were away. Then it is taken down and stored.
 tags: [slop]
 ---

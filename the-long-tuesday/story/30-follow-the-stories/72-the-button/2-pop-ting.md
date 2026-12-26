@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [square]
-source: Exercises in Style
-by: Raymond Queneau
-read_more: https://en.wikipedia.org/wiki/Exercises_in_Style
 drawn_from: The same quarrel is told 99 times over, in 99 styles. The small girl's version is our own.
 tags: [slop]
 ---

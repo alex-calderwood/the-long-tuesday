@@ -3,11 +3,19 @@ id: wings
 name: An old man with wings
 tone: uneasy, kind
 tags: [slop]
+begins: anywhere
+inspiration: A Very Old Man with Enormous Wings
+by: Gabriel García Márquez
+read_more: https://en.wikipedia.org/wiki/A_Very_Old_Man_with_Enormous_Wings
 ---
+
+## description
+
+An old man with wings turns up in a chicken yard. People pay to look at him and argue about what language he speaks. He gets better and flies away.
 
 ## why it is here
 
-A hub. In a story by Gabriel García Márquez a very old man with enormous wings turns up in the mud of a yard after three days of rain. The people there put him in the chicken coop and charge admission. A priest tries Latin on him. The wings are never explained, and what the story watches is how everybody treats him. The original has a sick baby in it. Ours has a bad cough and a pair of shoes. This is written from a summary of the story, not from the story itself.
+In a story by Gabriel García Márquez a very old man with enormous wings turns up in the mud of a yard after three days of rain. The people there put him in the chicken coop and charge admission. A priest tries Latin on him. The wings are never explained, and what the story watches is how everybody treats him. The original has a sick baby in it. Ours has a bad cough and a pair of shoes. This is written from a summary of the story, not from the story itself.
 
 ## what the player should feel
 

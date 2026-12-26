@@ -2,9 +2,6 @@
 with: [graydog, leash]
 lives_at: [water]
 closes: true
-source: Mason & Dixon
-by: Thomas Pynchon
-read_more: https://www.lrb.co.uk/v19/n14/jenny-turner/when-the-sandwich-was-still-a-new-invention
 drawn_from: The dog breaks into song when it first appears, a comic number about how educated it is. Our song has no words in it, and the bench is ours.
 tags: [slop]
 ---

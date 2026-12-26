@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [corner]
-source: The Handsomest Drowned Man in the World
-by: Gabriel García Márquez
-read_more: https://en.wikipedia.org/wiki/The_Handsomest_Drowned_Man_in_the_World
 drawn_from: Nobody owns clothes that fit him, so the women make some. The first trousers are too small and the shirt buttons burst. So that he won't be buried as an orphan, the village picks him a mother and father, and then uncles, aunts and cousins.
 tags: [slop]
 ---

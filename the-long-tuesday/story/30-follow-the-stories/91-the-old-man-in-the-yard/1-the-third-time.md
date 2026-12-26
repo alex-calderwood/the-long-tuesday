@@ -1,9 +1,6 @@
 ---
 with: [oldwings]
 lives_at: [corner]
-source: A Very Old Man with Enormous Wings
-by: Gabriel García Márquez
-read_more: https://en.wikipedia.org/wiki/A_Very_Old_Man_with_Enormous_Wings
 drawn_from: After three days of rain, a very old man with huge wings is found in the mud of a yard. The couple who live there shut him in with the chickens.
 tags: [slop]
 ---

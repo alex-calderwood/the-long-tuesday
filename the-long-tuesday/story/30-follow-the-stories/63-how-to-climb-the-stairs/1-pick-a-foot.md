@@ -1,7 +1,7 @@
 ---
 with: [stairsman]
 lives_at: [transit]
-source: Instructions on How to Climb a Staircase
+inspiration: Instructions on How to Climb a Staircase
 by: Julio Cortázar
 read_more: https://www.essaydaily.org/2013/01/cory-aaland-on-julio-cortazars-how-to.html
 drawn_from: The piece describes the act of climbing stairs in minute detail, one movement at a time, until the reader wonders how anybody manages it.

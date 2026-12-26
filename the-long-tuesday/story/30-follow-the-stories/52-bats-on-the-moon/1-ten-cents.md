@@ -1,9 +1,6 @@
 ---
 with: [telescope, felix]
 lives_at: [books]
-source: Great Moon Hoax, 1835
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Great_Moon_Hoax
 drawn_from: The articles described bison, goats with a single horn and small zebras living on the moon, along with trees, oceans and beaches. They said it had all been seen through an immense telescope of a new kind.
 tags: [slop]
 ---

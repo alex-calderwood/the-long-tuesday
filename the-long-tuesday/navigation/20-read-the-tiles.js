@@ -14,6 +14,18 @@ export function neighborKeys(lat, lon) {
   return keys;
 }
 
+// The tile keys in the box around some points, widened by padMeters on every side.
+export function tilesInBox(points, padMeters = 0) {
+  const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
+  const dLat = padMeters / 110574;
+  const dLon = padMeters / (111320 * Math.cos((lats[0] * Math.PI) / 180));
+  const [y0, x0] = tileKey(Math.min(...lats) - dLat, Math.min(...lons) - dLon).split('_').map(Number);
+  const [y1, x1] = tileKey(Math.max(...lats) + dLat, Math.max(...lons) + dLon).split('_').map(Number);
+  const keys = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) keys.push(`${y}_${x}`);
+  return keys;
+}
+
 export function decodeTile(t) {
   const [y, x] = t.k.split('_').map(Number);
   const at = (px, py) => [y * CELL + py / UNIT, x * CELL + px / UNIT]; // [lat, lon]

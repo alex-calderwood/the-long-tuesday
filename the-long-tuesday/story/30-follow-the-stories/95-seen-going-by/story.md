@@ -6,6 +6,10 @@ tone: varies, mostly deadpan
 tags: [slop]
 ---
 
+## description
+
+Fourteen separate storylets, each waiting for something the player does: turning back, standing still, walking in a circle, passing three places. In each one, somebody has noticed. They have no order and no last storylet.
+
 ## why it is here
 
 Every other arc waits for the player to go somewhere. These wait for how they went. The game keeps a log of the walk and looks for fourteen shapes in it, and there is one storylet for each: turning back, standing still, walking in a circle, always ending up by the water. Each comes from a story about walking, returning, doubling, being late or watching. Written from the original, in whole or in the part used: Moby-Dick, Wakefield, the preface to Hoffmann's tomcat (in German), chapter 5 of The Double (in Russian), Kafka's page about runners (in German), Baudelaire's sonnet (in French), Freud's Italian street (in German), the Symposium, the maze in Three Men in a Boat and The Man of the Crowd. Written from an encyclopedia article: Axolotl, the 1912 marathon and Ferdinand Cheval. The turtles are from a page of excerpts.

@@ -3,9 +3,6 @@ with: [cat, marge]
 lives_at: [corner]
 names: [marge]
 closes: true
-source: Stubbs, the cat who was mayor of Talkeetna
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Stubbs_(cat)
 drawn_from: Every afternoon the cat went to a restaurant near the store and drank water mixed with catnip out of a wine glass.
 tags: [slop]
 ---

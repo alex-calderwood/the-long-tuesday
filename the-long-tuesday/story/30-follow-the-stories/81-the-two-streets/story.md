@@ -3,11 +3,19 @@ id: twostreets
 name: Two crowds on one street
 tone: uneasy
 tags: [slop]
+begins: anywhere
+inspiration: The City & the City
+by: China Miéville
+read_more: https://en.wikipedia.org/wiki/The_City_%26_the_City
 ---
+
+## description
+
+Two crowds, one in brown coats and one in blue, share a street and have been taught not to see each other. A map seller deals with both, and a child's ball crosses from one to the other.
 
 ## why it is here
 
-A hub. In China Miéville's novel two cities lie in the same place, some streets belong to both, and the people of each learn from childhood not to see the other. They go by clothes, buildings and the way a person walks. Anybody who has run through a neighborhood that has two sets of cafés knows a little of this. The old story had two crowds on one street, and this is the same idea with a real book behind it. This is written from a summary of the novel, not from the novel itself.
+In China Miéville's novel two cities lie in the same place, some streets belong to both, and the people of each learn from childhood not to see the other. They go by clothes, buildings and the way a person walks. Anybody who has run through a neighborhood that has two sets of cafés knows a little of this. The old story had two crowds on one street, and this is the same idea with a real book behind it. This is written from a summary of the novel, not from the novel itself.
 
 ## what the player should feel
 

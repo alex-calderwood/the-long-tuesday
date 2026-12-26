@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeWalker, makeClock, WASHINGTON_SQUARE, SPEEDS } from './10-pretend-a-walker.js';
+import { makeWalker, makeClock, SAMPLE, SPEEDS } from './10-pretend-a-walker.js';
 import { distanceMeters } from '../navigation/10-measure-the-ground.js';
 
-const ways = [0, 120, 240].map((deg) => ({ lat: WASHINGTON_SQUARE.lat + (300 / 111195) * Math.cos((deg * Math.PI) / 180), lon: WASHINGTON_SQUARE.lon + (300 / (111195 * 0.758)) * Math.sin((deg * Math.PI) / 180) }));
+const ways = [0, 120, 240].map((deg) => ({ lat: SAMPLE.lat + (300 / 111195) * Math.cos((deg * Math.PI) / 180), lon: SAMPLE.lon + (300 / (111195 * 0.758)) * Math.sin((deg * Math.PI) / 180) }));
 
 test('the walker starts in Washington Square and stands still', () => {
   const w = makeWalker();
   const c = w.tick(10, ways);
-  assert.deepEqual([c.latitude, c.longitude, c.speed], [WASHINGTON_SQUARE.lat, WASHINGTON_SQUARE.lon, 0]);
+  assert.deepEqual([c.latitude, c.longitude, c.speed], [SAMPLE.lat, SAMPLE.lon, 0]);
   assert.deepEqual(SPEEDS, [1.4, 2.5, 3.5]);
 });
 
@@ -16,7 +16,7 @@ test('walking toward a way closes on it at the chosen speed, and stops there', (
   const w = makeWalker();
   w.setSpeed(2.5); w.toward(1, ways);
   const c = w.tick(10, ways);
-  const gained = distanceMeters(WASHINGTON_SQUARE, ways[1]) - distanceMeters({ lat: c.latitude, lon: c.longitude }, ways[1]);
+  const gained = distanceMeters(SAMPLE, ways[1]) - distanceMeters({ lat: c.latitude, lon: c.longitude }, ways[1]);
   assert.ok(Math.abs(gained - 25) < 1, `${gained}`);
   assert.equal(c.speed, 2.5);
   let last;
@@ -30,7 +30,7 @@ test('walking away heads where no way is, and standing still stops', () => {
   const w = makeWalker();
   w.away(ways.slice(0, 2));
   let c = w.tick(100, ways);
-  for (const o of ways.slice(0, 2)) assert.ok(distanceMeters({ lat: c.latitude, lon: c.longitude }, o) > distanceMeters(WASHINGTON_SQUARE, o));
+  for (const o of ways.slice(0, 2)) assert.ok(distanceMeters({ lat: c.latitude, lon: c.longitude }, o) > distanceMeters(SAMPLE, o));
   w.stand();
   assert.equal(w.tick(10, ways).speed, 0);
 });

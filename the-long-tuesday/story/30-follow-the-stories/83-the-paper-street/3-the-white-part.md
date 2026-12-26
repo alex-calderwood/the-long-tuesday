@@ -3,9 +3,6 @@ with: [gluepot]
 lives_at: [books]
 takes: [one-street-map]
 closes: true
-source: The Street of Crocodiles
-by: Bruno Schulz
-read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Ulica_krokodyli
 drawn_from: The father keeps a fine old engraved map of the town in a drawer. On it the street and what is around it are left white, the way maps mark unexplored country, with only a few streets ruled in. Behind the tailor's is a room full of books. Once out of that shop, nobody finds it again.
 tags: [slop]
 ---

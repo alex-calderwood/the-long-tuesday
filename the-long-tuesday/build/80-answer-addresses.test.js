@@ -8,7 +8,7 @@ const ok = (body) => ({ ok: true, json: async () => body });
 const fakeCache = () => { const m = new Map(); return { match: async (k) => m.get(k.url)?.clone(), put: async (k, r) => { m.set(k.url, r); } }; };
 const call = (q, deps) => onRequestGet({ request: new Request(`https://running-story.pages.dev/api/geocode${q === undefined ? '' : `?q=${encodeURIComponent(q)}`}`), deps });
 
-test('Photon is asked by the server, with a User-Agent naming the game and the fixed city box', async () => {
+test('Photon is asked by the server, with a User-Agent naming the game, and no city is assumed', async () => {
   const seen = [];
   const r = await geocode('490 Riverside Drive', { fetchFn: async (url, o) => { seen.push({ url: String(url), ua: o.headers['user-agent'] }); return ok(photonAnswer); } });
   assert.equal(r.source, 'photon');
@@ -16,7 +16,7 @@ test('Photon is asked by the server, with a User-Agent naming the game and the f
   assert.match(seen[0].url, /^https:\/\/photon\.komoot\.io\/api\/\?/);
   assert.match(seen[0].ua, /^running-story-address-lookup\//);
   const u = new URL(seen[0].url);
-  assert.equal(u.searchParams.get('bbox'), '-74.26,40.49,-73.69,40.92');
+  assert.deepEqual([...u.searchParams.keys()], ['q', 'limit']);
   assert.equal(u.searchParams.get('q'), '490 Riverside Drive');
 });
 
@@ -66,16 +66,16 @@ test('fromNominatim drops rows with no position and names a place that is not th
   assert.equal(f.length, 1); assert.equal(f[0].properties.name, 'Grant\'s Tomb');
 });
 
-test('away from New York the box is drawn around `near`, rounded to about 10 km, and kept apart in the cache', async () => {
+test('the box is drawn around `near`, rounded to about 10 km, and kept apart in the cache', async () => {
   const seen = []; const cache = fakeCache();
   const deps = { cache, fetchFn: async (url) => { seen.push(new URL(String(url))); return ok(photonAnswer); } };
   const at = (near) => onRequestGet({ request: new Request(`https://site.example/api/geocode?q=main+st&near=${near}`), deps });
   await at('41.8781,-87.6298'); await at('41.9,-87.6'); await call('main st', deps);
-  assert.equal(seen.length, 2, 'the same place to a tenth of a degree is one lookup; New York is another');
+  assert.equal(seen.length, 2, 'the same place to a tenth of a degree is one lookup; the whole world is another');
   assert.equal(seen[0].searchParams.get('lat'), '41.9'); assert.equal(seen[0].searchParams.get('lon'), '-87.6');
   const [w, s, e, n] = seen[0].searchParams.get('bbox').split(',').map(Number);
   assert.ok(w < -87.6 && e > -87.6 && s < 41.9 && n > 41.9);
-  assert.equal(seen[1].searchParams.get('bbox'), '-74.26,40.49,-73.69,40.92');
+  assert.equal(seen[1].searchParams.get('bbox'), null);
   for (const bad of ['x', '91,0', '41.9', '41.9,-87.6,1']) assert.equal((await at(bad)).status, 400, bad);
 });
 
@@ -93,7 +93,7 @@ const services = (census, { house = [], country = 'US' } = {}) => {
   };
   return { asked, fetchFn };
 };
-test('away from New York, a house number OpenStreetMap lacks is found by the Census, with the street under it', async () => {
+test('a house number OpenStreetMap lacks is found by the Census, with the street under it', async () => {
   const s = services([match()]);
   const r = await geocode('12 Elm Road', { ...s, area });
   assert.equal(r.source, 'census');
@@ -101,7 +101,7 @@ test('away from New York, a house number OpenStreetMap lacks is found by the Cen
   assert.deepEqual(r.body.features[0].geometry.coordinates, [-94.61, 39.11]);
   assert.equal(r.body.features[1].properties.name, 'Elm Drive');
   const sent = s.asked.filter((u) => u.host.includes('census')).map((u) => u.searchParams.get('address'));
-  assert.ok(sent.includes('12 Elm Road, 64101'), 'the zip comes from the street');
+  assert.ok(sent.includes('12 Elm Drive, 64101'), 'the zip and the spelling come from the street on the map');
 });
 test('no match, or one far away, still offers the street itself', async () => {
   for (const found of [[], [match(-80, 30)]]) {
@@ -109,9 +109,9 @@ test('no match, or one far away, still offers the street itself', async () => {
     assert.deepEqual(r.body.features.map((f) => f.properties.name), ['Elm Drive']);
   }
 });
-test('the Census is not asked in New York, outside the United States, or without a house number', async () => {
+test('the Census is not asked without a location, outside the United States, or without a house number', async () => {
   const census = (s) => s.asked.filter((u) => u.host.includes('census')).length;
-  const ny = services([match()]); await geocode('12 Elm Road', { ...ny }); assert.equal(census(ny), 0);
+  const nowhere = services([match()]); await geocode('12 Elm Road', { ...nowhere }); assert.equal(census(nowhere), 0);
   const abroad = services([match()], { country: 'FR' }); await geocode('12 Elm Road', { ...abroad, area }); assert.equal(census(abroad), 0);
   const plain = services([match()]); await geocode('Elm Road', { ...plain, area }); assert.equal(census(plain), 0);
 });
@@ -123,4 +123,35 @@ test('a house number OpenStreetMap has is its answer', async () => {
 test('a Census match with no house number or no position is dropped', () => {
   assert.equal(fromCensus([{ matchedAddress: 'ELM DR, X, MO, 1', coordinates: { x: 1, y: 2 } }, { matchedAddress: '1 ELM DR, X, MO, 1' }]).length, 0);
   assert.equal(fromCensus(undefined).length, 0);
+});
+
+test('"12 Elm Road" when the map has only Elm Drive: the street is found without its last word', async () => {
+  const asked = [];
+  const fetchFn = async (url) => {
+    const u = new URL(String(url)); asked.push(u.searchParams.get('q'));
+    if (u.host.includes('census')) return ok({ result: { addressMatches: u.searchParams.get('address').startsWith('12 Elm Drive') ? [match()] : [] } });
+    if (u.pathname === '/reverse') return ok({ features: [] });
+    return ok({ features: u.searchParams.get('q') === 'Elm' ? [street] : [] });
+  };
+  const r = await geocode('12 Elm Road', { fetchFn, area });
+  assert.equal(r.body.features[0].properties.housenumber, '12');
+});
+
+test('a service that refuses once is asked again, and one that never answers is not taken for "no such address" or kept', async () => {
+  const kc = (n) => ({ ok: true, status: 200, json: async () => n });
+  const street = { features: [{ properties: { type: 'street', name: 'Elm Drive', countrycode: 'US', postcode: '64100' }, geometry: { type: 'Point', coordinates: [-94.6, 39.1] } }] };
+  const make = (refusals, censusUp = true) => {
+    const asked = new Map();
+    return async (url) => {
+      const u = String(url), n = (asked.get(u) || 0) + 1; asked.set(u, n);
+      if (u.includes('census')) return censusUp ? kc({ result: { addressMatches: [{ matchedAddress: '12 ELM DR, KANSAS CITY, MO, 64100', coordinates: { x: -94.6, y: 39.1 } }] } }) : { ok: false, status: 503 };
+      if (u.includes('Elm') && !u.includes('q=12')) return n <= refusals ? { ok: false, status: 503 } : kc(street);
+      return kc({ features: [] });
+    };
+  };
+  const near = areaNear('39.1,-94.6');
+  assert.equal((await geocode('12 Elm Road', { fetchFn: make(1), area: near })).source, 'census');
+  assert.equal(await geocode('12 Elm Road', { fetchFn: make(9), area: near }), null, 'not "nothing by that name"');
+  const partial = await geocode('12 Elm Road', { fetchFn: make(0, false), area: near });
+  assert.ok(partial.partial && partial.body.features[0].properties.name === 'Elm Drive');
 });

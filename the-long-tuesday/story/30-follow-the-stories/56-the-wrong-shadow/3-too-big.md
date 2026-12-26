@@ -1,9 +1,6 @@
 ---
 with: [noshadow]
 lives_at: [corner]
-source: Peter Schlemihl
-by: Adelbert von Chamisso
-read_more: https://www.gutenberg.org/ebooks/5339
 drawn_from: With his servant's shadow over him the man can go out again, because the servant is taller and stouter than he is. He passes for normal as long as nobody looks closely.
 tags: [slop]
 ---

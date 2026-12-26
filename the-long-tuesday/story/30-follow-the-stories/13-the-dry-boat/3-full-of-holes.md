@@ -2,9 +2,6 @@
 with: [clerk, wendell, goose]
 lives_at: [water]
 closes: true
-source: Exploits and Opinions of Dr. Faustroll, Pataphysician
-by: Alfred Jarry
-read_more: https://fr.wikisource.org/wiki/Gestes_et_opinions_du_docteur_Faustroll/Texte_entier
 drawn_from: Chapter 6 (in French). The doctor explains why a sieve floats: the mesh is dipped in wax and the skin of the water stretches across each hole. Any water that gets in runs out again through the bottom. Then he says they will be traveling on dry land.
 tags: [slop]
 ---

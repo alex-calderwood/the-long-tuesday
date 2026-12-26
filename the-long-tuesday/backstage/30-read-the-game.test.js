@@ -4,6 +4,7 @@ import { chooseSave, viewGame, filterStorylets } from './30-read-the-game.js';
 import { tinyHub } from '../engine/05-a-tiny-hub.fixture.js';
 import * as S from '../engine/30-play-the-session.js';
 import * as P from '../engine/32-keep-the-places.js';
+import * as H from '../engine/78-fill-the-spots.js';
 
 const story = tinyHub();
 const raw = (savedAt, session) => JSON.stringify({ mode: 'run', savedAt, session });
@@ -31,7 +32,7 @@ test('with no game everything is as at the start of a walk', () => {
   const v = viewGame(chooseSave(null, null), story, 0);
   assert.equal(v.which, null);
   assert.deepEqual(v.arcs.map((a) => a.state), ['open', 'not open', 'not open']);
-  assert.deepEqual(v.storylets.filter((x) => x.state === 'could match now').map((x) => x.key), ['hub/1']);
+  assert.deepEqual(v.storylets.filter((x) => x.state === 'available').map((x) => x.key), ['hub/1']);
   assert.equal(v.storylets.filter((x) => x.state === 'waiting').length, v.storylets.length - 1);
   assert.deepEqual([v.places, v.path], [[], []]);
 });
@@ -43,12 +44,12 @@ test('each arc says its state, who opened it, its hub and spokes, tone and notes
   assert.deepEqual([left.state, left.openedBy, left.hubs.map((x) => x.id)], ['open', 'hub/2', ['hub']]);
 });
 
-test('storylets are active, past, could match now or waiting, and each condition says whether it holds and whether it is a trigger', () => {
+test('storylets are active, played, available or waiting, and each condition says whether it holds and whether it is a trigger', () => {
   let s = arrive(begun(), 'hub/1');
   const view = (x) => Object.fromEntries(viewGame(chooseSave(raw(1, x), null), story, 3000).storylets.map((y) => [y.key, y]));
   assert.equal(view(s)['hub/1'].state, 'active');
   s = S.setOffer(S.nextRound(s, story), story, ['hub/2']);
-  assert.deepEqual([view(s)['hub/1'].state, view(s)['hub/2'].state, view(s)['left/1'].state], ['past', 'active', 'waiting']);
+  assert.deepEqual([view(s)['hub/1'].state, view(s)['hub/2'].state, view(s)['left/1'].state], ['played', 'active', 'waiting']);
   const [lives, opened] = view(s)['left/1'].conditions;
   assert.deepEqual([lives.trigger, lives.holds, opened.trigger, opened.holds], [true, false, false, false]);
   const ifs = view(s)['hub/3'].ifs;
@@ -58,13 +59,13 @@ test('storylets are active, past, could match now or waiting, and each condition
 
 test('the storylets can be filtered by state and by kind of place', () => {
   const all = viewGame(chooseSave(null, null), story, 0).storylets;
-  assert.deepEqual(filterStorylets(all, { state: 'could match now' }).map((x) => x.key), ['hub/1']);
+  assert.deepEqual(filterStorylets(all, { state: 'available' }).map((x) => x.key), ['hub/1']);
   assert.deepEqual(filterStorylets(all, { kind: 'corner' }).map((x) => x.key), ['left/1', 'right/1']);
-  assert.equal(filterStorylets(all, { state: 'past', kind: 'corner' }).length, 0);
+  assert.equal(filterStorylets(all, { state: 'played', kind: 'corner' }).length, 0);
   assert.equal(filterStorylets(all, {}).length, all.length);
 });
 
-test('each place says what is or was there: waiting, glimpsed, passed or told; and the path is the walk', () => {
+test('each place says what is or was there: waiting, glimpsed, passed or played; and the path is the walk', () => {
   let s = S.setOffer(begun(), story, ['hub/1']);
   const o = option('hub/1', 1);
   const way = { key: 'hub/1', kind: o.kind, name: o.name, lat: o.lat, lon: o.lon };
@@ -74,8 +75,8 @@ test('each place says what is or was there: waiting, glimpsed, passed or told; a
   assert.deepEqual(at({ ...g, ways: [way] }), [['hub/1', 'glimpsed', o.name, o.lat]]);
   const passed = P.noteAt(g, 'passed', o, 1600);
   assert.equal(at(passed)[0][1], 'passed');
-  assert.equal(at(arrive(passed, 'hub/1', 1))[0][1], 'told');
-  assert.equal(at({ ...arrive(passed, 'hub/1', 1), places: [], ways: [way] })[0][1], 'told', 'far behind, the log still has it');
+  assert.equal(at(arrive(passed, 'hub/1', 1))[0][1], 'played');
+  assert.equal(at({ ...arrive(passed, 'hub/1', 1), places: [], ways: [way] })[0][1], 'played', 'far behind, the log still has it');
   const walked = { ...s, walk: { ...s.walk, path: [{ lat: 40.73, lon: -73.99, t: 1 }, { lat: 40.731, lon: -73.99, t: 2 }] } };
   assert.equal(viewGame(chooseSave(raw(1, walked), null), story, 3000).path.length, 2);
 });
@@ -86,4 +87,13 @@ test('reading the game changes nothing in the story or the save', () => {
   const before = JSON.stringify([chosen, story]);
   viewGame(chosen, story, 3000);
   assert.equal(JSON.stringify([chosen, story]), before);
+});
+
+test('hunger is read as of the last save, with what each spot holds; a finished arc has nothing to do with it', () => {
+  const place = { kind: 'transit', name: 'Hub stop', lat: 40.73, lon: -73.99, dist: 200 };
+  const s = { ...H.addSpot(S.setOffer(begun(), story, ['hub/1']), story, { key: 'hub/1', place }, 60000), seenAt: 60000 };
+  const { hunger } = viewGame(chooseSave(JSON.stringify({ savedAt: 9e12, at: 180000, session: s }), null), story);
+  assert.deepEqual([hunger.minutes, hunger.empty, hunger.of, hunger.level], [2, 2, 3, 1]);
+  assert.deepEqual(hunger.spots, [{ key: 'hub/1', promise: 'Promise hub 1', name: 'Hub stop', kind: 'transit' }]);
+  assert.equal(viewGame(chooseSave(null, null), story, 0).hunger, null);
 });

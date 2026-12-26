@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [civic]
-source: The Balloon
-by: Donald Barthelme
-read_more: https://www.ebsco.com/research-starters/literature-and-writing/balloon-donald-barthelme
 drawn_from: Officials distrust the balloon because it has no purpose. Experts run secret tests to find a way of removing it, and decide that nothing can be done.
 tags: [slop]
 ---

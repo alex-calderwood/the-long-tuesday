@@ -3,11 +3,19 @@ id: paperstreet
 name: A street made of paper
 tone: uneasy, thin
 tags: [slop]
+begins: anywhere
+inspiration: The Street of Crocodiles
+by: Bruno Schulz
+read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Ulica_krokodyli
 ---
+
+## description
+
+One street in the city is made of gray paper, with shops and people cut out of it. The man who looks after it with a pot of glue finally pastes it into a book of maps.
 
 ## why it is here
 
-A spoke of The two streets. Bruno Schulz has a street that the old town map leaves almost blank, the way maps leave the North Pole. Everything on it is gray and cheaply made and as thin as paper, the streetcars too, and nobody agrees where the train stops. The map in the player's hand is a map of that street. The original also has a good deal in it about shop girls and temptation, and none of that is used. This is written from the story itself, in Polish, on Wikisource.
+Bruno Schulz has a street that the old town map leaves almost blank, the way maps leave the North Pole. Everything on it is gray and cheaply made and as thin as paper, the streetcars too, and nobody agrees where the train stops. The map in the player's hand is a map of that street. The original also has a good deal in it about shop girls and temptation, and none of that is used. This is written from the story itself, in Polish, on Wikisource.
 
 ## what the player should feel
 

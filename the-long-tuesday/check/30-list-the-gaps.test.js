@@ -13,10 +13,10 @@ test('the real story has nothing missing', () => {
   assert.deepEqual(r.gaps.map((g) => `${g.what} [${g.where}]`), []);
 });
 
-test('the real story is big enough: fifty storylets or more in arcs of two or more, each with its source', () => {
+test('the real story is big enough: fifty storylets or more in arcs of two or more, each with its inspiration', () => {
   assert.ok(r.beatCount >= 50, `${r.beatCount} storylets`);
   for (const s of story.stories.filter((x) => !x.loose)) assert.ok(s.beats.length >= 2, `${s.id}: ${s.beats.length}`);
-  assert.equal(r.withSource, r.beatCount);
+  assert.equal(r.withInspiration, r.beatCount);
   assert.ok(story.goals.length >= 12 && story.endings.length >= 1);
 });
 

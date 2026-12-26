@@ -3,9 +3,6 @@ with: [ines, carrier]
 lives_at: [books]
 names: [ines, luis]
 closes: true
-source: The Crying of Lot 49
-by: Thomas Pynchon
-read_more: https://www.litcharts.com/lit/the-crying-of-lot-49/chapter-3
 drawn_from: Fallopian and his friends run a private mail service and have nothing to say to each other. He shows Oedipa the letter he has just been handed: a friend asking how he is and how his book is going.
 tags: [slop]
 ---

@@ -2,14 +2,14 @@
 export const ICON = (r) => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}"/></svg>`;
 // Forty words, so a scene passes the check's lengths.
 const FILL = 'You are standing by the door with one hand on the rail and the other in your pocket. The street is quiet for a minute. Then a bus goes by with nobody on it but the driver, who waves.';
-const FROM = { source: 'A book', by: 'A writer', readMore: 'https://example.org/book', drawnFrom: 'The door in chapter one.' };
+const FROM = { inspiration: 'A book', by: 'A writer', readMore: 'https://example.org/book', drawnFrom: 'The door in chapter one.' };
 export const beat = (story, n, more = {}) => ({
   n, key: `${story}/${n}`, with: [], livesAt: ['green'], after: [], needs: [], sets: [], names: [], opens: [], gives: [], takes: [], closes: false,
   promise: 'Go.', glimpse: `Glimpse ${story} ${n}.`, scene: `Scene ${story} ${n}. ${FILL}`, more: '', recap: 'recap', callbacks: [],
   ...FROM,
   icon: '<svg viewBox="0 0 64 64"><path d="M1 1"/></svg>', file: `30-follow-the-stories/${story}/${n}.md`, ...more,
 });
-const arc = (id, name, r, beats) => ({ id, name, tone: 'plain', notes: { why: 'Why.', feel: 'Feel.', goals: ['Goal.'] }, icon: ICON(r), file: `s/${id}/story.md`, beats });
+const arc = (id, name, r, beats) => ({ id, name, tone: 'plain', description: 'What happens.', notes: { why: 'Why.', feel: 'Feel.', goals: ['Goal.'] }, icon: ICON(r), file: `s/${id}/story.md`, beats });
 
 // Two arcs of three storylets and three people.
 export function smallStory() {

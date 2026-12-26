@@ -2,7 +2,7 @@
 with: []
 lives_at: [water]
 needs: [noticed water-twice]
-source: Axolotl
+inspiration: Axolotl
 by: Julio Cortázar
 read_more: https://en.wikipedia.org/wiki/Axolotl_(short_story)
 drawn_from: A man goes back to an aquarium day after day to stare at the axolotls. The guard is a little worried about him. In the end he and one of the animals change places. Here it is the axolotl that keeps coming to look.

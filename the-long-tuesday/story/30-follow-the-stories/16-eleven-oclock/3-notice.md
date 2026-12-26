@@ -2,9 +2,6 @@
 with: [clerk]
 lives_at: [civic]
 closes: true
-source: Kentucky meat shower, 1876
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Kentucky_meat_shower
 drawn_from: Seven samples were examined: two were lung, three were muscle and two were cartilage. A newspaper humorist blamed an exploding planet. The favorite explanation is that vultures flying over were sick, one after another, as they are when they see another one do it.
 tags: [slop]
 ---

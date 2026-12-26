@@ -3,11 +3,18 @@ id: tallman
 name: A very tall man
 tone: grave, kind
 tags: [slop]
+inspiration: The Handsomest Drowned Man in the World
+by: Gabriel García Márquez
+read_more: https://en.wikipedia.org/wiki/The_Handsomest_Drowned_Man_in_the_World
 ---
+
+## description
+
+Eight people carry a very tall drowned man out of the water. Nobody knows him, so the neighborhood sews him a suit, gives him relatives, and makes its doorways taller after the funeral.
 
 ## why it is here
 
-A spoke of A ladder to the moon, by way of the borrowed ladder. In Gabriel García Márquez's story a drowned stranger comes ashore at a small village. He is too tall for any house. The people wash him, sew him clothes, choose him a family so that he won't be buried without one, and afterward make their own doors wider. It is a story about what a street does for a person it never met. New York has plenty of streets that would. This is written from a summary of the story, not from the story itself.
+In Gabriel García Márquez's story a drowned stranger comes ashore at a small village. He is too tall for any house. The people wash him, sew him clothes, choose him a family so that he won't be buried without one, and afterward make their own doors wider. It is a story about what a street does for a person it never met. New York has plenty of streets that would. This is written from a summary of the story, not from the story itself.
 
 ## what the player should feel
 

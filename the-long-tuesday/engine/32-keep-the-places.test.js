@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tinyHub } from './05-a-tiny-hub.fixture.js';
 import * as S from './30-play-the-session.js';
-import { glimpseAt, noteAt, arriveAt, tellMore, hasMore, waitingNear, toldNear, forgetFar, TURN_BACK_METERS } from './32-keep-the-places.js';
+import { glimpseAt, noteAt, arriveAt, tellMore, hasMore, toldNear, forgetFar, TURN_BACK_METERS } from './32-keep-the-places.js';
 
 const story = tinyHub();
 const home = { lat: 40.7308, lon: -73.9973 };
@@ -20,18 +20,14 @@ test('a glimpse is told once, is kept in the script and logged, and moves nothin
   const again = glimpseAt(s, story, spot('hub/1', 100), 2000);
   assert.equal(again.text, ''); assert.equal(again.session, s);
 });
-test('a storylet only glimpsed still waits at that same place while you are near enough to turn around, and not after', () => {
+test('a place is kept while you are near enough to turn around for it, and not after', () => {
   const { session: s } = glimpseAt(begin(), story, spot('hub/1', 100), 0);
-  const [w] = waitingNear(s, story, north(200));
-  assert.deepEqual([w.thing, w.name, w.kind, w.lat, w.passed], ['hub/1', 'hub/1 stop', 'transit', north(100).lat, true]);
-  assert.equal(waitingNear(s, story, north(100 + TURN_BACK_METERS + 5)).length, 0);
   assert.equal(forgetFar(s, north(100 + TURN_BACK_METERS + 5)).places.length, 0);
   assert.equal(forgetFar(s, north(200)).places.length, 1);
 });
-test('once its scene is told it waits no longer, but the place is kept so you can come back for "more", told once', () => {
+test('once its scene is told, the place is kept so you can come back for "more", told once', () => {
   let { session: s } = glimpseAt(begin(), story, spot('hub/1', 100), 0);
   s = arriveAt(S.finishEffort(S.chooseLead(s, 'hub/1', 'place'), story, 'success', { place: 'transit', where: 'hub/1 stop', now: 5000 }), spot('hub/1', 100), 5000);
-  assert.deepEqual(waitingNear(s, story, north(100)), []);
   assert.deepEqual(toldNear(s, north(150)).map((p) => p.thing), ['hub/1']);
   assert.equal(s.walk.events.at(-1).kind, 'arrived');
   assert.equal(hasMore(s, story, 'hub/1'), true);

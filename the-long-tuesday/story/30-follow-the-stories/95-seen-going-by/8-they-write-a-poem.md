@@ -2,7 +2,7 @@
 with: []
 lives_at: [corner, square]
 needs: [noticed turned-back]
-source: To a Woman Passing By
+inspiration: To a Woman Passing By
 by: Charles Baudelaire
 read_more: https://fr.wikisource.org/wiki/Les_Fleurs_du_mal_(1868)/%C3%80_une_passante
 drawn_from: In a deafening street a tall woman in mourning goes by, lifting the hem of her skirt with one hand. The poet meets her eye and she is gone. Neither knows where the other is going, and he thinks he may never see her again. The page is in French. In ours she comes back.

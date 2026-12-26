@@ -1,9 +1,6 @@
 ---
 with: [pilot]
 lives_at: [civic]
-source: Project Pigeon
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Project_Pigeon
 drawn_from: Up to three pigeons were used together. When two targets were on the screen, at least two of the birds agreed, and the third was punished for its minority opinion so that it would learn to go along with the others.
 tags: [slop]
 ---

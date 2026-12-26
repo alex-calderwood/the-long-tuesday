@@ -2,7 +2,7 @@
 with: []
 lives_at: [corner, green]
 needs: [noticed one-kind]
-source: Ferdinand Cheval, the mailman who picked up stones
+inspiration: Ferdinand Cheval, the mailman who picked up stones
 by: Wikipedia
 read_more: https://en.wikipedia.org/wiki/Ferdinand_Cheval
 drawn_from: A French mail carrier tripped over an oddly shaped stone and put it in his pocket. For the next 33 years he picked up stones on his rounds, first in his pockets, then in a basket, then in a wheelbarrow, and built a palace out of them. It has three stone giants and a line of cement swans.

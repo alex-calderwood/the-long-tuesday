@@ -1,9 +1,6 @@
 ---
 with: [cat]
 lives_at: [civic]
-source: Pneumatic tube mail in New York City
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Pneumatic_tube_mail_in_New_York_City
 drawn_from: On October 7, 1897, the first cylinders carried odd things between two post offices, among them a large artificial peach, a candlestick and a live cat. The cat was dazed for a minute or two, then began to run, and was caught and put in a basket kept for that purpose.
 tags: [slop]
 ---

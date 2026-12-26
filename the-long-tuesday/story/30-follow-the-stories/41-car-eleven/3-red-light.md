@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [water]
-source: A Subway Named Mobius
-by: A. J. Deutsch
-read_more: https://lucinarocketeer.substack.com/p/a-subway-named-mobius
 drawn_from: Months pass. The missing train is sometimes heard, and never seen. Red lights come on for a train that isn't there.
 tags: [slop]
 ---

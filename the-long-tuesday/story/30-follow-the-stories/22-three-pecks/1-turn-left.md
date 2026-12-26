@@ -1,9 +1,6 @@
 ---
 with: [pilot]
 lives_at: [square]
-source: Project Pigeon
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Project_Pigeon
 drawn_from: The guidance system was worked by a pigeon pecking at three spots arranged in a triangle. Its pecks moved the controls, and the machine turned the way the bird pecked.
 tags: [slop]
 ---

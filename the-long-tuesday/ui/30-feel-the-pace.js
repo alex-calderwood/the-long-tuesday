@@ -20,10 +20,10 @@ export const INSTANT_MS = 400;
 export const LOCATION_WORDS = {
   asking: 'If your phone asks, tap Allow.',
   granted: 'Your location is on and working.',
-  declined: 'We do not have your location. Tap Use my location to be asked again.',
+  declined: 'Location was not allowed. Tap Use my location to be asked again.',
   blocked: 'Location is off for this browser, or for this site. To turn it on:',
-  unavailable: 'Your phone could not find itself. Try again outside.',
-  timeout: 'Your phone took too long to find itself. Try again outside.',
+  unavailable: 'Your phone could not determine its location. Try again outdoors.',
+  timeout: 'Your phone took too long to determine its location. Try again outdoors.',
   insecure: 'This page is not secure, so your phone will not share a location.',
   unsupported: 'This browser cannot share a location.',
 };

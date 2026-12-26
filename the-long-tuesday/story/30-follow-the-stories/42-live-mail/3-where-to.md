@@ -2,9 +2,6 @@
 with: [cat, carrier]
 lives_at: [corner]
 closes: true
-source: Pneumatic tube mail in New York City
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Pneumatic_tube_mail_in_New_York_City
 drawn_from: The network ran a few feet under the street. The trip from the General Post Office to Harlem took 20 minutes. The one across town to Grand Central took four, and so did the one to Brooklyn, over the bridge.
 tags: [slop]
 ---

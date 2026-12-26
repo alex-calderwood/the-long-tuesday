@@ -2,9 +2,6 @@
 with: [dot]
 lives_at: [civic]
 names: [dot]
-source: Beach Pneumatic Transit
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Beach_Pneumatic_Transit
 drawn_from: Beach's first permit was for a pair of small postal tubes. It was amended later to allow one large tunnel for them to sit in. The tunnel was finished in 58 days.
 tags: [slop]
 ---

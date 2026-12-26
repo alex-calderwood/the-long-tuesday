@@ -1,9 +1,6 @@
 ---
 with: [socks]
 lives_at: [green]
-source: On Exactitude in Science
-by: Jorge Luis Borges
-read_more: https://en.wikipedia.org/wiki/On_Exactitude_in_Science
 drawn_from: Mapmaking in an empire becomes so exact that only a map as big as the empire itself will do.
 tags: [slop]
 ---

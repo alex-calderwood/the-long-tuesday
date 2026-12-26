@@ -2,9 +2,6 @@
 with: [reader, hyenaguest]
 lives_at: [green]
 closes: true
-source: The Debutante
-by: Leonora Carrington
-read_more: https://vice.com/en/article/read-these-surreal-short-stories-about-a-talking-hyena-and-an-assassination-attempt
 drawn_from: The girl sits by the window with Gulliver's Travels. Her mother comes in, furious: the guest in her daughter's chair has stood up, torn off its face and leaped out of the window.
 tags: [slop]
 ---

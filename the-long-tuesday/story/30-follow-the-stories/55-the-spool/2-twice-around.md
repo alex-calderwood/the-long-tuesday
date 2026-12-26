@@ -1,9 +1,6 @@
 ---
 with: [threadspool]
 lives_at: [corner]
-source: The Cares of a Family Man
-by: Franz Kafka
-read_more: https://de.wikisource.org/wiki/Die_Sorge_des_Hausvaters
 drawn_from: The spool is so quick on its feet that nobody can catch it. The man wonders if it will go on rolling down the stairs, trailing its thread, in front of his children and their children.
 tags: [slop]
 ---

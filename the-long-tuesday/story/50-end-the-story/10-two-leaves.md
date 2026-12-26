@@ -2,7 +2,7 @@
 id: two-leaves
 name: Two leaves
 min_closed: 2
-source: The Odyssey, book 23
+inspiration: The Odyssey, book 23
 by: Homer
 read_more: https://www.gutenberg.org/ebooks/1727
 drawn_from: Ulysses comes home after twenty years. He built his bedroom around a living olive tree and made the trunk into a bedpost, so the bed cannot be moved. Knowing this is how he proves who he is. In ours the tree is still growing.

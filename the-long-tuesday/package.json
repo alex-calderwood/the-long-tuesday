@@ -1,7 +1,7 @@
 {
   "name": "running-story",
   "version": "0.1.0",
-  "description": "A surreal story you run (or lift) through. Everything is pre-written; nothing is generated.",
+  "description": "A surreal story you run (or lift) through. Every sentence is written in advance.",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -9,6 +9,7 @@
     "test": "node --test",
     "check": "node check/30-list-the-gaps.js",
     "build": "node build/10-bundle-the-game.js",
+    "dev": "node build/15-watch-and-serve.js",
     "serve": "node build/20-serve-it-here.js",
     "tiles": "node map/10-cut-the-tiles.js"
   }

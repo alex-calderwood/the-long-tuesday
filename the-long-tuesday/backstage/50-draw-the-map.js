@@ -39,10 +39,10 @@ export function tilesFor(v, size) {
 
 // Each state has its own shape as well as its word.
 const SHAPE = {
-  told: '<circle r="7" class="solid"/>',
+  played: '<circle r="7" class="solid"/>',
   glimpsed: '<circle r="7" class="ring"/><circle r="2.5" class="solid"/>',
   passed: '<circle r="7" class="ring"/><path class="ring" d="M-5 5L5 -5"/>',
-  waiting: '<circle r="7" class="ring dashed"/>',
+  waiting: '<circle r="7" class="ring not-yet"/>',
 };
 
 // A place before any walk: a small sign with the picture of its kind.

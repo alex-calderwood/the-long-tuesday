@@ -2,7 +2,7 @@
 with: [noshadow]
 lives_at: [square]
 closes: true
-source: The Shadow
+inspiration: The Shadow
 by: Hans Christian Andersen
 read_more: https://www.gutenberg.org/ebooks/27200
 drawn_from: A learned man's shadow leaves him, and years later calls on him, thin and very well dressed, with a gold chain and diamond rings. It takes him traveling as its shadow. When a princess asks, it says that he is its shadow, dressed up as a person. Taking turns is ours.

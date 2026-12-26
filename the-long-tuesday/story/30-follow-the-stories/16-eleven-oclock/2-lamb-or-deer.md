@@ -2,9 +2,6 @@
 with: []
 lives_at: [square]
 takes: [soup-can]
-source: Kentucky meat shower, 1876
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Kentucky_meat_shower
 drawn_from: The first report in Scientific American said that two men had tasted the meat and judged it to be possibly lamb or deer. Other reports said beef, bear or horse. It was never settled.
 tags: [slop]
 ---

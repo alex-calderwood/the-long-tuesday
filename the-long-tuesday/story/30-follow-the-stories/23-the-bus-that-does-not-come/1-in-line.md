@@ -2,9 +2,6 @@
 with: [alvarez, goose]
 lives_at: [corner]
 names: [alvarez]
-source: The bus stop at the Benrath care home, Düsseldorf
-by: The Telegraph, 2008
-read_more: https://globalag.igc.org/health/world/2008/fake.htm
 drawn_from: The stop is an exact copy of a real one, except that no bus uses it. When somebody sits down there, a member of the staff comes out, says the bus is coming later, and invites them in for a coffee.
 tags: [slop]
 ---

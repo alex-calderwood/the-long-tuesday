@@ -3,9 +3,6 @@ with: [wendell, dot]
 lives_at: [corner]
 names: [dot]
 opens: [livemail, goldfish]
-source: A Subway Named Mobius
-by: A. J. Deutsch
-read_more: https://en.wikipedia.org/wiki/A_Subway_Named_Mobius
 drawn_from: Weeks go by and every attempt to find the train is futile. The experts who are brought in can only disagree with each other. Here they dig, and find the wrong things.
 tags: [slop]
 ---

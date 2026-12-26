@@ -18,10 +18,9 @@ const KIND_PICTURE = {
 export const kindPicture = (kind) => `<svg viewBox="0 0 24 24" aria-hidden="true">${KIND_PICTURE[kind] || '<path d="M12 4L20 12L12 20L4 12Z"/>'}</svg>`;
 export const kindSign = (kind) => `<span class="kind-sign" data-kind="${esc(kind || '')}">${kindPicture(kind)}</span>`;
 
-const ARROW = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 11 L50 34 H39 V51 H25 V34 H14 Z"/></svg>';
-const RING = '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M32 1V8M63 32H58M32 63V58M1 32H6" /><path d="M27 1H37L32 9Z" fill="currentColor" stroke="none"/></svg>';
-// turn: degrees to the place. north: degrees to north, both as the phone is held.
-export const dial = (turn, north = 0) => `<span class="dial" style="--north:${Math.round(north)}deg">${RING}<span class="arrow" style="--turn:${turn.toFixed(0)}deg">${ARROW}</span></span>`;
+const ARROW = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8L55 31L48 38L37 27V56H27V27L16 38L9 31Z"/></svg>';
+// turn: degrees to the place, as the phone is held.
+export const dial = (turn) => `<span class="dial"><span class="arrow" style="--turn:${turn.toFixed(0)}deg">${ARROW}</span></span>`;
 
 // done of total, as squares. Never more than `most`, so a long one still fits.
 export const stepsDone = (done, total, most = 12) => (total > most ? Math.min(most, Math.round((done / total) * most)) : done);
@@ -34,10 +33,9 @@ export function steps(done, total, { short = false, id = '', most = 12 } = {}) {
 export const NEARNESS = 10;
 export const nearness = (dist, from) => (from > 0 ? Math.max(0, Math.min(NEARNESS, Math.round((1 - dist / from) * NEARNESS))) : 0);
 
-// A place to go to. o: { i, turn, north, distance, kind, label, name, icon, words, near }.
-export const placeCard = (o) => `<div class="place-card way" data-way="${o.i}"><span class="way-there">${dial(o.turn, o.north)}</span><div class="about-it"><div class="num" id="dist-${o.i}">${esc(o.distance)}</div><div class="what">${kindSign(o.kind)}<span><b>${esc(o.label)}</b> ${esc(o.name)}</span></div></div>${o.words ? `<div class="waits-here">${o.icon || ''}<span class="promise">${esc(o.words)}</span></div>` : ''}${steps(o.near || 0, NEARNESS, { id: `near-${o.i}` })}</div>`;
+// A place to go to, or (without `near`) a direction. o: { i, turn, distance, kind, label, name, icon, words, near }.
+export const placeCard = (o) => `<div class="place-card way" data-way="${o.i}"><span class="way-there">${dial(o.turn)}</span><div class="about-it"><div class="num" id="dist-${o.i}">${esc(o.distance)}</div><div class="what">${kindSign(o.kind)}<span><b>${esc(o.label)}</b> ${esc(o.name)}</span></div></div>${o.words ? `<div class="waits-here">${o.icon || ''}<span class="promise">${esc(o.words)}</span></div>` : ''}${o.near == null ? '' : steps(o.near, NEARNESS, { id: `near-${o.i}` })}</div>`;
 
-export const sign = (over, words, id) => `<div class="sign"><span class="over">${esc(over)}</span><div class="where"${id ? ` id="${id}"` : ''}>${esc(words)}</div></div>`;
 export const speech = (who, words) => `<p class="speech">${who ? `<span class="who-says">${esc(who)}</span>` : ''}<span class="said">${esc(words)}</span></p>`;
 export const stop = (kind, words, where) => `<li>${kindSign(kind)}${where ? `<span class="at">${esc(where)}</span>` : ''}${esc(words)}</li>`;
 export const roadLine = () => '<hr class="road-line">';

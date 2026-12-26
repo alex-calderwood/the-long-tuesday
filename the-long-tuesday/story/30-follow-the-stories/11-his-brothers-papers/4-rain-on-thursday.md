@@ -2,9 +2,6 @@
 with: [teo, luis]
 lives_at: [green]
 closes: true
-source: Collyer brothers
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Collyer_brothers
 drawn_from: A reporter asked Langley Collyer in 1942 about the bundles of newspapers. He said he was saving them for his brother Homer, who was blind, so that Homer could catch up on the news when his sight came back. It never did. Here it does.
 tags: [slop]
 ---

@@ -73,21 +73,6 @@ test('timed: the time is set from the distance, counts down, and in time counts 
   const r = resolve(s, legStory, ways[0], { now: 1000 + 60000 });
   assert.equal(goalsOf(r).log[0].status, 'met'); assert.equal(goalsOf(r).payoff, null); assert.equal(goalsOf(r).timer, null);
 });
-test('timed: a walk with an arrive-by time gets a timed leg only if its clock ends before then', () => {
-  const secs = secondsAllowed(400, 2);
-  const fits = setGoal(base, only('t1'), ways, { pace: 2, now: 0, latest: secs * 1000 });
-  assert.equal(goalsOf(fits).current, 't1');
-  const no = setGoal(base, only('t1'), ways, { pace: 2, now: 0, latest: secs * 1000 - 1 });
-  assert.equal(goalsOf(no).current, null);
-  assert.equal(goalsOf(no).timer, null);
-});
-test('timed: a timed leg kept across a reload is let go if its clock now ends after the arrive-by limit', () => {
-  const secs = secondsAllowed(400, 2);
-  const s = setGoal(base, only('t1'), ways, { pace: 2, now: 0 });
-  assert.equal(goalsOf(setGoal(s, only('t1'), ways, { pace: 2, now: 1000, latest: secs * 1000 })).current, 't1');
-  const later = setGoal(s, only('t1'), ways, { pace: 2, now: 1000, latest: secs * 1000 - 1 });
-  assert.equal(goalsOf(later).timer, null);
-});
 test('timed: late still reaches the place, and counts as dropped (late)', () => {
   const s = setGoal(base, only('t1'), ways, { pace: 2, now: 0 });
   const r = resolve(s, legStory, ways[0], { now: 99999999 });

@@ -1,107 +1,141 @@
-/* Brutalist and two-tone: black and electric yellow, nothing else. Big heavy type, thick lines, square corners.
-   The pages swap the two tones (body.dark) so every screen is one of the same two looks. */
-:root { --a: #0a0a0a; --b: #ffe500; }
+/* Slabs. The rules behind this file are in HOW-IT-LOOKS.md; in short: two tones; everything is a solid band from edge to edge; nothing is
+   framed; one typeface at its regular weight, sentence case, set left; bold only for numbers read on the move; one arrow, which means
+   "this leads somewhere". The pages swap the two tones (body.dark). */
+:root { --a: #0a0a0a; --b: #ffe500; --edge: 1.1rem; --arrow: polygon(0 42%, 68% 42%, 40% 14%, 54% 0, 100% 50%, 54% 100%, 40% 86%, 68% 58%, 0 58%); }
 body { --ink: var(--a); --paper: var(--b); }
 body.dark { --ink: var(--b); --paper: var(--a); }
 * { box-sizing: border-box; }
-html { font-size: 18px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 600; line-height: 1.35; }
-main { max-width: 34rem; margin: 0 auto; padding: 0.8rem 1rem 4rem; }
-h1, h2, .shout { font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.95; }
-h1 { font-size: clamp(2.4rem, 13vw, 4.4rem); margin: 1.4rem 0 0.8rem; overflow-wrap: anywhere; }
-h2 { font-size: 1.5rem; margin: 2rem 0 0.5rem; border-top: 4px solid var(--ink); padding-top: 0.6rem; }
+html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; line-height: 1.4; }
+main { max-width: 34rem; margin: 0 auto; padding: 0 var(--edge) 4rem; }
+h1, h2, h3 { font-weight: 400; }
+h1 { font-size: clamp(2.6rem, 12.5vw, 4.2rem); letter-spacing: -0.05em; line-height: 0.96; margin: 1.5rem 0 1.4rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.6rem; letter-spacing: -0.03em; line-height: 1.1; margin: 2.4rem 0 0.6rem; }
+h3 { font-size: 1rem; line-height: 1.2; margin: 1.6rem 0 0.3rem; }
 p { margin: 0 0 0.9rem; }
-small, .small, .meta { font-size: 0.85rem; font-weight: 600; }
-a { color: var(--ink); font-weight: 800; }
+strong { font-weight: 400; }
+small, .small, .meta { font-size: 0.85rem; }
+a { color: inherit; text-underline-offset: 0.2em; }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
-header.bar + p { margin-top: 1.4rem; }
-header.bar { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 4px solid var(--ink); padding-bottom: 0.4rem; }
-button { font: inherit; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); background: var(--paper); border: 4px solid var(--ink); border-radius: 0; padding: 0.6rem 1rem; min-height: 3.2rem; cursor: pointer; border-bottom-width: 9px; }
-button:active:not(:disabled) { border-bottom-width: 4px; transform: translateY(5px); margin-bottom: 5px; }
-button.primary { background: var(--ink); color: var(--paper); outline: 2px solid var(--paper); outline-offset: -8px; }
-button.primary:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
-button:disabled { border-style: dashed; cursor: default; }
-button.primary:disabled { background: var(--paper); color: var(--ink); } /* not ready yet: hollow and dashed, where ready is solid */
-button.link:active:not(:disabled) { border: 0; transform: none; margin-bottom: 0; }
-button.link { border: 0; background: none; min-height: 0; padding: 0.1rem 0; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; letter-spacing: 0.04em; }
-button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.2rem 0; }
-.stack > * + * { margin-top: 0.8rem; }
-label { display: block; margin: 0.5rem 0; font-weight: 700; }
-input[type="radio"] { accent-color: var(--ink); width: 1.1rem; height: 1.1rem; vertical-align: -0.15rem; }
-input[type="text"], input[type="search"], input[type="time"], select { font: inherit; font-weight: 700; padding: 0.5rem; border: 4px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); min-height: 3rem; }
-.big { font-size: 4.4rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 1.2rem 0 0.2rem; }
-.say { font-size: 1.3rem; font-weight: 800; min-height: 5.5rem; }
-.who { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin: 0.8rem 0; }
-.who .name { min-width: 5rem; font-weight: 900; text-transform: uppercase; }
-.who .levels { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.who .levels button { padding: 0.5rem 0.7rem; }
-details { margin: 1.6rem 0; border-top: 4px solid var(--ink); padding-top: 0.6rem; }
-summary { cursor: pointer; font-weight: 900; text-transform: uppercase; }
-details ul { padding-left: 1.1rem; margin: 0.6rem 0; }
-details li { margin: 0.1rem 0; font-size: 0.85rem; }
-ul.lines { padding-left: 1.1rem; }
-ul.lines li { margin: 0.35rem 0; }
-h3 { font-size: 0.95rem; font-weight: 900; text-transform: uppercase; line-height: 1.15; margin: 1.4rem 0 0.2rem; }
-hr { border: 0; border-top: 4px solid var(--ink); margin: 1.6rem 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-/* Icons: one drawing per thing, in the ink tone, always beside its words. Not found yet is dashed, not faded. */
+/* The band along the top. */
+header.bar { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; background: var(--ink); color: var(--paper); margin: 0 calc(-1 * var(--edge)); padding: 0.75rem var(--edge); font-size: 0.95rem; }
+header.bar { min-height: 3.4rem; }
+header.bar button.sign { min-width: 2.75rem; min-height: 2.75rem; margin: -0.4rem -0.3rem -0.4rem auto; padding: 0.3rem; line-height: 0; text-align: right; }
+header.bar .settings-sign { width: 2rem; height: 2rem; margin: 0; }
+header.bar + p { margin-top: 1.5rem; }
+
+/* A button is a band the width of the page. Solid: the one thing to do next, with the arrow. Plain, with a line over it: anything else. */
+button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 4rem; margin: 0; padding: 0.9rem var(--edge); font: inherit; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.15; text-align: left; color: var(--ink); background: var(--paper); border: 0; border-top: 2px solid var(--ink); border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.primary { background: var(--ink); color: var(--paper); }
+button.primary::after, button.onward::after, a.band::after { content: ''; flex: none; width: 1.5rem; height: 1.25rem; background: currentColor; clip-path: var(--arrow); transition: transform 120ms; }
+button:active:not(:disabled) { background: var(--ink); color: var(--paper); }
+button.primary:active:not(:disabled) { background: var(--paper); color: var(--ink); }
+button:focus-visible { outline-offset: -8px; }
+button.primary:focus-visible { outline-color: var(--paper); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+button[aria-pressed="true"] + button[aria-pressed="true"] { border-top-color: var(--paper); }
+button:disabled, button.primary:disabled { background: none; color: var(--ink); cursor: default; }
+button.primary:disabled::after { display: none; } /* it leads nowhere yet: no fill, no arrow */
+@media (hover: hover) {
+  button:not(.primary):not(.link):not(:disabled):hover { background: var(--ink); color: var(--paper); }
+  button.primary:not(:disabled):hover::after { transform: translateX(0.4rem); }
+}
+/* A link that is a band, like a button. */
+a.band { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; padding: 0.9rem var(--edge); border: solid var(--ink); border-width: 2px 0; font-size: 1.35rem; letter-spacing: -0.02em; text-decoration: none; }
+a.band:hover { background: var(--ink); color: var(--paper); }
+/* Words that can be tapped, in a line of others. */
+button.link, button.link:active:not(:disabled) { display: inline; width: auto; min-height: 0; padding: 0.3rem 0; border: 0; background: none; color: inherit; font-size: inherit; letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+button.link:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Buttons one under another, edge to edge. With a field in it, the field and its button share a line. */
+.row { display: flex; flex-direction: column; margin: 2rem calc(-1 * var(--edge)) 0; }
+.row > button:not(.primary):last-child { border-bottom: 2px solid var(--ink); }
+.row:has(input) { flex-direction: row; align-items: stretch; gap: 1rem; margin: 1.2rem 0; }
+.row:has(input) button { width: auto; min-height: 0; border: 0; background: var(--ink); color: var(--paper); font-size: 1rem; }
+
+/* A field is a line to write on. */
+label { display: block; margin: 0.5rem 0; }
+input[type="radio"] { accent-color: var(--ink); }
+input[type="text"], input[type="search"], select { width: 100%; font: inherit; font-size: 1.35rem; letter-spacing: -0.02em; min-height: 3.2rem; padding: 0.5rem 0 calc(0.5rem + 4px); border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: var(--ink); appearance: none; }
+input::-webkit-search-cancel-button { appearance: none; }
+input::placeholder { color: var(--ink); font-style: italic; }
+input:not([type="radio"]):focus, select:focus { outline: 0; border-bottom-width: 6px; padding-bottom: 0.5rem; }
+
+/* A list to pick from: the one arrow, turned down. */
+.pick-from { position: relative; display: block; }
+.pick-from::after { content: ''; position: absolute; right: 0; top: 1.1rem; width: 1.2rem; height: 1rem; background: currentColor; clip-path: var(--arrow); transform: rotate(90deg); pointer-events: none; }
+
+/* The clock of a set: a number read on the move. */
+.big { font-size: clamp(5rem, 30vw, 9rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.9; font-variant-numeric: tabular-nums; margin: 1.4rem 0 0.8rem; }
+.say { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.2; min-height: 5.5rem; margin-top: 1rem; }
+.who { margin: 1.4rem 0; }
+.who .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 0.4rem; background: var(--ink); border: solid var(--ink); border-width: 2px 0; }
+.who .levels button { min-height: 4rem; padding: 0.5rem 0.6rem; border: 0; font-size: 1rem; }
+ul.lines { list-style: none; padding: 0; margin: 0; }
+ul.lines li { padding: 0.6rem 0; border-bottom: 1px solid var(--ink); }
+hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
+
+/* Icons: one drawing per thing, in the ink tone, always beside its words. */
 .icon { display: inline-block; width: 3.4rem; height: 3.4rem; flex: none; color: var(--ink); }
-.icon svg { display: block; width: 100%; height: 100%; stroke-width: 5; }
+.icon svg { display: block; width: 100%; height: 100%; stroke-width: 4; }
 .icon .soft { fill: none; }
 .icon .solid { fill: var(--paper); } /* opaque, so nothing drawn behind shows through (the goose) */
 .icon.small { width: 1.9rem; height: 1.9rem; }
 .icon.tiny { width: 1.6rem; height: 1.6rem; }
-.icon.inline { width: 2.6rem; height: 2.6rem; vertical-align: -0.7rem; margin-right: 0.5rem; }
-.things { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
-.thing { display: flex; align-items: center; gap: 0.8rem; border: 4px solid var(--ink); padding: 0.4rem 0.6rem; }
-.thing .label { display: block; line-height: 1.2; }
-.thing .label strong { text-transform: uppercase; font-weight: 900; }
+.icon.inline { width: 2.6rem; height: 2.6rem; vertical-align: -0.6rem; margin-right: 0.5rem; }
+.things { list-style: none; padding: 0; margin: 0; }
+.thing { display: flex; align-items: center; gap: 1rem; border-top: 1px solid var(--ink); padding: 0.7rem 0; }
+.thing .label { display: block; line-height: 1.25; }
+.thing .label strong { font-size: 1.2rem; letter-spacing: -0.02em; }
 .thing .label .small { display: block; }
-.thing.missing { border-style: dashed; }
-.thing.missing .icon svg { stroke-dasharray: 3 6; }
-.thing.missing .label strong { font-weight: 700; }
-.matrix { border-collapse: collapse; margin: 0.5rem 0; }
-.matrix th, .matrix td { width: 2rem; height: 2rem; text-align: center; padding: 0; font-size: 1.1rem; font-weight: 900; }
-.matrix td.cell.locked::after { content: '·'; }
-.pairs { list-style: none; padding: 0; }
-.pairs li { display: flex; align-items: center; gap: 0.3rem; margin: 0.5rem 0; }
-.pairs .words { margin-left: 0.4rem; }
+.location { margin-top: 1.4rem; }
 .location ol { padding-left: 1.2rem; }
 .location li { margin: 0.3rem 0; }
 
-/* The opening screen: just the name and the picture. */
-.landing { min-height: calc(100svh - 4.8rem); display: flex; flex-direction: column; justify-content: space-between; text-align: left; }
-.landing h1 { font-size: clamp(3.2rem, 20vw, 6.5rem); margin: 0.2rem 0 0.6rem; }
+/* The opening screen: the picture, the name, and one band to press. */
+.landing { min-height: calc(100svh - 4rem); display: flex; flex-direction: column; justify-content: space-between; }
+.name { margin: 1.4rem 0 1.6rem; line-height: 0; }
+.logo { display: block; width: 100%; max-height: 34svh; }
 /* The picture hangs from the top edge and runs to both sides of the phone, so the legs come in from outside the screen. */
-.landing-art { width: calc(100% + 2rem); height: auto; max-height: 56vh; margin: -0.8rem -1rem 0; color: var(--ink); }
-@media (max-height: 700px) { .landing-art { max-height: 38svh; } .landing h1 { font-size: clamp(2.6rem, 17vw, 5rem); } .landing .row { margin: 0.5rem 0 0; } }
-.big-button { width: 100%; font-size: 1.6rem; min-height: 4.4rem; }
+.landing-art { width: calc(100% + 2 * var(--edge)); height: auto; max-height: 56vh; margin: 0 calc(-1 * var(--edge)); color: var(--ink); }
+/* On a laptop the picture gives the name some of its height, so that Start is in view. */
+@media (min-width: 600px) { .landing-art { max-height: 45svh; } .landing .logo { max-height: calc(55svh - 12.8rem); min-height: 6rem; } }
+@media (max-height: 700px) { .landing-art { max-height: 38svh; } .landing .name { margin: 0.6rem 0 0.8rem; } .landing .row { margin-top: 0.8rem; } }
+/* The settings: their icon, large, is the title. The links to other pages stand well below the switches. */
+.row.apart { margin-top: 4.5rem; }
+.big-sign { margin: 1.8rem 0 1.6rem; line-height: 0; }
+.big-sign .settings-sign { width: 6.5rem; height: 6.5rem; margin: 0; vertical-align: top; }
+/* The credits: the people and the music on a slab, everything else under it. Where the slab ends is the page's one divider. */
+.makers { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem 1.2rem; margin: 0 calc(-1 * var(--edge)) 3.6rem; padding: 3.2rem var(--edge) 4rem; background: var(--ink); color: var(--paper); }
+.makers a { display: block; font-size: clamp(1.7rem, 8vw, 2.7rem); letter-spacing: -0.05em; line-height: 0.95; text-decoration: none; }
+.makers a:hover, .makers a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; outline-color: var(--paper); }
+.makers i, .vibe { font-family: "Bodoni 72", Didot, "Playfair Display", "Times New Roman", serif; font-style: italic; }
+.makers i { display: block; margin-top: 0.7rem; font-size: 1.5rem; line-height: 1; }
+.makers small { display: block; margin-top: 0.8rem; }
+.track { grid-column: 1 / -1; }
+.sources { margin-bottom: 2.8rem; }
+.sources dl { display: grid; grid-template-columns: 6.2rem 1fr; gap: 1.5rem 0.8rem; margin: 0 0 3.2rem; }
+.sources dt { font-size: 0.85rem; padding-top: 0.15rem; }
+.sources dd { margin: 0; }
+.sources dd.small { padding-top: 0.15rem; }
+.sources p { margin: 0; }
+.sources .vibe { font-size: 2.1rem; line-height: 1.05; margin: 0 0 0.7rem; }
+.big-button { min-height: 5.4rem; font-size: 2rem; letter-spacing: -0.04em; }
 
-/* Walking: where you are, three ways to go, how far each is. Nothing else. */
-.you { font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; margin: 1.2rem 0 0; }
-.where { font-size: clamp(2.4rem, 12vw, 4rem); font-weight: 900; text-transform: uppercase; line-height: 0.95; letter-spacing: -0.02em; margin: 0.2rem 0 1rem; overflow-wrap: anywhere; min-height: 2.2em; }
-.sign .where { font-size: clamp(1.8rem, 9vw, 3rem); margin: 0; min-height: 0; }
-/* The one small icon. It stands in the page itself, at the left end of the bar or at the foot of the landing and home screens, so it covers nothing. */
-.about { position: relative; display: inline-block; margin: 0; border-top: 0; padding-top: 0; font-size: 0.8rem; }
-.about summary { list-style: none; cursor: pointer; width: 1.7rem; height: 1.7rem; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 900; font-style: italic; text-transform: none; background: var(--paper); color: var(--ink); }
-.about summary::-webkit-details-marker { display: none; }
-.about:not([open]) #about-body { display: none; }
-.about #about-body { position: absolute; left: 0; top: 2.2rem; z-index: 5; width: min(19rem, 86vw); background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 0.7rem 0.8rem 0.1rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
-.foot { margin-top: 1.2rem; min-height: 1.7rem; }
-.foot .about #about-body { top: auto; bottom: 2.2rem; }
-.north-up { font-size: 0.8rem; font-weight: 800; margin: 0.4rem 0; }
-.seen { border-top: 4px solid var(--ink); padding-top: 0.8rem; margin-top: 0.8rem; font-size: 1.15rem; font-weight: 700; }
-.walk-note { font-size: 1.4rem; font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+/* Walking: where you are, three ways to go, how far each is. */
+.you { margin: 1.4rem 0 0; }
+.north-up { font-size: 0.85rem; margin: 1rem 0; }
+.seen { font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.25; margin: 1.4rem 0; }
+.any-way { margin: 0 calc(-1 * var(--edge)); padding: 1rem var(--edge); border-top: 1px solid var(--ink); }
+.walk-note { font-size: 1.6rem; letter-spacing: -0.03em; line-height: 1.15; }
 
-
-/* Get there on time: the destination and the time to spare, one line under where you are. */
-.trip { font-size: 1rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; margin: 0 0 0.8rem; }
-#to-q { width: 100%; box-sizing: border-box; }
-#to-list { list-style: none; padding: 0; margin: 0.4rem 0 0.8rem; text-align: left; }
-#to-list li { margin: 0.3rem 0; }
-#to-list .link { display: block; width: 100%; text-align: left; }
-#to-dest { text-align: left; }
+#to-list { margin: 0 0 0.8rem; }
+#to-list li { padding: 0; }
+#to-list .note { padding: 0.8rem 0; border: 0; }
+#to-list .link { display: block; width: 100%; padding: 0.8rem 0; text-align: left; text-decoration: none; }
+#cannot-go { margin: 0.8rem 0 0; }
 
 /* Moving between screens (55-move-between-screens.js): transform only, the two tones, no words. */
 body.moving { overflow: hidden; }
@@ -149,11 +183,12 @@ body.moving { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .mv { display: none; } .mv-slide-out, .mv-slide-in { animation: none; } }
 
 /* The simulated walk's controls (backstage), only with ?pretend=1. */
-#pretend { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 0.5rem 0.6rem 0.6rem; background: var(--b); color: var(--a); --ink: var(--a); --paper: var(--b); border-top: 6px solid var(--a); outline: 3px solid var(--b); font-size: 0.8rem; }
+#pretend { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--a); color: var(--b); --ink: var(--b); --paper: var(--a); border-top: 2px solid var(--b); font-size: 0.8rem; }
 #pretend > * { max-width: 34rem; margin: 0 auto; }
-#pretend .pretend-title { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
-#pretend .pretend-places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
-#pretend .pretend-rest { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 0.35rem; margin-top: 0.35rem; }
-#pretend button, #pretend select { width: 100%; font-size: 0.75rem; line-height: 1.15; min-height: 2.6rem; padding: 0.3rem 0.4rem; border-width: 3px; text-transform: none; letter-spacing: 0; margin: 0; transform: none; }
-#pretend button[data-pretend] b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 900; }
+#pretend [hidden] { display: none !important; }
+#pretend .pretend-title { padding: 0.4rem 0.6rem; }
+#pretend .pretend-places { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; background: var(--ink); border-top: 1px solid var(--ink); }
+#pretend .pretend-rest { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px; background: var(--ink); border: solid var(--ink); border-width: 1px 0; }
+#pretend button, #pretend select { display: block; width: 100%; min-height: 3rem; padding: 0.3rem 0.6rem; border: 0; background: var(--paper); color: var(--ink); font-size: 0.8rem; letter-spacing: 0; line-height: 1.2; }
+#pretend button[data-pretend] b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 400; }
 body.pretending main { padding-bottom: 13rem; }

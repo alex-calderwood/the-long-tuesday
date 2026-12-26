@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [transit]
-source: Beach Pneumatic Transit
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Beach_Pneumatic_Transit
 drawn_from: The line ran about 300 feet under Broadway to a dead end. Passengers paid 25 cents to ride out and back. The waiting room had easy chairs, frescoes, statues and a goldfish pond.
 tags: [slop]
 ---

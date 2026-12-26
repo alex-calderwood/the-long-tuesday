@@ -2,9 +2,6 @@
 with: [telescope]
 lives_at: [square]
 closes: true
-source: Great Moon Hoax, 1835
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Great_Moon_Hoax
 drawn_from: The telescope was said to have been destroyed when its lens acted as a burning glass. The Sun admitted three weeks later that the articles were made up, but it never printed a retraction.
 tags: [slop]
 ---

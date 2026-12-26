@@ -3,11 +3,13 @@ import { startSession, upgradeSave, salience, holds } from '../engine/30-play-th
 import { explainStorylet, isTrigger, sayCondition } from '../engine/85-explain-a-storylet.js';
 import { parseCondition } from '../engine/05-read-a-condition.js';
 import { arcStates, openersOf } from '../engine/77-open-the-arcs.js';
+import { wasTold } from '../engine/44-choose-the-words.js';
 import { walkOf } from '../engine/08-log-the-walk.js';
+import { SPOTS, spotsOf, hungerOf, minutesSince, emptySpots, hookOf } from '../engine/78-fill-the-spots.js';
 
-export const STATES = ['active', 'could match now', 'waiting', 'past'];
+export const STATES = ['active', 'available', 'waiting', 'played'];
 // Later in this list wins when a storylet has more than one mark on the map.
-export const PLACE_STATUS = ['waiting', 'glimpsed', 'passed', 'told'];
+export const PLACE_STATUS = ['waiting', 'glimpsed', 'passed', 'played'];
 
 function readSave(raw) {
   let saved;
@@ -17,7 +19,8 @@ function readSave(raw) {
   // A save from an earlier build has no time on it: the last thing that happened in it will do.
   const at = [...(s.told || []), ...(s.log || []), ...walkOf(s).events].map((x) => (x && x.at) || 0);
   const happened = Math.max((s.startedAt || 0) + Math.max(0, ...at), ...walkOf(s).path.map((p) => p.t || 0));
-  return { session: s, savedAt: Number(saved.savedAt) || happened };
+  const savedAt = Number(saved.savedAt) || happened;
+  return { session: s, savedAt, at: Number(saved.at) || savedAt };
 }
 
 // The real game or the test walk's, whichever was saved later.
@@ -31,7 +34,7 @@ function ifParagraph(c, session, story, now) {
   const parsed = parseCondition(c.when);
   const came = (session.done || []).find((d) => d.key === c.key);
   const told = (session.told || []).find((t) => t.key === c.key && t.kind === 'scene');
-  return { added: !!told && !!c.text && String(told.text).includes(c.text), text: c.when, says: parsed ? sayCondition(parsed, story) : c.when, holds: holds(c.when, { ...session, cameAt: came && came.level }, story, now), trigger: isTrigger(c.when), words: c.text };
+  return { added: !!told && !!c.text && wasTold(told.text, c.text), text: c.when, says: parsed ? sayCondition(parsed, story) : c.when, holds: holds(c.when, { ...session, cameAt: came && came.level }, story, now), trigger: isTrigger(c.when), words: c.text };
 }
 
 function places(session, arcNameOf) {
@@ -43,13 +46,19 @@ function places(session, arcNameOf) {
     marks.set(key, { key, arcName: arcNameOf.get(key), status, name: p.name || '', kind: p.kind || p.place || null, lat: p.lat, lon: p.lon });
   };
   const told = new Set((session.done || []).map((d) => d.key));
-  for (const w of session.ways || []) mark(w.key, told.has(w.key) ? 'told' : 'waiting', w);
-  for (const p of session.places || []) mark(p.key, p.told || told.has(p.key) ? 'told' : 'glimpsed', p);
-  const status = { arrived: 'told', glimpsed: 'glimpsed', passed: 'passed' };
+  for (const w of session.ways || []) mark(w.key, told.has(w.key) ? 'played' : 'waiting', w);
+  for (const p of session.places || []) mark(p.key, p.told || told.has(p.key) ? 'played' : 'glimpsed', p);
+  const status = { arrived: 'played', glimpsed: 'glimpsed', passed: 'passed' };
   for (const e of walkOf(session).events) if (status[e.kind]) mark(e.key, status[e.kind], e);
   // What a place was marked as may be behind what the log knows, for one too far back to have been saved.
-  for (const m of marks.values()) if (told.has(m.key)) m.status = 'told';
+  for (const m of marks.values()) if (told.has(m.key)) m.status = 'played';
   return [...marks.values()];
+}
+
+// How hungry the player is (engine/78-fill-the-spots) and what each spot holds, as of the last save: with the game closed, nobody gets hungrier.
+function hungerNow(session, at, nameOfKey) {
+  const spots = spotsOf(session).map((s) => ({ key: s.thing, promise: s.says || nameOfKey(s.thing), name: s.name, kind: s.kind }));
+  return { level: hungerOf(session, at), minutes: minutesSince(session, at), empty: emptySpots(session), of: SPOTS, spots };
 }
 
 export function viewGame(chosen, story, now = Date.now()) {
@@ -62,7 +71,8 @@ export function viewGame(chosen, story, now = Date.now()) {
   const arcs = states.map((a) => {
     const s = story.stories.find((x) => x.id === a.id);
     return {
-      ...a, tone: s.tone || '', tags: s.tags || [], icon: s.icon || '', notes: s.notes || {}, keys: s.beats.map((b) => b.key),
+      ...a, tone: s.tone || '', tags: s.tags || [], icon: s.icon || '', notes: s.notes || {}, description: s.description || '', hook: hookOf(s), begins: s.begins || 'at its place', beginsAt: s.loose ? [] : (s.beats[0] || {}).livesAt || [], loose: !!s.loose, from: s.from || { inspiration: '', by: '', readMore: [] }, file: s.file || '',
+      takes: s.beats.filter((b) => b.drawnFrom).map((b) => ({ key: b.key, words: b.drawnFrom })), keys: s.beats.map((b) => b.key),
       spokes: opens(a.id).map(nameOf),
       hubs: story.stories.filter((h) => opens(h.id).includes(a.id)).map((h) => nameOf(h.id)),
     };
@@ -70,16 +80,18 @@ export function viewGame(chosen, story, now = Date.now()) {
   const storylets = story.stories.flatMap((s) => s.beats.map((b) => {
     const why = explainStorylet(session, story, b.key, now);
     return {
-      key: b.key, arc: s.id, arcName: s.name, tags: b.tags || [], icon: b.icon || s.icon || '', state: why.state, conditions: why.conditions, score: salience(session, story, b.key),
+      key: b.key, arc: s.id, arcName: s.name, tags: b.tags || [], ownInspiration: !s.from || b.inspiration !== s.from.inspiration, icon: b.icon || s.icon || '', state: why.state, conditions: why.conditions, score: salience(session, story, b.key),
       ifs: (b.callbacks || []).map((c) => ifParagraph({ ...c, key: b.key }, session, story, now)),
       kinds: b.livesAt || [], promise: b.promise || '', glimpse: b.glimpse || '', scene: b.scene || '', more: b.more || '', talk: b.talk || [],
-      source: b.source || '', by: b.by || '', readMore: b.readMore || '', drawnFrom: b.drawnFrom || '', file: b.file || '', opens: openersOf(story, s.id),
+      inspiration: b.inspiration || '', by: b.by || '', readMore: b.readMore || '', drawnFrom: b.drawnFrom || '', file: b.file || '', opens: openersOf(story, s.id),
     };
   }));
   const arcNameOf = new Map(storylets.map((x) => [x.key, x.arcName]));
+  const nameOfKey = (key) => (storylets.find((x) => x.key === key) || {}).promise || key;
   const walk = walkOf(session);
   return {
     which: chosen.which, savedAt: chosen.savedAt, phase: saved ? session.phase : null, round: saved ? session.round : 0, mode: saved ? session.mode : null,
+    hunger: saved && session.mode === 'run' ? hungerNow(session, chosen.at, nameOfKey) : null,
     arcs, storylets, places: saved ? places(session, arcNameOf) : [], path: saved ? walk.path : [],
   };
 }

@@ -4,7 +4,8 @@ export const LEVELS = ['success', 'slip', 'fail'];
 export const PLACE_KINDS = ['green', 'water', 'transit', 'faith', 'books', 'civic', 'food', 'square', 'art', 'corner'];
 import { parseCondition } from '../engine/05-read-a-condition.js';
 import { patternExists, PATTERNS } from '../engine/06-sift-the-log.js';
-import { findSceneGaps, sourceProblems, MIN_SCENES } from './24-find-the-scene-gaps.js';
+import { findSceneGaps, inspirationProblems, MIN_SCENES } from './24-find-the-scene-gaps.js';
+import { findWordGaps } from './26-find-the-word-gaps.js';
 
 // An icon is a plain SVG drawing: it has a viewBox and nothing that runs or loads from outside.
 export function iconProblem(icon) {
@@ -136,7 +137,7 @@ export function findTheGaps(story) {
     if (blank(e.text)) gap(e.file, `ending ${e.id}: no "ending" text`);
     if (typeof e.minClosed !== 'number') gap(e.file, `ending ${e.id}: min_closed must be a number, not "${e.minClosed}"`);
     if (typeof e.minAvg !== 'number') gap(e.file, `ending ${e.id}: min_avg must be a number, not "${e.minAvg}"`);
-    for (const p of sourceProblems(e)) gap(e.file, `ending ${e.id}: ${p}`);
+    for (const p of inspirationProblems(e)) gap(e.file, `ending ${e.id}: ${p}`);
     for (const k of e.unknownKeys || []) gap(e.file, `ending ${e.id}: unknown setting "${k}" (check the spelling)`);
     for (const id of e.closed || []) if (!storyIds.has(id)) gap(e.file, `ending ${e.id}: "closed: ${id}" is not a story`);
     noDash(e.file, `ending ${e.id}`, [e.name, e.text]);
@@ -174,8 +175,9 @@ export function findTheGaps(story) {
   }
 
   findSceneGaps(story, { gap, noDash, iconProblem });
+  findWordGaps(story, { gap, noDash });
   const every = stories.flatMap((s) => s.beats || []);
-  const withSource = every.filter((b) => !blank(b.source)).length;
+  const withInspiration = every.filter((b) => !blank(b.inspiration)).length;
   const unused = people.filter((p) => p.id && !appearances[p.id]).map((p) => p.id);
-  return { beatCount: every.length, storyCount: stories.length, withSource, appearances, unused, gaps };
+  return { beatCount: every.length, storyCount: stories.length, withInspiration, appearances, unused, gaps };
 }

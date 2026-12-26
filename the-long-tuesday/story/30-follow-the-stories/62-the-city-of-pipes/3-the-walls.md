@@ -2,9 +2,6 @@
 with: [robe]
 lives_at: [square]
 closes: true
-source: Invisible Cities
-by: Italo Calvino
-read_more: https://www.litcharts.com/lit/invisible-cities/summary
 drawn_from: The city has no houses around its pipes, only the plumbing itself and the people bathing. The builder is ours.
 tags: [slop]
 ---

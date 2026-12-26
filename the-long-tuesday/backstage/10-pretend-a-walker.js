@@ -1,7 +1,8 @@
 // A pretend walker for the test walk: a position that moves as told and reads like the phone's own readings.
 import { distanceMeters, bearingDegrees, stepToward, angleBetween } from '../navigation/10-measure-the-ground.js';
 
-export const WASHINGTON_SQUARE = { lat: 40.7308, lon: -73.9973 };
+// Where a simulated walk starts when the browser will not say where it is. The strip says that it is only a sample.
+export const SAMPLE = { lat: 40.7308, lon: -73.9973, name: 'Washington Square, New York' };
 export const SPEEDS = [1.4, 2.5, 3.5];
 const METERS_PER_DEGREE = 111195;
 
@@ -22,13 +23,14 @@ function clearBearing(pos, ways, otherwise) {
   return best;
 }
 
-export function makeWalker(start = WASHINGTON_SQUARE) {
-  let pos = { ...start };
+export function makeWalker(start = SAMPLE) {
+  let pos = { lat: start.lat, lon: start.lon };
   let speed = SPEEDS[0];
   let walking = false;
   let target = null; // walk to it, and stop there
   let bearing = 180;
   return {
+    place(p) { pos = { lat: p.lat, lon: p.lon }; },
     setSpeed(v) { speed = v; },
     toward(i, ways) { const w = ways[i]; if (!w) return; target = { lat: w.lat, lon: w.lon }; bearing = bearingDegrees(pos, target); walking = true; },
     away(ways) { target = null; bearing = clearBearing(pos, ways, bearing); walking = true; },

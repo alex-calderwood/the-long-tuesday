@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [civic]
-source: The City & the City
-by: China Miéville
-read_more: https://en.wikipedia.org/wiki/The_City_%26_the_City
 drawn_from: One building stands in both cities and is the border between them. A person who goes in from one city and comes out into the other ends up where they started, except that now they are in a different city.
 tags: [slop]
 ---

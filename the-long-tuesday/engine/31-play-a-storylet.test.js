@@ -64,7 +64,7 @@ test('a storylet that takes a thing waits until you carry it', () => {
 
 test('everything told is kept in order, with its place and time', () => {
   const s = play(begin(), 'hub/1');
-  assert.deepEqual(s.told, [{ at: 60000, kind: 'scene', key: 'hub/1', place: 'transit', where: 'Place of hub/1', with: ['ann', 'cat'], text: s.last.text }]);
+  assert.deepEqual(s.told, [{ at: 60000, kind: 'scene', key: 'hub/1', place: 'transit', where: 'Place of hub/1', with: ['ann', 'cat'], text: s.last.text, words: {} }]);
 });
 
 test('"passed food" holds once a place of that kind was run past without stopping', () => {

@@ -2,9 +2,6 @@
 with: []
 lives_at: [square]
 closes: true
-source: Beach Pneumatic Transit
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Beach_Pneumatic_Transit
 drawn_from: The car held 22 people and was pushed by a 48-ton blower nicknamed the Western Tornado. When it reached the end, the baffles were reversed and the car was pulled back by suction.
 tags: [slop]
 ---

@@ -3,11 +3,19 @@ id: nobus
 name: A bus stop with no bus
 tone: kind
 tags: [slop]
+begins: anywhere
+inspiration: The bus stop at the Benrath care home, Düsseldorf
+by: The Telegraph, 2008
+read_more: https://globalag.igc.org/health/world/2008/fake.htm
 ---
+
+## description
+
+A care home has put up a bus stop that no bus uses, so that residents who try to leave have somewhere to wait. Mr. Alvarez waits there with a suitcase, and somebody asks him in for coffee.
 
 ## why it is here
 
-A spoke of The count. A care home in Düsseldorf put up a bus stop that no bus uses. Some of the people who lived there kept leaving to go home, to homes that were often gone, and the police had to bring them back. They still knew what a bus stop was, though, so they would sit down at this one. Somebody would come out and say the bus was running late, and would they like a coffee? It worked, and other homes copied it. It is a small lie told with good manners, and it is worth writing about carefully.
+A care home in Düsseldorf put up a bus stop that no bus uses. Some of the people who lived there kept leaving to go home, to homes that were often gone, and the police had to bring them back. They still knew what a bus stop was, though, so they would sit down at this one. Somebody would come out and say the bus was running late, and would they like a coffee? It worked, and other homes copied it. It is a small lie told with good manners, and it is worth writing about carefully.
 
 ## what the player should feel
 

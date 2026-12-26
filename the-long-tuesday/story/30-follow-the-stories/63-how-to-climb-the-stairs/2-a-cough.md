@@ -1,9 +1,6 @@
 ---
 with: [stairsman]
 lives_at: [civic]
-source: Letter to a Young Lady in Paris
-by: Julio Cortázar
-read_more: https://es.wikipedia.org/wiki/Carta_a_una_se%C3%B1orita_en_Par%C3%ADs
 drawn_from: A man looking after a friend's apartment brings up small live rabbits from time to time. He has been doing it for so long that it seems natural to him, and he used to keep food for them on his balcony.
 tags: [slop]
 ---

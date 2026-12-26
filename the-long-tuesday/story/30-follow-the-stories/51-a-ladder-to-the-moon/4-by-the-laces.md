@@ -2,9 +2,6 @@
 with: [spooner]
 lives_at: [green]
 closes: true
-source: The Distance of the Moon
-by: Italo Calvino
-read_more: https://www.ebsco.com/research-starters/literature-and-writing/distance-moon-italo-calvino
 drawn_from: One woman stays on the moon for good, and she is said to be the reason that dogs howl at it. The others come back with a very long pole to fetch anybody who wants to come home. Here they bring her what she left behind.
 tags: [slop]
 ---

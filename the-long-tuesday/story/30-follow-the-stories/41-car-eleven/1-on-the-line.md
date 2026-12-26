@@ -2,9 +2,6 @@
 with: [wendell]
 lives_at: [transit]
 names: [wendell]
-source: A Subway Named Mobius
-by: A. J. Deutsch
-read_more: https://en.wikipedia.org/wiki/A_Subway_Named_Mobius
 drawn_from: Train No. 86 goes missing just after a new piece of track opens. The system behaves as though the train were still there. It draws power, and signals change for it, sometimes miles apart.
 tags: [slop]
 ---

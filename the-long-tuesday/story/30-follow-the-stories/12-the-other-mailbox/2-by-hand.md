@@ -1,9 +1,6 @@
 ---
 with: [carrier]
 lives_at: [transit]
-source: The Crying of Lot 49
-by: Thomas Pynchon
-read_more: https://www.litcharts.com/lit/the-crying-of-lot-49/chapter-5
 drawn_from: Oedipa follows the carrier across the city. He trades letters with another courier, goes on, and ends at a house she has already been to.
 tags: [slop]
 ---

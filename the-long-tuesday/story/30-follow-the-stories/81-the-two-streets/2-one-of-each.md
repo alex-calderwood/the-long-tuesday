@@ -3,9 +3,6 @@ with: []
 lives_at: [square]
 opens: [fullmap, paperstreet]
 gives: [one-street-map]
-source: The City & the City
-by: China Miéville
-read_more: https://en.wikipedia.org/wiki/The_City_%26_the_City
 drawn_from: The two cities are in the same place, but each has its own streets, and some parks and squares belong to both. Tourists make mistakes about it, and are treated less harshly than people who live there.
 tags: [slop]
 ---

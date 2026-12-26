@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [food]
-source: Kentucky meat shower, 1876
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Kentucky_meat_shower
 drawn_from: A farmer's wife was making soap on her porch when meat began to fall around her. She said it made a snapping noise when it hit the ground. Most pieces were about two inches square, and at least one was four.
 tags: [slop]
 ---

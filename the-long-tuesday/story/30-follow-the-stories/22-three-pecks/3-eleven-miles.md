@@ -2,9 +2,6 @@
 with: [pilot]
 lives_at: [green]
 closes: true
-source: Project Pigeon
-by: Wikipedia
-read_more: https://en.wikipedia.org/wiki/Project_Pigeon
 drawn_from: The birds were trained on a picture of the target and had to peck faster and faster to earn their grain. One pecked more than 10,000 times in 45 minutes. When the picture was centered, the bird pecked the middle and the device locked on.
 tags: [slop]
 ---

@@ -1,9 +1,6 @@
 ---
 with: [nine]
 lives_at: [green]
-source: The Sugar Frosted Nutsack
-by: Mark Leyner
-read_more: https://www.thecrimson.com/article/2012/4/10/the_sugar_frosted_nutsack_review/
 drawn_from: Gods in the book are in charge of particular things, some of them very small, and keep dividing into factions. The knees are ours.
 tags: [slop]
 ---

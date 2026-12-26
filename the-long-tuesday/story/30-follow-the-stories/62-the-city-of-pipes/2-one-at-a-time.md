@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [water]
-source: Invisible Cities
-by: Italo Calvino
-read_more: https://www.litcharts.com/lit/invisible-cities/summary
 drawn_from: The traveler wonders whether people built the city of plumbing to atone for abusing the earth's water. The ducks are ours.
 tags: [slop]
 ---

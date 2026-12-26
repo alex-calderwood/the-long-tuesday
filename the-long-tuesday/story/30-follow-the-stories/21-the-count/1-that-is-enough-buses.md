@@ -1,9 +1,6 @@
 ---
 with: [ines]
 lives_at: [square]
-source: An Attempt at Exhausting a Place in Paris
-by: Georges Perec
-read_more: https://jacket2.org/reviews/detour-more-traditional-paths-composition
 drawn_from: Perec notes each bus that crosses the square, asks himself why he counts them, writes the next morning that he has lost interest in them, and is soon noting them again.
 tags: [slop]
 ---

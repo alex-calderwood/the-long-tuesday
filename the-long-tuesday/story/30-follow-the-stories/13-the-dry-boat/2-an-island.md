@@ -1,9 +1,6 @@
 ---
 with: [clerk, wendell, goose]
 lives_at: [green]
-source: Exploits and Opinions of Dr. Faustroll, Pataphysician
-by: Alfred Jarry
-read_more: https://fr.wikisource.org/wiki/Gestes_et_opinions_du_docteur_Faustroll/Texte_entier
 drawn_from: Chapters 11 onward (in French). The boat sails from island to island without leaving Paris, and the first island it reaches is also a man. At each stop it is dragged ashore, because a sailor's life is landing and drinking.
 tags: [slop]
 ---

@@ -1,9 +1,6 @@
 ---
 with: []
 lives_at: [transit]
-source: The Street of Crocodiles
-by: Bruno Schulz
-read_more: https://pl.wikisource.org/wiki/Sklepy_cynamonowe/Ulica_krokodyli
 drawn_from: Nobody is sure whether the train will come or where it will stop, so people wait for it in two separate crowds, in profile, like pale paper masks. It comes out of a side street, low as a snake, behind a small puffing engine. The streetcars are papier-mâché, and many have no front wall.
 tags: [slop]
 ---

@@ -2,7 +2,7 @@
 with: [cat]
 lives_at: [books, food]
 needs: [noticed cat-after-slip]
-source: The Life and Opinions of the Tomcat Murr
+inspiration: The Life and Opinions of the Tomcat Murr
 by: E. T. A. Hoffmann
 read_more: https://www.gutenberg.org/ebooks/38780
 drawn_from: A tomcat writes the story of his life. He tears up a printed book he finds at his master's and uses the pages to write on top of and to blot with, and the printer sets those pages along with his. The book is in German. The cookbook is ours.
@@ -25,7 +25,7 @@ It gets to the end of a line, looks up at you, and turns the page around so that
 
 [the page] "Chapter nine," it says. "Somebody was coming along, taking their time. I went on ahead, had a wash, and was sitting there when they came in."
 
-On the back is a recipe for fish soup. The cat has underlined most of it.
+On the back is a recipe for $soup soup. The cat has underlined most of it.
 
 ## recap
 

@@ -1,9 +1,6 @@
 ---
 with: [nine]
 lives_at: [corner]
-source: The Sugar Frosted Nutsack
-by: Mark Leyner
-read_more: https://www.thecrimson.com/article/2012/4/10/the_sugar_frosted_nutsack_review/
 drawn_from: The gods arrive on Earth in a bus that plays a jingle like Mister Softee's. Each god has things to be in charge of, and they fall into quarreling groups.
 tags: [slop]
 ---
