@@ -7,9 +7,9 @@
   "license": "GPL-3.0-only",
   "scripts": {
     "test": "node --test",
-    "check": "node 20-check-the-story/30-list-the-gaps.js",
-    "build": "node 50-put-it-online/10-bundle-the-game.js",
-    "serve": "node 50-put-it-online/20-serve-it-here.js",
-    "tiles": "node 60-map-the-city/10-cut-the-tiles.js"
+    "check": "node check/30-list-the-gaps.js",
+    "build": "node build/10-bundle-the-game.js",
+    "serve": "node build/20-serve-it-here.js",
+    "tiles": "node map/10-cut-the-tiles.js"
   }
 }

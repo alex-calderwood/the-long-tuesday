@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin</title>
+<link rel="stylesheet" href="../ui/12-draw-the-parts.css">
+<link rel="stylesheet" href="../backstage/15-look-plain.css">
+</head>
+<body>
+<nav aria-label="Parts of this page"><a href="#map-part">Map</a><a href="#storylets-part">Storylets</a><a href="#arcs-part">Arcs</a><a href="#kinds-part">Storylets by place</a><a href="#how-part">How it works</a><a href="#add-part">Add a storylet</a><a href="#guide-part">Writing guide</a><a href="#reading-part">Reading</a></nav>
+<main>
+<div class="top">
+<h1>Admin</h1>
+<p>This page reads the game saved in this browser and follows it while you play in another tab. It changes nothing in the game.</p>
+<p><a class="walk-link" href="../?pretend=1">Play with a simulated location</a></p>
+</div>
+<section id="now"><p>Reading the writing…</p></section>
+<div id="counts" class="counts"></div>
+
+<section id="map-part">
+<h2>Map</h2>
+<p id="map-note" class="quiet"></p>
+<svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="The streets, your path and the places"></svg>
+<div class="under-map">
+<p><button type="button" id="closer">Zoom in</button> <button type="button" id="further">Zoom out</button> <button type="button" id="fit">Show all</button></p>
+<div class="legend"><span><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="7" class="solid"/></svg>visited, scene told</span><span><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="7" class="ring"/><circle r="2.5" class="solid"/></svg>run past, first text told</span><span><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="7" class="ring"/><path class="ring" d="M-5 5L5 -5"/></svg>run past and left behind</span><span><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="7" class="ring dashed"/></svg>not visited yet</span><span><svg viewBox="-9 -9 18 18" aria-hidden="true"><rect x="-7" y="-7" width="14" height="14" class="solid"/></svg>a place, before any walk</span></div>
+</div>
+<div id="tapped"></div>
+</section>
+
+<section id="storylets-part">
+<h2>Storylets</h2>
+<p class="filters"><label>State <select id="by-state"><option value="">all</option></select></label> <label>Tag <select id="by-tag"><option value="">all</option></select></label> <label>Kind of place <select id="by-kind"><option value="">all</option></select></label> <span id="how-many" class="quiet" aria-live="polite"></span></p>
+<div id="storylets"></div>
+</section>
+
+<section id="arcs-part">
+<h2>Arcs</h2>
+<div id="arcs"></div>
+</section>
+
+<section id="kinds-part">
+<h2>Storylets by kind of place</h2>
+<div id="kinds"></div>
+</section>
+
+<section id="how-part">
+<h2>How it works</h2>
+<div id="how" class="sheet"></div>
+</section>
+
+<section id="add-part">
+<h2>How to add a storylet</h2>
+<div class="sheet">
+<p>The whole guide is <a href="#guide-part">below</a>.</p>
+<ol>
+<li>Pick the arc, a folder in <code>story/30-follow-the-stories/</code>, or start one with its <code>story.md</code> and <code>story.svg</code>. An arc has two storylets or more.</li>
+<li>Copy a storylet file and its <code>.svg</code> drawing, and number it where it comes in the arc.</li>
+<li>Set <code>lives_at</code>, who is there, the source you read, and any <code>tags</code>, such as <code>tags: [draft, funny]</code>. Each tag gets a color of its own here. Players never see them.</li>
+<li>Write the text shown next to the arrow (<code>promise</code>), told when running past (<code>glimpse</code>), told on arrival (<code>scene</code>), and listed afterwards in the menu (<code>recap</code>). Add <code>needs</code> only for what has to be true first.</li>
+<li>Run <code>npm run check</code> and fix what it lists.</li>
+<li>Play it with a simulated location, and watch it here.</li>
+</ol>
+</div>
+</section>
+
+<section id="guide-part">
+<h2>Writing guide</h2>
+<p>These are the rules for all the writing in the game. The file is <code>story/HOW-TO-WRITE.md</code>.</p>
+<div id="guide" class="editor">
+<textarea aria-label="The writing guide" spellcheck="true" readonly></textarea>
+<p><button type="button" disabled hidden>Save the guide</button> <output></output></p>
+</div>
+</section>
+
+<section id="reading-part">
+<h2>Reading</h2>
+<div id="reading" class="sheet"></div>
+</section>
+</main>
+<script type="module" src="../backstage/60-start-the-admin.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Odd bits
 
-Real events and literary oddities mined for the micro-events in `10-write-the-story/37-chain-the-fragments/`. One line each: its id, the bit in my own words, its status, the source page, and the detail. Statuses: confirmed (the saved page holds the claim), corrected (the page holds a different detail, given here), not confirmed (the saved page does not hold it, so no micro-event relies on it).
+Real events and literary oddities mined for the micro-events in `story/37-chain-the-fragments/`. One line each: its id, the bit in my own words, its status, the source page, and the detail. Statuses: confirmed (the saved page holds the claim), corrected (the page holds a different detail, given here), not confirmed (the saved page does not hold it, so no micro-event relies on it).
 
 Every source page is saved under `research/sources/` (Wikipedia wikitext, fetched by `fetch-sources.sh` and `fetch-by-search.py`). `verify-claims.py` reads them against `claims.tsv` and `claims-lit.tsv` and prints, per claim, the sentence that holds it or that it did not. Literary entries are checked lightly: the page for the work or its author, whether the plot point is there.
 

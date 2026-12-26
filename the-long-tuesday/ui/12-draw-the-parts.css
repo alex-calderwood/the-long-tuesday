@@ -1,0 +1,97 @@
+/* The parts every screen and the page behind the game are built from: signs, place cards, dials, pins, progress squares, tags and speech.
+   Drawn only in --ink and --paper, so a part looks right on yellow, on black and on white. The HTML for each is in 48-draw-the-parts.js. */
+
+/* A street sign: a plate in the ink tone with a bolt at each end. For where you are and for headings. */
+.sign { position: relative; background: var(--ink); color: var(--paper); padding: 0.7rem 1.7rem 0.8rem; margin: 1.2rem 0; border: 4px solid var(--ink); outline: 3px solid var(--paper); outline-offset: -9px; }
+.sign::before, .sign::after { content: ''; position: absolute; top: calc(50% - 0.25rem); width: 0.5rem; height: 0.5rem; background: var(--paper); transform: rotate(45deg); }
+.sign::before { left: 0.45rem; }
+.sign::after { right: 0.45rem; }
+.sign .over { display: block; font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 0.25rem; }
+
+/* What kind of place it is: a small square picture, as on a park or subway sign. */
+.kind-sign { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; background: var(--ink); color: var(--paper); }
+.kind-sign svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: square; }
+
+/* A place you can go to: the way there on the left, what it is on the right, how close you are along the foot. */
+.place-card { display: grid; grid-template-columns: 6.4rem 1fr; border: 4px solid var(--ink); margin: 0 0 0.9rem; }
+.place-card .way-there { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); }
+.place-card .about-it { padding: 0.55rem 0.8rem 0.65rem; min-width: 0; }
+.place-card .num { font-size: 2.7rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.place-card .what { display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 0.4rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.place-card .what b { display: block; font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; }
+.place-card .waits-here { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.6rem; border-top: 4px solid var(--ink); padding: 0.45rem 0.8rem; font-weight: 700; line-height: 1.2; }
+
+/* The dial: a ring that keeps north, and an arrow that turns to the place. */
+.dial { position: relative; display: block; width: 5.4rem; height: 5.4rem; }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dial .ring { fill: none; stroke: currentColor; stroke-width: 3; transform: rotate(var(--north, 0deg)); transform-origin: center; }
+.dial .arrow svg { transform: rotate(var(--turn, 0deg)); fill: currentColor; }
+
+/* Progress squares: one for each step, solid once it is done. */
+.steps { display: flex; gap: 3px; }
+.steps i { flex: 1 1 0; min-width: 0.4rem; height: 0.7rem; border: 2px solid var(--ink); }
+.steps i.done { background: var(--ink); }
+.place-card .steps { grid-column: 1 / -1; border-top: 4px solid var(--ink); padding: 5px; }
+.steps.short { display: inline-flex; vertical-align: middle; }
+.steps.short i { flex: none; width: 0.7rem; }
+
+/* What has happened, as stops on a line. */
+.stops { list-style: none; margin: 1rem 0; padding: 0; }
+.stops > li { position: relative; padding: 0 0 1.3rem 2.9rem; }
+.stops > li::before { content: ''; position: absolute; left: 0.8rem; top: 0.3rem; bottom: -0.3rem; width: 0.3rem; background: var(--ink); }
+.stops > li:last-child::before { display: none; }
+.stops > li > .kind-sign { position: absolute; left: 0; top: 0; outline: 4px solid var(--paper); }
+.stops .at { display: block; font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.15rem; }
+
+/* Something said: the speaker on a tab, the words in a box under it. */
+.speech { margin: 0 0 0.9rem; }
+.speech .who-says { display: inline-block; background: var(--ink); color: var(--paper); font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.2rem 0.6rem; }
+.speech .said { display: block; border: 3px solid var(--ink); padding: 0.5rem 0.7rem; }
+
+/* A line across the page, broken like the paint down the middle of a road. */
+.road-line { height: 0; border: 0; border-top: 10px dashed var(--ink); margin: 1.8rem 0; }
+
+/* One choice out of a few: the whole row is the button, and the one chosen is solid. */
+.pick-one { display: flex; align-items: center; gap: 0.8rem; border: 4px solid var(--ink); padding: 0.6rem 0.8rem; margin: 0 0 -4px; cursor: pointer; }
+.pick-one + :not(.pick-one) { margin-top: 1.2rem; }
+.pick-one:has(:checked) { background: var(--ink); color: var(--paper); --ink-was: var(--ink); }
+.pick-one input { position: absolute; width: 1px; height: 1px; appearance: none; margin: 0; }
+.pick-one:focus-within { outline: 4px solid var(--ink); outline-offset: 3px; z-index: 1; position: relative; }
+.pick-one .pick-name { flex: 1; font-size: 1.15rem; font-weight: 900; text-transform: uppercase; }
+.pick-one .pick-note { font-size: 0.85rem; font-weight: 700; text-align: right; }
+.pick-one .effort-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 1.7rem; }
+.pick-one .effort-bars i { width: 0.45rem; border: 2px solid currentColor; }
+.pick-one .effort-bars i.on { background: currentColor; }
+
+/* Words for a state or a tag. A tag's color is given by the page that shows it (backstage). */
+.badge, .tag { flex: none; display: inline-block; font-size: 0.72rem; font-weight: 800; line-height: 1; white-space: nowrap; padding: 0.35rem 0.5rem; border: 2px solid var(--ink); }
+
+/* Every place in reach: the map, then the list. */
+.all-places { width: 100%; }
+.places-map { position: relative; border: 4px solid var(--ink); margin: 0 0 0.8rem; background: var(--ink); color: var(--paper); }
+#places-map { display: block; width: 100%; height: min(56svh, 24rem); touch-action: none; cursor: grab; }
+#places-map .roads { fill: none; stroke: var(--paper); stroke-width: 1; }
+#places-map .dot { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+#places-map .pin > path { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+#places-map .pin g { fill: none; stroke: var(--ink); stroke-width: 2.6; }
+#places-map .pin.on > path { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
+#places-map .pin.on g { stroke: var(--paper); }
+#places-map .you-here circle { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
+#places-map .you-here .in { fill: var(--paper); stroke: none; }
+.places-zoom { position: absolute; right: 0.5rem; top: 0.5rem; display: grid; gap: 0.3rem; }
+.places-zoom button { width: 2.8rem; min-height: 2.8rem; padding: 0; font-size: 1.4rem; line-height: 1; color: var(--ink); }
+#places-q { width: 100%; }
+.kind-picks { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.7rem 0; }
+.kind-picks button { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.6rem; padding: 0.2rem 0.6rem; border-width: 3px; font-size: 0.75rem; }
+.kind-picks svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.place-list { list-style: none; margin: 0; padding: 0; border-top: 4px solid var(--ink); }
+.place-list li { border-bottom: 2px solid var(--ink); }
+.place-list li[hidden] { display: none; }
+button.place-row { display: flex; align-items: center; gap: 0.7rem; width: 100%; border: 0; padding: 0.55rem 0; text-align: left; text-transform: none; letter-spacing: 0; }
+button.place-row:hover { background: var(--ink); color: var(--paper); }
+button.place-row:active:not(:disabled) { border: 0; transform: none; margin: 0; }
+.place-name { flex: 1; min-width: 0; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.place-name small { display: block; font-size: 0.78rem; font-weight: 700; }
+.place-far { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pointer { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+.tapped-place { display: flex; align-items: center; gap: 0.7rem; border: 4px solid var(--ink); padding: 0.5rem 0.6rem; margin: 0 0 0.8rem; }

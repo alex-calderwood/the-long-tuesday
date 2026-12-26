@@ -1,0 +1,272 @@
+# How to write
+
+You do not need a programmer. Copy a file, change its words, run `npm run check`. Everything a player reads or hears is in this folder.
+
+The story is made of storylets. A storylet is one file: one thing that is happening at one real place, such as a subway station or a park. Storylets that belong together sit in one folder, which is an arc, and are told in file order.
+
+## What the player gets
+
+The game puts storylets at real places near the player and shows three ways to go. What they hear depends on where they go.
+
+- On the way they see the promise.
+- Running past, within about 60 m, they hear the glimpse, once. When they are past it they hear nothing more about that place.
+- If they turn around, it is still there.
+- If they go to it, they hear the scene. If they stay, or come back later, they hear "more".
+
+Only going there counts. A glimpse does not move the arc on, teach a name, or hand anything over.
+
+## A storylet
+
+This is a whole one, `1-last-thursday.md`:
+
+```
+---
+with: [teo]
+lives_at: [transit]
+source: Collyer brothers
+by: Wikipedia
+read_more: https://en.wikipedia.org/wiki/Collyer_brothers
+drawn_from: Langley Collyer of Harlem kept years of newspapers in bundles, and went out to collect things other people had thrown away. This storylet takes the collecting and gives it a list.
+---
+
+## promise
+
+A man in a green apron is digging through a recycling bin
+
+## glimpse
+
+By some subway stairs, a man in a green apron is taking newspapers out of a recycling bin. He folds each one like a shirt.
+
+## scene
+
+You are at the top of the subway stairs, next to a recycling bin. A man in a green apron has one arm in it, up to the shoulder. He pulls out a newspaper, reads the date, and crosses off a line on the back of a receipt.
+
+A woman on her way out of the station offers him the paper she has just finished. He looks at the date.
+
+[teo] "Got it," he says. "Do you have last Thursday?"
+
+She does not have last Thursday. He ties his papers up with string and carries them off down the block, with his chin on top.
+
+## if fail
+
+The coffee cups from the bin are stacked on the curb, one inside the other. A minute later he comes back and puts them in again.
+
+## recap
+
+A man in a green apron took old newspapers out of the recycling and checked the dates against a list.
+```
+
+The lines at the top, between the `---` lines:
+
+| Line | What it does |
+| --- | --- |
+| `with` | Who is there: ids from `20-meet-the-people/`. |
+| `lives_at` | One to three kinds of place it can happen at: green (parks), water, transit (subway stations), faith, books (libraries), civic (post offices, fire stations, courts), food (cafes and shops), square, art (museums, theaters), corner. |
+| `needs` | Optional. What has to be true first. See Conditions. |
+| `tags` | Optional. Words of your own for sorting the writing, like `tags: [draft, funny]`. Each tag gets its own color on the admin page, which can list one tag at a time. Players never see them. |
+| `opens` | Optional. Arcs that can start once this storylet has been told. They cannot start before. |
+| `names` | Optional. People whose name the player learns in this scene. The scene has to say the name. |
+| `gives`, `takes` | Optional. Things the player carries away or hands over: ids from `25-carry-the-things/`. A storylet that takes something waits until the player has it. |
+| `sets` | Optional. A word of your own that another storylet can wait for. |
+| `closes: true` | Only on the last storylet of the arc. |
+| `source`, `by`, `read_more` | The one work or event it is drawn from, who made it, and the https address of the page you read. |
+| `drawn_from` | A sentence or two: what in the source this comes from. |
+
+The parts below it:
+
+| Part | What it is | Length |
+| --- | --- | --- |
+| `## promise` | The title: what you would see if you went, for somebody who knows nothing yet. See The title and the glimpse. | as long as it needs to be |
+| `## glimpse` | What you can see of it without stopping. | up to 25 words |
+| `## scene` | What is there when you go to it. Start with where the player is. | 40 to 110 words |
+| `## more` | Optional. What happens next, for somebody who stays or comes back. | |
+| `## if ...` | Optional, any number. A paragraph added to the end of the scene when a condition holds. | |
+| `## recap` | One sentence of what happened, for the player's list. | |
+
+A blank line starts a new paragraph. The phone reads every word aloud, so write nothing it would trip over. The check refuses long dashes.
+
+## The title and the glimpse
+
+The player reads the title and hears the glimpse before anything else. They have not read the scene, and they may never have met anybody in it. Write both for somebody who knows nothing.
+
+- Say who or what it is, with something you can see: "a man in a green apron", "an old man with wings". Never start with "he", "she", "they" or "it" for somebody the player has not met.
+- Write "a door" the first time, not "the door" or "that door".
+- Leave out "too", "again", "still" and "back" when they point at something the player has not seen.
+- Say what is happening, plainly and in full. If the title only makes sense after the scene, rewrite it.
+- Do this in every storylet of an arc, not only the first. Days can pass between two walks.
+
+| Instead of | Write | Why |
+| --- | --- | --- |
+| There is a paw under that door | A big black paw is reaching out from under a green door | Which door? |
+| Two men are tasting the evidence | Two men are tasting meat that fell from the sky | Evidence of what? |
+| He is taking directions from a pigeon | A man is taking directions from a pigeon in a shoebox | Who is he? |
+| Everyone in the square is looking up | Thirty people are looking up at a sky full of stars | At what? |
+
+A goose is in line for the bus is a good title. The thing that happens can be as odd as you like, but the sentence has to be clear. Do not leave something out, or hint at it, to make it seem strange.
+
+The same goes for scenes, goals, endings and the lines said while lifting. A scene can use what an earlier storylet of its arc has shown, because the player has to have been there. Everything else gets introduced.
+
+`npm run check` points out titles that start with a word like "that" or "he". It is only advice and never stops a build.
+
+## An arc
+
+An arc is a folder in `30-follow-the-stories/`. The number in front puts it in order.
+
+```
+30-follow-the-stories/11-his-brothers-papers/
+  story.md      what the arc is, and why
+  story.svg     its icon
+  1-last-thursday.md
+  1-last-thursday.svg
+  2-the-hand-in-the-wall.md
+  ...
+```
+
+`story.md` has an `id`, a `name`, a `tone` and, if you like, `tags`, then three notes for whoever edits it next. Players never see the notes.
+
+```
+---
+id: papers
+name: Two brothers and their newspapers
+tone: kind, with some comedy about furniture
+tags: [slop]
+---
+
+## why it is here
+
+## what the player should feel
+
+## goals for the writing
+```
+
+An arc has two storylets or more. One storylet can open other arcs, like the hub of a wheel: `opens: [mailbox, boat]`. The game then offers the next part of the arc the player is in beside the ones that have just opened.
+
+An arc whose `story.md` says `kind: loose` has no order and no last storylet. Each one plays by itself, once, when what it needs is true.
+
+## Who is speaking
+
+The Script part of the menu puts a speaker on every line, so the file says who it is. The speaker goes in square brackets right before the first quotation of a paragraph:
+
+```
+[teo] "Got it," he says. "Do you have last Thursday?"
+
+A phone rings. [a customer] "Is that you?" she says.
+```
+
+Use the id of somebody in `20-meet-the-people`, or plain words for anybody else: `[a customer]`, `[the radio]`, `[a sign]`. A mark covers the other quotations in its paragraph. If a second person speaks in the same paragraph, they get their own mark. Nobody sees or hears the marks. Use the id even before the player knows the name: the script says "A man in a green apron" until then. The check finds a quotation with no speaker.
+
+## People, and learning their names
+
+`20-meet-the-people/20-teo.md`, with `20-teo.svg` beside it:
+
+```
+---
+id: teo
+name: Teo
+seen_as: a man in a green apron
+---
+```
+
+Nobody has a name until the player hears it or reads it. Until then use what you can see, and put it in `seen_as`. The storylet where the name is learned says `names: [teo]`. After that, later storylets of the same arc can use it, and so can an arc that this storylet opens. Anywhere else, add `needs: [named teo]`. The promise and the glimpse of the storylet that teaches a name cannot use it, because the player has not been there yet. The check finds every name used too early.
+
+A name such as "The cat" or "The mail carrier" is a description, and can be used anywhere.
+
+Anybody who is in a storylet has to be in at least two. The check lists the people who are in none yet.
+
+## Things to carry
+
+`25-carry-the-things/10-envelope.md`, with an icon beside it. The line under the block is what the player reads in the menu.
+
+```
+---
+id: envelope
+name: An envelope
+---
+
+A sealed envelope with a coffee ring on the back.
+```
+
+## Goals
+
+`35-set-goals/NN-name.md`. Each walk opens with one goal, said aloud. The game picks one that fits the ways it is showing.
+
+```
+---
+id: post-the-envelope
+thing: mailbox
+needs: [carrying envelope]
+short: the envelope
+---
+
+## line
+
+You are carrying an envelope. The trash can it goes in is on a corner.
+
+## reached
+
+You took the envelope straight to the corner.
+
+## missed
+
+You went somewhere else first, with the envelope in your hand.
+```
+
+Point it at an arc (`thing:`) or at a kind of place (`kind:`), never both. `needs` is optional and works as it does on a storylet. `short` is a few words for your own lists.
+
+Afterwards the player reads your sentence exactly as you wrote it: `reached` if they got there, `missed` if they went somewhere else or ended the walk. If a sentence is not written, they read nothing. A goal with `leg: timed` has to be reached by a time, and also needs `## late`. A goal with `leg: choice` is offered against another one, and also needs `## promise` and `## payoff` (told on arrival).
+
+## Conditions
+
+Use these in `needs: [..., ...]`, where all of them must be true, and in `## if ...`.
+
+The player makes these happen with their body. They are the triggers:
+
+- `visited water`: they stopped at a place of that kind.
+- `passed food`: they ran past a place of that kind without stopping.
+- `noticed turned-back`: the walk made a shape. The shapes are listed below.
+
+These have to have happened already:
+
+- `papers/2`: that storylet was told. `closed papers`: the whole arc was. `opened boat`: the arc can start.
+- `named teo`: they know the name. `met teo`: he was in a scene.
+- `carrying envelope`: they have it.
+- `goals met >= 2`, `goals dropped >= 3`: how the goals went.
+- `round >= 4`, `minutes >= 20`: how far into the walk.
+- `cat-out`: a word that some storylet `sets`.
+
+Put `not` in front of any of them to turn it around. In `## if` you can also write `## if fail` (they came slowly), `## if slip` (a bit slower than their pace) or `## if success` (at their pace).
+
+The shapes a walk can make:
+
+- `water-twice`: the last two places were both by water (the start of always-water).
+- `always-water`: the last three places were all by water.
+- `dropped-three`: the last three goals were all dropped.
+- `late-twice`: two goals were reached late.
+- `cat-after-slip`: the player came to one storylet a bit slower than their pace, and the cat was in the very next one.
+- `teo-twice`: the same person was met at two different kinds of place (use any id but the cat).
+- `ran-past-three`: the last three places you came near were all run past without stopping.
+- `turned-back`: you ran past something and turned back for it.
+- `same-place-again`: you came back to a place where a scene had already been told.
+- `one-kind`: every place you stopped at, three or more, was the same kind of place.
+- `stood-still`: you stood still for two minutes.
+- `walked-a-loop`: you came back to where you had been after walking 400 m or more.
+- `slow-then-fast`: you went slowly for about 200 m and then half again as fast for the next 200.
+- `slow-twice`: two scenes were reached well under the pace.
+
+Coming slowly, missing a goal and being late are things to notice. They never end the story.
+
+## Icons
+
+Every storylet, arc, person and thing has a drawing beside its file, with the same name and `.svg`. Copy one and change it: viewBox `0 0 64 64`, lines 4 wide with round ends, drawn in `currentColor`, a soft fill with `class="soft"`. No pictures, styles, scripts or links.
+
+## Moves and endings
+
+A move for lifting is a file in `40-choose-moves/`: `id`, `name`, `seconds` and `do` at the top, then `## swap` (a version that is easy on the knees) and `## lines` (three or more, as `- ` items). When lifting, the player hears the glimpse, does the move, and then hears the scene.
+
+An ending is a file in `50-end-the-story/`: `id` and `name`, then the same four lines about its source as a storylet (`source`, `by`, `read_more`, `drawn_from`), then optional `closed: [papers]`, `min_closed: 2` and `min_avg: 1.3`, then `## ending`. `min_closed` is how many arcs were finished. `min_avg` is how close to their own pace the player came to the scenes: 2 for a scene reached at the pace, 1 for a bit slower, 0 for slowly, averaged. The first one whose conditions all hold is told, so the most particular goes first. The last one has no conditions. There has to be at least one.
+
+An ending is a small scene of coming home or stopping, with one thing in it that can be seen. Everybody has heard the opening, so an ending can use what is in it: the keys, the sink, the refrigerator and the orange cat. Anything else the player may not have met. An ending never says how well they did.
+
+## Check it
+
+`npm run check` lists everything that is missing or cannot happen: a storylet or an ending without its source, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. Every goal needs its `## reached` and `## missed` sentences, and a timed one `## late`. `npm run build` refuses to build a story with gaps.

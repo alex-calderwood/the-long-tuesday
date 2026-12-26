@@ -1,0 +1,67 @@
+// Fetches map tiles, once each, and keeps them. New York's are this site's own files. Anywhere else the map comes in blocks from this
+// site's /api/area (functions/api/area.js), which asks OpenStreetMap.
+import { neighborKeys, tileKey, tileUrl, decodeTile, mergeTiles } from '../navigation/20-read-the-tiles.js';
+import { tilesInBox } from '../trip/20-measure-the-streets.js';
+import { blockOf, cutBlock } from '../navigation/25-cut-the-map.js';
+
+export const AREA_URL = '/api/area';
+const AT_ONCE = 2; // blocks asked for at the same time: it is a shared public service
+
+export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
+  const tiles = new Map(); // key -> decoded tile (or the empty tile)
+  const blocks = new Map(); // block -> a promise of its tiles, or of null when it did not come
+  let index = null;
+  let asking = 0;
+  const queue = [];
+  const empty = { streets: [], corners: [], places: [] };
+
+  async function loadIndex() {
+    if (index) return index;
+    try { index = new Set((await (await fetchFn(`${base}index.json`)).json()).tiles); } catch { return new Set(); }
+    return index;
+  }
+  async function askForBlock(block) {
+    if (asking >= AT_ONCE) await new Promise((go) => queue.push(go));
+    asking += 1;
+    try {
+      const r = await fetchFn(`${AREA_URL}?k=${block}`);
+      return r.ok ? cutBlock(await r.json(), block) : null;
+    } catch { return null; } finally { asking -= 1; if (queue.length) queue.shift()(); }
+  }
+  // A block that did not come is asked for again next time.
+  function loadBlock(block) {
+    if (!blocks.has(block)) blocks.set(block, askForBlock(block).then((b) => { if (!b) blocks.delete(block); return b; }));
+    return blocks.get(block);
+  }
+  // live: also ask for tiles that are not among this site's files. null when one was asked for and did not come.
+  async function loadTile(key, live) {
+    if (tiles.has(key)) return tiles.get(key);
+    const idx = await loadIndex();
+    if (!idx.has(key)) {
+      if (!live) return empty;
+      const block = await loadBlock(blockOf(key));
+      return block ? block.get(key) || empty : null;
+    }
+    let d = empty;
+    try { const r = await fetchFn(tileUrl(key, base)); if (r.ok) d = decodeTile(await r.json()); } catch { d = empty; }
+    tiles.set(key, d);
+    return d;
+  }
+  const isLive = async (points) => { const idx = await loadIndex(); return points.some((p) => !idx.has(tileKey(p.lat, p.lon))); };
+  return {
+    // Any tiles by key, merged (a walk with a destination loads the box around it). Missing ones are empty.
+    // They are asked for live only when one of `points` (you, the destination) is off this site's own map.
+    async load(keys, points = []) {
+      const live = await isLive(points);
+      return mergeTiles((await Promise.all(keys.map((k) => loadTile(k, live)))).map((d) => d || empty));
+    },
+    // The map around you, `meters` out (your tile and its neighbors without it), whether there is one (outside New York it can fail
+    // to come), and whether it is live.
+    async around(lat, lon, meters = 0) {
+      const live = await isLive([{ lat, lon }]);
+      const own = await loadTile(tileKey(lat, lon), live);
+      const data = mergeTiles((await Promise.all((meters ? tilesInBox([{ lat, lon }], meters) : neighborKeys(lat, lon)).map((k) => loadTile(k, live)))).map((d) => d || empty));
+      return { covered: !!own, live, data };
+    },
+  };
+}
