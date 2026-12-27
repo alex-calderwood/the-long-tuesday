@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 import { tinyHub } from '../engine/05-a-tiny-hub.fixture.js';
 import { tinyStory } from '../engine/05-a-tiny-story.fixture.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, finishStory } from '../engine/30-play-the-session.js';
-import { screens, goalBlock } from './50-draw-the-screens.js';
+import { screens } from './50-draw-the-screens.js';
 import { esc } from './48-draw-the-parts.js';
 import { GAME_NAME } from './05-name-the-game.js';
 import { LOCATION_WORDS } from './30-feel-the-pace.js';
@@ -27,6 +27,17 @@ const inHub = (...keys) => {
   keys.forEach((k, i) => { s = finishEffort(chooseLead({ ...s, offer: [k] }, k, 'place'), hub, 'success', { place: 'food', where: `Place ${k}`, now: 60000 * (i + 1) }); if (i < keys.length - 1) s = nextRound(s, hub); });
   return s;
 };
+test('a Sighting has the whole screen: where, what is seen, how far, and what to do; nothing to press but the menu and the settings', () => {
+  const seen = { thing: 'hub/1', kind: 'corner', name: 'Elm <Street> & Pine Street', lat: 40.7312, lon: -73.9965, side: 'right', turn: { lat: 40.7312, lon: -73.9973, bearing: 90, name: 'Elm Street' }, angle: 80, from: 90, text: 'A goose is in line.\n\nIt has a ticket.', says: 'Title', chosen: false };
+  const s = { ...inHub(), sighting: seen }, nav = { phase: 'ready', pos: { lat: 40.7308, lon: -73.9973 }, heading: 0, headingFrom: 'walk', options: [{ thing: '@destination', kind: 'other', name: 'Far', dist: 900, bearing: 10 }, { ...seen, dist: 80, bearing: 80 }] };
+  const draw = (more = {}) => screens.sighting({ ...base, story: hub, session: s, nav, ...more }), html = draw(), t = words(html);
+  assert.match(t, /On your right, at the corner of Elm &lt;Street&gt; &amp; Pine Street/);
+  assert.ok(t.includes('A goose is in line.') && t.includes('It has a ticket.') && !t.includes('Title') && !t.includes('Far'));
+  assert.match(t, /Turn right on Elm Street to go there, or keep going\./);
+  assert.match(html, /data-way="1"[\s\S]*id="to-turn">\d+ ft</, 'how far it is to the turn changes while walking');
+  assert.deepEqual([...html.matchAll(/data-act="(\w+)"/g)].map((m) => m[1]).sort(), ['menu', 'settings']);
+  assert.match(words(draw({ nav: null })), /Turn right on Elm Street to go there/, 'after a reload, before the phone has said where it is');
+});
 test('the menu holds what you carry, what has happened with its place, where you are headed and the script', () => {
   const st = { ...hub, goals: [{ id: 'g', kind: 'food', short: 's', line: 'Find some lunch.' }] };
   const html = screens.menu({ ...base, story: st, session: { ...inHub('hub/1', 'hub/2'), goals: { current: 'g', log: [] } } });
@@ -35,8 +46,10 @@ test('the menu holds what you carry, what has happened with its place, where you
   assert.match(html, /<span class="at">Place hub\/1<\/span>Recap hub 1\.[\s\S]*Recap hub 2\./);
   assert.match(html, /Find some lunch\./);
   const script = html.slice(html.indexOf('id="script"'));
-  assert.match(script, /<h3><span class="nr">3<\/span>Ext\. Place hub\/2 - \d+:\d\d<\/h3><p class="act">/);
-  assert.match(script, /Fade in:[\s\S]*Cut to:/); assert.match(script, /<div class="speech"><h4>[^<]+<\/h4><p>[^"<]+<\/p><p class="aside">\([^)]+\)<\/p>/);
+  assert.match(script, /<h3><span>Place hub\/2<\/span><span>\d+:\d\d<\/span><\/h3><p class="title">/);
+  assert.match(script, /<div class="speech"><h4>[^<]+<\/h4><p>[^"<]+<\/p><p class="aside">[^(<]+<\/p>/);
+  assert.doesNotMatch(script, /fade in|cut to|\b(ext|int)\./i, 'no terms from a film page');
+  assert.match(script, /<div class="cover"><[\s\S]*?<p>\w+ \d+, \d{4}<\/p><\/div><div class="take">/, 'the cover has the name and the date');
   const words = (t) => t.replace(/<h4>.*?<\/h4>|<[^>]+>/g, ' ').replace(/&\w+;|&#39;/g, ' ').toLowerCase().match(/[a-z0-9]+/g).join(' ');
   for (const k of [1, 2]) for (const x of hub.stories[0].beats[k - 1].scene.split('\n\n')) assert.ok(words(script).includes(words(esc(x))), x);
 });
@@ -151,7 +164,11 @@ test('a walk with no destination starts with a loose direction and nothing else;
   const loose = { name: 'Elm Pond', kind: 'water', bearing: 90, dist: 700, word: 'east', ...here };
   const html = screens.choose({ ...base, session: run(), nav: { ...walking(), options: [], loose } });
   assert.equal(count(html, /data-way="/g), 1);
-  assert.match(html, /data-way="loose"[\s\S]*Toward Elm Pond[\s\S]*>East<[\s\S]*Go ahead and begin your jog\./);
+  assert.match(html, /data-way="loose"[\s\S]*>Head east<[\s\S]*Go ahead and begin your jog\./);
+  assert.doesNotMatch(html, /Elm Pond|how-far/, 'a direction names no place');
+  const st = { ...hub, openings: [{ id: 'mine', opens: ['hub'], goal: 'Find <Ann>', unfinished: 'You did not find Ann.' }] }, set = { ...inHub(), opener: 'mine' };
+  assert.match(screens.choose({ ...base, story: st, session: set, nav: { ...walking(), options: [], loose } }), /Find &lt;Ann&gt;[\s\S]*id="dist-loose">Head east</, 'what they set out to do is the headline');
+  assert.match(screens.ended({ ...base, story: st, session: finishStory(set, st) }), /id="unfinished"><p>You did not find Ann\.</);
   for (const [pace, word] of [[1.4, 'walk'], [3, 'run']]) assert.match(screens.choose({ ...base, settings: { ...base.settings, pace }, session: run(), nav: { ...walking(), options: [], loose } }), new RegExp(`begin your ${word}\\.`));
   assert.doesNotMatch(screens.choose({ ...base, session: { ...run(), round: 2 }, nav: { ...walking(), options: [], loose } }), /begin your/, 'only at the start');
   assert.match(screens.choose({ ...base, session: run(), nav: { ...walking(), options: [] } }), /Go in any direction\./);
@@ -214,6 +231,8 @@ test('nothing being read goes away by itself: a scene waits for Continue, and on
   const html = screens.choose({ ...base, session: { ...run(), round: 2, reading }, nav: walking() });
   assert.match(html, /place-card[\s\S]*id="still-reading"><h2>One<\/h2><p>The first part\.<\/p><p>The &lt;second&gt; part\.<\/p>/);
   assert.doesNotMatch(screens.choose({ ...base, session: run(), nav: walking() }), /still-reading/);
+  const s = { ...inHub(), reading }, sighting = { thing: 'hub/1', side: 'left', angle: 60, course: 0, from: 80, label: 'Cafe', name: 'Joe', text: 'A dog.' };
+  assert.match(screens.sighting({ ...base, story: hub, session: { ...s, sighting }, nav: walking() }), /to-do[\s\S]*id="still-reading"/, 'nor does something new');
   const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
   const effort = { ex: story.exercises[0], turns: [{ holders: ['p1'], mirrors: [] }], turn: 0, remaining: 30, started: true, said: ['Line one.', 'Line two.'] };
   for (const name of ['effort', 'report']) assert.match(screens[name]({ ...base, session: lift, tmp: { effort } }), /id="lines"><p>Line one\.<\/p><p>Line two\.<\/p>/, name);
@@ -239,12 +258,6 @@ test('after a set each player says what happened in plain words', () => {
   s = chooseLead(s, s.offer[0], 'rank');
   const html = screens.report({ ...base, session: s });
   for (const [level, said] of [['success', 'Did the whole set'], ['slip', 'Did part of it'], ['fail', 'Stopped early']]) assert.equal(count(html, new RegExp(`data-level="${level}" aria-pressed="false">${said}<`, 'g')), 2);
-});
-
-test('the time and the lateness are said as a person would', async () => {
-  const { timeLeftText } = await import('./50-draw-the-screens.js');
-  assert.equal(timeLeftText(90), 'You have 1:30 left.');
-  assert.equal(timeLeftText(-1), 'You are late. Keep going.');
 });
 
 // Item 7: no on-screen button picks a story. Choosing is walking to a place (or turning); in practice and lifting the engine puts forward its first beat.
@@ -281,8 +294,7 @@ test('the look is two tones: black and electric yellow, and nothing else, in the
   assert.deepEqual(round, ['.how-far', '.how-far i']);
   // HOW-IT-LOOKS.md: no broken lines, no capitals, no frame inside a frame, and bold only for the two numbers read on the move.
   const admin = readFileSync(join(dir, '../backstage/15-look-plain.css'), 'utf8');
-  // Capitals are for the script, which is set like a film script.
-  assert.doesNotMatch((css + admin).replace(/^\.script [^\n]*$/gm, ''), /dashed|dotted|dasharray|uppercase/);
+  assert.doesNotMatch(css + admin, /dashed|dotted|dasharray|uppercase/);
   assert.deepEqual((css + admin).match(/^.*font-weight: (?!400)[^;]+/gm).map((l) => l.split(' {')[0]), ['.big']);
   const art = readFileSync(join(dir, '45-draw-the-landing.js'), 'utf8');
   assert.doesNotMatch(art, /#[0-9a-f]{3,6}|opacity|rgb/i);
@@ -304,8 +316,6 @@ test('the goal for this walk is shown as written; afterwards its own sentence is
   const ended = (why) => screens.ended({ ...base, story: st, session: { ...finishStory(s, story), goals: { current: null, log: [{ id: 'a', status: 'dropped', round: 1, why }] } } });
   assert.match(ended('ended'), /You left the grass alone\./);
   assert.doesNotMatch(ended('elsewhere'), /outcome/, 'that was already said when you arrived');
-  assert.equal(goalBlock({ session: { goals: { current: 'b', log: [] } }, story: st }), '', 'with no clock on it, the card of its place says it');
-  assert.equal(goalBlock({ session: { found: [] }, story: st }), '');
   const src = readFileSync(new URL('./50-draw-the-screens.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /instead of \$|You reached \$|too late for/, 'no sentence is built from a goal\'s short words');
 });

@@ -7,11 +7,11 @@ tags: [slop]
 
 ## promise
 
-A man is telling people at a telescope where to look for bison
+A man with a telescope is telling people where to look for bison on the moon
 
 ## glimpse
 
-Outside a library, people are lined up at a telescope. [telescope] "Those are the bison," a man is telling them. "Go left. There's a beach."
+Outside a library, people are lined up to look at the moon through a telescope. A man is telling them what they can see up there. [telescope] "Those are the bison," he says. "Now go left. There's a beach."
 
 ## scene
 
@@ -23,7 +23,7 @@ You are outside a library, beside a telescope with a line of people. The sign sa
 
 [a customer] "Oh," she says. "Oh, yes."
 
-The next customer gets a goat with one horn. The one after that gets very small zebras.
+He tells the next customer that she is seeing a goat with one horn.
 
 A boy in a bow tie looks for a long time. [felix] "I see a bus," he says.
 
@@ -31,4 +31,4 @@ The man tips the telescope up an inch, and writes on his pad. [telescope] "Beave
 
 ## recap
 
-A man with a telescope was charging ten cents to see bison, goats and small zebras on the moon. A boy in a bow tie saw a bus.
+A man with a telescope was charging ten cents to see bison, beavers and a goat with one horn on the moon. A boy in a bow tie saw a bus.

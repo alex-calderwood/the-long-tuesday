@@ -25,4 +25,4 @@ The dog looks around at the other trees.
 
 ## recap
 
-Two people in socks were unfolding a map of the park as big as the park, and a dog had found the trees.
+Two people in socks were unfolding a map of the park as big as the park, and a dog lifted its leg on a drawing of a tree.

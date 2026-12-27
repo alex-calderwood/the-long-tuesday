@@ -25,7 +25,7 @@ The boy in the bow tie comes through them at a run, with mud on his shoes. He is
 
 [the man in the long coat] "What wallet?" says the man. He feels for the boy's chin and tips it up. "Felix. Look."
 
-Felix looks. After a while he holds up the horse, facing the same way.
+Felix looks. Then he holds up the horse, so that it can see too.
 
 ## if carrying soup-can
 

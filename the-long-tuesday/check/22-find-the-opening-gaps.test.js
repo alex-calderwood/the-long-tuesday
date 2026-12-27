@@ -25,6 +25,12 @@ test('an opening names real kinds and arcs, and says what it is drawn from', () 
   assert.match(gaps((o, s) => { s.endings[0].opening = ['nope']; }), /nope.*not an opening/);
 });
 
+test('an opening with an arc says what the player sets out to do, and has something to say however the walk ends', () => {
+  const all = gaps((o, s) => { o[0].opens = [s.stories[0].id]; });
+  for (const re of [/no "goal"/, /no "## unfinished"/, /no ending is told when its arc is finished/]) assert.match(all, re);
+  assert.equal(gaps((o, s) => { Object.assign(o[0], { opens: [s.stories[0].id], goal: 'Find it', unfinished: 'You did not.' }); Object.assign(s.endings[0], { opening: ['start'], closed: [s.stories[0].id] }); }), '');
+});
+
 const story = readStory(fileURLToPath(new URL('../story', import.meta.url)));
 test('in the game, every kind of place has an opening of its own, and every opening leads to an arc with an ending', () => {
   for (const kind of PLACE_KINDS) assert.ok(story.openings.some((o) => o.goesTo.includes(kind)), kind);
@@ -46,6 +52,7 @@ test('played through, every opening ends in its own ending', () => {
   useRita(RiTa);
   for (const o of story.openings) {
     let s = begin({ ...startSession(story, { mode: 'run', dest: { name: 'Elm Park' }, now: 1000 }), opener: o.id }, story);
+    assert.ok(finishStory(s, story).ending.before.startsWith('You did not') || o.id === 'ticket', `${o.id}, ended at once`);
     for (let n = 1; n <= 3; n++) {
       const key = `${o.opens[0]}/${n}`;
       assert.ok(available(s, story).includes(key), `${key} is next`);
@@ -54,6 +61,6 @@ test('played through, every opening ends in its own ending', () => {
       if (n < 3) s = nextRound(s, story);
     }
     const end = finishStory(s, story).ending;
-    assert.deepEqual(end.opening, [o.id]); assert.doesNotMatch(end.text, /\$[a-z]/);
+    assert.deepEqual(end.opening, [o.id]); assert.equal(end.before, undefined); assert.doesNotMatch(end.text, /\$[a-z]/);
   }
 });

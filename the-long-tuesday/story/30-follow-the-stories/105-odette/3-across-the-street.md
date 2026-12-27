@@ -12,7 +12,7 @@ Somebody across the street is calling your name
 
 ## glimpse
 
-Across the street somebody is calling your name. A woman in shoes like yours is shaking her head, and then she waves back.
+Across the street somebody is calling your name, but they are calling it to another woman. She shakes her head to say that it is not her name. Then she gives up and waves back.
 
 ## scene
 

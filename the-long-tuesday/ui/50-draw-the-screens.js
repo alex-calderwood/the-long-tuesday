@@ -3,15 +3,18 @@ import { PACES, beginLine, paceText, LOCATION_WORDS, locationSteps } from './30-
 import { logo } from './46-draw-the-logo.js';
 import { landingPicture } from './45-draw-the-landing.js';
 import { fillTheMenu } from '../engine/70-fill-the-menu.js';
-import { formatDistance, turnNeeded } from '../navigation/10-measure-the-ground.js';
+import { distanceMeters, formatDistance, turnNeeded } from '../navigation/10-measure-the-ground.js';
 import { DEST } from '../trip/40-keep-the-destination.js';
 import { placeLabel } from '../navigation/30-pick-the-targets.js';
-import { listGoals, secondsLeft } from '../engine/80-keep-the-goals.js';
+import { listGoals } from '../engine/80-keep-the-goals.js';
+import { goalOfTheWalk } from '../engine/76-pick-the-opening.js';
 import { moveFor, beatOf, storyOf, closedStories, MAX_PLAYERS } from '../engine/30-play-the-session.js';
 import { planTurns } from '../engine/10-judge-the-group.js';
-import { esc, placeCard, stop, steps, roadLine, pickOne, backButton } from './48-draw-the-parts.js';
+import { dial } from './44-draw-the-compass.js';
+import { esc, placeCard, directionCard, stop, steps, roadLine, pickOne, backButton } from './48-draw-the-parts.js';
 
-import { wordsFor } from '../engine/78-fill-the-spots.js';
+import { wordsFor } from '../engine/78-pick-a-sighting.js';
+import { sayWhere, sayChoice } from '../navigation/50-say-it-short.js';
 import { settingsHtml, creditsHtml, settingsSign } from './47-draw-the-settings.js';
 import { pickMapHtml } from './58-pick-on-the-map.js';
 
@@ -27,16 +30,14 @@ const SET_SAID = [['success', 'Did the whole set'], ['slip', 'Did part of it'], 
 const header = (v, { inGame = false, settings = true } = {}) => `
 <header class="bar">${inGame ? '<button class="link" data-act="menu">Menu</button>' : '<span></span>'}${settings ? `<button class="link sign" data-act="settings" aria-label="Settings">${settingsSign()}</button>` : ''}</header>`;
 // "6:30", the phone's own clock, no seconds.
-// The script, set the way a film script is: a heading for each place with its number in the margin, what happens across the page, and what is
-// said in a narrower column under the name of who says it. The capitals are in the style sheet, so the text itself stays as it was written.
-const cue = (by) => esc(by.replace(/^(an?|the) /i, ''));
+// The script: a cover with the name and the date, then each place with its time, what happened there, and what was said under the name of who said it.
 const scriptLine = (l) => (typeof l === 'string' ? `<p>${esc(l)}</p>`
-  : l.title ? `<p class="act">${esc(l.title)}</p>`
-    : `<div class="speech">${l.by ? `<h4>${cue(l.by)}</h4>` : ''}${l.parts.map((p) => ('say' in p ? `<p>${esc(p.say)}</p>` : `<p class="aside">(${esc(p.aside)})</p>`)).join('')}</div>`);
-const scriptHtml = (script) => `<div class="script"><div class="cover">${logo()}<p>${esc(new Date(script[0].time).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}</p></div>
-<p class="cut-in">Fade in:</p>${script.map((x, i) => `<div class="take"><h3><span class="nr">${i + 1}</span>${x.where ? `${x.inside ? 'Int.' : 'Ext.'} ${esc(x.where)}` : 'Opening'} - ${clockText(x.time)}</h3>${x.lines.map(scriptLine).join('')}</div>`).join('<p class="cut">Cut to:</p>')}</div>`;
+  : l.title ? `<p class="title">${esc(l.title)}</p>`
+    : `<div class="speech">${l.by ? `<h4>${esc(capital(l.by))}</h4>` : ''}${l.parts.map((p) => ('say' in p ? `<p>${esc(p.say)}</p>` : `<p class="aside">${esc(p.aside)}</p>`)).join('')}</div>`);
+const scriptHtml = (script) => `<div class="script"><div class="cover">${logo()}<p>${esc(new Date(script[0].time).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}</p></div>${script.map((x) => `<div class="take"><h3><span>${esc(x.where || 'Opening')}</span><span>${clockText(x.time)}</span></h3>${x.lines.map(scriptLine).join('')}</div>`).join('')}</div>`;
 const clockText = (ms) => { const d = new Date(ms); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
 export const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export const headWay = (loose) => `Head ${loose.word}`;
 export const northFor = (heading) => (typeof heading === 'number' ? turnNeeded(0, heading) : 0);
 export const turnFor = (o, heading) => (typeof heading === 'number' ? turnNeeded(o.bearing, heading) : o.bearing);
 
@@ -63,20 +64,19 @@ function navScreen(v) {
 <p>${esc(words)}</p>
 <div class="row"><button class="primary" data-act="tryAgain">Try again</button>${backButton('home')}</div>`;
   }
-  const promises = listGoals(v.session, v.story).promises;
-  // Each way shows what waits there: the storylet's icon, and the promise of going (the goal's, on a choice leg).
-  const what = (o) => { let b = null; try { b = beatOf(v.story, o.thing); } catch { /* not a storylet */ } return { b, promise: promises[o.thing] || o.says || (b && wordsFor(v.story, o.thing)) || '' }; };
+  // Each way shows what waits there: the storylet's icon, and what they saw there.
+  const what = (o) => { let b = null; try { b = beatOf(v.story, o.thing); } catch { /* not a storylet */ } return { b, promise: o.says || (b && wordsFor(v.story, o.thing)) || '' }; };
   const ways = n.options.map((o, i) => {
     const w = what(o);
     return placeCard({ i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, kind: o.kind, label: placeLabel(o), name: o.name, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise });
   }).join('');
-  // With no destination there is a loose direction instead: a way to face, and nothing to arrive at.
+  // With no destination there is a direction instead, and what the player set out to do. It names no place, because there is none to get to.
+  const goal = goalOfTheWalk(v.session, v.story);
   const there = n.options.some((o) => o.thing === DEST) ? '' : n.loose
-    ? `${placeCard({ i: 'loose', turn: turnFor(n.loose, n.heading), north: northFor(n.heading), distance: capital(n.loose.word), kind: n.loose.kind, label: 'Toward', name: n.loose.name })}${v.session.round === 1 ? `<p class="any-way">${beginLine(v.settings.pace)}</p>` : ''}`
+    ? `${directionCard({ turn: turnFor(n.loose, n.heading), north: northFor(n.heading), way: headWay(n.loose), ...(goal ? { goal: goal.goal, icon: icon(goal.arc, 'small') } : {}) })}${v.session.round === 1 ? `<p class="any-way">${beginLine(v.settings.pace)}</p>` : ''}`
     : '<p class="walk-note">Go in any direction.</p>';
   return `${top}
 ${opening(v)}
-${goalBlock(v)}
 ${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
 ${there}${ways}
 ${n.headingFrom === 'compass' || !v.canCompass ? '' : '<p><button class="link" data-act="compass">Turn on compass</button></p>'}
@@ -85,15 +85,6 @@ ${stillReading(v)}`;
 
 // A storylet's own drawing when it has one, else its story's.
 const storyIcon = (v, key, cls) => { const b = beatOf(v.story, key); return icon(b.icon ? b : storyOf(v.story, key), cls); };
-
-export const timeLeftText = (s) => (s >= 0 ? `You have ${mmss(s)} left.` : 'You are late. Keep going.');
-
-// A goal against the clock. Any other says what the place's own card says.
-export function goalBlock(v) {
-  const g = listGoals(v.session, v.story);
-  const left = secondsLeft(v.session);
-  return g.current && left != null ? `<p class="goal" id="goal">${esc(g.current.line)}</p><p class="goal" id="goal-time">${timeLeftText(left)}</p>` : '';
-}
 
 // What became of the goal you had, in the goal's own words. Nothing written: nothing shown.
 const goalOutcome = (v, when = () => true) => {
@@ -111,6 +102,17 @@ ${landingPicture()}
 </div>`;
   },
 
+  // Something new, close by, on the whole screen: its drawing, where it is, what can be seen, how to get there, and what the player can do.
+  // They answer by walking.
+  sighting(v) {
+    const s = v.session.sighting, n = v.nav || { options: [] };
+    const i = n.options.findIndex((o) => o.thing === s.thing), o = n.options[i];
+    return `${header(v, { inGame: true })}
+<section class="sighting" id="sighting" data-way="${i}"><span class="drawing">${storyIcon(v, s.thing, 'small')}</span>
+<p class="where">${esc(sayWhere(s))}</p><div class="told">${paras(s.text)}</div>
+<div class="to-do">${o ? dial(turnFor(o, n.heading), northFor(n.heading), o.dist) : ''}<p>${s.turn && n.pos ? `<span class="num" id="to-turn">${formatDistance(distanceMeters(n.pos, s.turn))}</span>` : ''}${esc(sayChoice(s))}</p></div></section>${stillReading(v)}`;
+  },
+
   // Everything the player can look up. A part with nothing in it is left out.
   menu(v) {
     const m = fillTheMenu(v.session, v.story);
@@ -119,7 +121,7 @@ ${landingPicture()}
 <h1>Menu</h1>
 ${part('carry', 'What you carry', m.carrying.length && `<ul class="things">${m.carrying.map((t) => `<li class="thing found" data-thing="${esc(t.id)}">${icon(t)}<span class="label"><strong>${esc(t.name)}</strong><span class="small">${esc(t.text)}</span></span></li>`).join('')}</ul>`)}${
   part('happened', 'What has happened', m.happened.length && `<ol class="stops">${m.happened.map((h) => stop(h.kind, h.text, h.where)).join('')}</ol>`)}${
-  part('headed', 'Where you are headed', m.goal && `<p>${esc(m.goal)}</p>`)}${
+  part('headed', 'Where you are headed', m.goal && paras(m.goal))}${
   part('script', 'Script', m.script.length && scriptHtml(m.script))}<div class="row">${backButton('backFromMenu')}${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
   },
 
@@ -188,7 +190,7 @@ ${linesSaid(v.tmp.effort)}`;
     const s = v.session;
     const f = s.last;
     return `${header(v, { inGame: true })}
-${s.goals && s.goals.payoff ? paras(s.goals.payoff) + roadLine() : ''}<h1${f.closes ? ' data-closed="true"' : ''}>${storyIcon(v, f.key, 'inline')}${esc(f.storyName)}</h1>
+<h1${f.closes ? ' data-closed="true"' : ''}>${storyIcon(v, f.key, 'inline')}${esc(f.storyName)}</h1>
 ${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}
 <div class="row"><button class="primary" data-act="moveOn">Continue</button></div>`;
   },
@@ -200,7 +202,7 @@ ${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}
     const closed = closedStories(s, v.story).map((id) => v.story.stories.find((x) => x.id === id));
     return `${header(v)}
 <h1>${esc(e.name)}</h1>
-${goalOutcome(v, (x) => x.why === 'ended')}${here}${paras(e.text)}
+${goalOutcome(v, (x) => x.why === 'ended')}${here}${e.before ? `<div id="unfinished">${paras(e.before)}</div>` : ''}${paras(e.text)}
 ${closed.length ? `${roadLine()}<ul class="things">${closed.map((x) => `<li class="thing found">${icon(x)}<span class="label"><strong>${esc(x.name)}</strong></span></li>`).join('')}</ul>` : ''}
 <div class="row"><button class="primary" data-act="again">Again</button></div>
 ${stillReading(v)}`;

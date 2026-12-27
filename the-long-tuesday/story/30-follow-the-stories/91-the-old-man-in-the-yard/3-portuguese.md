@@ -19,7 +19,7 @@ You are at the side of a building, where the old man with the wings has been put
 
 He answers at the top of his voice, for quite a while, and coughs up a feather.
 
-[the one with the thickest book] "It isn't one of ours," says the one with the thickest book.
+[the one with the thickest book] "That isn't a language in any of our books," says the one with the thickest book.
 
 [the second one] "Portuguese?" says the second.
 

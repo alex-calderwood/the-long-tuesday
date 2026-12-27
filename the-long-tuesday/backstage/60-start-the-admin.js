@@ -4,7 +4,7 @@ import { startGuide } from './45-edit-the-guide.js';
 import { chooseSave, viewGame, filterStorylets, STATES } from './30-read-the-game.js';
 import { howItWorks } from './35-say-how-it-works.js';
 import { landingPicture } from '../ui/45-draw-the-landing.js';
-import { gameHtml, hungerHtml, countsHtml, colorsOf, arcsHtml, storyletHtml, howHtml, kindsHtml, readingHtml, esc } from './40-draw-the-admin.js';
+import { gameHtml, nextHtml, countsHtml, colorsOf, arcsHtml, storyletHtml, howHtml, kindsHtml, readingHtml, esc } from './40-draw-the-admin.js';
 import { fitView, panView, zoomView, tilesFor, drawMap } from './50-draw-the-map.js';
 import { makeMap } from '../ui/70-load-the-map.js';
 import { PLACE_KINDS } from '../check/20-find-the-gaps.js';
@@ -65,7 +65,7 @@ function show() {
   colors = colorsOf(view);
   $('now').innerHTML = gameHtml(view);
   $('counts').innerHTML = countsHtml(view);
-  $('hunger').innerHTML = hungerHtml(view.hunger);
+  $('next').innerHTML = nextHtml(view.next);
   $('kinds').innerHTML = kindsHtml(view.storylets);
   drawStorylets();
   sayMap();

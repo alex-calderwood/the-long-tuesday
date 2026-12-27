@@ -1,6 +1,6 @@
 // The words of /admin, as HTML. Pure: a view from 30-read-the-game in, a string out.
 import { PLACE_KINDS } from '../check/20-find-the-gaps.js';
-import { HALF, FULL_WAIT_MINUTES, CLOSE_METERS, ON_THE_WAY_METERS, HUNGRY_METERS } from '../engine/78-fill-the-spots.js';
+import { FIRST_METERS } from '../engine/78-pick-a-sighting.js';
 import { esc, badge, tag, tagColors, steps, kindSign } from '../ui/48-draw-the-parts.js';
 
 export const REPO = 'https://github.com/alex-calderwood/the-long-tuesday/blob/main/the-long-tuesday/';
@@ -39,20 +39,14 @@ export function gameHtml(view) {
   return `<p>${game}: round ${view.round}, ${where}.</p>${list}`;
 }
 
-// Hunger as a bar: how full it is, and the two points where something new can come up, each with the time it takes to get there.
-const mmss = (minutes) => { const s = Math.round(minutes * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-function hungerBar(h, word) {
-  const full = FULL_WAIT_MINUTES / (1 + h.empty), percent = Math.round(Math.min(1, h.level) * 100);
-  return `<div class="hunger-bar" role="img" aria-label="Hunger ${percent}%: ${word}" style="--level:${percent}%;--half:${HALF * 100}%"><i></i></div>
-<div class="hunger-marks" style="--half:${HALF * 100}%"><span>Last new thing</span><span><b>Half hungry</b><br>after ${mmss(full * HALF)}</span><span><b>Hungry</b><br>after ${mmss(full)}</span></div>`;
-}
-// The bar, what makes it, and the three spots.
-export function hungerHtml(h) {
-  if (!h) return '';
-  const n = Math.min(10, Math.floor(h.level * 10)), word = h.level >= 1 ? 'Hungry' : h.level >= HALF ? 'Half hungry' : 'Not hungry';
-  const minutes = Math.floor(h.minutes);
-  const cells = Array.from({ length: h.of }, (_, i) => h.spots[i]).map((s, i) => `<li${s ? '' : ' class="empty"'}><span class="quiet">Spot ${i + 1}</span>${s ? `${kindSign(s.kind)}<span>${storyletLink(s.key, s.promise)}<small>${esc(s.name)}</small></span>` : 'Empty'}</li>`).join('');
-  return `<div class="hunger"><h3>Hunger <span data-hunger="${n}">${word}, ${Math.min(100, Math.round(h.level * 100))}%</span></h3>${hungerBar(h, word)}<p>${minutes ? `${minutes} minute${minutes === 1 ? '' : 's'}` : 'Less than a minute'} since the player saw something new, ${h.empty} of ${h.of} spots empty. ${h.empty ? `Half hungry, a new arc can begin within ${CLOSE_METERS} m of the player. Hungry, up to ${HUNGRY_METERS} m away.` : 'While every spot is taken nothing new comes up.'} <a href="#how-part">How hunger works</a></p><ol class="spots">${cells}</ol></div>`;
+// The distance to the next Sighting as a bar, what the player sees or is walking to now, and the arcs that are gone.
+export function nextHtml(n) {
+  if (!n) return '';
+  const left = Math.max(0, n.after - n.walked), level = Math.min(100, Math.round((n.walked / Math.max(1, n.after)) * 100)), s = n.sighting;
+  const head = s ? (s.chosen ? 'Turned toward' : 'On the screen') : left ? `in ${left} m` : 'at the next place that is close';
+  const now = s ? `<p class="now-seen">${kindSign(s.kind)}<span>${storyletLink(s.key, s.text)}<small>${esc(s.name)}</small></span></p>`
+    : `<div class="next-bar" role="img" aria-label="${level}% of the way" style="--level:${level}%"><i></i></div><p>${Math.min(n.walked, n.after)} of ${n.after} meters walked since the last thing.</p>`;
+  return `<div class="next"><h3>Next Sighting <span data-next="${level}">${head}</span></h3>${now}${n.gone.length ? `<p>Walked past, and gone for this walk: ${n.gone.map(esc).join(', ')}.</p>` : ''}<p><a href="#how-part">How Sightings work</a></p></div>`;
 }
 
 // The numbers at the top: how much writing there is, and how much of it has each tag.
@@ -66,9 +60,9 @@ export function countsHtml(view) {
 export function beginsText(a) {
   if (a.loose) return 'No beginning. Each storylet plays by itself, when its condition is met.';
   const kinds = a.beginsAt.join(' or ');
-  if ((a.openings || []).length && !a.openers.length) return `After the first ${ON_THE_WAY_METERS} meters of a walk that began with the opening ${a.openings.map((n) => `“${n}”`).join(' or ')}: at the nearest place of the kind ${kinds}.`;
+  if ((a.openings || []).length && !a.openers.length) return `It is the first Sighting, after ${FIRST_METERS} meters of a walk that began with the opening ${a.openings.map((n) => `“${n}”`).join(' or ')}: at a place of the kind ${kinds} if one is close, else at any.`;
   const first = a.openers.length ? 'Once opened, it begins' : 'It begins';
-  return a.begins === 'anywhere' ? `${first} anywhere, when the player is hungry.` : `${first} near a place of the kind ${kinds}: within ${CLOSE_METERS} meters when the player is half hungry, within ${HUNGRY_METERS} meters when hungry.`;
+  return a.begins === 'anywhere' ? `${first} at any place that is close.` : `${first} at a place of the kind ${kinds}, when one is close.`;
 }
 const workLine = (from) => (from.inspiration ? `${from.readMore.length > 1 ? `${esc(from.inspiration)}${from.by ? `, ${esc(from.by)}` : ''} (${from.readMore.map((u, i) => link(u, `page ${i + 1}`)).join(', ')})` : `${link(from.readMore[0] || '', from.inspiration)}${from.by ? `, ${esc(from.by)}` : ''}`}` : '');
 

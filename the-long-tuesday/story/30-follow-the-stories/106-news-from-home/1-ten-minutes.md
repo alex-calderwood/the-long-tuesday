@@ -7,15 +7,15 @@ tags: [postmodern-openers]
 
 ## promise
 
-A trail of muddy boot prints goes from one person to the next
+A messenger in muddy boots is looking closely at everyone who walks by
 
 ## glimpse
 
-Muddy boot prints lead to a man with a letter in his hand. He is out of breath, and looking at every face.
+Muddy boot prints lead to a man with a letter in his hand. He is out of breath, and he is looking closely at everyone's face as they walk by, trying to find the person the letter is for.
 
 ## scene
 
-You follow the muddy boot prints from one person to the next. They turn around and come up behind you. A messenger is standing in them, with a letter from home.
+You follow the muddy boot prints from one person to the next. Then the prints turn around and end right behind you. A messenger is standing there, with a letter for you from home.
 
 It says that the soup is on, and asks when you will be back. You turn it over and write, soon.
 

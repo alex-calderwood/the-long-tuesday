@@ -4,7 +4,7 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 
 ## What the player is shown
 
-- **One destination, or none.** A walk starts with the place the player chose. With no destination it starts with a loose direction, such as "Go north, toward a park". The game used to start with three places to choose from. That was three things to understand before anything had happened.
+- **One destination, or none.** A walk starts with the place the player chose. With no destination it starts with a direction, "Head north", under what the player set out to do, such as "Get your letter back". It names no place and has no bar, because there is nothing to arrive at. The game used to start with three places to choose from. That was three things to understand before anything had happened.
 - **Show only what the player needs, and know why they need it.** The list of 300 nearby places is gone: a player has no use for it. The search for places still finds hundreds, because the game needs them.
 - **Begin always works.** A destination is optional.
 - **The player never picks an end time.** A walk ends at the destination, or when the player ends it. The game used to ask for a time to arrive by, count the minutes to spare and offer timed loops. All of that is gone.
@@ -17,10 +17,16 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 
 ## When stories begin
 
-- **Every arc has a hook.** A hook is the text that first brings up the arc. It can be the title of the first storylet, or a line of its own.
-- **Some hooks need their place, others can come up anywhere.** A story about water waits for water. Others are held for a quiet stretch.
-- **Three spots.** At most three storylets wait near the player at once. The player never sees the number.
-- **Hunger.** Hunger grows while the player sees nothing new, and faster with every empty spot. When it is full, the game brings up a hook. This keeps a walk from going quiet without filling it from the first minute. Hunger is drawn on the admin page, small.
+- **Nothing just appears.** Something new is a Sighting. It takes over the whole screen, and says where it is and what can be seen there, before anything else happens. The game used to add a row to a list without a word.
+- **One thing at a time, and the player answers it.** Turn toward it, or keep going. The list of up to three places is gone: the walking screen has the destination and at most the one place the player turned toward.
+- **The choice is made by walking.** A Sighting has no buttons and no timer. Standing still decides nothing.
+- **The choice counts.** Turn toward it and the arc goes on. Keep going and that arc is gone for this walk. An arc the player has already been to gets one more chance. The arc they set out for always comes back later, so that it can end.
+- **It is a very short walk away**, and always off to one side, so that going there and keeping going are different things. Accepting is always a turn, and doing nothing is always going straight on. A place straight ahead is never picked, and neither is one on the road they are on, even around a bend. The nearest place comes first, and it is at most 160 m from the corner where they turn.
+- **It comes up a while before a turn.** There has to be time to read it or hear all of it, so it comes up 45 seconds or more before the corner, at the player's pace, with the name of the street to turn onto and how far it is. At the corner the voice says the turn once more. The road they are on has to go on past that corner, so that keeping going is always possible. On a long stretch with no side street, nothing comes up. The game used to bring them up in the middle of a block, where there was nowhere to turn.
+- **Distance brings it up, not time.** The game picks a short distance after each new thing. It used to count minutes, which it called hunger, so things turned up while the player stood still.
+- **The reason for setting out comes first.** It is the first Sighting of a walk, soon after the start.
+- **An arc begins at its own kind of place, or anywhere.** A story about water waits for water, and what happens by the water or on the grass is never put on a street corner.
+- **No goal has a time limit.** Nothing on a walk runs out.
 
 ## How it is written
 
@@ -46,12 +52,13 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 - **Back always looks the same, and like nothing else.** A solid block with the arrow pointing left, then the word.
 - **The game's name is a logo**, drawn to go with the picture on the opening page. Every screen that shows the name shows the logo.
 - **Settings is an icon, with no word beside it, and it moves.** Its blocks slide when the page opens or the button is pressed. Nothing moves when the phone asks for reduced motion.
-- **Music is on by default, with a switch in Settings.** It is ambient and slightly surreal, and gets quieter under the voice.
+- **Music is on by default, with a switch in Settings.** It is ambient and slightly surreal, and gets quieter under the voice. A Sighting and its scene have a piece of their own, slow plucked notes in the same key, which fades in over the walking music and out again once the text has been read.
+- **The voice is the best one the device has.** Joke voices and robotic ones are left out, and Settings has the others to pick from. Voices that send the words to a server are never used, because the words say which street the player is on.
 - **The pages have two sounds, with a switch in Settings.** A low, soft swoosh goes with each page animation, from side to side as the picture does, and a button has a calm, short press. Nothing beeps, and neither covers the voice.
 - **Every change of page is animated, and slowly enough to see.** Going on is a wipe to the right, going back the same wipe to the left. Nothing is redrawn until the old page is covered. A phone set to reduced motion gets none of it.
 - **A distance is a bar first and a number second.** Settings has feet and miles, or meters and kilometers.
 - **A title says only what you could see or hear from the street.** What somebody wants, or what is in a letter, is for the scene to tell.
-- **The script in the menu holds every word of the story the player has been shown**, in order: the opening, each title, glimpses and whole scenes.
+- **The script in the menu holds every word of the story the player has been shown**, in order: the opening, what was seen, each title and whole scenes.
 - **A walk begins with a motivation**: where you are going and why, picked by the kind of place the destination is. It opens its own arc, and that arc leads to its own ending.
 - **Credits have one page, linked from the opening page and Settings.** They appear nowhere else in the game. The list of inspirations is made from the story files, so nobody has to keep it up to date. What leaves the phone and the build number are there too, so no other screen needs a small "i".
 

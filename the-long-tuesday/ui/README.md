@@ -6,12 +6,13 @@ Show the story on a phone as plain screens, read it aloud, ask for the location,
 - `08-share-the-look.css`: The design library: the colors, type, buttons, Back and parts that the game and `/admin/` both use, each written once. The rules are in `HOW-IT-LOOKS.md`.
 - `10-look-brutal.css`: What only the game's screens have.
 - `20-speak-aloud.js`: Read the pre-written text aloud with the browser's own voice, a sentence at a time, so what is about a place can be dropped when it is behind you. Nothing is sent anywhere.
+- `21-choose-the-voice.js`: Which of the device's own voices reads: the most natural one, or the one picked in Settings.
 - `30-feel-the-pace.js`: Run mode: the pace you are asked to hold, and asking for the phone's location and speed.
 - `40-keep-the-session.js`: The only thing kept on the phone is your game in progress and your settings. Nothing is sent anywhere.
 - `26-make-the-sounds.js`: The swoosh when a page moves and the press under a button, made in the browser.
 - `44-draw-the-compass.js`: The compass on a place card, how it turns, and how long a distance bar is.
 - `45-draw-the-landing.js`: The picture on the opening screen: two running legs and a goose.
-- `48-draw-the-parts.js`: The shared parts: the direction dial, the sign for each kind of place, the card for a place or a loose direction, steps done, tags.
+- `48-draw-the-parts.js`: The shared parts: the direction dial, the sign for each kind of place, the card for a place, the card for a direction, steps done, tags.
 - `46-draw-the-logo.js`: The name on the opening page and the start page, drawn in square letters with a stretched o.
 - `47-draw-the-settings.js`: The settings, their icon, and the credits page.
 - `49-draw-the-places.js`: The map for picking a destination.

@@ -37,4 +37,4 @@ The next one is a birthday card with balloons on it. You are not sure about the 
 
 ## recap
 
-A woman with a red pencil gave you a job reading other people's letters, and you crossed out some weather.
+A woman with a red pencil gave you a job reading other people's letters, and you crossed out a line about the weather.

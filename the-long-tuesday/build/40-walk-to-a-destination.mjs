@@ -3,6 +3,7 @@
 //   PLAYWRIGHT=/path/to/playwright/index.mjs node build/40-walk-to-a-destination.mjs <base url> <screenshot dir>
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { streetsAround, steps } from './25-keep-to-the-streets.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const [BASE, SHOTS] = process.argv.slice(2);
@@ -31,15 +32,16 @@ async function pick(p, name) {
   for (let i = 0; i < 60; i++) { await p.clock.runFor(100); if (await p.evaluate((n) => (document.querySelector('[data-act=pickDest]')?.innerText || '').startsWith(n), name)) break; await new Promise((r) => setTimeout(r, 150)); }
   await p.click('[data-act=pickDest]'); await p.waitForSelector('#to-dest');
 }
-// Walks from one place to another in steps of 20 m, five seconds each. Scenes met on the way are walked on from.
-async function walk(p, from, to, meters) {
-  let said = '', most = 0, screen = '';
-  for (let i = 1; i * 20 <= meters + 60; i++) {
-    await fix(p, between(from, to, Math.min(1, (i * 20) / meters)));
-    const now = await trip(p); screen = now.screen; most = Math.max(most, now.ways.length); said += ` ${await p.innerText('#app')}`;
+// Walks from one place to another along the streets in steps of 10 m, five seconds each. Scenes met on the way are walked on from.
+const town = streetsAround([START, PARK], 1000);
+async function walk(p, from, to) {
+  let said = '', screen = ''; const seen = new Set();
+  for (const at of steps(from, town.to(from, to), 10)) {
+    await fix(p, at);
+    const now = await trip(p); screen = now.screen; if (screen === 'sighting') seen.add(now.sighting.thing); said += ` ${await p.innerText('#app')}`;
     if (screen === 'ended') break;
   }
-  return { said, most, screen };
+  return { said, seen: [...seen], screen };
 }
 
 const p = await page();
@@ -54,16 +56,16 @@ await p.click('[data-act=beginRun]');
 await fix(p, START); await fix(p, between(START, PARK, 0.03)); await p.clock.runFor(20000);
 await p.waitForSelector('.way');
 const t = (await trip(p)).trip;
-const w = await walk(p, between(START, PARK, 0.03), t.dest, 1500);
+const w = await walk(p, between(START, PARK, 0.03), t.dest);
 check('arriving ends the walk', w.screen === 'ended', w.screen);
-check('places came up on the way', w.most > 1, `${w.most} ways at most`);
+check('things were seen on the way, and kept going past', w.seen.length > 1, w.seen.join(' '));
 check('nothing on the way speaks of time', !TIMED.test(w.said), (w.said.match(TIMED) || [''])[0]);
 await p.clock.runFor(3000); await p.screenshot({ path: join(SHOTS, 'arrived.png'), fullPage: true });
 
 // Saves from before: one with a time, long past, and one loop.
 for (const [name, loop] of [['a save with an end time long past', false], ['a saved loop', true]]) {
   const a = await page(); await a.click('[data-act=runSetup]'); await a.click('[data-act=useLocation]'); await fix(a, START);
-  await a.click('[data-act=beginRun]'); await fix(a, START); await fix(a, between(START, PARK, 0.03)); await a.clock.runFor(20000); await a.waitForSelector('.way');
+  await a.click('[data-act=beginRun]'); await fix(a, START); await fix(a, between(START, PARK, 0.03)); await a.clock.runFor(20000); await a.waitForSelector('.way, .sighting');
   await a.evaluate(({ park, loop }) => {
     const key = Object.keys(localStorage).find((k) => { try { return !!JSON.parse(localStorage[k]).session; } catch { return false; } }), g = JSON.parse(localStorage[key]);
     g.session.trip = { dest: park, by: Date.now() - 86400000, setting: 1.4, legs: [], stops: [], slackLog: [], leg: null, direct: false, over: {}, gone: [], loop }; g.tripDraft = { dest: loop ? null : park, by: '18:30' };
@@ -72,7 +74,7 @@ for (const [name, loop] of [['a save with an end time long past', false], ['a sa
   const b = a; await b.goto(BASE + '/'); await b.waitForSelector('.landing'); await b.click('[data-act=enter]'); await b.click('[data-act=resume]');
   await fix(b, between(START, PARK, 0.05)); await b.clock.runFor(8000);
   const s = await trip(b);
-  check(`${name} carries on ${loop ? 'with no destination' : 'to its destination'}`, s.screen === 'choose' && (loop ? !s.trip && !!s.loose : s.trip.dest.name === PARK.name && s.trip.by === undefined && s.ways[0].thing === '@destination'), JSON.stringify(s).slice(0, 200));
+  check(`${name} carries on ${loop ? 'with no destination' : 'to its destination'}`, ['choose', 'sighting'].includes(s.screen) && (loop ? !s.trip && !!s.loose : s.trip.dest.name === PARK.name && s.trip.by === undefined && s.ways[0].thing === '@destination'), JSON.stringify(s).slice(0, 200));
 }
 check('no page errors', errors.length === 0, errors.join(' | '));
 await browser.close();

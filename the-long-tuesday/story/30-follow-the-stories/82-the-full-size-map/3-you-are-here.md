@@ -12,7 +12,7 @@ A torn sheet of paper as wide as a door is lying on the ground
 
 ## glimpse
 
-A torn sheet of paper as wide as a door is lying beside a work of art. It is a drawing of the ground.
+A torn sheet of paper as wide as a door is lying beside a work of art. It has a drawing on it of the same ground that it is lying on.
 
 ## scene
 

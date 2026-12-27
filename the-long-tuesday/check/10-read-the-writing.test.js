@@ -33,7 +33,7 @@ test('a file with no front matter is still read, with no meta', () => {
 test('reads people, stories as folders of beats in file order, callbacks, moves and endings', () => {
   const d = mkdtempSync(join(tmpdir(), 'story-'));
   const w = (p, t) => { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), t); };
-  w('10-open-the-story/opening.md', '---\nid: start\nname: Start\ngoes_to: [food, any]\nopens: [one]\ntags: [draft]\n---\n## opening\nHi.\n## with no destination\nOut.');
+  w('10-open-the-story/opening.md', '---\nid: start\nname: Start\ngoes_to: [food, any]\nopens: [one]\ntags: [draft]\ngoal: Go\n---\n## opening\nHi.\n## with no destination\nOut.\n## unfinished\nNo.');
   w('20-meet-the-people/10-cat.md', '---\nid: cat\nname: Cat\n---\n');
   w('20-meet-the-people/10-cat.svg', '<svg viewBox="0 0 64 64"></svg>');
   w('20-meet-the-people/20-ann.md', '---\nid: ann\nname: Ann\n---\n');
@@ -62,7 +62,7 @@ test('reads people, stories as folders of beats in file order, callbacks, moves 
   assert.deepEqual(s.endings[0].unknownKeys, ['lean']);
   assert.deepEqual([s.endings[0].inspiration, s.endings[0].by, s.endings[0].readMore, s.endings[0].drawnFrom], ['A book', 'A writer', 'https://example.org/book', 'The last page.']);
   const [o] = s.openings;
-  assert.deepEqual([o.id, o.name, o.goesTo, o.opens, o.tags, o.opening, o.nowhere], ['start', 'Start', ['food', 'any'], ['one'], ['draft'], 'Hi.', 'Out.']);
+  assert.deepEqual([o.id, o.name, o.goesTo, o.opens, o.tags, o.opening, o.nowhere, o.goal, o.unfinished], ['start', 'Start', ['food', 'any'], ['one'], ['draft'], 'Hi.', 'Out.', 'Go', 'No.']);
 });
 
 test('reads storylet settings: needs, sets, promise, and a loose story', () => {
@@ -108,10 +108,10 @@ test('reads a storylet: scene, glimpse, more, names, opens, gives, takes and the
   assert.deepEqual(b.callbacks, [{ when: 'fail', text: 'Late.' }]);
 });
 
-test('a goal has its own sentences for reached, missed and late, and can need something', () => {
+test('a goal has its own sentences for reached and missed, and can need something', () => {
   const d = mkdtempSync(join(tmpdir(), 'story-'));
   const w = (p, t) => { mkdirSync(join(d, p, '..'), { recursive: true }); writeFileSync(join(d, p), t); };
-  w('35-set-goals/10-a.md', '---\nid: a\nkind: corner\nshort: a\nneeds: [carrying envelope]\n---\n## line\nL.\n## reached\nYou did.\n## missed\nYou did not.\n## late\nLate.');
+  w('35-set-goals/10-a.md', '---\nid: a\nkind: corner\nshort: a\nneeds: [carrying envelope]\n---\n## line\nL.\n## reached\nYou did.\n## missed\nYou did not.');
   const g = readStory(d).goals[0];
-  assert.deepEqual([g.reached, g.missed, g.late, g.needs], ['You did.', 'You did not.', 'Late.', ['carrying envelope']]);
+  assert.deepEqual([g.reached, g.missed, g.needs], ['You did.', 'You did not.', ['carrying envelope']]);
 });

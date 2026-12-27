@@ -3,6 +3,7 @@ id: messengers
 name: The edge of town
 goes_to: [green, water]
 opens: [newsfromhome]
+goal: Get to the edge of town
 tags: [postmodern-openers]
 inspiration: The Seven Messengers
 by: Dino Buzzati
@@ -21,3 +22,7 @@ You are starting with $destination. A messenger will bring you the news from hom
 It is Tuesday $daytime. You are going to the edge of town, to see what is there. Nobody you asked has ever been. One of them said it used to be closer.
 
 A messenger will bring you the news from home, for as long as he can catch up with you.
+
+## unfinished
+
+You did not get to the edge of town. On the way home you meet a messenger going the other way, with a letter for you. You read it together. It says that the soup is on.

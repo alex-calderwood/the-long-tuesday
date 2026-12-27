@@ -27,7 +27,7 @@ export { CONDITION_FORMS, parseCondition } from './05-read-a-condition.js';
 import { parseCondition } from './05-read-a-condition.js';
 import { sift } from './06-sift-the-log.js';
 import { isOpen, hasToBeOpened } from './77-open-the-arcs.js';
-import { pickOpening, openingText, nameTheDestination } from './76-pick-the-opening.js';
+import { pickOpening, openingText, nameTheDestination, goalOfTheWalk } from './76-pick-the-opening.js';
 import { walkOf, emptyWalk } from './08-log-the-walk.js';
 const countsDone = (state, storyId) => (state.done || []).filter((d) => d.story === storyId).length;
 export function holds(text, state, story, now = Date.now()) {
@@ -101,12 +101,13 @@ const countIn = (state, storyId) => state.done.filter((d) => d.story === storyId
 // The storylets you could play now: the next beat of each small story, and every loose storylet not yet played,
 // once what it waits "after" is done and everything it "needs" holds.
 export function available(state, story, now = Date.now()) {
+  const gone = state.gone || []; // arcs and storylets the player walked past (78-pick-a-sighting)
   const done = doneKeys(state);
   const fits = (b) => (b.after || []).every((k) => done.has(k)) && (b.takes || []).every((t) => (state.carrying || []).includes(t)) && (b.needs || []).every((c) => holds(c, state, story, now));
   const out = [];
   for (const s of story.stories) {
-    if (!isOpen(state, story, s.id)) continue;
-    if (s.loose) { for (const b of s.beats) if (!done.has(b.key) && fits(b)) out.push(b.key); continue; }
+    if (!isOpen(state, story, s.id) || gone.includes(s.id)) continue;
+    if (s.loose) { for (const b of s.beats) if (!done.has(b.key) && !gone.includes(b.key) && fits(b)) out.push(b.key); continue; }
     const b = s.beats[countIn(state, s.id)];
     if (b && fits(b)) out.push(b.key);
   }
@@ -133,9 +134,9 @@ export function salience(state, story, key) {
 
 // Up to three: the story furthest along, then the rest by salience, keeping one new story on offer. Ties keep file order for loose storylets,
 // and new stories rotate each round so a fresh one is always on offer when nothing else fits.
-// skip: storylets left out, because they already wait at a place near the player. size: how many; a run looks at them all (78-fill-the-spots).
-export function offerFor(state, story, now = Date.now(), { skip = [], size = OFFER_SIZE } = {}) {
-  const all = available(state, story, now).filter((k) => !skip.includes(k));
+// size: how many; a run looks at them all (78-pick-a-sighting).
+export function offerFor(state, story, now = Date.now(), { size = OFFER_SIZE } = {}) {
+  const all = available(state, story, now);
   // Being noticed is only funny now and then: straight after a storylet that waited on something noticed, the others like it wait a round.
   const last = (state.log || []).at(-1);
   const others = last && waitsOnNoticed(story, last.key) ? all.filter((k) => !waitsOnNoticed(story, k)) : all;
@@ -250,7 +251,9 @@ export function upgradeSave(saved, story, now = Date.now()) {
     for (const k of ['named', 'carrying', 'told']) s[k] = Array.isArray(saved[k]) ? saved[k] : learned[k];
     s.told = s.told.filter((t) => t && t.kind !== 'fragment' && known.has(t.key));
     s.places = (Array.isArray(saved.places) ? saved.places : []).filter((p) => p && known.has(p.key));
-    if (Array.isArray(saved.spots)) s.spots = saved.spots.filter((p) => p && known.has(p.thing) && !done.some((d) => d.key === p.thing));
+    // Saves from before sightings had up to three places waiting at once. They are let go, and the next thing is seen a short way on.
+    for (const k of ['spots', 'seenAt', 'hooks']) delete s[k];
+    if (!s.sighting || !['left', 'right'].includes(s.sighting.side) || !(s.sighting.turn || s.sighting.chosen) || !known.has(s.sighting.thing) || done.some((d) => d.key === s.sighting.thing)) s.sighting = null;
     s.walk = walkOf(saved);
     if (saved.phase === 'opening' && !done.length) return { ...s, round: 0, phase: 'opening', offer: [], current: null, last: null };
     if (saved.phase === 'ended') { const { settled: _s, ...ending } = saved.ending || {}; return { ...s, round: saved.round, phase: 'ended', last: null, ending }; }
@@ -280,6 +283,8 @@ export function nextRound(state, story) {
 
 export function finishStory(state, story) {
   if (state.phase === 'ended') throw new Error('the story has already ended');
-  const withWords = (e) => (e ? { ...e, text: sayNow(state, story, 'ending', e.text) } : e);
+  // A walk that ended before the player did what they set out for says first what became of it.
+  const left = goalOfTheWalk(state, story), before = left && left.unfinished ? sayNow(state, story, 'ending', left.unfinished) : '';
+  const withWords = (e) => (e ? { ...e, text: sayNow(state, story, 'ending', e.text), ...(before ? { before } : {}) } : e);
   return { ...state, phase: 'ended', current: null, offer: [], ending: withWords(pickEnding(state, story)) };
 }

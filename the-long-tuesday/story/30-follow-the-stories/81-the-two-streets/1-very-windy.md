@@ -23,8 +23,8 @@ Then a man in brown walks into a woman in blue. There are oranges all over the s
 
 [another man in brown] "Very."
 
-The woman picks up her oranges. The one against his shoe she leaves.
+The woman picks up her oranges, all except the one that has rolled against his shoe. She acts as if she cannot see it.
 
 ## recap
 
-A man in a brown coat walked into a woman in a blue one, and said that it was windy.
+A man in a brown coat walked into a woman in a blue one. He is not supposed to see her, so he blamed the wind.

@@ -5,7 +5,7 @@ import { parseCondition } from '../engine/05-read-a-condition.js';
 import { arcStates, openersOf } from '../engine/77-open-the-arcs.js';
 import { wasTold } from '../engine/44-choose-the-words.js';
 import { walkOf } from '../engine/08-log-the-walk.js';
-import { SPOTS, spotsOf, hungerOf, minutesSince, emptySpots, hookOf } from '../engine/78-fill-the-spots.js';
+import { sightingOf, sinceLast, sightAfter, hookOf } from '../engine/78-pick-a-sighting.js';
 
 export const STATES = ['active', 'available', 'waiting', 'played'];
 // Later in this list wins when a storylet has more than one mark on the map.
@@ -55,10 +55,10 @@ function places(session, arcNameOf) {
   return [...marks.values()];
 }
 
-// How hungry the player is (engine/78-fill-the-spots) and what each spot holds, as of the last save: with the game closed, nobody gets hungrier.
-function hungerNow(session, at, nameOfKey) {
-  const spots = spotsOf(session).map((s) => ({ key: s.thing, promise: s.says || nameOfKey(s.thing), name: s.name, kind: s.kind }));
-  return { level: hungerOf(session, at), minutes: minutesSince(session, at), empty: emptySpots(session), of: SPOTS, spots };
+// How far the player has walked toward the next Sighting (engine/78-pick-a-sighting), the one they have now, and the arcs they walked past.
+function nextNow(session, nameOf) {
+  const s = sightingOf(session);
+  return { walked: Math.round(sinceLast(session)), after: sightAfter(session), sighting: s && { key: s.thing, text: s.says, name: s.name, kind: s.kind, chosen: s.chosen }, gone: (session.gone || []).filter((id) => !id.includes('/')).map((id) => nameOf(id).name) };
 }
 
 export function viewGame(chosen, story, now = Date.now()) {
@@ -87,11 +87,10 @@ export function viewGame(chosen, story, now = Date.now()) {
     };
   }));
   const arcNameOf = new Map(storylets.map((x) => [x.key, x.arcName]));
-  const nameOfKey = (key) => (storylets.find((x) => x.key === key) || {}).promise || key;
   const walk = walkOf(session);
   return {
     which: chosen.which, savedAt: chosen.savedAt, phase: saved ? session.phase : null, round: saved ? session.round : 0, mode: saved ? session.mode : null,
-    hunger: saved && session.mode === 'run' ? hungerNow(session, chosen.at, nameOfKey) : null,
+    next: saved && session.mode === 'run' ? nextNow(session, nameOf) : null,
     arcs, storylets, places: saved ? places(session, arcNameOf) : [], path: saved ? walk.path : [],
   };
 }

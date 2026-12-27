@@ -72,9 +72,9 @@ test('"passed food" holds once a place of that kind was run past without stoppin
   assert.ok(S.holds('passed food', s, story) && !S.holds('passed green', s, story));
 });
 
-test('the offer can leave out storylets that already wait somewhere', () => {
+test('an arc that is gone for this walk is not on offer, and nothing it would open is', () => {
   const s = playOn(begin(), 'hub/1', 'hub/2');
-  assert.deepEqual(S.offerFor(s, story, 0, { skip: ['hub/3'] }), ['left/1', 'right/1']);
+  assert.ok(!S.offerFor({ ...s, gone: ['left'] }, story, 0).some((k) => k.startsWith('left/')));
 });
 
 // ---- saves ----
@@ -86,12 +86,12 @@ test('a save from the live build (7b85f6e) loads: names, things, what was told a
   assert.deepEqual([up.named, up.carrying], [['ann'], ['can']]);
   assert.deepEqual(up.told.map((t) => [t.key, t.place]), [['hub/1', 'transit'], ['hub/2', 'food']]);
   assert.match(up.told[1].text, /^"Ann," says a voice/);
-  assert.deepEqual([up.places, up.walk], [[], { events: [], path: [], still: null }]);
+  assert.deepEqual([up.places, up.walk], [[], { events: [], path: [], still: null, meters: 0 }]);
   assert.deepEqual(up.offer, s.offer);
   const on = play(up, 'left/1');
   assert.deepEqual(on.carrying, []);
 });
 test('a save from this build comes back as it was', () => {
   const s = playOn(begin(), 'hub/1', 'hub/2', 'left/1');
-  assert.deepEqual(S.upgradeSave(JSON.parse(JSON.stringify(s)), story, 0), JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(S.upgradeSave(JSON.parse(JSON.stringify(s)), story, 0), JSON.parse(JSON.stringify({ ...s, sighting: null })));
 });

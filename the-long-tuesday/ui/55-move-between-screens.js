@@ -14,7 +14,7 @@ export const overlayHtml = (kind) => (PARTS[kind] ? `<div class="mv mv-${kind}" 
 // Every change of screen moves; the same screen drawn again does not.
 export const movesBetween = (from, to) => from !== to;
 // Where a goal is reached or the story moves on: arriving, going on to the next walk, the ending.
-export const storyMoves = (from, to) => from !== to && ((['choose', 'effort'].includes(from) && to === 'found') || (from === 'found' && ['choose', 'effort'].includes(to)) || (['found', 'choose', 'effort', 'report'].includes(from) && to === 'ended'));
+export const storyMoves = (from, to) => from !== to && ((['choose', 'effort'].includes(from) && to === 'found') || (from === 'found' && ['choose', 'effort'].includes(to)) || (from === 'choose' && to === 'sighting') || (from === 'sighting' && ['choose', 'found', 'ended'].includes(to)) || (['found', 'choose', 'effort', 'report'].includes(from) && to === 'ended'));
 
 // dom: { show(kind, back), phase('cover' | 'reveal'), hide() }. The new screen is drawn while the old one is covered.
 // painted: resolves once the new screen is on the glass, so drawing a big page does not eat the start of the uncovering.

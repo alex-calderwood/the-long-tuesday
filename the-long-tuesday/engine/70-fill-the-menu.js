@@ -1,9 +1,10 @@
-// What the player's menu holds: what you carry, what has happened (a recap line for each storylet, oldest first), where you are headed (the
-// goal you have now), and the script (every word of the story the player has been shown, under its place and time, in the parts of a film script: 43). A part with nothing in it is empty, and the page leaves it out. Pure.
+// What the player's menu holds: what you carry, what has happened (a recap line for each storylet, oldest first), where you are headed (what
+// you set out to do, and the goal you have now), and the script (every word of the story the player has been shown, under its place and time, in the parts 43 gives). A part with nothing in it is empty, and the page leaves it out. Pure.
 import { pickWords, fillIn } from './44-choose-the-words.js';
-import { asScript, isInside } from './43-lay-out-the-script.js';
+import { asScript } from './43-lay-out-the-script.js';
 import { properName } from './09-know-the-names.js';
 import { listGoals } from './80-keep-the-goals.js';
+import { goalOfTheWalk } from './76-pick-the-opening.js';
 import { KIND_LABEL } from '../navigation/30-pick-the-targets.js';
 
 const paragraphs = (text) => String(text || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -17,7 +18,7 @@ export function fillTheMenu(session, story) {
   const nameOf = new Map(story.stories.map((s) => [s.id, s.name]));
   const carrying = (session.carrying || []).map((id) => (story.things || []).find((t) => t.id === id)).filter(Boolean).map(({ id, name, text, icon }) => ({ id, name, text, icon }));
   const happened = (session.done || []).map((d) => byKey.get(d.key)).filter((b) => b && b.recap).map((b) => { const t = told.find((x) => x.key === b.key && x.kind === 'scene'); return { key: b.key, text: fillIn(b.recap, { ...pickWords(session, story, arcOf.get(b.key), [b.recap]), ...((t && t.words) || {}) }), where: placeName(t), kind: (t && t.place) || null }; });
-  const { current } = listGoals(session, story);
+  const { current } = listGoals(session, story), setOut = goalOfTheWalk(session, story);
 
   // The opening first, then everything in the order it was shown. What follows at the same place goes under the same heading.
   const script = [];
@@ -35,8 +36,8 @@ export function fillTheMenu(session, story) {
     if (!head || head.key !== t.key || head.where !== placeName(t)) { head = { key: t.key, where: placeName(t), time: (session.startedAt || 0) + t.at, lines: [] }; script.push(head); }
     if (t.kind === 'scene' && nameOf.get(arcOf.get(t.key))) head.lines.push({ title: nameOf.get(arcOf.get(t.key)) }); // the name over a scene
     const b = byKey.get(t.key);
-    if (t.kind === 'scene') { head.inside = isInside(t.text); for (const id of (b && b.names) || []) known.add(id); }
+    if (t.kind === 'scene') for (const id of (b && b.names) || []) known.add(id);
     head.lines.push(...lay(t, b));
   }
-  return { carrying, happened, goal: current ? current.line || '' : '', script };
+  return { carrying, happened, goal: [setOut && `${setOut.goal}.`, current && current.line].filter(Boolean).join('\n\n'), script };
 }

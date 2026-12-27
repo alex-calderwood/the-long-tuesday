@@ -157,20 +157,14 @@ export function findTheGaps(story) {
       goalIds.add(g.id);
       if (blank(g.line)) gap(w, `goal ${g.id}: no "line" (the words said at the start of the walk)`);
       if (blank(g.short)) gap(w, `goal ${g.id}: no "short" (a few words for the list)`);
-      const leg = g.leg || 'plain';
-      if (!['plain', 'timed', 'choice'].includes(leg)) gap(w, `goal ${g.id}: "leg: ${leg}" must be plain, timed or choice`);
-      for (const k of ['reached', 'missed', ...(leg === 'timed' ? ['late'] : [])]) if (blank(g[k])) gap(w, `goal ${g.id}: no "${k}" sentence (what the player reads afterwards)`);
-      if (leg === 'choice') {
-        if (blank(g.promise)) gap(w, `goal ${g.id}: a choice goal needs a "promise" (a few words shown on its direction)`);
-        if (blank(g.payoff)) gap(w, `goal ${g.id}: a choice goal needs a "payoff" (what plays on arrival)`);
-      }
+      for (const k of ['reached', 'missed']) if (blank(g[k])) gap(w, `goal ${g.id}: no "${k}" sentence (what the player reads afterwards)`);
       const hasThing = !blank(g.thing);
       const hasKind = !blank(g.kind);
       if (hasThing === hasKind) gap(w, `goal ${g.id}: give exactly one of "thing:" (a story's id) or "kind:" (a kind of place)`);
       else if (hasThing && !storyIds.has(g.thing)) gap(w, `goal ${g.id}: "thing: ${g.thing}" is not a story`);
       else if (hasKind && !PLACE_KINDS.includes(g.kind)) gap(w, `goal ${g.id}: "kind: ${g.kind}" is not a kind of place (use: ${PLACE_KINDS.join(', ')})`);
       for (const n of g.needs || []) { const pr = conditionProblem(n); if (pr) gap(w, `goal ${g.id}: needs ${pr}`); }
-      noDash(w, `goal ${g.id}`, [g.line, g.short, g.promise, g.payoff, g.reached, g.missed, g.late]);
+      noDash(w, `goal ${g.id}`, [g.line, g.short, g.reached, g.missed]);
     }
   }
 

@@ -1,5 +1,5 @@
 // Wires the screens to the story engine. All the writing comes from story.json, built from story.
-import { screens, esc, capital } from './50-draw-the-screens.js';
+import { screens, esc } from './50-draw-the-screens.js';
 import { cropToDrawing } from './48-draw-the-parts.js';
 import { barLength, turnDial } from './44-draw-the-compass.js';
 import * as S from '../engine/30-play-the-session.js';
@@ -8,9 +8,9 @@ import { planTurns } from '../engine/10-judge-the-group.js';
 import { spreadLines } from '../engine/60-time-the-narration.js';
 import * as P from '../engine/32-keep-the-places.js';
 import { useRita, sayNow } from '../engine/44-choose-the-words.js';
-import * as H from '../engine/78-fill-the-spots.js';
-import { addReading, walkOf } from '../engine/08-log-the-walk.js';
-import { speak, wakeVoice, drop, setMuted, isMuted, stop, isSpeaking, canSpeak } from './20-speak-aloud.js';
+import * as H from '../engine/78-pick-a-sighting.js';
+import { addReading, walkOf, steadyCourse } from '../engine/08-log-the-walk.js';
+import { speak, wakeVoice, drop, setMuted, isMuted, stop, isSpeaking, canSpeak, narrator, pickNarrator, nextNarrator } from './20-speak-aloud.js';
 import { makeUpdater, isSafeMoment } from './80-update-itself.js';
 import { watchSpeed, browserKind, beginLine } from './30-feel-the-pace.js';
 import { GAME_NAME } from './05-name-the-game.js';
@@ -19,11 +19,13 @@ import { makeMap } from './70-load-the-map.js';
 import { newNav, step, withOptions, withWays, withNowhere, withHeading } from '../navigation/60-follow-the-walk.js';
 import { tileKey } from '../navigation/20-read-the-tiles.js';
 import { candidates, MAX_RADIUS, hasArrived } from '../navigation/30-pick-the-targets.js';
-import { watchPlaces, isPassed } from '../navigation/65-pass-the-places.js';
+import { watchPlaces } from '../navigation/65-pass-the-places.js';
+import { watchSighting } from '../navigation/66-watch-a-sighting.js';
+import { sayMilestone, sayWhere, sayChoice, HERE_METERS } from '../navigation/50-say-it-short.js';
 import { newTelling, hear, newMove, watchMove, SCENE_METERS } from '../navigation/70-move-on.js';
-import { placeFinder, looseDirection, aimIsOld, aimNow } from '../navigation/32-look-ahead.js';
+import { sightFinder, looseDirection, aimIsOld, aimNow } from '../navigation/32-look-ahead.js';
 import { formatDistance, useUnits, unitsNow, unitsFor } from '../navigation/10-measure-the-ground.js';
-import { turnFor, northFor, timeLeftText, foundHtml } from './50-draw-the-screens.js';
+import { turnFor, northFor, headWay, foundHtml } from './50-draw-the-screens.js';
 import { makeMusic } from './25-play-music.js';
 import { makeSounds } from './26-make-the-sounds.js';
 import { showPickMap } from './58-pick-on-the-map.js';
@@ -55,8 +57,8 @@ let saved = null;
 let nav = null; // the walk, while you are choosing by walking
 let mapData = null, mapIsLive = false; // the map around you, and whether it is the live one, outside the game's own
 let navCell = null;
-let passing = null; // which places you are running past, or have run past (navigation/65)
-let unsaid = {}; // what was left to say about a place when you ran past it, for if you turn around
+let passing = null; // the places already told near you (navigation/65)
+let watching = null; // what you are doing about the Sighting (navigation/66)
 let comingBack = new Set(); // places already told that you have turned back toward
 let compassOn = false;
 const map = makeMap();
@@ -71,11 +73,11 @@ let dev = false; // dev mode: the settings link to the page behind the game
 const music = makeMusic(), sounds = makeSounds();
 
 const onRun = () => !!(session && session.mode === 'run');
-const walking = () => !!(onRun() && screen === 'choose' && nav);
+const walking = () => !!(onRun() && ['choose', 'sighting'].includes(screen) && nav);
 const atScene = () => screen === 'found';
 // Browsers on computers know the event too, but no reading ever comes: a compass is in something you hold.
 const hasCompass = () => typeof window.DeviceOrientationEvent !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches;
-const view = () => ({ units: unitsNow(), pretending, trip: { ...draft, blocked: cannotGo() }, starting: beginSoon && 'Starting once your location is found.', music: music.isOn(), sounds: sounds.isOn(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass(), browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
+const view = () => ({ units: unitsNow(), pretending, trip: { ...draft, blocked: cannotGo() }, starting: beginSoon && 'Starting once your location is found.', music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass(), browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
 // Updating: a newer build reloads the page while nothing is being read, and the session picks up where it was.
 const RESUME_FLAG = testGame ? 'running-story-resume-pretend' : 'running-story-resume';
 const updater = makeUpdater({
@@ -94,7 +96,7 @@ function render() {
   if (covering) return; // the old page is still going; the new one is drawn once it is covered
   const typing = document.activeElement && document.activeElement.id === 'to-q' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   document.body.classList.toggle('dark', walking()); app.innerHTML = screens[screen](view());
-  for (const svg of app.querySelectorAll('.place-card .drawing .icon svg')) cropToDrawing(svg);
+  for (const svg of app.querySelectorAll(':is(.place-card, .sighting) .drawing .icon svg')) cropToDrawing(svg);
   // Drawing the screen again must not take the search field away from somebody typing in it.
   if (typing) { const q = document.getElementById('to-q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(...typing); } }
   if (screen === 'pickMap' && gps.pos) showPickMap(app, { pos: gps.pos, load: async (lat, lon) => (await map.around(lat, lon, SPOT_METERS)).data, onPick: (s) => { spot = s; } });
@@ -123,9 +125,9 @@ function go(name) {
   screen = name;
   if (atScene()) watchScene();
   // Choosing by walking: a fresh walk each round, kept while you look at the menu and come back.
-  const fresh = name === 'choose' && onRun() && (!nav || nav.round !== session.round);
+  const fresh = ['choose', 'sighting'].includes(name) && onRun() && (!nav || nav.round !== session.round);
   if (fresh) { nav = { ...newNav(), round: session.round, loose: nav && nav.loose }; }
-  if (onRun() && (name === 'choose' || atScene())) keepAwake(); // a sleeping screen stops the location readings
+  if (onRun() && (['choose', 'sighting'].includes(name) || atScene())) keepAwake(); // a sleeping screen stops the location readings
   // A phone standing still may send nothing more, so the walk starts from the last reading.
   if (fresh && gps.coords) onFix(gps.coords);
   const back = cameFrom[from] === name;
@@ -145,19 +147,19 @@ function go(name) {
 // The telling is timed only to know when there is room to tell more.
 function watchScene() {
   const same = scene && scene.screen === screen && scene.round === session.round && scene.startedAt === session.startedAt;
-  const text = [G.listGoals(session, story).payoff, session.last.text, session.last.more].filter(Boolean).join(' ');
+  const text = [session.last.text, session.last.more].filter(Boolean).join(' ');
   const move = same ? scene.move : newMove(tmp.place ? { place: tmp.place, at: gps.pos } : {});
   scene = { screen, round: session.round, startedAt: session.startedAt, telling: newTelling(text, Date.now()), move };
 }
 // The opening is told over the first thing there is to do, so nobody is left at the start with nothing to go on.
 function beginStory() {
-  session = H.sawSomething(S.begin(session, story)); persist();
+  session = S.begin(session, story); persist();
   speak(session.opening); go('choose');
 }
 const STAY_METERS = 30;
 function moveOn(walked = false) {
   const last = session.last;
-  const reading = walked ? { name: last.storyName, text: [G.listGoals(session, story).payoff, last.text, last.more].filter(Boolean).join('\n\n') } : null;
+  const reading = walked ? { name: last.storyName, text: [last.text, last.more].filter(Boolean).join('\n\n') } : null;
   scene = null; tmp.place = null;
   session = { ...session, reading };
   if (S.nothingLeft(session, story)) { endStory(reading); return; }
@@ -194,7 +196,7 @@ const mmss = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(
 const tellHere = (...texts) => speak(texts.filter(Boolean).join(' '), { quiet: true, about: session.last.key, whole: true });
 const speakFound = () => tellHere(session.last.text);
 // Queued, so nothing being told is cut off.
-function speakEnding() { speak(session.ending.text, { queue: true }); }
+function speakEnding() { speak([session.ending.before, session.ending.text].filter(Boolean).join(' '), { queue: true }); }
 
 // ---------- effort: workout ----------
 function setUpWorkoutEffort() {
@@ -244,15 +246,17 @@ const actions = {
   sounds() { sounds.setOn(!sounds.isOn()); sounds.press(); persist(); tmp.flipped = 'sounds'; render(); },
   music() { music.setOn(!music.isOn()); persist(); tmp.flipped = 'music'; render(); },
   mute() { setMuted(!isMuted()); persist(); tmp.flipped = 'mute'; render(); },
+  // The next good voice on this device, which says a line so that it can be heard.
+  narrator() { settings.narrator = nextNarrator(); persist(); render(); speak('This is how the story will sound.'); },
   credits() { tmp.creditsBack = screen; tmp.ericFirst = Math.random() < 0.5; go('credits'); },
   backFromCredits() { go(tmp.creditsBack || 'settings'); },
   runSetup() { go('runSetup'); },
   workoutSetup() { go('workoutSetup'); },
   resume() {
-    session = H.sawSomething(S.carryOn(saved.session));
+    session = S.carryOn(saved.session);
     if (session.mode === 'run') { startGps(); startCompass(); }
     if (session.phase === 'opening') { beginStory(); return; } // saved by an older build, which stopped at the opening
-    go({ choose: 'choose', found: 'found', ended: 'ended' }[session.phase]);
+    go({ choose: onRun() && H.undecided(session) ? 'sighting' : 'choose', found: 'found', ended: 'ended' }[session.phase]);
   },
   // Nothing has to be set first. With no location yet, this tap asks for it, and the walk starts when it comes.
   beginRun() {
@@ -265,7 +269,7 @@ const actions = {
     beginSoon = false;
     session = S.startSession(story, { mode: 'run', dest: draft.dest });
     if (draft.dest) session = { ...session, trip: newTrip(draft.dest) };
-    passing = null; unsaid = {}; comingBack = new Set();
+    passing = null; watching = null; comingBack = new Set();
     beginStory();
   },
   beginWorkout() {
@@ -319,7 +323,9 @@ const actions = {
 // The browser allows sound only after a tap, so the first one anywhere starts the music. The voice turns it down.
 document.addEventListener('click', (ev) => { music.tap(); sounds.tap(); if (ev.target.closest('button:not(:disabled), a[href], summary')) sounds.press(); }, true);
 document.addEventListener('visibilitychange', () => { music.hide(document.hidden); sounds.hide(document.hidden); });
-setInterval(() => { const speaking = isSpeaking(); music.underVoice(speaking); sounds.underVoice(speaking); }, 250);
+// A Sighting and a scene have music of their own, which goes on until they have been read. The menu and the settings leave it as it is.
+let inScene = false;
+setInterval(() => { const speaking = isSpeaking(); inScene = ['sighting', 'found'].includes(screen) || (inScene && (screen === 'choose' ? speaking : ['menu', 'settings', 'credits'].includes(screen))); music.scene(inScene); music.underVoice(speaking); sounds.underVoice(speaking); }, 250);
 
 app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
@@ -394,7 +400,7 @@ async function simulate(on, from) {
   try {
     if (on) {
       const { startPretend } = await import('../backstage/20-show-the-strip.js');
-      phone = startPretend(() => (nav ? [...nav.options, ...(nav.loose ? [nav.loose] : [])] : []), () => screen === 'found', { from });
+      phone = startPretend(() => (nav ? [...nav.options, ...(nav.loose ? [nav.loose] : [])] : []), () => ({ found: 'scene', sighting: 'sighting' }[screen] || ''), { from, choosing: () => (screen === 'sighting' && nav ? nav.options.findIndex((o) => o.thing !== DEST) : -1), turn: () => (H.sightingOf(session) || {}).turn || null, streets: () => mapData && mapData.streets });
     } else { phone.stop(); phone = {}; }
     pretending = on;
     if (stopGps) startGps();
@@ -410,8 +416,9 @@ function arriveDest() {
 }
 
 // ---------- choosing by walking ----------
-// The screen starts with one thing: the destination, or with none a loose direction. Places where something is happening are added one at a
-// time, each when its hook is told (engine/78-fill-the-spots).
+// The screen has one thing: the destination, or with none a loose direction. After a short distance something close by takes over the screen,
+// a Sighting (engine/78-pick-a-sighting). Turn toward it, and it is added under the destination; keep going, and it is gone.
+const AROUND_METERS = 1400; // how much map is kept around the player
 const WIDE_WAIT_MS = 8000;
 const FEW_PLACES = 10;
 async function loadMapAndStart() {
@@ -423,7 +430,7 @@ async function loadMapAndStart() {
   let { covered, live, data } = await map.around(lat, lon);
   if (!still()) return;
   // Out of town there may be little close by: look at all the map within reach.
-  if (covered && live && candidates(nav.pos, data, { min: 60, max: H.NEXT_METERS }).length < FEW_PLACES) {
+  if (covered && live && candidates(nav.pos, data, { min: 60, max: AROUND_METERS }).length < FEW_PLACES) {
     // The rest of the map can be slow to come. Past this long, the walk starts with what there is.
     data = await Promise.race([map.around(lat, lon, MAX_RADIUS).then((r) => r.data), new Promise((go) => setTimeout(go, WIDE_WAIT_MS, data))]);
     if (!still()) return;
@@ -432,57 +439,71 @@ async function loadMapAndStart() {
   mapData = data; mapIsLive = !!live; navCell = tileKey(lat, lon);
   session = P.forgetFar(session, nav.pos);
   if (nav.phase !== 'ready') nav = withOptions(nav, []);
-  showWays(); lookedAt = 0; lookForMore(); show();
+  showWays(); lookedAt = -1; lookForMore(); show();
 }
 const sayWay = (name, bearing, about) => speak(`${name}, ${compassWord(bearing)}.`, { queue: true, ...(about ? { about } : {}) });
 
-// What the screen lists: the destination, then the spots whose hook has been told. The engine offers the same ones.
+// What the player can walk to: the destination, and what they have seen. The engine offers the same.
 function showWays() {
-  const spots = H.spotsOf(session), t = session.trip;
-  const goal = G.currentGoal(session, story);
-  if (goal && !spots.some((x) => G.pointsAt(goal, x))) session = G.setGoal(session, story, [], { fresh: true });
-  session = S.setOffer(session, story, spots.map((x) => x.thing));
-  nav = withWays(nav, [...(t ? [destWay(nav.pos, t.dest)] : []), ...spots.map((x) => ({ ...x, fit: true }))]);
+  if (H.sightingOf(session) && !S.available(session, story).includes(session.sighting.thing)) session = H.clearSighting(session);
+  const seen = H.sightingOf(session), t = session.trip;
+  session = S.setOffer(session, story, seen ? [seen.thing] : []);
+  nav = withWays(nav, [...(t ? [destWay(nav.pos, t.dest)] : []), ...(seen ? [{ ...seen, fit: true }] : [])]);
   persist();
 }
 
-// Every few seconds: let go of spots left behind, fill an empty one if it is time, and keep a loose direction pointing somewhere.
-const LOOK_EVERY_MS = 4000;
-let lookedAt = 0;
+// At each new point of the path: once the distance has been walked, whatever has a place close by takes over the screen.
+let lookedAt = -1;
 function lookForMore() {
-  const now = Date.now(), t = session.trip;
-  if (nav.phase !== 'ready' || !mapData || now - lookedAt < LOOK_EVERY_MS) return;
-  lookedAt = now;
-  const kept = H.letGo(session, story, nav.pos, { now, passed: (key) => isPassed(passing, key) });
-  if (kept !== session) { session = kept; showWays(); render(); }
+  if (nav.phase !== 'ready' || !mapData || screen !== 'choose') return;
+  const t = session.trip, meters = H.walkedMeters(session);
   if (!t) pointSomewhere();
-  const find = placeFinder(nav.pos, mapData, {
-    toward: t ? bearingDegrees(nav.pos, t.dest) : nav.loose ? nav.loose.bearing : nav.heading,
-    taken: [...H.spotsOf(session), ...P.toldNear(session, nav.pos)], roads: mapIsLive,
+  if (meters === lookedAt || H.sightingOf(session) || !H.isDue(session, { speaking: isSpeaking() })) return;
+  lookedAt = meters;
+  const find = sightFinder(nav.pos, mapData, {
+    course: steadyCourse(session, nav.pos, nav.headingFrom === 'gps' ? nav.heading : null), pace: settings.pace, taken: P.knownNear(session, nav.pos), roads: mapIsLive,
     ...(t ? { keep: (c) => distanceMeters(c, t.dest) > CLEAR_OF_DEST } : {}),
   });
-  const next = H.nextSpot(session, story, { find, now });
+  const next = H.nextSighting(session, story, { find });
   if (!next) return;
-  session = H.addSpot(session, story, next, now);
-  // The goal, when a new one points here, has its own words for it.
-  const before = G.currentGoal(session, story);
-  const spots = H.spotsOf(session).map((x) => ({ ...x, dist: distanceMeters(nav.pos, x) })).reverse();
-  session = G.setGoal(session, story, spots, { pace: settings.pace });
-  const goal = G.currentGoal(session, story);
-  const words = goal && (!before || goal.id !== before.id) && G.pointsAt(goal, spots[0]) ? goal.line : H.spotsOf(session).at(-1).says;
-  showWays();
-  speak(/[.!?]$/.test(words) ? words : `${words}.`, { queue: true, about: next.key });
-  sayWay(next.place.name, bearingDegrees(nav.pos, next.place), next.key);
-  render();
+  session = H.showSighting(session, story, next);
+  watching = null; showWays();
+  const seen = H.sightingOf(session);
+  if (nav.seen) nav = { ...nav, seen: null };
+  go('sighting');
+  speak(`${sayWhere(seen)}. ${seen.text} ${sayChoice(seen, distanceMeters(nav.pos, seen.turn))}`, { queue: true, about: seen.thing });
+}
+// What the player does about it, read from how they walk.
+function followSighting(fix) {
+  const seen = H.sightingOf(session);
+  if (!seen) return;
+  const w = watchSighting(watching, fix, seen, { left: H.LEFT_METERS });
+  watching = w.state;
+  // It came up well before the corner, so at the corner the turn is said once more.
+  if (!w.happened && !seen.chosen && seen.turn && !watching.said && !isSpeaking() && distanceMeters(fix, seen.turn) <= HERE_METERS) { watching.said = true; speak(sayChoice(seen), { queue: true, about: seen.thing }); }
+  if (w.happened === 'toward') {
+    if (w.late) session = P.noteAt(session, 'turned back', seen);
+    session = G.setGoal(H.chooseSighting(session, story), story, [seen], { fresh: true });
+    watching = null; showWays(); go('choose');
+    const o = nav.options.find((x) => x.thing === seen.thing);
+    speak(sayMilestone(o, o.dist), { queue: true, about: seen.thing });
+  }
+  if (w.happened === 'passed' || w.happened === 'left') {
+    drop(seen.thing);
+    if (seen.chosen) session = G.dropGoal(session, story, 'elsewhere');
+    session = H.passSighting(session, story);
+    watching = null; showWays();
+    if (screen === 'sighting') go('choose'); else render();
+  }
 }
 function pointSomewhere() {
   if (nav.loose && !aimIsOld(nav.loose, nav.pos)) return;
   const first = !nav.loose && session.round === 1;
   const loose = looseDirection(nav.pos, mapData, { going: nav.headingFrom === 'gps' ? nav.heading : null, roads: mapIsLive });
-  const same = nav.loose && loose && loose.name === nav.loose.name;
+  const same = nav.loose && loose && loose.word === nav.loose.word;
   if (!loose && !nav.loose) return;
   nav = { ...nav, loose };
-  if (loose && !same) speak(`${first ? `Head ${loose.word}` : loose.word[0].toUpperCase() + loose.word.slice(1)}, toward ${loose.name}.${first ? ` ${beginLine(settings.pace)}` : ''}`, { queue: true });
+  if (loose && !same) speak(`${headWay(loose)}.${first ? ` ${beginLine(settings.pace)}` : ''}`, { queue: true });
   render();
 }
 
@@ -507,9 +528,9 @@ function onFix(c) {
   if (first) { render(); loadMapAndStart(); return; }
   if (mapData) {
     const cell = tileKey(nav.pos.lat, nav.pos.lon);
-    if (cell !== navCell) { navCell = cell; map.around(nav.pos.lat, nav.pos.lon, mapIsLive ? H.NEXT_METERS : undefined).then((d) => { if (d.covered) mapData = d.data; }); }
+    if (cell !== navCell) { navCell = cell; map.around(nav.pos.lat, nav.pos.lon, mapIsLive ? AROUND_METERS : undefined).then((d) => { if (d.covered) mapData = d.data; }); }
   }
-  if (!r.arrived && nav.phase === 'ready') lookAround(fix);
+  if (!r.arrived && nav.phase === 'ready') { lookAround(fix); followSighting(fix); if (!walking()) return; }
   if (r.arrived && r.arrived.thing === DEST) { arriveDest(); return; }
   if (!r.arrived) lookForMore();
   paintNav();
@@ -517,64 +538,40 @@ function onFix(c) {
   if (r.arrived) arrive(r.arrived, r.level);
 }
 
-// The distance to a place you have run past is not said, nor the last one before a scene that will tell you itself.
-const hushed = (o, meters) => isPassed(passing, o.thing) || (o.thing !== DEST && meters <= 50);
+// Nothing else is said while something new is on the screen, nor the last distance before a scene that will tell you itself.
+const hushed = (o, meters) => screen === 'sighting' || (o.thing !== DEST && meters <= 50);
 
-// Running past a place, and turning back for it.
+// Coming back to a place whose scene you have had: more of it, if there is more.
 function lookAround(fix) {
-  const was = session;
-  const toldHere = P.toldNear(session, fix).filter((t) => !nav.options.some((o) => o.thing === t.thing));
-  const isTold = (o) => toldHere.some((t) => t.thing === o.thing);
-  const w = watchPlaces(passing, fix, [...nav.options.filter((o) => o.thing !== DEST), ...toldHere]);
+  if (screen !== 'choose') return;
+  const toldHere = P.toldNear(session, fix);
+  const w = watchPlaces(passing, fix, toldHere);
   passing = w.state;
   let redraw = false;
   const show = (seen) => { nav = { ...nav, seen }; redraw = true; };
-  for (const { kind, option } of w.events) {
-    const key = option.thing;
-    if (kind === 'passed') {
-      const left = drop(key);
-      if (left) unsaid[key] = left;
-      if (nav.seen && nav.seen.key === key) show(null);
-      comingBack.delete(key);
-      if (!isTold(option)) session = P.noteAt(session, 'passed', option);
-    } else if (isTold(option)) {
-      if (kind === 'back') comingBack.add(key);
-    } else if (kind === 'glimpse') {
-      const g = P.glimpseAt(session, story, option);
-      session = g.session;
-      if (g.text) { session = H.sawSomething(session); show({ key, text: g.text }); speak(g.text, { first: true, about: key }); }
-    } else if (kind === 'back') {
-      session = P.noteAt(session, 'turned back', option);
-      const { glimpse } = S.beatOf(story, key);
-      if (glimpse) show({ key, text: glimpse });
-      if (unsaid[key]) speak(unsaid[key], { first: true, about: key });
-      delete unsaid[key];
-    }
+  for (const { kind, option: { thing: key } } of w.events) {
+    if (kind === 'back') { comingBack.add(key); continue; }
+    drop(key); comingBack.delete(key);
+    if (nav.seen && nav.seen.key === key) show(null);
   }
-  // Back at a place whose scene you have had: more of it, if there is more.
   for (const o of toldHere.filter((t) => comingBack.has(t.thing) && hasArrived(fix, t, fix.accuracy))) {
     comingBack.delete(o.thing);
-    session = P.noteAt(session, 'returned', o);
-    const more = P.tellMore(session, story, o.thing);
+    const more = P.tellMore(P.noteAt(session, 'returned', o), story, o.thing);
     session = more.session;
     if (more.text) { session = H.sawSomething(session); show({ key: o.thing, text: more.text }); speak(more.text, { first: true, about: o.thing }); }
+    persist();
   }
   if (redraw) render();
-  if (session !== was) persist();
 }
 
 function arrive(option, level) {
-  const before = (session.told || []).length;
   session = S.finishEffort(S.chooseLead(session, option.thing, 'place'), story, level, { place: option.kind, where: option.name });
-  session = H.dropSpots(P.arriveAt(session, option), [option.thing]);
+  session = H.reachSighting(P.arriveAt(session, option), story);
   session = G.resolveGoal(session, story, option);
-  passing = null; unsaid = {}; comingBack = new Set();
+  passing = null; watching = null; comingBack = new Set();
   tmp.place = { lat: option.lat, lon: option.lon };
-  // The goal's own words here are told first, so they come first in the script.
-  const payoff = G.listGoals(session, story).payoff;
-  if (payoff) { const t = P.noteTold(session, story, 'payoff', option, payoff).told; session = { ...session, told: [...t.slice(0, before), t.at(-1), ...t.slice(before, -1)] }; }
   persist(); go('found');
-  tellHere(payoff, session.last.text);
+  tellHere(session.last.text);
 }
 
 // Updates the numbers and arrows in place, so the screen is live without being redrawn.
@@ -585,7 +582,9 @@ function paintNav() {
   requestAnimationFrame(() => {
     paintQueued = false;
     if (!walking() || nav.phase !== 'ready') return;
-    if (nav.loose) { setText('dist-loose', capital(nav.loose.word)); const el = app.querySelector('[data-way="loose"] .dial'); if (el) turnDial(el, turnFor(nav.loose, nav.heading), northFor(nav.heading), null, { still: reducedMotion() }); }
+    if (nav.loose) { setText('dist-loose', headWay(nav.loose)); const el = app.querySelector('[data-way="loose"] .dial'); if (el) turnDial(el, turnFor(nav.loose, nav.heading), northFor(nav.heading), null, { still: reducedMotion() }); }
+    const seen = H.sightingOf(session);
+    if (seen && seen.turn) setText('to-turn', formatDistance(distanceMeters(nav.pos, seen.turn)));
     nav.options.forEach((o, i) => {
       setText(`dist-${i}`, formatDistance(o.dist));
       const el = app.querySelector(`[data-way="${i}"] .dial`);
@@ -642,6 +641,7 @@ async function boot() {
     // A walk saved with a destination keeps it, and nothing else about it.
     if (up) { const trip = upgradeTrip(up.trip); const { trip: _old, ...rest } = up; saved = { ...g, session: trip ? { ...rest, trip } : rest }; }
     if (g.tripDraft && typeof g.tripDraft === 'object') draft = { ...draft, dest: g.tripDraft.dest || null };
+    if (g.settings) pickNarrator(g.settings.narrator);
     if (typeof g.music === 'boolean') music.setOn(g.music);
     if (typeof g.sounds === 'boolean') sounds.setOn(g.sounds);
   }
@@ -663,7 +663,5 @@ async function boot() {
   if (back && saved) actions.resume();
 }
 boot();
-// The countdown on a timed walk.
-setInterval(() => { if (walking() && G.secondsLeft(session) != null) setText('goal-time', timeLeftText(G.secondsLeft(session))); }, 1000);
 // For the headless walks: where the walk stands.
-window.__trip = () => ({ trip: session && session.trip, screen, loose: nav && nav.loose, hunger: session && H.hungerOf(session), ways: nav && nav.phase === 'ready' ? nav.options.map((o) => ({ thing: o.thing, kind: o.kind, name: o.name, lat: o.lat, lon: o.lon })) : [] });
+window.__trip = () => ({ trip: session && session.trip, screen, loose: nav && nav.loose, sighting: session && H.sightingOf(session), walked: session && H.walkedMeters(session), due: session && H.sightAfter(session) - H.sinceLast(session), ways: nav && nav.phase === 'ready' ? nav.options.map((o) => ({ thing: o.thing, kind: o.kind, name: o.name, lat: o.lat, lon: o.lon })) : [] });

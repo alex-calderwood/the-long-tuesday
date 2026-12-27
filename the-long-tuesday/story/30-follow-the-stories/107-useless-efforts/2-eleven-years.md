@@ -11,7 +11,7 @@ A man on a bench is saying good morning to a parrot, over and over
 
 ## glimpse
 
-A man on a bench is saying good morning to a parrot. He says it slowly, eight times. The parrot looks at a tree.
+A man on a bench is saying good morning to a parrot. He says it slowly, eight times. The parrot does not answer, and looks at a tree.
 
 ## scene
 
@@ -31,4 +31,4 @@ Nobody moves. Then the woman puts the stamp away and tears the card in half.
 
 ## recap
 
-A parrot spoke after eleven years, and its owner lost his place in the drawer.
+A man had tried for eleven years to teach a parrot to talk. Today it said good morning, so the woman tore up his card, because the effort was not useless anymore.

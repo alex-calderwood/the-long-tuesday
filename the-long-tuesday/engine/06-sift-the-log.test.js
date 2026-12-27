@@ -12,11 +12,10 @@ test('always the water: the last three places were all water; two is a partial m
   assert.ok(!sift(st([ev('water'), ev('water'), ev('green')])).includes('water-twice'));
 });
 
-test('three dropped goals in a row; two late arrivals', () => {
+test('three dropped goals in a row', () => {
   const g = (status, why) => ({ id: 'x', status, why });
   assert.ok(sift(st([], [g('met'), g('dropped'), g('dropped'), g('dropped')])).includes('dropped-three'));
   assert.ok(!sift(st([], [g('dropped'), g('dropped'), g('met')])).includes('dropped-three'));
-  assert.ok(sift(st([], [g('dropped', 'late'), g('met'), g('dropped', 'late')])).includes('late-twice'));
 });
 
 test('the same person at two kinds of place; the cat right after a slip', () => {
@@ -39,6 +38,10 @@ test('ran past three: the last three places you came near were all run past', ()
   assert.ok(sift(walk(went('arrived'), p, went('glimpsed'), p, p)).includes('ran-past-three'));
   assert.ok(!sift(walk(p, p)).includes('ran-past-three'));
   assert.ok(!sift(walk(p, p, went('arrived'), p)).includes('ran-past-three'));
+});
+test('kept going past two things, in a row or not', () => {
+  assert.ok(sift(walk(went('passed'), went('arrived'), went('passed'))).includes('passed-twice'));
+  assert.ok(!sift(walk(went('passed'), went('arrived'))).includes('passed-twice'));
 });
 test('turned back for something, came back to a place whose scene was told, stood still, walked a loop, slowly and then fast', () => {
   for (const [kind, name] of [['turned back', 'turned-back'], ['returned', 'same-place-again'], ['stood', 'stood-still'], ['looped', 'walked-a-loop'], ['sped up', 'slow-then-fast']]) {
@@ -64,5 +67,5 @@ test('a session from before the walk was logged sifts without trouble; every nam
 test('the patterns made with the body are marked as triggers, the ones about what has happened are not', () => {
   const body = PATTERNS.filter((p) => p.trigger).map((p) => p.name);
   for (const n of ['turned-back', 'stood-still', 'ran-past-three', 'always-water', 'walked-a-loop']) assert.ok(body.includes(n), n);
-  for (const n of ['dropped-three', 'late-twice', 'cat-after-slip', '<person>-twice']) assert.ok(!body.includes(n), n);
+  for (const n of ['dropped-three', 'cat-after-slip', '<person>-twice']) assert.ok(!body.includes(n), n);
 });

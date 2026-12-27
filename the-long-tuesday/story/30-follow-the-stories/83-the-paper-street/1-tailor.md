@@ -19,11 +19,11 @@ You are on the corner, across from a row of gray shops made of paper. The people
 
 The wind gets up. The tailor's shop leans back, and a crease runs up the front of it to the roof.
 
-A gray man comes out with a pot of glue and a brush. He does all along the bottom, and leans on the wall until it holds. Then he feels for the door handle. It is painted on.
+A gray man comes out with a pot of glue and a brush. He brushes glue all along the bottom of the shop, and leans on the wall until it sticks. Then he feels for the door handle. It is painted on.
 
 ## if carrying one-street-map
 
-It is the street on the thin map. The tear goes through the tailor's.
+It is the street on the thin map. The tear in the map goes right through the tailor's shop.
 
 ## recap
 

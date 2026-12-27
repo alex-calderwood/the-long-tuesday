@@ -10,17 +10,17 @@ export const walkButtons = (ways) => [0, 1, 2, 3].map((i) => (ways[i] ? ways[i].
 // Which button is the one in use: 'stand', 'away', or the number of the place it walks to.
 export const inUse = (doing, ways) => (doing.what === 'toward' ? String(ways.findIndex((w) => w.lat === doing.lat && w.lon === doing.lon)) : doing.what);
 // The line over the buttons: what the walker is doing, and how fast.
-export function sayDoing(doing, fast) {
+export function sayDoing(doing, fast, places = 1) {
   if (doing.what === 'stand') return ['Standing still', ''];
   const [v, name] = PACES.find(([x]) => x === doing.speed) || [doing.speed, 'Walk'];
-  return [doing.what === 'away' ? 'Going away from every place' : `Going to ${doing.name}`, `${name}, ${v} m/s${fast > 1 ? `, ${fast}x time` : ''}`];
+  return [doing.what === 'away' ? (places ? 'Going away from every place' : 'Walking on') : `Going to ${doing.name}`, `${name}, ${v} m/s${fast > 1 ? `, ${fast}x time` : ''}`];
 }
 
 // The walker stops when the game says a place has been reached, and stays until a button is pressed. Only the moment of arriving
-// counts, so a button pressed while the scene is still on screen walks on.
+// counts, so a button pressed while the scene is still on screen walks on. at: 'scene', 'sighting' or ''.
 export function stopOnArrival(walker) {
-  let was = false;
-  return (atPlace) => { if (atPlace && !was) walker.stand(); was = atPlace; };
+  let was = '';
+  return (at) => { if (at && at !== was) walker.stand(); was = at; };
 }
 
 // Where a simulated walk starts: where this browser is, if it says; else where the last walk ended; else a sample.
@@ -36,13 +36,14 @@ const realPlace = () => new Promise((done) => {
 });
 const saved = () => { try { return ['running-story-pretend', 'running-story-game'].map((k) => localStorage.getItem(k)); } catch { return []; } };
 
-// ways: the places on screen now. atPlace: whether the game is telling the scene of a place. from: where to start, when the player is already somewhere. Returns what watchSpeed wants
+// ways: the places on screen now. atPlace: 'scene' while the game tells one, 'sighting' while something new has the screen, else ''. choosing: which
+// of the ways is that new thing, or -1. turn: the corner it is seen from. streets: the ones on the map, which the walker keeps to. from: where to start, when the player is already somewhere. Returns what watchSpeed wants
 // in place of the browser, and stop(), which takes the strip away. The clock goes on from the time it had reached, so nothing in the walk is ever in the future.
-export function startPretend(ways, atPlace = () => false, { from = null } = {}) {
+export function startPretend(ways, atPlace = () => '', { from = null, choosing = () => -1, turn = () => null, streets = () => null } = {}) {
   const realNow = Date.now.bind(Date);
   const clock = makeClock(realNow);
   Date.now = () => Math.round(clock.now()); // every timer in the game reads this clock
-  const walker = makeWalker();
+  const walker = makeWalker(SAMPLE, { streets });
   const listeners = new Map();
   const arrive = stopOnArrival(walker);
   let id = 0, last = clock.now(), fast = 1, placed = null;
@@ -65,14 +66,18 @@ export function startPretend(ways, atPlace = () => false, { from = null } = {}) 
   strip.id = 'pretend';
   strip.innerHTML = `<div class="pretend-title"><span class="pretend-name">Simulated walk</span><span class="pretend-doing" role="status"></span><span class="pretend-speed"><span class="pretend-bars" aria-hidden="true">${PACES.map((_, i) => `<i style="height:${Math.round(25 + (75 * i) / (PACES.length - 1))}%"></i>`).join('')}</span><span class="pretend-pace"></span></span></div>
 <div class="pretend-places">${[0, 1, 2, 3].map((i) => `<button data-pretend="${i}" disabled hidden></button>`).join('')}</div>
+<div class="pretend-choice" hidden><button data-pretend="there">Go there</button><button data-pretend="on">Keep going</button></div>
 <div class="pretend-rest"><button data-pretend="away">Walk away</button><button data-pretend="stand">Stand still</button>
 <select data-pretend="speed" aria-label="Walking speed">${PACES.map(([v, name]) => `<option value="${v}"${v === FIRST_SPEED ? ' selected' : ''}>${name}</option>`).join('')}</select>
 <select data-pretend="factor" aria-label="How fast time runs while walking">${TIMES.map((n) => `<option value="${n}">${n}x time</option>`).join('')}</select></div>`;
   strip.addEventListener('click', (ev) => {
     const button = ev.target.closest('button');
     const what = button && button.dataset.pretend;
+    arrive(atPlace()); // a button pressed the moment something comes up counts after the stop, not before it
     if (what === 'stand') walker.stand();
     else if (what === 'away') walker.away(ways());
+    else if (what === 'on') walker.goOn(turn());
+    else if (what === 'there') walker.toward(choosing(), ways(), turn());
     else if (/^\d$/.test(what || '')) walker.toward(Number(what), ways());
     setTime(); show();
   });
@@ -84,9 +89,11 @@ export function startPretend(ways, atPlace = () => false, { from = null } = {}) 
   // Each button is named for the place it walks to, and changes with the places on screen. One with nothing to walk to is not shown.
   let shown = '';
   const nameThem = () => {
-    const names = walkButtons(ways());
-    if (names.join('|') === shown) return;
-    shown = names.join('|');
+    const pick = choosing() >= 0, names = pick ? walkButtons([]) : walkButtons(ways()), all = [pick, ways().length > 0, ...names].join('|');
+    if (all === shown) return;
+    shown = all;
+    strip.querySelector('.pretend-choice').hidden = !pick;
+    strip.querySelector('[data-pretend=away]').textContent = ways().length ? 'Walk away' : 'Walk on';
     names.forEach((name, i) => {
       const b = strip.querySelector(`[data-pretend="${i}"]`);
       const strong = document.createElement('b');
@@ -98,7 +105,7 @@ export function startPretend(ways, atPlace = () => false, { from = null } = {}) 
   // The button in use is filled in, and the bars fill up with the speed. Written only when something changed.
   let drawn = '';
   const showDoing = () => {
-    const d = walker.doing, on = inUse(d, ways()), [what, pace] = sayDoing(d, fast), all = [on, what, pace, sample].join('|');
+    const d = walker.doing, on = inUse(d, ways()), [what, pace] = sayDoing(d, fast, ways().length), all = [on, what, pace, sample].join('|');
     if (all === drawn) return;
     drawn = all;
     strip.querySelector('.pretend-name').textContent = `Simulated walk${sample}`;

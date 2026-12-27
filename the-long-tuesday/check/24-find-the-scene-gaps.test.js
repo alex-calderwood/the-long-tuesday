@@ -23,10 +23,10 @@ test('a storylet needs its inspiration, by, a https read_more and drawn_from', (
 test('a storylet needs a promise, a glimpse, a scene, a recap and an icon', () => {
   for (const [more, re] of [[{ promise: '' }, /"promise"/], [{ glimpse: '' }, /"glimpse"/], [{ scene: '' }, /"scene"/], [{ recap: '' }, /"recap"/], [{ icon: '' }, /icon/]]) assert.ok(has(changed('hub/1', more), /hub\/1/, re), String(re));
 });
-test('a glimpse is at most 25 words, a scene 40 to 110, a promise as long as it needs to be', () => {
+test('a glimpse is at most 40 words, a scene 40 to 110, a promise as long as it needs to be', () => {
   const w = (n) => Array(n).fill('word').join(' ');
-  assert.ok(has(changed('hub/1', { glimpse: w(26) }), /hub\/1/, /26 words/, /25/));
-  assert.deepEqual(gapsOf(changed('hub/1', { glimpse: w(25) })), []);
+  assert.ok(has(changed('hub/1', { glimpse: w(41) }), /hub\/1/, /41 words/, /40/));
+  assert.deepEqual(gapsOf(changed('hub/1', { glimpse: w(40) })), []);
   assert.ok(has(changed('hub/1', { scene: w(39) }), /39 words/, /40 to 110/) && has(changed('hub/1', { scene: w(111) }), /111 words/));
   for (const n of [40, 110]) assert.deepEqual(gapsOf(changed('hub/1', { scene: w(n) })), []);
   assert.deepEqual(gapsOf(changed('hub/1', { promise: w(20) })), []);
@@ -102,10 +102,10 @@ test('no dashes in a scene, a glimpse, "more" or an "## if"', () => {
 });
 
 // ---- goals ----
-test('a timed goal with its own sentences is fine; what a goal needs is checked', () => {
-  const goals = Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, kind: 'green', short: 's', line: 'l', leg: 'timed', reached: 'R.', missed: 'M.', late: 'L.', needs: [], file: `g${i}.md` }));
+test('a goal with its own sentences is fine; what a goal needs is checked', () => {
+  const goals = Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, kind: 'green', short: 's', line: 'l', reached: 'R.', missed: 'M.', needs: [], file: `g${i}.md` }));
   assert.deepEqual(gapsOf({ ...tinyHub(), goals }), []);
-  goals[3].needs = ['carrying zither']; goals[4].late = 'A \u2014 b.';
+  goals[3].needs = ['carrying zither']; goals[4].missed = 'A \u2014 b.';
   assert.ok(has({ ...tinyHub(), goals }, /goal g3/, /zither/) && has({ ...tinyHub(), goals }, /goal g4/, /dash/));
 });
 

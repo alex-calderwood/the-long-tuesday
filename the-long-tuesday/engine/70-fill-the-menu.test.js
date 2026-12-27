@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { tinyHub, scene } from './05-a-tiny-hub.fixture.js';
 import * as S from './30-play-the-session.js';
 import { glimpseAt, arriveAt, tellMore, noteTold } from './32-keep-the-places.js';
-import { addSpot } from './78-fill-the-spots.js';
+import { showSighting, chooseSighting } from './78-pick-a-sighting.js';
 import { fillTheMenu } from './70-fill-the-menu.js';
 import { asScript } from './43-lay-out-the-script.js';
 
@@ -24,17 +24,16 @@ test('what you carry, what has happened with its place, oldest first, and the go
   assert.deepEqual(m.happened, [{ key: 'hub/1', text: 'Recap hub 1.', where: 'hub/1 place', kind: 'transit' }, { key: 'hub/2', text: 'Recap hub 2.', where: 'hub/2 place', kind: 'food' }]);
   assert.equal(m.goal, 'Find some lunch.');
 });
-test('the script has every word that was shown, in order: the opening, titles, glimpses, whole scenes and what came after', () => {
+test('the script has every word that was shown, in order: the opening, what was seen, titles, whole scenes and what came after', () => {
   const st = tinyHub(); st.stories[0].beats[0] = scene('hub', 1, { promise: 'A bus is singing.', glimpse: '[ann] "Taxi!" shouts a woman at a bus.', more: 'She looks at you.\n\n"Still here?" she says.' });
   let s = { ...S.begin(S.startSession(st, { mode: 'run', now: 1000 }), st), opening: 'It is Tuesday.\n\nYou go out.' };
   assert.deepEqual(fillTheMenu(s, st).script, [{ key: '', where: '', time: 1000, lines: ['It is Tuesday.', 'You go out.'] }]);
-  s = addSpot(s, st, { key: 'hub/1', place: spot('hub/1') }, 1500);
-  s = glimpseAt(s, st, spot('hub/1'), 1600).session;
+  s = chooseSighting(showSighting(s, st, { key: 'hub/1', place: spot('hub/1') }, 1500), st, 1600);
   s = tellMore(arrive(s, 'hub/1', 2000), st, 'hub/1', 2500).session;
   const { script } = fillTheMenu(s, st), b = st.stories[0].beats[0];
   assert.equal(script.length, 2); assert.deepEqual([script[1].where, script[1].time], ['hub/1 place', 1500]);
   const called = (id) => (st.people.find((p) => p.id === id) || { seenAs: id }).seenAs;
-  assert.deepEqual(script[1].lines, ['A bus is singing.', { by: called(b.talk[0].by), parts: [{ say: 'Taxi!' }, { aside: 'shouts a woman at a bus' }] }, { title: st.stories[0].name }, ...s.last.text.split('\n\n').flatMap((p) => asScript(p, b.talk.filter((t) => t.in === p).map((t) => called(t.by)))), 'She looks at you.', { by: '', parts: [{ say: 'Still here?' }, { aside: 'she says' }] }]);
+  assert.deepEqual(script[1].lines, [{ by: called(b.talk[0].by), parts: [{ say: 'Taxi!' }, { aside: 'shouts a woman at a bus' }] }, 'A bus is singing.', { title: st.stories[0].name }, ...s.last.text.split('\n\n').flatMap((p) => asScript(p, b.talk.filter((t) => t.in === p).map((t) => called(t.by)))), 'She looks at you.', { by: '', parts: [{ say: 'Still here?' }, { aside: 'she says' }] }]);
   s = noteTold(arrive(S.nextRound(s, st), 'hub/2', 3000), st, 'line', { thing: 'hub/2' }, 'Keep going.', 3100);
   const words = (x) => x.toLowerCase().match(/[\p{L}\p{N}']+/gu).join(' ');
   const all = fillTheMenu(s, st).script.flatMap((x) => x.lines).map((l) => (typeof l === 'string' ? l : l.title || l.parts.map((p) => p.say ?? p.aside).join(' '))).join(' ');

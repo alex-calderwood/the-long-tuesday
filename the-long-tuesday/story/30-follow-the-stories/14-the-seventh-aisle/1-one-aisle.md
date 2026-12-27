@@ -13,7 +13,7 @@ A café has a long row of shelves with a sign that says Aisle 7
 
 ## glimpse
 
-In a café, a sign over a long row of shelves says Aisle 7. A boy in a bow tie is walking down it.
+In a café, a sign over a long row of shelves says Aisle 7. A boy in a bow tie is walking off between them.
 
 ## scene
 

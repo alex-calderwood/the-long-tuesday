@@ -1,10 +1,10 @@
 // Part of the check: every storylet's parts and inspiration, the arcs they open, the things they hand over, and names used
 // before the player can have learned them. findTheGaps calls this with the helpers it already has. Pure.
 import { parseCondition } from '../engine/05-read-a-condition.js';
-import { BEGINS } from '../engine/78-fill-the-spots.js';
+import { BEGINS } from '../engine/78-pick-a-sighting.js';
 import { mentions, properName } from '../engine/09-know-the-names.js';
 
-export const GLIMPSE_WORDS = 25;
+export const GLIMPSE_WORDS = 40;
 export const SCENE_WORDS = [40, 110];
 export const MIN_SCENES = 2;
 // A title is read by somebody who knows nothing yet. These openings point at something as if it had already been introduced.

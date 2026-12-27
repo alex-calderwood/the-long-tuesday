@@ -10,7 +10,7 @@ The player types. Words are matched against place names and street names, ignori
 
 ## 2. On the walk
 
-The destination is on the screen from the start, and stays there. Spots are filled as on any walk (`engine/78-fill-the-spots.js`), looking first at places on the way there and never at one within 80 m of it.
+The destination is on the screen from the start, and stays there. Sightings come up as on any walk (`engine/78-pick-a-sighting.js`), but never at a place within 80 m of it.
 
 Arriving at the destination ends the story. The destination is kept in `trip` in the saved session.
 

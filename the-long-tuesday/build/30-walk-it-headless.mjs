@@ -4,7 +4,8 @@
 // The pretend phone puts the player in Washington Square and gives the game the readings you choose; the clock is
 // the browser's fake one, so waits take no time. The voice is stubbed: nothing is said aloud.
 import { mkdirSync } from 'node:fs';
-import { stepToward, distanceMeters } from '../navigation/10-measure-the-ground.js';
+import { distanceMeters, bearingDegrees } from '../navigation/10-measure-the-ground.js';
+import { streetsAround, steps as stepsOf } from './25-keep-to-the-streets.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const [BASE, SHOTS] = process.argv.slice(2);
@@ -38,6 +39,7 @@ const newPage = async ({ save = null } = {}) => {
 const text = (p, sel = '#app') => p.locator(sel).innerText();
 const screenNow = (p) => p.evaluate(() => window.__trip().screen);
 const ways = (p) => p.evaluate(() => window.__trip().ways);
+const sighting = (p) => p.evaluate(() => (window.__trip().screen === 'sighting' ? window.__trip().sighting : null));
 const fix = (p, pos, speed = 1.4) => p.evaluate(([a, s]) => window.__fix(a.lat, a.lon, s), [pos, speed]);
 const wait = (p, seconds) => p.clock.runFor(seconds * 1000);
 const acts = (p) => p.locator('#app button[data-act]').evaluateAll((els) => [...new Set(els.map((e) => e.dataset.act))].sort().join(' '));
@@ -51,12 +53,13 @@ const setUpWalk = async (p) => {
   await fix(p, START, 0);
   await p.waitForFunction(() => /is on/.test(document.getElementById('gps-status').textContent));
 };
-// Walk in steps of 7 m every 5 seconds until the screen says so.
-const walk = async (p, from, to, done, steps = 250) => {
+// Walk along a path (or straight to a place) in steps of 7 m every 5 seconds until the screen says so.
+const town = streetsAround([START]);
+const walk = async (p, from, to, done, most = 400) => {
   let pos = from;
-  for (let i = 0; i < steps; i++) {
+  for (const next of stepsOf(from, Array.isArray(to) ? to : [to], 7).slice(0, most)) {
     if (await done()) return { pos, ok: true };
-    pos = stepToward(pos, to, 7);
+    pos = next;
     await fix(p, pos); await wait(p, 5);
   }
   return { pos, ok: await done() };
@@ -77,31 +80,40 @@ let pos = START;
 await p.waitForSelector('.way');
 check('the opening is told on the screen that says where to go, with no step taken', (await screenNow(p)) === 'choose' && /It is Tuesday/.test(await text(p)), await text(p));
 const loose = () => p.evaluate(() => window.__trip().loose);
-check('with no destination there is one loose direction, and nothing else to choose', (await p.locator('.way').count()) === 1 && !!(await loose()) && (await ways(p)).length === 0 && /Go ahead and begin your (walk|jog|run)\./.test(await text(p)), await text(p));
+check('with no destination there is one loose direction, and nothing else to choose', (await p.locator('.way').count()) === 1 && !!(await loose()) && (await ways(p)).length === 0 && /Head (north|south|east|west)[\s\S]*Go ahead and begin your (walk|jog|run)\./.test(await text(p)) && !(await p.locator('.how-far').count()), await text(p));
 check('only system controls', /^(compass )?menu settings$/.test(await acts(p)), await acts(p));
 check('walking screen: two tones only', (await tones(p)).length <= 2, (await tones(p)).join(' | '));
 await shot(p, '02-loose-direction');
-const saidBefore = (await p.evaluate(() => window.__said)).length, began = pos;
-const hook = await walk(p, pos, await loose(), async () => (await ways(p)).length > 0);
-pos = hook.pos;
-check('after a quiet stretch a hook comes up at a real place', hook.ok, `${Math.round(distanceMeters(began, pos))} m on: ${(await ways(p)).map((w) => `${w.thing} at ${w.name}`).join(', ')}`);
-check('the hook is said', (await p.evaluate(() => window.__said)).length > saidBefore, (await p.evaluate(() => window.__said)).slice(saidBefore).join(' '));
-check('the opening is still there when a storylet comes up', /It is Tuesday/.test(await text(p)));
-await shot(p, '02-hook');
-
-let scenes = 0;
-for (let i = 0; i < 5; i++) {
-  if (!(await ways(p)).length) { const to = (await loose()) || beyond(START, pos, 900); pos = (await walk(p, pos, to, async () => (await ways(p)).length > 0)).pos; }
-  const target = (await ways(p))[0];
+const UP = bearingDegrees(START, await loose());
+const next = async () => { const w = await walk(p, pos, town.onward(pos, UP, 2500), async () => !!(await sighting(p))); pos = w.pos; return sighting(p); };
+let scenes = 0, passed = 0;
+for (let i = 0; i < 8 && scenes < 4; i++) {
+  const from = pos, target = await next();
   if (!target) break;
-  const there = await walk(p, pos, target, async () => (await screenNow(p)) === 'found');
+  if (i === 0) {
+    check('after a short distance something is seen at a real place', distanceMeters(from, pos) >= 50 && !!target.name, `${Math.round(distanceMeters(from, pos))} m on: ${target.thing} at ${target.name}`);
+    const page = await text(p), saidNow = (await p.evaluate(() => window.__said)).join(' ');
+    check('it has the whole screen, with what the player can do', page.includes(target.text) && /or keep going\./.test(page) && (await p.locator('.way').count()) === 0, page);
+    check('it is said', saidNow.includes(target.text.split('\n')[0].slice(0, 40)), saidNow.slice(-300));
+    check('it fits the screen', await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth));
+    check('a Sighting: two tones only, and only system controls', (await tones(p)).length <= 2 && (await acts(p)) === 'menu settings', await acts(p));
+    await shot(p, '02-sighting');
+    for (let k = 0; k < 40; k++) { await fix(p, { lat: pos.lat + (k % 2) * 0.00003, lon: pos.lon }, 0); await wait(p, 3); }
+    check('standing still, it stays', !!(await sighting(p)));
+  }
+  if (i === 1) { // keep going past one
+    const w = await walk(p, pos, town.past(pos, target), async () => (await screenNow(p)) === 'choose'); pos = w.pos; passed++;
+    check('keeping going, the walk goes on without it', w.ok && !(await ways(p)).length);
+    continue;
+  }
+  const there = await walk(p, pos, town.turnTo(target), async () => (await screenNow(p)) === 'found');
   pos = there.pos;
   if (!there.ok) break;
   scenes++;
   const scene = await text(p);
   if (LEVEL_WORDS.test(scene)) check(`scene ${scenes} prints no level word or list`, false, scene.slice(0, 200));
   if (!/^(menu moveOn|moveOn menu|menu) settings$|^menu settings moveOn$/.test(await acts(p))) check(`scene ${scenes} has only Continue`, false, await acts(p));
-  if (scenes === 1) { await shot(p, '03-scene'); }
+  if (scenes === 1) await shot(p, '03-scene');
   if (scenes % 2 === 1) {
     // walk on past the place
     const on = await walk(p, pos, beyond(pos, target, 80), async () => (await screenNow(p)) === 'choose', 30);
@@ -122,18 +134,18 @@ for (let i = 0; i < 5; i++) {
 check('at least four scenes played', scenes >= 4, `${scenes}`);
 check('nothing was pressed after Begin but Continue, standing still', (await p.evaluate(() => window.__taps.filter((t) => t !== 'SUMMARY'))).length === 0, (await p.evaluate(() => window.__taps)).join(' '));
 
-// standing still never takes a place away; leaving it far behind does
-await until(p, async () => (await ways(p)).length > 0, 300);
-const before = await ways(p);
-for (let i = 0; i < 40; i++) { await fix(p, { lat: pos.lat + (i % 2) * 0.00012, lon: pos.lon }, 0); await wait(p, 3); }
-const has = async (w) => (await ways(p)).some((x) => x.thing === w.thing && x.name === w.name);
-check('standing still keeps the places that wait', (await Promise.all(before.map(has))).every(Boolean));
-check('there are never more than three', (await ways(p)).length <= 3, `${(await ways(p)).length}`);
-await shot(p, '03-three-spots');
-const left1 = before[0];
-const away = await walk(p, pos, beyond(left1, pos, 1500), async () => (await screenNow(p)) === 'choose' && !(await has(left1)), 260);
-check('a place left far behind is let go', away.ok, `after ${Math.round(distanceMeters(left1, away.pos))} m`);
-pos = away.pos;
+// turned toward, and then left far behind
+// One far enough off that they are not there already when the turn is noticed. Nearer ones are kept going past.
+let turned = await next();
+for (let i = 0; i < 8 && turned && distanceMeters(pos, turned) < 85; i++) { pos = (await walk(p, pos, town.past(pos, turned), async () => (await screenNow(p)) !== 'sighting')).pos; turned = await next(); }
+if (turned) {
+  const w = await walk(p, pos, town.turnTo(turned), async () => (await screenNow(p)) !== 'sighting'); pos = w.pos;
+  check('turning toward it adds it to the walking screen', (await screenNow(p)) === 'choose' && (await ways(p)).some((x) => x.thing === turned.thing), (await screenNow(p)));
+  await shot(p, '03-turned-toward');
+  const away = await walk(p, pos, beyond(turned, pos, 600), async () => (await screenNow(p)) === 'choose' && !(await ways(p)).some((x) => x.thing === turned.thing), 120);
+  check('left far behind, it is let go', away.ok, `${Math.round(distanceMeters(turned, away.pos))} m from it`);
+  pos = away.pos;
+} else check('something more is seen', false);
 
 await p.click('[data-act=menu]');
 check('the menu holds the one End the walk', (await p.locator('[data-act=endWalk]').count()) === 1 && /End the walk/i.test(await text(p)));
@@ -236,7 +248,7 @@ check('old save: no page errors', o.errors.length === 0, o.errors.join('; '));
   const a2 = await now(); check('it walks', distanceMeters(a1.at, a2.at) > 20 || (await wait(m, 6), distanceMeters(a1.at, (await now()).at) > 20));
   const before = (await now()).clock; await flip(); await fix(m, START, 0);
   const a3 = await now();
-  check('switching it off goes on with the same walk too, and time never runs back', a3.same && !a3.strip && !a3.on && a3.began === a0.began && a3.clock >= before && (await screenNow(m)) === 'choose', JSON.stringify([a3, before]));
+  check('switching it off goes on with the same walk too, and time never runs back', a3.same && !a3.strip && !a3.on && a3.began === a0.began && a3.clock >= before && ['choose', 'sighting'].includes(await screenNow(m)), JSON.stringify([a3, before]));
   await m.reload(); await m.waitForSelector('.landing'); check('and after loading the page again', !(await m.locator('#pretend').count()) && (await m.evaluate(() => Date.now())) >= before);
   check('switching: no page errors', m.errors.length === 0, m.errors.join('; '));
 }
@@ -258,8 +270,11 @@ await until(a, () => a.locator('.way').count(), 600);
 await shot(a, '09-simulated-walk');
 let played = 0;
 for (let i = 0; i < 4; i++) {
-  await until(a, async () => (await ways(a)).length > 0, 900);
-  await a.locator('.pretend-places button:not([hidden])').first().click();
+  await a.click('[data-pretend=away]');
+  if (!await until(a, async () => !!(await sighting(a)), 900)) break;
+  if (i === 1) { await a.click('[data-pretend=on]'); check('the simulated walk can keep going', await until(a, async () => (await screenNow(a)) !== 'sighting', 200), await screenNow(a)); if (!await until(a, async () => !!(await sighting(a)), 900)) break; }
+  if (i === 0) await shot(a, '10-simulated-sighting');
+  await a.click('[data-pretend=there]');
   if (!await until(a, async () => (await screenNow(a)) === 'found', 600)) break;
   played++;
   if (i % 2) await a.click('[data-pretend=stand]');

@@ -1,7 +1,7 @@
 ---
 with: []
 lives_at: [corner]
-needs: [noticed late-twice]
+needs: [noticed passed-twice]
 inspiration: Wakefield
 by: Nathaniel Hawthorne
 read_more: https://www.gutenberg.org/ebooks/13707
@@ -21,7 +21,7 @@ A man with an umbrella is at the top of some steps, holding one finger near a do
 
 You are on the corner, at the bottom of some front steps. A man with an umbrella is at the top, with one finger an inch from the doorbell.
 
-[a man with an umbrella] "You were late twice today," he says. "I saw you go by. What did you tell them?"
+[a man with an umbrella] "You walked past two things today," he says. "I saw you go by. What will you tell them at home?"
 
 He doesn't wait to hear. [a man with an umbrella] "I said Friday," he says. "That was twenty years ago. I've been in the next street."
 
@@ -31,4 +31,4 @@ The door opens. A woman with a napkin in her collar looks at him, and then at th
 
 ## recap
 
-A man with an umbrella was twenty years late for supper. He asked what you had said, the two times you were late.
+A man with an umbrella was twenty years late for supper. He had seen you walk past two things, and asked what you would tell them at home.

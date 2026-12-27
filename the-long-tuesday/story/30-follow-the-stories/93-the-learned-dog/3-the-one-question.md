@@ -22,7 +22,7 @@ A duck has stopped to hear the end.
 
 [leash] "You never told me," says the woman.
 
-[graydog] "You only ever ask the one question."
+[graydog] "You only ever ask me who's a good boy."
 
 She thinks about that.
 

@@ -27,7 +27,7 @@ Ten steps on, she stops, turns around and comes back.
 
 She has a good look at you.
 
-[a woman in black] "Usually they go home and write a poem," she says. She shakes your hand and goes.
+[a woman in black] "Most people let a thing go by, and then they go home and write a poem about it," she says. She shakes your hand and goes.
 
 ## recap
 

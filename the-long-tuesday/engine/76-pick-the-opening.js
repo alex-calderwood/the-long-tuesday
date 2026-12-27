@@ -24,9 +24,18 @@ export const openingText = (o, dest = null) => (!o ? '' : dest ? o.opening : o.n
 export const nameTheDestination = (text, dest) => (dest ? String(text || '').replace(DESTINATION, () => dest.name) : text);
 export const withoutDestination = (text) => String(text || '').replace(DESTINATION, '');
 
-// The arcs that come up without waiting for hunger, because the walk is about them: the ones its opening opens, and the ones their storylets open.
+// The arcs that are seen first, because the walk is about them: the ones its opening opens, and the ones their storylets open.
 export function arcsOfTheWalk(story, opener) {
   const o = (story.openings || []).find((x) => x.id === opener);
   const own = o ? o.opens || [] : [];
   return new Set([...own, ...story.stories.filter((s) => own.includes(s.id)).flatMap((s) => s.beats.flatMap((b) => b.opens || []))]);
+}
+export const startingArcs = (story, opener) => new Set(((story.openings || []).find((x) => x.id === opener) || {}).opens || []);
+
+// What the player set out to do, for as long as it is not done: { goal, unfinished, arc }, or null. It is done when the arc of the opening is
+// finished. unfinished: what is told at the end of a walk that ended before that.
+export function goalOfTheWalk(session, story) {
+  const o = (story.openings || []).find((x) => x.id === session.opener), arc = o && story.stories.find((s) => (o.opens || []).includes(s.id));
+  if (!arc || !o.goal || arc.beats.every((b) => (session.done || []).some((d) => d.key === b.key))) return null;
+  return { goal: o.goal, unfinished: o.unfinished || '', arc };
 }

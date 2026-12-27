@@ -29,4 +29,4 @@ The girl pulls long gloves up over its paws. She ties on a paper mask with her o
 
 ## recap
 
-A girl with a book dressed a hyena in her white dress and her school picture, and sent it to a dance.
+A girl with a book put her white dress and a paper mask of her own face on a hyena, and sent it to a dance in her place.

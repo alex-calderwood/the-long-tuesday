@@ -3,6 +3,7 @@ id: ticket
 name: A train ticket
 goes_to: [transit]
 opens: [thetrain]
+goal: See if the train comes
 tags: [postmodern-openers]
 inspiration: The Switchman
 by: Juan José Arreola
@@ -21,3 +22,7 @@ The train stops at $destination. You are going there to see if it comes.
 It is Tuesday $daytime. You have a train ticket. The man who sold it to you said it was the best one he had. He told you to bring a coat, food for a month, and the name of a second town, in case.
 
 The ticket does not say where the train stops. You are going out to find the station.
+
+## unfinished
+
+The train did not come while you were out. The ticket has no date on it. You can try again any Tuesday.

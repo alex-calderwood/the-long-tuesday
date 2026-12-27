@@ -6,8 +6,8 @@ import { esc, backButton } from './48-draw-the-parts.js';
 export const settingsSign = (moving = false) => `<svg class="settings-sign${moving ? ' moving' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4H22V6H2ZM2 11H22V13H2ZM2 18H22V20H2Z"/><path class="block a" d="M4 1H10V9H4Z"/><path class="block b" d="M14 8H20V16H14Z"/><path class="block c" d="M7 15H13V23H7Z"/></svg>`;
 
 const onOff = (act, name, on, flipped) => `<button data-act="${act}" aria-pressed="${on}"${flipped === act ? ' class="flipped"' : ''}><span>${name}</span><span>${on ? 'On' : 'Off'}</span></button>`;
-export const settingsHtml = ({ music = true, sounds = true, muted = false, units = 'feet', dev = false, pretending = false, tmp = {} } = {}) => `<h1 class="big-sign" aria-label="Settings">${settingsSign(!tmp.flipped)}</h1>
-<div class="row">${onOff('music', 'Music', music, tmp.flipped)}${onOff('sounds', 'Sounds', sounds, tmp.flipped)}${onOff('mute', 'Voice', !muted, tmp.flipped)}<button data-act="units"><span>Distance</span><span>${units === 'meters' ? 'Meters' : 'Feet'}</span></button>${dev ? onOff('pretend', 'Simulated walk', pretending, tmp.flipped) : ''}</div>
+export const settingsHtml = ({ music = true, sounds = true, muted = false, narrator = '', units = 'feet', dev = false, pretending = false, tmp = {} } = {}) => `<h1 class="big-sign" aria-label="Settings">${settingsSign(!tmp.flipped)}</h1>
+<div class="row">${onOff('music', 'Music', music, tmp.flipped)}${onOff('sounds', 'Sounds', sounds, tmp.flipped)}${onOff('mute', 'Voice', !muted, tmp.flipped)}${narrator && !muted ? `<button data-act="narrator"><span>Narrator</span><span>${esc(narrator)}</span></button>` : ''}<button data-act="units"><span>Distance</span><span>${units === 'meters' ? 'Meters' : 'Feet'}</span></button>${dev ? onOff('pretend', 'Simulated walk', pretending, tmp.flipped) : ''}</div>
 <div class="row apart"><button class="onward" data-act="credits">Credits</button>${dev ? '<a class="band" href="./admin/">Admin</a>' : ''}</div>
 <div class="row">${backButton('backFromSettings')}</div>`;
 

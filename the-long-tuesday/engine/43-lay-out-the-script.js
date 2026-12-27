@@ -1,7 +1,7 @@
-// Turns a told paragraph into the parts of a film script: what happens, and what somebody says. Every word stays, in the order it was told.
+// Turns a told paragraph into the parts of the script: what happens, and what somebody says. Every word stays, in the order it was told.
 //   Teo looks up. "Got it," he says. "Do you have last Thursday?"
 // is an action (a string), then a speech: { by: 'teo', parts: [{ say: 'Got it.' }, { aside: 'he says' }, { say: 'Do you have last Thursday?' }] }.
-// The words that only say who is speaking go in brackets under the name, as a script does it. What else happens is an action. Pure.
+// The words that only say who is speaking are kept apart, so they can be set small. What else happens is an action. Pure.
 const QUOTE = /"([^"]*)"|\u201C([^\u201D]*)\u201D/g;
 const SENTENCES = /[^.!?]+(?:[.!?]+(?=\s|$)|$)|[.!?]+/g;
 const tidy = (s) => s.replace(/\s+/g, ' ').trim();
@@ -36,6 +36,3 @@ export function asScript(paragraph, speakers = []) {
   }
   return out;
 }
-
-// Inside or outside, for the heading of a scene. A scene starts with where the player is.
-export const isInside = (scene) => /^You are (?:inside |at the counter |in an? (?:café|library|shop|store|museum|church|station)(?!\p{L}))/u.test(String(scene || ''));

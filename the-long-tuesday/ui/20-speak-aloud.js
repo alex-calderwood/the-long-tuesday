@@ -1,5 +1,6 @@
 // Read the pre-written text aloud with the browser's own voice. Nothing is sent anywhere.
 import { sentencesOf } from '../engine/41-split-the-sentences.js';
+import { goodVoices, voiceFor, voiceAfter, plainName, forSpeech } from './21-choose-the-voice.js';
 
 const synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
 
@@ -22,14 +23,19 @@ export function chunk(text, max = 220) {
 //   about: the storylet whose place this is about; it goes a sentence at a time.
 //   whole: told to the end whatever comes, so nothing goes ahead of it and drop leaves it.
 //   queue: after everything already waiting. first: ahead of it (but not of a telling that is to be whole). quiet: instead of it. With none of these it cuts in at once.
+export const RATE = 0.95; // a little slower than the browser's own, for a story heard outdoors
 const QUIET_MS = 1500; // some phones never say that a piece has ended: this long after it began, silence means it has
-export function makeVoice(synth, { Utterance = typeof SpeechSynthesisUtterance === 'undefined' ? null : SpeechSynthesisUtterance, now = () => performance.now() } = {}) {
-  let muted = false;
+export function makeVoice(synth, { Utterance = typeof SpeechSynthesisUtterance === 'undefined' ? null : SpeechSynthesisUtterance, now = () => performance.now(), lang = globalThis.navigator && navigator.language } = {}) {
+  let muted = false, picked = null;
+  // Asked each time: a browser fills the list a while after the page has opened.
+  const all = () => (synth && synth.getVoices ? synth.getVoices() : []), own = /^en-/i.test(lang || '') ? lang : 'en-US';
   let waiting = []; // { text, about }
   let current = null; // the piece being spoken: { u, at }
   const next = () => {
     if (current || !waiting.length) return;
-    const u = new Utterance(waiting.shift().text);
+    const u = new Utterance(forSpeech(waiting.shift().text)), reader = voiceFor(all(), picked, own);
+    u.rate = RATE;
+    if (reader) { u.voice = reader; u.lang = reader.lang; }
     current = { u, at: now() };
     u.onend = u.onerror = () => { if (current && current.u === u) { current = null; next(); } };
     synth.speak(u);
@@ -55,6 +61,10 @@ export function makeVoice(synth, { Utterance = typeof SpeechSynthesisUtterance =
     stop,
     isSpeaking: () => !!synth && (!!current || waiting.length > 0),
     isMuted: () => muted,
+    // The voice that reads. name is empty when there is no choice to offer.
+    narrator: () => (goodVoices(all(), own).length > 1 ? plainName(voiceFor(all(), picked, own)) : ''),
+    pickNarrator(uri) { picked = uri || null; },
+    nextNarrator() { const v = voiceAfter(all(), picked, own); if (v) picked = v.voiceURI; return picked; },
     setMuted(m) { muted = !!m; if (muted) stop(); },
   };
 }
@@ -64,4 +74,4 @@ if (synth) setInterval(voice.tick, 250);
 // An iPhone lets a page speak only once it has spoken inside a tap. Nothing is heard.
 export const wakeVoice = () => { if (synth && !isMuted()) synth.speak(new SpeechSynthesisUtterance('')); };
 export const canSpeak = () => !!synth;
-export const { speak, drop, stop, isSpeaking, isMuted, setMuted } = voice;
+export const { speak, drop, stop, isSpeaking, isMuted, setMuted, narrator, pickNarrator, nextNarrator } = voice;

@@ -19,7 +19,10 @@ export function findOpeningGaps(story, { gap, noDash, kinds }) {
     for (const kind of o.goesTo || []) if (kind !== ANY && !kinds.includes(kind)) gap(w, `${k}: "goes_to: ${kind}" is not a kind of place (use: ${[...kinds, ANY].join(', ')})`);
     for (const id of o.opens || []) if (!(story.stories || []).some((s) => s.id === id)) gap(w, `${k}: "opens: ${id}" is not an arc`);
     for (const p of inspirationProblems(o)) gap(w, `${k}: ${p}`);
-    noDash(w, k, [o.name, o.opening, o.nowhere]);
+    if ((o.opens || []).length && blank(o.goal)) gap(w, `${k}: no "goal" (what the player sets out to do, in a few words)`);
+    if ((o.opens || []).length && blank(o.unfinished)) gap(w, `${k}: no "## unfinished" (what is told when the walk ends before its arc does)`);
+    if ((o.opens || []).length && !(story.endings || []).some((e) => (e.opening || []).includes(o.id) && (e.closed || []).some((id) => o.opens.includes(id)))) gap(w, `${k}: no ending is told when its arc is finished`);
+    noDash(w, k, [o.name, o.opening, o.nowhere, o.goal, o.unfinished]);
   }
   if (!openingsFor(story, { kind: '' }).length) gap(FOLDER, `at least one opening has to fit every destination ("goes_to: [${ANY}]"): the kind of a street address is not known`);
   if (!openingsFor(story, null).length) gap(FOLDER, 'at least one opening needs "## with no destination", for a walk without one');

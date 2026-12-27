@@ -243,7 +243,7 @@ test('old saves restore: a 43b9974 save gains the new keys; a 46706d5 save keeps
 
 test('a goals-s1 save (pairs game plus goals) keeps its goals; goals met and dropped are conditions', () => {
   const st = withLoose();
-  const goals = { current: 'g1', log: [{ id: 'g0', status: 'met', round: 1 }, { id: 'g2', status: 'dropped', round: 2, why: 'late' }], timer: null, promises: null, payoff: null };
+  const goals = { current: 'g1', log: [{ id: 'g0', status: 'met', round: 1 }, { id: 'g2', status: 'dropped', round: 2, why: 'elsewhere' }] };
   const old = { mode: 'run', phase: 'choose', round: 3, players: [], nextPlayer: 1, found: [{ clue: 'moon', level: 'success', round: 1 }], combined: [], offer: ['moon'], current: null, last: null, ending: null, goals };
   const up = S.upgradeSave(old, st, 0);
   assert.deepEqual(up.goals, goals);
@@ -271,7 +271,7 @@ test('after a storylet that waited on something the walk noticed, the next offer
   const after = { ...s, log: [...s.log, water('loose/5')], done: [{ key: 'loose/5', story: 'loose', n: 5, level: 'success' }] };
   assert.ok(!S.offerFor(after, st, 0).includes('loose/6'));
   const others = S.available(after, st, 0).filter((k) => k !== 'loose/6');
-  assert.ok(S.offerFor(after, st, 0, { skip: others.slice(1) }).includes('loose/6'));
+  assert.ok(S.offerFor({ ...after, gone: others.slice(1).flatMap((k) => [k, S.storyOf(st, k).loose ? k : k.split('/')[0]]) }, st, 0).includes('loose/6'));
 });
 
 test('salience: a storylet waiting on something the log noticed comes before a plain one; people just seen wait', () => {

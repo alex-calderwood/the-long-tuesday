@@ -12,7 +12,7 @@ A man is letting the air out of a giant balloon
 
 ## glimpse
 
-A giant yellow balloon is sinking slowly onto a park. A man has his thumb on the valve. A woman has put down a suitcase.
+A giant yellow balloon is sinking slowly onto a park. A man is letting the air out of it. A woman with a suitcase has stopped in front of him, as if she knows him.
 
 ## scene
 
@@ -24,7 +24,7 @@ A woman puts down her suitcase.
 
 [pump] "You were away three weeks," he says.
 
-She looks at it. It goes back over the trees as far as there are trees.
+She looks at the balloon. It covers every tree in the park, as far back as she can see.
 
 He starts to roll it up. She takes the other end.
 

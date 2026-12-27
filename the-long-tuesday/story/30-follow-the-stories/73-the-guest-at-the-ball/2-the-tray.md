@@ -19,10 +19,10 @@ A waltz is playing. You are beside a work of art, and forty people in evening cl
 
 The hyena in the party dress goes by with a tall man in medals, counting.
 
-A waiter goes into the dancers with a silver tray of little sandwiches. He comes out on the other side with a silver tray.
+A waiter goes into the dancers with a silver tray of little sandwiches. He comes out on the other side with an empty tray.
 
-He goes and gets some more. He comes out with half a tray.
+He goes and gets some more sandwiches. This time he comes out with only half of the tray. Something has bitten off the rest.
 
 ## recap
 
-The hyena waltzed with a man in medals. A waiter went by with a tray of little sandwiches, and after that with half a tray.
+The hyena waltzed with a man in medals. It ate all the little sandwiches, and then it ate half of the waiter's tray.

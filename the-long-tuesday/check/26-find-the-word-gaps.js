@@ -5,14 +5,14 @@ import { withoutDestination } from '../engine/76-pick-the-opening.js';
 const FILE = '05-share-the-words/words.md';
 // Where a $word can stand. Anywhere else the player would hear the dollar sign.
 const told = (story) => [
-  ...(story.openings || []).map((o) => [o.file, `opening ${o.id}`, [withoutDestination(o.opening), o.nowhere]]), // $destination is the place they go to
+  ...(story.openings || []).map((o) => [o.file, `opening ${o.id}`, [withoutDestination(o.opening), o.nowhere, o.unfinished]]), // $destination is the place they go to
   ...story.stories.flatMap((s) => [[s.file, `arc ${s.id}`, [s.hook]], ...(s.beats || []).map((b) => [b.file, `storylet ${b.key}`, [b.promise, b.glimpse, b.scene, b.more, b.recap, ...(b.callbacks || []).map((c) => c.text)]])]),
   ...(story.endings || []).map((e) => [e.file, `ending ${e.id}`, [e.text]]),
 ];
 const plain = (story) => [
   ...(story.people || []).map((p) => [p.file, `person ${p.id}`, [p.name, p.seenAs]]),
   ...(story.things || []).map((t) => [t.file, `thing ${t.id}`, [t.name, t.text]]),
-  ...(story.goals || []).map((g) => [g.file, `goal ${g.id}`, [g.line, g.promise, g.payoff, g.reached, g.missed, g.late]]),
+  ...(story.goals || []).map((g) => [g.file, `goal ${g.id}`, [g.line, g.reached, g.missed]]),
   ...(story.exercises || []).map((m) => [m.file, `move ${m.id}`, [m.doText, m.swap, ...(m.lines || [])]]),
 ];
 

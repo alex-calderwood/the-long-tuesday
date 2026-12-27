@@ -6,7 +6,6 @@ import { useRita } from '../engine/44-choose-the-words.js';
 import { fileURLToPath } from 'node:url';
 import { readStory } from '../check/10-read-the-writing.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, nothingLeft, upgradeSave, carryOn } from './30-play-the-session.js';
-import { setGoal, resolveGoal, listGoals, goalsOf } from './80-keep-the-goals.js';
 
 useRita(RiTa);
 const story = readStory(fileURLToPath(new URL('../story', import.meta.url)));
@@ -25,20 +24,6 @@ test('a whole session with every leg at the lowest level goes on until there is 
   }
   assert.ok(rounds >= 20, `${rounds} rounds`);
   assert.equal(s.ending, null);
-});
-
-test('arriving late at a timed goal still tells the scene, and the walk goes on', () => {
-  let s = begin(startSession(story, { mode: 'run', now: 0 }), story);
-  const timed = story.goals.find((g) => g.leg === 'timed');
-  const option = { thing: `${timed.thing}/1`, kind: 'corner', dist: 300 };
-  s = setGoal(s, { ...story, goals: [timed] }, [option], { now: 0 });
-  assert.ok(goalsOf(s).timer);
-  s = finishEffort(chooseLead(s, s.offer[0], 'place'), story, 'fail', { now: 3600000 });
-  s = resolveGoal(s, story, option, { now: 3600000 });
-  assert.equal(listGoals(s, story).log.at(-1).why, 'late');
-  assert.equal(listGoals(s, story).log.at(-1).said, timed.late);
-  assert.equal(s.phase, 'found');
-  assert.equal(nextRound(s, story).phase, 'choose');
 });
 
 // A save as the practice mode wrote it, in the middle of a stretch.

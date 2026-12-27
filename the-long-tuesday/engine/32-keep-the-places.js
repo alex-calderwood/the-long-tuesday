@@ -1,4 +1,4 @@
-// The places where a storylet has been glimpsed or played, so it stays where it was: a scene has "more" for somebody who stays or comes
+// The places where a storylet has been seen or played, so it stays where it was: a scene has "more" for somebody who stays or comes
 // back. Only arriving moves an arc on; a glimpse changes nothing but the script and the log of the walk. Pure.
 // State: session.places = [{ key, kind, name, lat, lon, told }].
 import { distanceMeters } from '../navigation/10-measure-the-ground.js';
@@ -37,6 +37,7 @@ export function tellMore(session, story, key, now = Date.now()) {
   return { session: s.last && s.last.key === key ? { ...s, last: { ...s.last, more: text } } : s, text };
 }
 
+export const knownNear = (session, pos) => near(session, pos).map(asOption); // also those only seen
 export const toldNear = (session, pos) => near(session, pos).filter((p) => p.told).map(asOption);
 export const forgetFar = (session, pos) => ({ ...session, places: near(session, pos) });
 

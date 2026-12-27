@@ -34,7 +34,7 @@ test('a session saved by the build before goals restores, and carries on with go
   const g = loadGame(st);
   assert.deepEqual(g.session, SAVE_46706d5.session); // every old key and value is still there
   const story = { ...tinyStory(), goals: [{ id: 'x', kind: 'green', short: 'the grass', line: 'Grass.' }] };
-  assert.deepEqual(goalsOf(g.session), { current: null, log: [], timer: null, promises: null, payoff: null });
+  assert.deepEqual(goalsOf(g.session), { current: null, log: [] });
   let s = setGoal(g.session, story, [{ thing: 'moon', kind: 'green' }]);
   assert.equal(s.round, 3); assert.deepEqual(s.found, g.session.found); assert.deepEqual(s.offer, g.session.offer);
   s = resolveGoal(s, story, { thing: 'moon', kind: 'green' });

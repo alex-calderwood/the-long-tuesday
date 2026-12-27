@@ -27,6 +27,8 @@ The Long Tuesday ("running-story") is a new work, licensed **GPL-3.0-only** (see
 - **Licence:** CC0 1.0 (public domain), as the page said on 2026-12-25. No credit is asked for; it is given anyway.
 - **Changed here:** a 160-second stretch, joined end to start, in one channel, as `ui/music/endless-moons.m4a`.
 
+The music of a Sighting and a scene, `ui/music/quiet-corner.m4a`, was made for this game by `build/60-compose-the-scene-music.mjs`.
+
 ## What is new here
 
 The arcs and storylets, the people who come back across them, the rules for when an arc begins, the walk to a place, the moves for lifting, the look of the pages, and the code. It was vibecoded with Claude, as an experiment, by Alex Calderwood and Eric Bolton.

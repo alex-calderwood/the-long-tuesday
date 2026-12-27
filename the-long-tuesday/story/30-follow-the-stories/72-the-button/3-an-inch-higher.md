@@ -13,7 +13,7 @@ A man with a very long neck is missing a coat button
 
 ## glimpse
 
-A man with a very long neck is holding his coat shut. A friend with a tape measure is looking at the gap.
+A man with a very long neck is holding his coat shut. A friend with a tape measure is looking at the place where a button is missing.
 
 ## scene
 
@@ -25,7 +25,7 @@ You are on the corner, next to a man with a very long neck. He has a hat with ea
 
 The friend sees the button in your hand. He takes it, holds it to the coat, moves it up an inch, and sews it on there.
 
-[his friend] "Next time mention it lower down," he says.
+[his friend] "The next time somebody leans on you," he says, "hold on to your buttons."
 
 ## recap
 

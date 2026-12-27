@@ -4,7 +4,7 @@ import { chooseSave, viewGame, filterStorylets } from './30-read-the-game.js';
 import { tinyHub } from '../engine/05-a-tiny-hub.fixture.js';
 import * as S from '../engine/30-play-the-session.js';
 import * as P from '../engine/32-keep-the-places.js';
-import * as H from '../engine/78-fill-the-spots.js';
+import * as H from '../engine/78-pick-a-sighting.js';
 
 const story = tinyHub();
 const raw = (savedAt, session) => JSON.stringify({ mode: 'run', savedAt, session });
@@ -89,11 +89,12 @@ test('reading the game changes nothing in the story or the save', () => {
   assert.equal(JSON.stringify([chosen, story]), before);
 });
 
-test('hunger is read as of the last save, with what each spot holds; a finished arc has nothing to do with it', () => {
-  const place = { kind: 'transit', name: 'Hub stop', lat: 40.73, lon: -73.99, dist: 200 };
-  const s = { ...H.addSpot(S.setOffer(begun(), story, ['hub/1']), story, { key: 'hub/1', place }, 60000), seenAt: 60000 };
-  const { hunger } = viewGame(chooseSave(JSON.stringify({ savedAt: 9e12, at: 180000, session: s }), null), story);
-  assert.deepEqual([hunger.minutes, hunger.empty, hunger.of, hunger.level], [2, 2, 3, 1]);
-  assert.deepEqual(hunger.spots, [{ key: 'hub/1', promise: 'Promise hub 1', name: 'Hub stop', kind: 'transit' }]);
-  assert.equal(viewGame(chooseSave(null, null), story, 0).hunger, null);
+test('the distance to the next Sighting, the one on the screen and what is gone are read from the save', () => {
+  const place = { kind: 'transit', name: 'Hub stop', lat: 40.73, lon: -73.99, dist: 90, side: 'right', angle: 70, turn: { lat: 40.7303, lon: -73.99, bearing: 90, name: 'Elm Street' } };
+  const b = S.setOffer(begun(), story, ['hub/1']), read = (s) => viewGame(chooseSave(raw(1, s), null), story).next;
+  assert.deepEqual(read({ ...b, walk: { ...b.walk, meters: 45 } }), { walked: 45, after: 60, sighting: null, gone: [] });
+  const s = H.showSighting(b, story, { key: 'hub/1', place }, 60000);
+  assert.deepEqual(read(s).sighting, { key: 'hub/1', text: 'Promise hub 1', name: 'Hub stop', kind: 'transit', chosen: false });
+  assert.deepEqual(read(H.passSighting(s, story)).gone, [story.stories[0].name]);
+  assert.equal(viewGame(chooseSave(null, null), story, 0).next, null);
 });

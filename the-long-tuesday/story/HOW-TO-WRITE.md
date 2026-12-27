@@ -6,12 +6,12 @@ The story is made of storylets. A storylet is one file: one thing that is happen
 
 ## What the player gets
 
-A walk starts with an opening, which says where the player is going and why. The screen shows their destination, or a loose direction if they chose none. The game then brings up storylets at real places on the way, at most three at a time.
+A walk starts with an opening, which says where the player is going and why. The screen shows their destination. If they chose none, it shows what they set out to do and which way to head. After a short distance, and a while before a corner, the game brings up a storylet at a real place close by, down the side street. This is a Sighting.
 
-- When a storylet comes up, they hear and see its title (the promise). For the first storylet of an arc this is the arc's hook, if it has one.
-- Running past, within about 60 m, they hear the glimpse, once. When they are past it they hear nothing more about that place.
-- If they turn around, it is still there.
-- If they go to it, they hear the scene. If they stay, or come back later, they hear "more".
+- The Sighting takes over the whole screen, with a large drawing, where it is, and your glimpse, which is also read aloud. Under it: "Turn right on Elm Street to go there, or keep going." The player answers by walking.
+- If they turn toward it, the title (the promise) is on their walking screen until they get there. For the first storylet of an arc this is the arc's hook, if it has one.
+- When they arrive, they hear the scene. If they stay, or come back later, they hear "more".
+- If they keep going, the storylet is gone for this walk, and so is its arc. An arc they have already been to is seen once more first, and the arc of the opening always comes back.
 
 Only going there counts. A glimpse does not move the arc on, teach a name, or hand anything over.
 
@@ -25,6 +25,7 @@ id: ticket
 name: A train ticket
 goes_to: [transit]
 opens: [thetrain]
+goal: See if the train comes
 tags: [postmodern-openers]
 inspiration: The Switchman
 by: Juan José Arreola
@@ -41,13 +42,19 @@ The train stops at $destination. You are going there to see if it comes.
 ## with no destination
 
 The ticket does not say where the train stops. You are going out to find the station.
+
+## unfinished
+
+The train did not come while you were out. The ticket has no date on it. You can try again any Tuesday.
 ```
 
 - `goes_to` is the kinds of place the destination can be, the same words as in `lives_at`. `any` is every destination, also a street address, whose kind the game does not know. Of the openings that fit, the game picks one at random, and one that names the kind counts twice.
 - `$destination` is the name of the place the player picked. It works only here, under `## opening`.
 - `## with no destination` is told when the player picked none. Leave it out, and the opening is only for walks with a destination.
 - `opens` names the arcs that belong to this opening. Only a walk that began with it can have them. The first storylet comes up after the first 60 m of the walk, and so does an arc that those storylets open in turn.
-- An opening raises a question, such as whether the train comes. The last storylet of its arc and an ending of its own answer it.
+- `goal` is what the player sets out to do, in a few words that begin with a verb. It is the headline on the first screen of a walk with no destination, and it is in the menu until the arc is finished.
+- The last storylet of the arc and an ending of its own have to answer the goal: it is reached, or it turns out not to matter, or it is made up for. `npm run check` asks for that ending.
+- `## unfinished` is told before the ending when the walk ends sooner than the arc. Say what became of the goal, kindly, in two to four sentences.
 
 Say where the player is going, why, and one thing they can see or hold. Six openings share a cast: the people in one arc turn up in the others, and they all stand in the same long line (`103-the-line`). There an `## if opening ticket` paragraph says hello to the player who set out with a ticket.
 
@@ -109,8 +116,8 @@ The parts below it:
 
 | Part | What it is | Length |
 | --- | --- | --- |
-| `## promise` | The title: what you would see if you went, for somebody who knows nothing yet. See The title and the glimpse. | as long as it needs to be |
-| `## glimpse` | What you can see of it without stopping. | up to 25 words |
+| `## promise` | The title, on the walking screen once the player has turned toward it. See The glimpse and the title. | as long as it needs to be |
+| `## glimpse` | The Sighting: what you can see from about a block away. It is the first thing the player reads, and what they decide by. | up to 40 words |
 | `## scene` | What is there when you go to it. Start with where the player is. | 40 to 110 words |
 | `## more` | Optional. What happens next, for somebody who stays or comes back. | |
 | `## if ...` | Optional, any number. A paragraph added to the end of the scene when a condition holds. | |
@@ -118,14 +125,17 @@ The parts below it:
 
 A blank line starts a new paragraph. The phone reads every word aloud, so write nothing it would trip over. The check refuses long dashes.
 
-## The title and the glimpse
+## The glimpse and the title
 
-The player reads the title and hears the glimpse before anything else. They have not read the scene, and they may never have met anybody in it. Write both for somebody who knows nothing.
+The glimpse fills the screen before the player has read anything else about it. The title comes once they have turned toward it. They have not read the scene, and they may never have met anybody in it. Write both for somebody who knows nothing.
 
 - Say who or what it is, with something you can see: "a man in a green apron", "an old man with wings". Never start with "he", "she", "they" or "it" for somebody the player has not met.
 - Write "a door" the first time, not "the door" or "that door".
 - Leave out "too", "again", "still" and "back" when they point at something the player has not seen.
 - Write only what the player could see or hear from down the street. They cannot see what somebody wants, where they have been, what is written in a letter or who it is for. Write the thing that would lead them to it, such as muddy boot prints, and let the scene tell the rest.
+- Do not say which street or which side it is on. The game says that above your words.
+- Use whole sentences that say who is doing what, and why it looks that way. "He is looking at every face" makes no sense by itself. "He is looking closely at everyone's face as they walk by, trying to find the person the letter is for" does. The strange part can stay strange, but nobody should have to guess what a sentence means. Use more words when it needs them.
+- Give them something to decide by. The glimpse shows that something is going on. The scene says what.
 - Say what is happening, plainly and in full. If the title only makes sense after the scene, rewrite it.
 - Do this in every storylet of an arc, not only the first. Days can pass between two walks.
 
@@ -191,14 +201,14 @@ A man in a green apron is collecting old newspapers
 
 ### How an arc begins
 
-The hook is the text that first brings up the arc. Leave `## hook` out and the title of the first storylet is used, which is often enough. Write it by the same rules as a title.
+The hook is the title the arc has on the walking screen, once the player has turned toward its first storylet. Leave `## hook` out and the title of the first storylet is used, which is often enough. Write it by the same rules as a title.
 
-`begins` says when the hook can come up:
+`begins` says where the arc can first be seen:
 
 - `at its place` (or no line at all): when the player is near a place of the kind the first storylet lives at, such as water or a library.
-- `anywhere`: when the player has seen nothing new for a while, at any place nearby. Use this when the first scene works on any street.
+- `anywhere`: at any place that is close. Use this when the first scene works on any street.
 
-How long "a while" is depends on hunger, which the admin page shows and explains.
+The game picks the distance between one Sighting and the next. The admin page shows it, and how it is picked. The later storylets of an arc wait 100 m for their own kind of place, and then take any, except that one with only `green` or `water` always waits for it. If a scene would sound wrong on a street corner, say so in `lives_at` by leaving `corner` out, and do not make the scene lean on the place.
 
 An arc has two storylets or more. One storylet can open other arcs, like the hub of a wheel: `opens: [mailbox, boat]`. The game then offers the next part of the arc the player is in beside the ones that have just opened.
 
@@ -296,7 +306,7 @@ You went somewhere else first, with the envelope in your hand.
 
 Point it at an arc (`thing:`) or at a kind of place (`kind:`), never both. `needs` is optional and works as it does on a storylet. `short` is a few words for your own lists.
 
-Afterwards the player reads your sentence exactly as you wrote it: `reached` if they got there, `missed` if they went somewhere else or ended the walk. If a sentence is not written, they read nothing. A goal with `leg: timed` has to be reached by a time, and also needs `## late`. A goal with `leg: choice` is offered against another one, and also needs `## promise` and `## payoff` (told on arrival).
+Afterwards the player reads your sentence exactly as you wrote it: `reached` if they got there, `missed` if they went somewhere else or ended the walk. If a sentence is not written, they read nothing. A goal never has a time limit.
 
 ## Conditions
 
@@ -325,11 +335,11 @@ The shapes a walk can make:
 - `water-twice`: the last two places were both by water (the start of always-water).
 - `always-water`: the last three places were all by water.
 - `dropped-three`: the last three goals were all dropped.
-- `late-twice`: two goals were reached late.
+- `passed-twice`: you saw two things and kept going both times.
 - `cat-after-slip`: the player came to one storylet a bit slower than their pace, and the cat was in the very next one.
 - `teo-twice`: the same person was met at two different kinds of place (use any id but the cat).
-- `ran-past-three`: the last three places you came near were all run past without stopping.
-- `turned-back`: you ran past something and turned back for it.
+- `ran-past-three`: the last three things you saw were all kept going past.
+- `turned-back`: you were going past something and turned back for it.
 - `same-place-again`: you came back to a place where a scene had already been told.
 - `one-kind`: every place you stopped at, three or more, was the same kind of place.
 - `stood-still`: you stood still for two minutes.
@@ -353,4 +363,4 @@ An ending is a small scene of coming home or stopping, with one thing in it that
 
 ## Check it
 
-`npm run check` lists everything that is missing or cannot happen: an arc or an ending without its inspiration, an arc without a description, a word set that does not exist, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. Every goal needs its `## reached` and `## missed` sentences, and a timed one `## late`. `npm run build` refuses to build a story with gaps.
+`npm run check` lists everything that is missing or cannot happen: an arc or an ending without its inspiration, an arc without a description, a word set that does not exist, a scene that is too long, a name used too early, an arc that nothing opens or that cannot be finished, a thing taken that was never given. Every goal needs its `## reached` and `## missed` sentences. `npm run build` refuses to build a story with gaps.

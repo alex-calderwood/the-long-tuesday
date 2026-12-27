@@ -63,6 +63,7 @@ button.back:active::after, a.band.back:active::after { background: var(--ink); }
 .place-card .num { display: block; flex: none; font-variant-numeric: tabular-nums; }
 .place-card .between .num { margin-top: 0.35rem; }
 .place-card .how-far { grid-column: 1 / -1; }
+.place-card.plain { grid-template-columns: 1fr var(--picture); }
 /* How far a place is: a pill that shortens on the way there. The filled part covers the outline, so there is no seam between them. */
 .how-far { display: block; height: 0.75rem; border: 2px solid var(--ink); border-radius: 1rem; }
 .how-far i { display: block; height: 0.75rem; min-width: 0.75rem; margin: -2px; border-radius: 1rem; background: var(--ink); transition: width 300ms; }

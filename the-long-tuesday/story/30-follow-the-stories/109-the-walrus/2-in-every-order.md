@@ -33,4 +33,4 @@ The walrus turns its head and looks at your shoes.
 
 ## recap
 
-A man read a list of what was in the walrus to the walrus, in case it was a story.
+A man was reading a walrus the list of everything it had swallowed. He thinks that the things, in the right order, tell a story.

@@ -11,11 +11,11 @@ An old man with a lantern is standing on the sidewalk, looking down the street
 
 ## glimpse
 
-On the sidewalk an old man with a lantern is looking down the street, the way people look for a train.
+On the sidewalk an old man with a lantern is looking down the street, as if a train were about to come along it.
 
 ## scene
 
-You are on the sidewalk, beside an old man with a lantern. He is looking down the street, the way people look for a train.
+You are on the sidewalk, beside an old man with a lantern. He is looking down the street, as if a train were about to come along it.
 
 He asks to see your ticket. He holds it up to the light and whistles.
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { asScript, isInside } from './43-lay-out-the-script.js';
+import { asScript } from './43-lay-out-the-script.js';
 import { readStory } from '../check/10-read-the-writing.js';
 
 test('what is said goes under the speaker, and "he says" in brackets where it stood', () => {
@@ -23,8 +23,4 @@ test('every word of every storylet is still there, in order, and every speech ha
     assert.deepEqual(parts.flatMap((x) => (typeof x === 'string' ? words(x) : x.parts.flatMap((y) => words(y.say ?? y.aside)))), words(p), `${b.key}: ${p}`);
     for (const x of parts) if (typeof x === 'object') assert.ok(x.by, `${b.key}: ${p}`);
   }
-});
-test('a scene is inside when the player is', () => {
-  for (const t of ['You are in a café, next to three people.', 'You are at the counter of a shop.', 'You are inside the door of a café.', 'You are in a library.']) assert.ok(isInside(t), t);
-  for (const t of ['You are outside a café.', 'You are on the corner.', 'You are at the entrance to a subway station.', 'You are in a long line.', '']) assert.ok(!isInside(t), t);
 });

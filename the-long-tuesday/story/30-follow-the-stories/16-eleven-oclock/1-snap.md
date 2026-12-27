@@ -11,7 +11,7 @@ Small squares of red meat are falling on a café
 
 ## glimpse
 
-Small squares of red meat are falling from the sky outside a café. Snap. Snap. The other side of the street is dry.
+Small squares of red meat are falling from the sky outside a café, and they make a snapping noise when they land. Nothing is falling on the other side of the street.
 
 ## scene
 

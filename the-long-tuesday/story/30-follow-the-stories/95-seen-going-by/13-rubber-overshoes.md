@@ -25,7 +25,7 @@ He shows you his notebook. The left-hand page is about the old man. Slowly, it s
 
 The right-hand page is about you, earlier today. That line shoots off the edge too.
 
-He looks up. The old man is at the far end of the block, with his coat flying. The man in overshoes runs after him. He squeaks.
+He looks up. The old man is at the far end of the block, with his coat flying. The man in overshoes runs after him, and his overshoes squeak at every step.
 
 ## recap
 

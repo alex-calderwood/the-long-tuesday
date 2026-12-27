@@ -1,11 +1,10 @@
 // The narrative architecture in plain words, for /admin. Every list and number is read from the code or the writing. Pure.
 import { SALIENCE } from '../engine/30-play-the-session.js';
 import { PATTERNS } from '../engine/06-sift-the-log.js';
-import { TURN_BACK_METERS } from '../engine/32-keep-the-places.js';
-import { SPOTS, FULL_WAIT_MINUTES, HALF, ON_THE_WAY_METERS, CLOSE_METERS, HUNGRY_METERS, beginsAnywhere } from '../engine/78-fill-the-spots.js';
+import { FIRST_METERS, SHORTEST_METERS, LONGEST_METERS, ANY_PLACE_METERS, LEFT_METERS, beginsAnywhere } from '../engine/78-pick-a-sighting.js';
 import { hasToBeOpened } from '../engine/77-open-the-arcs.js';
 import { ENDING_RULE } from '../engine/50-pick-the-ending.js';
-import { GLIMPSE_METERS, PAST_METERS } from '../navigation/65-pass-the-places.js';
+import { SIGHT_METERS } from '../navigation/32-look-ahead.js';
 import { PLACE_KINDS } from '../check/20-find-the-gaps.js';
 
 // What an ending asks for, in words.
@@ -30,17 +29,17 @@ export function howItWorks(story) {
   const arcName = (id) => (story.stories.find((s) => s.id === id) || { name: id }).name;
   return [
     { h: 'Openings' },
-    { p: `Every walk begins with one of ${(story.openings || []).length} openings: where the player is going, and why. It is picked at random from those that fit the destination, and one that names its kind of place counts twice. The arc it opens comes up after the first ${ON_THE_WAY_METERS} meters.` },
-    { table: { head: ['Opening', 'Destinations', 'Opens', 'Drawn from'], rows: (story.openings || []).map((o) => [o.name, [...(o.goesTo || []).map((k) => (k === 'any' ? 'any other' : k)), ...(o.nowhere ? ['none'] : [])].join(', '), (o.opens || []).map(arcName).join(', '), o]) } },
+    { p: `Every walk begins with one of ${(story.openings || []).length} openings: where the player is going, and why. It is picked at random from those that fit the destination. The arc it opens is the first Sighting, after ${FIRST_METERS} meters. It has an ending of its own, and the opening has a few lines for a walk that ends sooner.` },
+    { table: { head: ['Opening', 'Goal', 'Destinations', 'Opens', 'Drawn from'], rows: (story.openings || []).map((o) => [o.name, o.goal || '', [...(o.goesTo || []).map((k) => (k === 'any' ? 'any other' : k)), ...(o.nowhere ? ['none'] : [])].join(', '), (o.opens || []).map(arcName).join(', '), o]) } },
     { h: 'Storylets' },
-    { p: `There are ${beats.length} storylets in ${story.stories.length} arcs. A storylet is one small scene in one file; an arc is a folder of them, played in order. The sentences are written in advance. Words such as $color come from ${(story.words || []).length} shared sets.` },
-    { p: `A trigger is what the player does with their body, such as reaching a place or turning back. A condition is about what has already happened, such as a name learned. Every storylet has at least one trigger, the kind of place it lives at: ${PLACE_KINDS.join(', ')}.` },
-    { h: 'Spots, hooks and hunger' },
-    { p: `A walk starts with the destination, or a loose direction. The game keeps ${SPOTS} spots, places near the player where a storylet waits, and they start empty. The next storylet of an arc under way fills one at once.` },
-    { p: `A new arc begins with its hook: a line of its own, or the title of its first storylet. ${hooks.length - anywhere} hooks wait for their kind of place and ${anywhere} can come up anywhere.` },
-    { p: `Hunger is how long the player has seen nothing new. It is full after ${FULL_WAIT_MINUTES} minutes with every spot taken, and after ${FULL_WAIT_MINUTES / (1 + SPOTS)} with all ${SPOTS} empty. From ${HALF * 100}% a hook comes up within ${CLOSE_METERS} meters of its kind of place. At 100% the game picks a hook at random, within ${HUNGRY_METERS} meters. While every spot is taken nothing new comes up, and no spot is emptied because time has passed.` },
-    { h: 'What the player hears' },
-    { p: `Within about ${GLIMPSE_METERS} meters of a spot they hear the text for running past (glimpse). ${PAST_METERS} meters beyond it they have run past, but within ${TURN_BACK_METERS} meters they can turn around. Only arriving plays the scene and moves the arc on.` },
+    { p: `There are ${beats.length} storylets in ${story.stories.length} arcs. A storylet is one small scene in one file; an arc is a folder of them, played in order. Words such as $color come from ${(story.words || []).length} shared sets.` },
+    { p: `A trigger is what the player does with their body, such as turning back. A condition is about what has already happened. Every storylet has at least one trigger, the kind of place it lives at: ${PLACE_KINDS.join(', ')}.` },
+    { h: 'Sightings' },
+    { p: `A Sighting is a storylet at a real place at most ${SIGHT_METERS} meters from a corner ahead, and it comes up a minute or so before that turn. It fills the screen with its glimpse, what can be seen from there.` },
+    { p: `The player answers by walking. Turning toward it adds it under their destination, and arriving plays the scene. Keeping going ends its arc for this walk, though an arc under way gets one more Sighting, and the arc of the opening always comes back. So does going ${LEFT_METERS} meters away after turning toward it.` },
+    { p: `Only distance brings one up, never time: ${SHORTEST_METERS} to ${LONGEST_METERS} meters after the last new thing, picked by the game. It waits for a scene that is being read aloud.` },
+    { h: 'What is seen first' },
+    { p: `The arc of the opening, then an arc under way, which waits ${ANY_PLACE_METERS} meters for its own kind of place and then takes any (but never puts grass or water on a corner), then something noticed, then a new arc. ${hooks.length - anywhere} new arcs need their kind of place and ${anywhere} can begin anywhere. The card of a new arc has its hook.` },
     { h: 'Arcs that open other arcs' },
     { p: `A storylet can open other arcs, which cannot start before, and so can an opening. ${hubs.length} arcs open others and ${opened.length} have to be opened.` },
     { h: 'Which storylet comes first' },
@@ -49,7 +48,7 @@ export function howItWorks(story) {
     { p: `The game reads shapes off the log of the walk, and a storylet can wait for one with "needs: [noticed name]".${waited ? '' : ' None does yet.'}` },
     { table: { head: ['Name', 'What happened', 'Kind', ...(waited ? ['Waiting on it'] : [])], rows: PATTERNS.map((p) => [p.name, p.says, p.trigger ? 'trigger' : 'condition', ...(waited ? [waits(p.name).join(', ') || 'none yet'] : [])]) } },
     { h: 'Names, things, goals, endings' },
-    { p: `There are ${story.people.length} people. Each is known by how they look until a storylet teaches the name (${named} names can be learned). A storylet can give the player one of ${(story.things || []).length} things, and another can ask for it and take it. There are ${(story.goals || []).length} goals: go somewhere, get there in time, or choose between two promises.` },
+    { p: `There are ${story.people.length} people. Each is known by how they look until a storylet teaches the name (${named} names can be learned). A storylet can give the player one of ${(story.things || []).length} things, and another can ask for it and take it. There are ${(story.goals || []).length} goals, each a place to get to, with no time limit.` },
     { p: `There are ${story.endings.length} endings. ${ENDING_RULE}` },
     { table: { head: ['Ending', 'Played when', 'Drawn from'], rows: story.endings.map((e) => [e.name, whenTold(e, story), e]) } },
   ];

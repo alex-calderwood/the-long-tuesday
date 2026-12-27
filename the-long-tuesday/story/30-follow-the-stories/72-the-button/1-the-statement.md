@@ -17,7 +17,7 @@ A woman with a cello is telling a man in uniform about an argument on the train.
 
 You are outside a station. A man in uniform is reading a statement back to a woman with a cello.
 
-[a man in uniform] "Man with a very long neck," he reads. "Hat with earflaps, tied in a bow. He said a shorter man was leaning on him. The shorter man said that was the train."
+[a man in uniform] "Man with a very long neck," he reads. "Hat with earflaps, tied in a bow. He said a shorter man was leaning on him. The shorter man said that he was not leaning, it was the train moving."
 
 [a woman with a cello] "You've left out the button," she says.
 

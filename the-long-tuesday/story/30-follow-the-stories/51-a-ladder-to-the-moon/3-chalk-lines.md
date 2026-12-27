@@ -11,7 +11,7 @@ A man at the top of a ladder is holding one hand up toward the moon
 
 ## glimpse
 
-A man with a wooden spoon is at the top of two ladders tied together with belts, holding one hand up toward the moon.
+A man with a wooden spoon is at the top of two ladders tied together with belts, holding one hand up toward the moon to see how far away it is this month.
 
 ## scene
 

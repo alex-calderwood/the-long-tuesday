@@ -11,3 +11,13 @@ export function milestoneCrossed(before, now) {
   return MILESTONES_METERS.find((m) => before > m && now <= m) ?? null;
 }
 export const sayMilestone = (option, meters) => `${kindWord(option)}, ${formatDistance(meters)}.`;
+
+// ---- a Sighting ----
+// Where it is, seen from the way they are going, and what they can do. angle: how far off that way, in degrees.
+export function sayWhere({ side, angle, kind, name, label }) {
+  const from = angle < 60 ? `Ahead on the ${side}` : `On your ${side}`;
+  return name ? `${from}, ${label === 'Road' || label === 'Trail' ? 'on' : kind === 'corner' ? 'at the corner of' : 'at'} ${name}` : from;
+}
+// turn: the corner ahead, with the name of the street that leads there. meters: how far it is to that corner, when that is still worth saying.
+export const HERE_METERS = 30; // from the corner: the turn is now
+export const sayChoice = ({ side, turn }, meters = 0) => `${meters > HERE_METERS ? `In ${formatDistance(meters)}, turn` : 'Turn'} ${side}${turn && turn.name ? ` on ${turn.name}` : ''} to go there, or keep going.`;

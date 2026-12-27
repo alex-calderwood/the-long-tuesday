@@ -42,25 +42,14 @@ nav a:hover { background: var(--now); color: var(--ink); }
 #now li { list-style: none; margin-left: -1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; }
 #now a:hover { background: var(--now); color: var(--ink); }
 
-/* Hunger: how long since anything new, and what waits in the three spots. */
-.hunger { background: var(--paper); padding: 1rem 1.1rem 1.1rem; margin-top: 1px; }
-.hunger h3 { display: flex; justify-content: space-between; margin: 0 0 0.6rem; font-size: 1.3rem; letter-spacing: -0.02em; }
-.hunger p { margin: 0.7rem 0; font-size: 0.9rem; }
-/* The bar fills from the left. The cuts in it are where something new can come up: half hungry, and at its end, hungry. */
-.hunger-bar { position: relative; height: 3.2rem; background: #f3f1e8; border-bottom: 2px solid var(--ink); }
-.hunger-bar i { position: absolute; inset: 0 auto 0 0; width: var(--level); background: var(--ink); }
-.hunger-bar::before, .hunger-bar::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; width: 4px; background: var(--now); border: solid var(--ink); border-width: 0 1px; }
-.hunger-bar::before { left: calc(var(--half) - 2px); }
-.hunger-bar::after { right: 0; }
-.hunger-marks { display: grid; grid-template-columns: var(--half) 1fr 1fr; font-size: 0.8rem; line-height: 1.3; padding-top: 0.45rem; }
-.hunger-marks b { font-weight: 400; font-size: 1rem; }
-.hunger-marks span:last-child { text-align: right; }
-.spots { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1px; max-width: none; margin: 0; padding: 0; }
-.spots li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.3rem 0.6rem; margin: 0; padding: 0.7rem 0.8rem 0.8rem; background: var(--now); line-height: 1.25; }
-.spots li > .quiet { flex: 0 0 100%; font-size: 0.8rem; color: var(--ink); }
-.spots li > span:last-child { flex: 1; min-width: 0; }
-.spots li.empty { background: #f3f1e8; }
-.spots small { display: block; font-size: 0.8rem; }
+/* The distance to the next Sighting, as a bar that fills from the left. */
+.next { background: var(--paper); padding: 1rem 1.1rem 1.1rem; margin-top: 1px; }
+.next h3 { display: flex; justify-content: space-between; margin: 0 0 0.6rem; font-size: 1.3rem; letter-spacing: -0.02em; }
+.next p { margin: 0.7rem 0 0; font-size: 0.9rem; }
+.next-bar { height: 3.2rem; background: #f3f1e8; border-bottom: 2px solid var(--ink); }
+.next-bar i { display: block; height: 100%; width: var(--level); background: var(--ink); }
+.next .now-seen { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.7rem 0.8rem; background: var(--now); line-height: 1.25; }
+.next small { display: block; }
 
 /* How many there are of each thing. */
 .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 1px; background: var(--ink); margin-top: 1rem; }

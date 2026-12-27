@@ -5,7 +5,7 @@ import { useRita } from '../engine/44-choose-the-words.js';
 import { readFileSync } from 'node:fs';
 import { chooseSave, viewGame, filterStorylets } from './30-read-the-game.js';
 import { TAG_COLORS } from '../ui/48-draw-the-parts.js';
-import { gameHtml, hungerHtml, colorsOf, arcsHtml, storyletHtml, howHtml, kindsHtml, READING } from './40-draw-the-admin.js';
+import { gameHtml, nextHtml, colorsOf, arcsHtml, storyletHtml, howHtml, kindsHtml, READING } from './40-draw-the-admin.js';
 import { howItWorks } from './35-say-how-it-works.js';
 import { fileURLToPath } from 'node:url';
 import { readStory } from '../check/10-read-the-writing.js';
@@ -43,23 +43,20 @@ test('an arc says once what its storylets share: description, hook, how it begin
   Object.assign(st.stories[0].beats[1], { inspiration: 'Another book', by: 'Somebody', readMore: 'https://example.org/other' });
   const v = viewGame(chooseSave(null, null), st, 0), hub = v.storylets.filter((x) => x.arc === 'hub');
   const html = arcsHtml(v, hub), t = words(html);
-  for (const x of ['A bus and a door.', 'A door on a bus', 'It begins anywhere, when the player is hungry.', 'page 1', 'page 2']) assert.ok(t.includes(x), x);
+  for (const x of ['A bus and a door.', 'A door on a bus', 'It begins at any place that is close.', 'page 1', 'page 2']) assert.ok(t.includes(x), x);
   assert.ok(t.indexOf('A bus and a door.') < t.indexOf('Promise hub 1'), 'the description comes before the storylets');
   assert.equal(html.split('>Inspiration<').length - 1, 2, 'the arc, and the one storylet from another work');
   assert.doesNotMatch(html, /The left spoke<\/h3>/, 'an arc with nothing in the list is left out');
-  assert.match(words(arcsHtml(v, v.storylets)), /begins near a place of the kind corner/);
+  assert.match(words(arcsHtml(v, v.storylets)), /begins at a place of the kind corner, when one is close/);
 });
-test('hunger is a bar with a mark where the player is half hungry, a word, and what is in each spot', () => {
-  const h = { level: 0.67, minutes: 2.1, empty: 2, of: 3, spots: [{ key: 'hub/1', promise: 'A <door>', name: 'Hub stop', kind: 'transit' }] };
-  const html = hungerHtml(h);
-  assert.match(html, /data-hunger="6">Half hungry, 6\d%/);
-  assert.match(html, /class="hunger-bar" role="img" aria-label="Hunger 67%: Half hungry" style="--level:67%;--half:50%"/);
-  assert.match(words(html), /Half hungry\s+after 1:00[\s\S]*Hungry\s+after 2:00/, 'two empty spots: three times as fast');
-  assert.match(hungerHtml({ ...h, level: 3 }), /Hungry, 100%<[\s\S]*--level:100%/, 'never past the end of the bar');
-  assert.match(words(html), /2 minutes since the player saw something new, 2 of 3 spots empty/);
-  assert.match(html, /A &lt;door&gt;/);
-  assert.equal(html.split('Empty').length - 1, 2);
-  assert.equal(hungerHtml(null), '');
+test('the distance to the next Sighting is a bar; one that is there is shown in its place; what is gone is named', () => {
+  const n = { walked: 90, after: 120, sighting: null, gone: ['A <gap>'] }, seen = { key: 'hub/1', text: 'A <door>', name: 'Hub stop', kind: 'transit', chosen: false };
+  assert.match(nextHtml(n), /data-next="75">in 30 m<[\s\S]*style="--level:75%"/);
+  assert.match(words(nextHtml(n)), /90 of 120 meters walked[\s\S]*gone for this walk: A &lt;gap&gt;\./);
+  assert.match(nextHtml({ ...n, walked: 300 }), /at the next place that is close<[\s\S]*--level:100%/, 'never past the end of the bar');
+  assert.match(nextHtml({ ...n, sighting: seen }), /On the screen<[\s\S]*A &lt;door&gt;/);
+  assert.match(nextHtml({ ...n, sighting: { ...seen, chosen: true } }), /Turned toward</);
+  assert.equal(nextHtml(null), '');
 });
 test('writing and saved names are escaped', () => {
   const x = { ...view.storylets[0], scene: '<img src=x onerror=1>', ownInspiration: true, readMore: 'javascript:alert(1)' };

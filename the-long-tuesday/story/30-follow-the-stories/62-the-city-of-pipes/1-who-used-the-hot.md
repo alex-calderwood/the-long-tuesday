@@ -11,7 +11,7 @@ A building has pipes and bathtubs but no walls
 
 ## glimpse
 
-There is a building on a corner with no walls and no floors, only pipes. On the third floor a man is in the tub.
+There is a building on a corner with no walls and no floors, only pipes. High up, where the third floor would be, a man is sitting in a bathtub.
 
 ## scene
 

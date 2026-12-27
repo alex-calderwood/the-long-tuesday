@@ -187,11 +187,9 @@ test('goals: no line, no short, unknown thing, unknown kind, both or neither tar
 test('goals: an id used twice is flagged', () => {
   assert.match(findTheGaps({ ...smallStory(), goals: [...goals(12), goal('g0')] }).gaps.map((g) => g.what).join('\n'), /goal g0: id used twice/);
 });
-test('goals: every goal needs its "reached" and "missed" sentences, a timed one "late"; a choice goal a promise and a payoff', () => {
-  const bad = [goal('n', { reached: '', missed: '' }), goal('t', { leg: 'timed' }), goal('c1', { leg: 'choice' }), goal('l', { leg: 'weird' })];
-  const msgs = findTheGaps({ ...smallStory(), goals: [...goals(12), ...bad] }).gaps.map((g) => g.what).join('\n');
-  assert.match(msgs, /goal n: no "reached"/); assert.match(msgs, /goal n: no "missed"/); assert.match(msgs, /goal t: no "late"/); assert.match(msgs, /goal c1: a choice goal needs a "promise"/);
-  assert.match(msgs, /goal c1: a choice goal needs a "payoff"/); assert.match(msgs, /goal l: "leg: weird"/);
+test('goals: every goal needs its "reached" and "missed" sentences', () => {
+  const msgs = findTheGaps({ ...smallStory(), goals: [...goals(12), goal('n', { reached: '', missed: '' })] }).gaps.map((g) => g.what).join('\n');
+  assert.match(msgs, /goal n: no "reached"/); assert.match(msgs, /goal n: no "missed"/);
 });
 
 test('sifting: "noticed" must name a pattern; a shape no storylet waits on is not a gap', () => {

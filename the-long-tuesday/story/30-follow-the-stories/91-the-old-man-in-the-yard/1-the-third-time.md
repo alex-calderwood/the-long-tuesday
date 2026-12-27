@@ -15,7 +15,7 @@ Behind a chicken-wire fence an old man is sitting in the mud. He has wings, and 
 
 ## scene
 
-Hens. You are on the corner, at a chicken-wire fence. In the yard behind it an old man is sitting in the mud. He has big brown wings, soaked through, and a hen is asleep on the left one.
+You are on the corner, at a chicken-wire fence, and you can hear hens. In the yard behind it an old man is sitting in the mud. He has big brown wings, soaked through, and a hen is asleep on the left one.
 
 A woman comes out and puts a bowl down, the way people do for a dog. She goes in, comes out again, and picks it up.
 

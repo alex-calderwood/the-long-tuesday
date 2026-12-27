@@ -110,6 +110,8 @@ export function readStory(root) {
     ...inspirationOf(f.meta),
     opening: str(f.sections.opening),
     nowhere: str(f.sections['with no destination']),
+    goal: str(f.meta.goal),
+    unfinished: str(f.sections.unfinished),
     file: f.file,
   }));
 
@@ -191,14 +193,10 @@ export function readStory(root) {
     thing: str(f.meta.thing),
     kind: str(f.meta.kind),
     short: str(f.meta.short),
-    leg: str(f.meta.leg) || 'plain',
     line: str(f.sections.line),
-    promise: str(f.sections.promise),
-    payoff: str(f.sections.payoff),
     // What the player reads afterwards, exactly as written.
     reached: str(f.sections.reached),
     missed: str(f.sections.missed),
-    late: str(f.sections.late),
     needs: list(f.meta.needs),
     file: f.file,
   }));

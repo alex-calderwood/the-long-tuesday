@@ -11,7 +11,7 @@ A woman is pushing a cart of gray books along the sidewalk
 
 ## glimpse
 
-A woman is pushing a cart of gray books along the sidewalk. The names on the backs are the names from the doorbells.
+A woman is pushing a cart of gray books along the sidewalk. Each book has a person's name on the back, and they are the same names that are on the doorbells of this street.
 
 ## scene
 

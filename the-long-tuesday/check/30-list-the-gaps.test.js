@@ -29,7 +29,7 @@ test('every shape a walk can make has a storylet that comes up when the walk mak
     'water-twice': { log: [at('water'), at('water')] },
     'always-water': { log: [at('water'), at('water'), at('water')] },
     'dropped-three': goals({ status: 'dropped' }, { status: 'dropped' }, { status: 'dropped' }),
-    'late-twice': goals({ status: 'dropped', why: 'late' }, { status: 'dropped', why: 'late' }),
+    'passed-twice': walk(did('passed'), did('arrived'), did('passed')),
     'cat-after-slip': { log: [at('green', 'slip'), at('food', 'success', ['cat'])] },
     'ines-twice': { log: [at('square', 'success', ['ines']), at('green', 'success', ['ines'])] },
     'ran-past-three': walk(did('passed'), did('passed'), did('passed')),

@@ -11,7 +11,7 @@ A big black paw is reaching out from under a green door
 
 ## glimpse
 
-On a corner there is a white wall with a green door in it. A big black paw is feeling around underneath.
+On a corner there is a white wall with a green door in it. A big black paw is feeling around under the door.
 
 ## scene
 

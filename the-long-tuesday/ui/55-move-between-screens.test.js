@@ -37,7 +37,7 @@ test('every change of screen moves, setup and the menu too; the same screen draw
 });
 
 test('the four ways take turns only where a goal is reached or the story moves on', () => {
-  for (const [a, b] of [['choose', 'found'], ['effort', 'found'], ['found', 'choose'], ['found', 'effort'], ['found', 'ended'], ['choose', 'ended']]) assert.ok(storyMoves(a, b), `${a} to ${b}`);
+  for (const [a, b] of [['choose', 'found'], ['effort', 'found'], ['found', 'choose'], ['found', 'effort'], ['found', 'ended'], ['choose', 'ended'], ['choose', 'sighting'], ['sighting', 'choose'], ['sighting', 'found']]) assert.ok(storyMoves(a, b), `${a} to ${b}`);
   for (const [a, b] of [['home', 'runSetup'], ['runSetup', 'choose'], ['choose', 'menu'], ['menu', 'choose'], ['found', 'found']]) assert.ok(!storyMoves(a, b), `${a} to ${b}`);
 });
 

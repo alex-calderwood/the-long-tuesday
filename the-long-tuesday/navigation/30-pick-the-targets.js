@@ -19,7 +19,7 @@ export function candidates(pos, data, { min = 100, max = 700 } = {}) {
 
 // Spots along named roads and trails, every 100 m or so, for country where there is nothing else to walk to. Never along a main or private road.
 const ROAD_MIN = 400;
-export function spotsAlongRoads(pos, data, { max = MAX_RADIUS } = {}) {
+export function spotsAlongRoads(pos, data, { min = ROAD_MIN, max = MAX_RADIUS } = {}) {
   const out = [];
   for (const s of data.streets) {
     if (s.mark === 'busy') continue;
@@ -29,7 +29,7 @@ export function spotsAlongRoads(pos, data, { max = MAX_RADIUS } = {}) {
       for (let j = i === 1 ? 0 : 1; j <= steps; j++) {
         const at = { lat: a[0] + ((b[0] - a[0]) * j) / steps, lon: a[1] + ((b[1] - a[1]) * j) / steps };
         const dist = distanceMeters(pos, at);
-        if (dist >= ROAD_MIN && dist <= max) out.push({ kind: 'corner', label: s.mark === 'trail' ? 'Trail' : 'Road', name: s.name, ...at, dist, bearing: bearingDegrees(pos, at) });
+        if (dist >= min && dist <= max) out.push({ kind: 'corner', label: s.mark === 'trail' ? 'Trail' : 'Road', along: true, name: s.name, ...at, dist, bearing: bearingDegrees(pos, at) });
       }
     }
   }

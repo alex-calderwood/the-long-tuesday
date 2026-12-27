@@ -11,7 +11,7 @@ A small hotel has sunk so far that its front door is below the sidewalk
 
 ## glimpse
 
-The sign says Splendid, in lights. The hotel under it has sunk up to its windows. A woman on a plank is painting a number.
+The sign says Splendid, in lights. The hotel under it has sunk up to its windows. A woman is standing on a plank, painting a new number on what used to be the second floor.
 
 ## scene
 

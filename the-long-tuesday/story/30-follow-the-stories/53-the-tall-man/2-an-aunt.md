@@ -7,11 +7,11 @@ tags: [slop]
 
 ## promise
 
-A man with a notebook is asking people on a corner for uncles
+A man with a notebook is asking who would like to be a drowned man's uncle
 
 ## glimpse
 
-On a corner, a woman is sewing two suits together to make a very long one. A man with a notebook is asking for uncles.
+On a corner, a woman is sewing two suits together to make a very long one. A man with a notebook is asking the people around her who would like to be a drowned man's uncle.
 
 ## scene
 

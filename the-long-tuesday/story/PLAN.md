@@ -123,7 +123,7 @@ Seen going by. One storylet for each of the fourteen shapes the game can see in 
 | water-twice | It was at the last one too | Axolotl |
 | always-water | Bank, dentist | Moby-Dick, chapter 1 |
 | dropped-three | In the middle of a race | Shizo Kanakuri and the 1912 Olympic marathon |
-| late-twice | Which Friday | Wakefield |
+| passed-twice | Which Friday | Wakefield |
 | cat-after-slip | Chapter nine | The Life and Opinions of the Tomcat Murr |
 | ines-twice | One of each of her | The Double |
 | ran-past-three | Three theories | The Runners-By |
