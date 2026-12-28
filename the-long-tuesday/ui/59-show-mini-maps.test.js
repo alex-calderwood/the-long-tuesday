@@ -18,7 +18,23 @@ test('a map has streets and distinct markers for you and the place, or nothing i
   assert.equal(miniMap(pos, place, [{ points: [[0, 0], [0, 1]] }]), '');
   const html = miniMap(pos, place, data.streets);
   assert.match(html, /role="img"[\s\S]*class="roads" d="M[^"]+"[\s\S]*class="mini-you"[\s\S]*class="mini-place"/);
+  assert.match(html, /<circle class="mini-you"[^>]+r="6"/);
+  assert.match(html, /<rect class="mini-place"[^>]+width="12" height="12"/);
+  assert.match(html, /<text class="mini-label"[^>]+>You<\/text>/);
   assert.doesNotMatch(html, /button|data-zoom/);
+});
+
+test('the map spans the measured card and shows streets beyond both markers', async () => {
+  const { miniMap } = await import('./59-show-mini-maps.js');
+  const size = { w: 350, h: 126 };
+  const streets = [
+    { points: [[39.999, -74.003], [40.002, -74.003]] },
+    { points: [[39.999, -73.997], [40.002, -73.997]], mark: 'busy' },
+  ];
+  const html = miniMap(pos, place, streets, size);
+  assert.match(html, /viewBox="0 0 350 126"/);
+  assert.match(html, /class="roads" d="M[^"]+"/);
+  assert.match(html, /class="roads busy" d="M[^"]+"/);
 });
 
 test('a card draws only when it becomes visible and reuses its snapshot after a redraw', async () => {
@@ -30,7 +46,7 @@ test('a card draws only when it becomes visible and reuses its snapshot after a 
     unobserve() {}
     disconnect() { stopped++; }
   }
-  const slot = { hidden: true, innerHTML: '' };
+  const slot = { hidden: true, innerHTML: '', clientWidth: 350, clientHeight: 126 };
   const card = { isConnected: true, dataset: { way: '0' }, querySelector: () => slot };
   const app = { querySelectorAll: () => [{ parentElement: card }] }, cache = new Map();
   const nav = { pos, options: [place] };

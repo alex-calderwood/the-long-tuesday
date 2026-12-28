@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { dial, aimFrom, turnDial } from './44-draw-the-compass.js';
 
 test('the compass is a ring, one north line and one fixed arrow shape', () => {
-  const html = dial(60, 0);
-  assert.match(html, /<circle class="rim"[^>]+><line class="north"[^>]+><path class="arrow" d="M50 50V/);
+  const html = dial(0, 0);
+  assert.match(html, /<circle class="rim"[^>]+><line class="north" x1="50" y1="50" x2="50" y2="4"\/><path class="arrow" d="M50 50L4[0-9] [0-9]+V1[0-9]M50 50L5[1-9] [0-9]+V1[0-9]M4[0-9] [0-9]+L50 1[0-5]L5[1-9]/);
   assert.doesNotMatch(html, /sweep|diamond/);
   assert.equal(html.match(/class="arrow" d="([^"]+)/)[1], dial(180, 0).match(/class="arrow" d="([^"]+)/)[1]);
 });

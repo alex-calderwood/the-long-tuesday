@@ -63,11 +63,13 @@ button.back:active::after, a.band.back:active::after { background: var(--ink); }
 .place-card .num { display: block; flex: none; font-variant-numeric: tabular-nums; }
 .place-card .between .num { margin-top: 0.35rem; }
 .place-card .how-far { grid-column: 1 / -1; }
-.place-card .mini-map { grid-column: 2 / -1; justify-self: end; width: 9rem; color: var(--ink); }
-.mini-map svg { display: block; width: 100%; }
-.mini-map .roads { fill: none; stroke: currentColor; stroke-width: 0.65; }
+.place-card .mini-map { grid-column: 1 / -1; height: 7rem; color: var(--ink); }
+.mini-map svg { display: block; width: 100%; height: 100%; }
+.mini-map .roads { fill: none; stroke: currentColor; stroke-width: 0.85; }
+.mini-map .roads.busy { stroke-width: 1.35; }
 .mini-map .mini-you { fill: var(--paper); stroke: currentColor; stroke-width: 2; }
-.mini-map .mini-place { fill: currentColor; stroke: var(--paper); }
+.mini-map .mini-place { fill: currentColor; stroke: var(--paper); stroke-width: 2; }
+.mini-map .mini-label { fill: currentColor; font-size: 12px; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
 .place-card.plain { grid-template-columns: 1fr var(--picture); }
 /* How far a place is: a pill that shortens on the way there. The filled part covers the outline, so there is no seam between them. */
 .how-far { display: block; height: 0.75rem; border: 2px solid var(--ink); border-radius: 1rem; }

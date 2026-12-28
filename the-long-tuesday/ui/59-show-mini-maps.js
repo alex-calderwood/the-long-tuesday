@@ -1,19 +1,20 @@
 // Still pictures made from the same streets as the map you can move.
 import { meters, streetPath, toScreen } from './49-draw-the-places.js';
 
-const SIZE = { w: 144, h: 44 };
-const MIN_ACROSS = 320; // enough ground around nearby markers to show the surrounding streets
-const INSET = 12; // room for each marker
+const CONTEXT_METERS = 180; // several short blocks beyond the two points in every direction
 
-export function miniMap(pos, place, streets) {
+export function miniMap(pos, place, streets, size = { w: 350, h: 126 }) {
   const [east, north] = meters(pos, place);
-  const across = Math.max(MIN_ACROSS, Math.abs(east) * SIZE.w / (SIZE.w - 2 * INSET), Math.abs(north) * SIZE.w / (SIZE.h - 2 * INSET));
+  const padding = 2 * CONTEXT_METERS;
+  const across = Math.max(Math.abs(east) + padding, (Math.abs(north) + padding) * size.w / size.h);
   const view = { x: east / 2, y: north / 2, across };
-  const at = (p) => toScreen(view, SIZE, pos, p).map((n) => Number(n.toFixed(1)));
-  const roads = streetPath(streets, at, SIZE);
-  if (!roads) return '';
+  const at = (p) => toScreen(view, size, pos, p).map((n) => Number(n.toFixed(1)));
+  const roads = streetPath(streets.filter((s) => s.mark !== 'busy'), at, size);
+  const busy = streetPath(streets.filter((s) => s.mark === 'busy'), at, size);
+  if (!roads && !busy) return '';
   const [x, y] = at(pos), [dx, dy] = at(place);
-  return `<svg viewBox="0 0 ${SIZE.w} ${SIZE.h}" role="img" aria-label="Street map with your position circled and the place marked by a square"><path class="roads" d="${roads}"/><circle class="mini-you" cx="${x}" cy="${y}" r="3.5"/><rect class="mini-place" x="${dx - 3.5}" y="${dy - 3.5}" width="7" height="7"/></svg>`;
+  const label = dx >= x ? { x: x - 10, anchor: 'end' } : { x: x + 10, anchor: 'start' };
+  return `<svg viewBox="0 0 ${size.w} ${size.h}" role="img" aria-label="Street map with your position circled and the place marked by a square"><path class="roads" d="${roads}"/>${busy ? `<path class="roads busy" d="${busy}"/>` : ''}<circle class="mini-you" cx="${x}" cy="${y}" r="6"/><rect class="mini-place" x="${dx - 6}" y="${dy - 6}" width="12" height="12"/><text class="mini-label" x="${label.x}" y="${y + 4}" text-anchor="${label.anchor}">You</text></svg>`;
 }
 
 // Observe the card, since the map itself takes up no space until there are streets to show.
@@ -29,12 +30,17 @@ export function watchMiniMaps(app, navNow, data, snapshots, Observer = globalThi
       const place = nav?.options[Number(target.dataset.way)];
       if (!place || !nav.pos) continue;
       const key = JSON.stringify([place.thing, place.lat, place.lon]);
-      const picture = snapshots.get(key) || miniMap(nav.pos, place, data.streets);
-      if (!picture) continue;
-      snapshots.set(key, picture);
       const slot = target.querySelector('.mini-map');
-      slot.innerHTML = picture;
+      let picture = snapshots.get(key);
+      // Measure the space at this viewport. If nothing draws, hide it again before the browser paints.
       slot.hidden = false;
+      if (!picture) {
+        const size = { w: slot.clientWidth, h: slot.clientHeight };
+        picture = size.w && size.h ? miniMap(nav.pos, place, data.streets, size) : '';
+        if (!picture) { slot.hidden = true; continue; }
+        snapshots.set(key, picture);
+      }
+      slot.innerHTML = picture;
     }
   });
   for (const slot of slots) observer.observe(slot.parentElement);

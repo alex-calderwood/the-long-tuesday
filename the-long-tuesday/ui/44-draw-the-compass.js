@@ -7,10 +7,10 @@ export const barLength = (meters) => Math.round(1000 * Math.min(1, Math.log(1 + 
 
 const whole = (d) => (((d % 360) + 540) % 360) - 180; // the same direction, from -180 to 180
 const round = (d) => `rotate(${d.toFixed(1)} 50 50)`;
-// turn and north are both as the phone is held. The arrow is drawn relative to the north mark.
+// turn and north are both as the phone is held. The open shaft leaves the north line visible when they align.
 export function dial(turn, north = 0) {
   const hand = whole(turn - north);
-  return `<span class="dial" data-north="${north.toFixed(1)}" data-hand="${hand.toFixed(1)}"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="ground" transform="${round(north)}"><circle class="rim" cx="50" cy="50" r="46"/><line class="north" x1="50" y1="4" x2="50" y2="15"/><path class="arrow" d="M50 50V23M43 31L50 23L57 31" transform="${round(hand)}"/></g></svg></span>`;
+  return `<span class="dial" data-north="${north.toFixed(1)}" data-hand="${hand.toFixed(1)}"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="ground" transform="${round(north)}"><circle class="rim" cx="50" cy="50" r="46"/><line class="north" x1="50" y1="50" x2="50" y2="4"/><path class="arrow" d="M50 50L46 46V15M50 50L54 46V15M41 20L50 11L59 20" transform="${round(hand)}"/></g></svg></span>`;
 }
 
 // The north mark and the arrow each take the short way round.
