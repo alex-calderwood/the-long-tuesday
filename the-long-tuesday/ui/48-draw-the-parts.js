@@ -34,7 +34,7 @@ export function steps(done, total, { short = false, id = '', most = 12 } = {}) {
 }
 
 
-// A place to go to. o: { i, turn, distance, meters, kind, label, name, icon, words }.
+// A place to go to. o: { i, turn, distance, meters, kind, label, name, icon, words, miniMap }.
 // What waits there (or else the kind of place) is drawn at the top left, and the compass is at the top right. The headline is between
 // them. Under all three, one small line has the place and how far it is, and the bar runs along the bottom.
 const whereText = (label, name) => (label === 'Corner' ? `Corner of ${name}` : [label, name].filter(Boolean).join(', '));
@@ -43,7 +43,7 @@ export const placeCard = (o) => {
   const headline = o.words || (going ? [o.label, o.name].filter(Boolean).join(' ') : o.name || o.label);
   const where = o.words ? whereText(o.label, o.name) : going ? '' : o.label;
   const num = `<span class="num" id="dist-${o.i}">${esc(o.distance)}</span>`;
-  return `<div class="place-card way" data-way="${o.i}"><span class="drawing">${o.words && o.icon ? o.icon : kindSign(o.kind)}</span><div class="between"><p class="promise">${esc(headline)}</p>${where ? '' : num}</div>${dial(o.turn, o.north, o.meters)}${where ? `<div class="where"><span>${esc(where)}</span>${num}</div>` : ''}${o.meters == null ? '' : `<span class="how-far" aria-hidden="true"><i id="length-${o.i}" style="width:${barLength(o.meters)}%"></i></span>`}</div>`;
+  return `<div class="place-card way" data-way="${o.i}"><span class="drawing">${o.words && o.icon ? o.icon : kindSign(o.kind)}</span><div class="between"><p class="promise">${esc(headline)}</p>${where ? '' : num}</div>${dial(o.turn, o.north)}${o.miniMap ? '<div class="mini-map" hidden></div>' : ''}${where ? `<div class="where"><span>${esc(where)}</span>${num}</div>` : ''}${o.meters == null ? '' : `<span class="how-far" aria-hidden="true"><i id="length-${o.i}" style="width:${barLength(o.meters)}%"></i></span>`}</div>`;
 };
 
 // Which way to go, when there is no place to get to: what the player set out to do, if that is not done, and the way under it.

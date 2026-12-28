@@ -9,12 +9,13 @@ import { spreadLines } from '../engine/60-time-the-narration.js';
 import * as P from '../engine/32-keep-the-places.js';
 import { useRita, sayNow } from '../engine/44-choose-the-words.js';
 import * as H from '../engine/78-pick-a-sighting.js';
+import { nextWalkOpening } from '../engine/76-pick-the-opening.js';
 import { addReading, walkOf, steadyCourse } from '../engine/08-log-the-walk.js';
 import { speak, wakeVoice, drop, setMuted, isMuted, stop, isSpeaking, canSpeak, narrator, pickNarrator, nextNarrator, loadRecordings, wakeRecordings, readySoon, reader, pickReader, nextReader, readerSample } from './20-speak-aloud.js';
 import { makeUpdater, isSafeMoment } from './80-update-itself.js';
 import { watchSpeed, browserKind, beginLine } from './30-feel-the-pace.js';
 import { GAME_NAME } from './05-name-the-game.js';
-import { saveGame, loadGame, forgetGame, usePretendKey } from './40-keep-the-session.js';
+import { saveGame, loadGame, forgetGame, usePretendKey, loadOpeningHistory, saveOpeningHistory } from './40-keep-the-session.js';
 import { makeMap } from './70-load-the-map.js';
 import { newNav, step, withOptions, withWays, withNowhere, withHeading } from '../navigation/60-follow-the-walk.js';
 import { tileKey } from '../navigation/20-read-the-tiles.js';
@@ -29,6 +30,7 @@ import { turnFor, northFor, headWay, foundHtml } from './50-draw-the-screens.js'
 import { makeMusic } from './25-play-music.js';
 import { makeSounds } from './26-make-the-sounds.js';
 import { showPickMap } from './58-pick-on-the-map.js';
+import { watchMiniMaps } from './59-show-mini-maps.js';
 import { stillTyping, looksLikeAddress } from '../trip/12-look-up-the-address.js';
 import * as G from '../engine/80-keep-the-goals.js';
 import { makeRoutes } from './75-find-a-destination.js';
@@ -57,6 +59,12 @@ let saved = null;
 let nav = null; // the walk, while you are choosing by walking
 let mapData = null, mapIsLive = false; // the map around you, and whether it is the live one, outside the game's own
 let navCell = null;
+const miniMaps = new Map();
+let stopMiniMaps = () => {};
+function showMiniMaps() {
+  stopMiniMaps();
+  if (walking() && screen === 'choose') stopMiniMaps = watchMiniMaps(app, () => nav, mapData, miniMaps);
+}
 let passing = null; // the places already told near you (navigation/65)
 let watching = null; // what you are doing about the Sighting (navigation/66)
 let comingBack = new Set(); // places already told that you have turned back toward
@@ -96,6 +104,7 @@ function render() {
   if (covering) return; // the old page is still going; the new one is drawn once it is covered
   const typing = document.activeElement && document.activeElement.id === 'to-q' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   document.body.classList.toggle('dark', walking()); app.innerHTML = screens[screen](view());
+  showMiniMaps();
   for (const svg of app.querySelectorAll(':is(.place-card, .sighting) .drawing .icon svg')) cropToDrawing(svg);
   // Drawing the screen again must not take the search field away from somebody typing in it.
   if (typing) { const q = document.getElementById('to-q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(...typing); } }
@@ -269,7 +278,12 @@ const actions = {
       render(); return;
     }
     beginSoon = false;
-    session = S.startSession(story, { mode: 'run', dest: draft.dest });
+    const startedAt = Date.now(), dest = draft.dest;
+    const { opening, history } = nextWalkOpening(story, { dest, startedAt }, loadOpeningHistory());
+    session = S.startSession(story, { mode: 'run', dest, now: startedAt, opening });
+    saveOpeningHistory(history);
+    mapData = null;
+    miniMaps.clear();
     if (draft.dest) session = { ...session, trip: newTrip(draft.dest) };
     passing = null; watching = null; comingBack = new Set();
     beginStory();
@@ -531,7 +545,15 @@ function onFix(c) {
   if (first) { render(); loadMapAndStart(); return; }
   if (mapData) {
     const cell = tileKey(nav.pos.lat, nav.pos.lon);
-    if (cell !== navCell) { navCell = cell; map.around(nav.pos.lat, nav.pos.lon, mapIsLive ? AROUND_METERS : undefined).then((d) => { if (d.covered) mapData = d.data; }); }
+    if (cell !== navCell) {
+      navCell = cell;
+      const startedAt = session.startedAt;
+      map.around(nav.pos.lat, nav.pos.lon, mapIsLive ? AROUND_METERS : undefined).then((d) => {
+        if (!d.covered || session?.startedAt !== startedAt || cell !== navCell) return;
+        mapData = d.data;
+        showMiniMaps();
+      });
+    }
   }
   if (!r.arrived && nav.phase === 'ready') { lookAround(fix); followSighting(fix); if (!walking()) return; }
   if (r.arrived && r.arrived.thing === DEST) { arriveDest(); return; }
@@ -585,13 +607,13 @@ function paintNav() {
   requestAnimationFrame(() => {
     paintQueued = false;
     if (!walking() || nav.phase !== 'ready') return;
-    if (nav.loose) { setText('dist-loose', headWay(nav.loose)); const el = app.querySelector('[data-way="loose"] .dial'); if (el) turnDial(el, turnFor(nav.loose, nav.heading), northFor(nav.heading), null, { still: reducedMotion() }); }
+    if (nav.loose) { setText('dist-loose', headWay(nav.loose)); const el = app.querySelector('[data-way="loose"] .dial'); if (el) turnDial(el, turnFor(nav.loose, nav.heading), northFor(nav.heading), { still: reducedMotion() }); }
     const seen = H.sightingOf(session);
     if (seen && seen.turn) setText('to-turn', formatDistance(distanceMeters(nav.pos, seen.turn)));
     nav.options.forEach((o, i) => {
       setText(`dist-${i}`, formatDistance(o.dist));
       const el = app.querySelector(`[data-way="${i}"] .dial`);
-      if (el) turnDial(el, turnFor(o, nav.heading), northFor(nav.heading), o.dist, { still: reducedMotion() });
+      if (el) turnDial(el, turnFor(o, nav.heading), northFor(nav.heading), { still: reducedMotion() });
       const bar = document.getElementById(`length-${i}`);
       if (bar) bar.style.width = `${barLength(o.dist)}%`;
     });

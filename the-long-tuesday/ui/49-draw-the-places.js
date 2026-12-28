@@ -8,7 +8,7 @@ export const mapBox = (id, label) => `<div class="places-map"><svg id="${id}" ar
 // view: { x, y, across }: its middle in meters east and north of you, and the meters across it.
 const NEAREST = 40; // the first view holds about this many
 export const firstView = (places) => ({ x: 0, y: 0, across: Math.max(500, Math.min(6000, 2.2 * (places[Math.min(NEAREST, places.length) - 1] || { dist: 500 }).dist)) });
-const meters = (pos, p) => [(p.lon - pos.lon) * 111320 * Math.cos((pos.lat * Math.PI) / 180), (p.lat - pos.lat) * 110574];
+export const meters = (pos, p) => [(p.lon - pos.lon) * 111320 * Math.cos((pos.lat * Math.PI) / 180), (p.lat - pos.lat) * 110574];
 export const toScreen = (view, size, pos, p) => { const k = size.w / view.across, [x, y] = meters(pos, p); return [size.w / 2 + (x - view.x) * k, size.h / 2 - (y - view.y) * k]; };
 // Back from a point on the screen to the ground.
 export const fromScreen = (view, size, pos, x, y) => { const k = view.across / size.w; return { lat: pos.lat + (view.y + (size.h / 2 - y) * k) / 110574, lon: pos.lon + (view.x + (x - size.w / 2) * k) / (111320 * Math.cos((pos.lat * Math.PI) / 180)) }; };
@@ -20,11 +20,28 @@ export function placeAt(places, view, size, pos, x, y, reach = 26) {
   for (const p of places) { const [px, py] = toScreen(view, size, pos, p); const d = Math.hypot(px - x, py - y); if (d < least) { least = d; best = p; } }
   return best;
 }
+// Street segments that could meet the view. The SVG clips them to the edge.
+export function streetPath(streets, at, size) {
+  const paths = [];
+  for (const street of streets) {
+    let last = null, drawing = false;
+    for (const [lat, lon] of street.points) {
+      const p = at({ lat, lon });
+      const visible = last && Math.max(last[0], p[0]) >= 0 && Math.min(last[0], p[0]) <= size.w
+        && Math.max(last[1], p[1]) >= 0 && Math.min(last[1], p[1]) <= size.h;
+      if (visible) paths.push(`${drawing ? '' : `M${last.join(' ')}`}L${p.join(' ')}`);
+      drawing = visible;
+      last = p;
+    }
+  }
+  return paths.join('');
+}
+
 const DOT_ROOM = 20; // pixels
 export function placesMap(places, streets, pos, view, size, chosen = null) {
   const at = (p) => toScreen(view, size, pos, p).map((n) => Number(n.toFixed(1)));
   const inside = ([x, y]) => x > -20 && y > -20 && x < size.w + 20 && y < size.h + 20;
-  const roads = streets.map((s) => s.points.map(([lat, lon]) => at({ lat, lon }))).filter((l) => l.some(inside)).map((l) => l.map((p, i) => `${i ? 'L' : 'M'}${p.join(' ')}`).join('')).join('');
+  const roads = streetPath(streets, at, size);
   const seen = places.map((p) => [p, at(p)]).filter(([, xy]) => inside(xy));
   const signs = seen.length <= 45; // few enough on screen to draw each one's picture
   const pin = ([p, [x, y]]) => {

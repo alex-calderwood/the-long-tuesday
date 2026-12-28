@@ -58,3 +58,32 @@ test('what they set out to do stands until its arc is finished; a walk that ends
   assert.equal(finishStory(w, s).ending.before, 'You did not find Ann.');
   assert.equal(finishStory(all, s).ending.before, undefined);
 });
+
+test('walks of each kind use every fitting opening before one repeats and avoid a repeat across cycles', async () => {
+  const { nextWalkOpening } = await import('./76-pick-the-opening.js');
+  const st = { ...story(), openings: [...openings, O('ring', ['any'], { nowhere: 'Out, ring.' })] };
+  let history = {};
+  const seen = { food: [], transit: [], loose: [] };
+  for (let i = 0; i < 7; i++) {
+    for (const kind of Object.keys(seen)) {
+      const dest = kind === 'loose' ? null : { kind, name: i % 2 ? 'Here' : 'There' };
+      const next = nextWalkOpening(st, { dest, startedAt: i * 177 }, history);
+      seen[kind].push(next.opening.id);
+      history = JSON.parse(JSON.stringify(next.history));
+    }
+  }
+  for (const [kind, ids] of Object.entries(seen)) {
+    const fit = openingsFor(st, kind === 'loose' ? null : { kind }).map((o) => o.id).sort();
+    for (let i = 0; i + fit.length <= ids.length; i += fit.length) assert.deepEqual(ids.slice(i, i + fit.length).sort(), fit);
+    assert.ok(ids.every((id, i) => id !== ids[i - 1]));
+  }
+});
+
+test('a one-opening walk can repeat and a newly fitting opening can still be used', async () => {
+  const { nextWalkOpening } = await import('./76-pick-the-opening.js');
+  const st = { ...story(), openings: [openings[2]] };
+  const a = nextWalkOpening(st, {});
+  const b = nextWalkOpening(st, {}, a.history);
+  assert.equal(a.opening, b.opening);
+  assert.equal(nextWalkOpening({ ...st, openings: [...st.openings, O('new', ['any'], { nowhere: 'Out.' })] }, {}, b.history).opening.id, 'new');
+});

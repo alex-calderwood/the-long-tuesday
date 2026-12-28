@@ -9,14 +9,29 @@ const goesTo = (o, kind) => (o.goesTo || []).includes(kind);
 export const openingsFor = (story, dest = null) => (story.openings || []).filter((o) => (dest ? goesTo(o, ANY) || goesTo(o, dest.kind) : !!o.nowhere));
 
 // One at random. An opening that names the kind of place the destination is counts twice.
-export function pickOpening(story, { dest = null, startedAt = 0 } = {}) {
-  const fit = openingsFor(story, dest);
-  const pool = [...fit, ...(dest ? fit.filter((o) => goesTo(o, dest.kind)) : [])];
-  const list = pool.length ? pool : story.openings || [];
+function pickFrom(fit, dest, startedAt) {
+  const list = [...fit, ...(dest ? fit.filter((o) => goesTo(o, dest.kind)) : [])];
   if (!list.length) return null;
   let h = Math.floor(startedAt % 2147483647) + 104729;
   h = Math.imul(h ^ (h >>> 15), 2246822519); h = Math.imul(h ^ (h >>> 13), 3266489917);
   return list[((h ^ (h >>> 16)) >>> 0) % list.length];
+}
+export function pickOpening(story, { dest = null, startedAt = 0 } = {}) {
+  const fit = openingsFor(story, dest);
+  return fit.length ? pickFrom(fit, dest, startedAt) : pickFrom(story.openings || [], null, startedAt);
+}
+
+// Each kind of walk remembers the openings in its current cycle, in the order they were told.
+export function nextWalkOpening(story, { dest = null, startedAt = 0 } = {}, history = {}) {
+  const fit = openingsFor(story, dest);
+  if (!fit.length) return { opening: pickOpening(story, { dest, startedAt }), history };
+  const key = dest ? `to:${fit.some((o) => goesTo(o, dest.kind)) ? dest.kind : ANY}` : 'loose';
+  const stored = history[key];
+  const used = Array.isArray(stored) ? stored.filter((id) => fit.some((o) => o.id === id)) : [];
+  const unused = fit.filter((o) => !used.includes(o.id));
+  const next = unused.length ? unused : fit.filter((o) => o.id !== used.at(-1));
+  const opening = pickFrom(next.length ? next : fit, dest, startedAt);
+  return { opening, history: { ...history, [key]: [...(unused.length ? used : []), opening.id] } };
 }
 
 // What is told: the words for a walk with a destination, or with none. $destination is the name of the place.

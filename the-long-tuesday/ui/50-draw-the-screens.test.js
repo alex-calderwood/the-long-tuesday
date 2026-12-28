@@ -176,6 +176,9 @@ test('a walk with no destination starts with a loose direction and nothing else;
   const there = screens.choose({ ...base, session: run(), nav: { ...walking(), options: [dest], loose } });
   assert.equal(count(there, /data-way="/g), 1);
   assert.doesNotMatch(there, /Elm Pond|begin your|places/);
+  assert.match(there, /class="mini-map" hidden/);
+  const together = screens.choose({ ...base, session: run(), nav: { ...walking(), options: [dest, ...opts] } });
+  assert.equal(count(together, /class="mini-map"/g), 1);
 });
 
 test('the arrow points at the bearing, and turns with the compass', () => {

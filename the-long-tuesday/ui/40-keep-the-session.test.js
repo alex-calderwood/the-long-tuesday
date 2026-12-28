@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { saveGame, loadGame, forgetGame, usePretendKey } from './40-keep-the-session.js';
+import { saveGame, loadGame, forgetGame, usePretendKey, loadOpeningHistory, saveOpeningHistory } from './40-keep-the-session.js';
 
 const fakeStorage = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 
@@ -44,10 +44,25 @@ test('a session saved by the build before goals restores, and carries on with go
   assert.match(screens.menu({ session: g.session, story, muted: false }), /<h1>Menu<\/h1>/); // the old session draws too
 });
 
+test('opening history survives clearing the in-progress game', () => {
+  const st = fakeStorage();
+  saveOpeningHistory({ loose: ['call'] }, st);
+  forgetGame(st);
+  assert.deepEqual(loadOpeningHistory(st), { loose: ['call'] });
+  assert.deepEqual(loadOpeningHistory(null), {});
+  st.setItem('running-story-game-openings', '[]');
+  assert.deepEqual(loadOpeningHistory(st), {});
+});
+
 test('the test walk keeps its game apart from a real one', () => {
   const st = fakeStorage();
   saveGame({ real: true }, st);
+  saveOpeningHistory({ loose: ['real'] }, st);
   usePretendKey();
+  assert.deepEqual(loadOpeningHistory(st), {});
+  saveOpeningHistory({ loose: ['pretend'] }, st);
+  assert.deepEqual(loadOpeningHistory(st), { loose: ['pretend'] });
+  assert.deepEqual(JSON.parse(st.getItem('running-story-game-openings')), { loose: ['real'] });
   assert.equal(loadGame(st), null);
   saveGame({ pretend: true }, st);
   assert.deepEqual(JSON.parse(st.getItem('running-story-game')), { real: true });

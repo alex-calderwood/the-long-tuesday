@@ -29,7 +29,7 @@ export function howItWorks(story) {
   const arcName = (id) => (story.stories.find((s) => s.id === id) || { name: id }).name;
   return [
     { h: 'Openings' },
-    { p: `Every walk begins with one of ${(story.openings || []).length} openings: where the player is going, and why. It is picked at random from those that fit the destination. The arc it opens is the first Sighting, after ${FIRST_METERS} meters. It has an ending of its own, and the opening has a few lines for a walk that ends sooner.` },
+    { p: `Every walk begins with one of ${(story.openings || []).length} openings: where the player is going, and why. Each kind of walk uses all its fitting openings before repeating one. Opening history stays on the player’s device. The arc it opens is the first Sighting, after ${FIRST_METERS} meters. It has an ending of its own, and the opening has a few lines for a walk that ends sooner.` },
     { table: { head: ['Opening', 'Goal', 'Destinations', 'Opens', 'Drawn from'], rows: (story.openings || []).map((o) => [o.name, o.goal || '', [...(o.goesTo || []).map((k) => (k === 'any' ? 'any other' : k)), ...(o.nowhere ? ['none'] : [])].join(', '), (o.opens || []).map(arcName).join(', '), o]) } },
     { h: 'Storylets' },
     { p: `There are ${beats.length} storylets in ${story.stories.length} arcs. A storylet is one small scene in one file; an arc is a folder of them, played in order. Words such as $color come from ${(story.words || []).length} shared sets.` },

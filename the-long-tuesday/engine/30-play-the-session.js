@@ -85,12 +85,11 @@ export function addPlayer(state, name) {
   return addNamedPlayer(state, name);
 }
 
-export function startSession(story, { mode, players = [], dest = null, now = Date.now() }) {
+export function startSession(story, { mode, players = [], dest = null, now = Date.now(), opening = pickOpening(story, { dest, startedAt: now }) }) {
   if (!['run', 'workout'].includes(mode)) throw new Error(`unknown mode "${mode}"`);
   let s = { mode, phase: 'opening', round: 0, players: [], nextPlayer: 1, done: [], offer: [], current: null, last: null, ending: null, flags: [], log: [], named: [], carrying: [], told: [], places: [], walk: emptyWalk(), startedAt: now };
-  const o = pickOpening(story, { dest, startedAt: now });
-  s.opener = o ? o.id : null;
-  s.opening = nameTheDestination(sayNow(s, story, 'opening', openingText(o, dest), now), dest);
+  s.opener = opening ? opening.id : null;
+  s.opening = nameTheDestination(sayNow(s, story, 'opening', openingText(opening, dest), now), dest);
   for (const name of players) s = addNamedPlayer(s, name);
   return s;
 }

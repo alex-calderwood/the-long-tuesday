@@ -68,7 +68,7 @@ function navScreen(v) {
   const what = (o) => { let b = null; try { b = beatOf(v.story, o.thing); } catch { /* not a storylet */ } return { b, promise: o.says || (b && wordsFor(v.story, o.thing)) || '' }; };
   const ways = n.options.map((o, i) => {
     const w = what(o);
-    return placeCard({ i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, kind: o.kind, label: placeLabel(o), name: o.name, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise });
+    return placeCard({ i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, miniMap: o.thing === DEST, kind: o.kind, label: placeLabel(o), name: o.name, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise });
   }).join('');
   // With no destination there is a direction instead, and what the player set out to do. It names no place, because there is none to get to.
   const goal = goalOfTheWalk(v.session, v.story);
@@ -110,7 +110,7 @@ ${landingPicture()}
     return `${header(v, { inGame: true })}
 <section class="sighting" id="sighting" data-way="${i}"><span class="drawing">${storyIcon(v, s.thing, 'small')}</span>
 <p class="where">${esc(sayWhere(s))}</p><div class="told">${paras(s.text)}</div>
-<div class="to-do">${o ? dial(turnFor(o, n.heading), northFor(n.heading), o.dist) : ''}<p>${s.turn && n.pos ? `<span class="num" id="to-turn">${formatDistance(distanceMeters(n.pos, s.turn))}</span>` : ''}${esc(sayChoice(s))}</p></div></section>${stillReading(v)}`;
+<div class="to-do">${o ? dial(turnFor(o, n.heading), northFor(n.heading)) : ''}<p>${s.turn && n.pos ? `<span class="num" id="to-turn">${formatDistance(distanceMeters(n.pos, s.turn))}</span>` : ''}${esc(sayChoice(s))}</p></div></section>${stillReading(v)}`;
   },
 
   // Everything the player can look up. A part with nothing in it is left out.

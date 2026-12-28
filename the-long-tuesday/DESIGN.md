@@ -9,7 +9,7 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 - **Begin always works.** A destination is optional.
 - **The player never picks an end time.** A walk ends at the destination, or when the player ends it. The game used to ask for a time to arrive by, count the minutes to spare and offer timed loops. All of that is gone.
 - **A destination can be typed or picked on a map.** Typing finds street addresses as well as names, in small towns as well as cities.
-- **A map shows where the player is, or is not shown.** On a laptop with no location the game does not fall back to a map of New York.
+- **A map shows where the player is, or is not shown.** On a laptop with no location the game does not fall back to a map of New York. The destination card gets one still map under its compass, drawn from the streets already loaded when the card is on screen.
 
 ## Where it works
 
@@ -60,7 +60,7 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 - **A distance is a bar first and a number second.** Settings has feet and miles, or meters and kilometers.
 - **A title says only what you could see or hear from the street.** What somebody wants, or what is in a letter, is for the scene to tell.
 - **The script in the menu holds every word of the story the player has been shown**, in order: the opening, what was seen, each title and whole scenes.
-- **A walk begins with a motivation**: where you are going and why, picked by the kind of place the destination is. It opens its own arc, and that arc leads to its own ending.
+- **A walk begins with a motivation**: where you are going and why, picked by the kind of place the destination is. On this device, each kind of walk uses all its fitting openings before repeating one, with a different opening on the next walk when there is a choice. It opens its own arc, and that arc leads to its own ending.
 - **Credits have one page, linked from the opening page and Settings.** They appear nowhere else in the game. The list of inspirations is made from the story files, so nobody has to keep it up to date. What leaves the phone and the build number are there too, so no other screen needs a small "i".
 
 ## The admin page

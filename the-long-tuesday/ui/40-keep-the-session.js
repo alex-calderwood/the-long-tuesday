@@ -1,4 +1,4 @@
-// The only thing kept on the phone is your game in progress and your settings. Nothing is sent anywhere.
+// The only thing kept on the phone is your game in progress, your settings and which openings you have seen. Nothing is sent anywhere.
 let KEY = 'running-story-game';
 // The test walk keeps its game under its own name, so it never touches a real one.
 export const usePretendKey = () => { KEY = 'running-story-pretend'; };
@@ -12,4 +12,16 @@ export function loadGame(storage) {
 }
 export function forgetGame(storage) {
   try { const s = store(storage); if (s) s.removeItem(KEY); } catch { /* ignore */ }
+}
+
+
+// Finishing or clearing a walk leaves its opening history on this device.
+export function loadOpeningHistory(storage) {
+  try {
+    const history = JSON.parse(store(storage)?.getItem(`${KEY}-openings`) || 'null');
+    return history && typeof history === 'object' && !Array.isArray(history) ? history : {};
+  } catch { return {}; }
+}
+export function saveOpeningHistory(history, storage) {
+  try { store(storage)?.setItem(`${KEY}-openings`, JSON.stringify(history)); } catch { /* private mode: carry on */ }
 }
