@@ -1,6 +1,6 @@
-# propper
+# The Long Tuesday
 
-A running game combining psychogeography and story grammars.
+A running game combining psychogeograph with a storylet architecture. Eventually will integrate something like story grammars.
 
 The game is **The Long Tuesday**, in [the-long-tuesday/](the-long-tuesday/README.md): a surreal story you earn by running or lifting, live at https://running-story.pages.dev. Its README covers how it works and every command.
 
@@ -11,4 +11,6 @@ The game is **The Long Tuesday**, in [the-long-tuesday/](the-long-tuesday/README
 
 It needs Node 20 or later and nothing to install.
 
-The first prototype (an Express server with text to speech) is no longer in the tree. It is in the git history, at commit `9ef2752`.
+# TO DO
+
+- note for Eric's Agent: need to explain in this readme what the numbered folder/file prefixes are.
