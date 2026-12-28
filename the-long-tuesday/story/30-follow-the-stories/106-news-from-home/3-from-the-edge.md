@@ -24,7 +24,7 @@ The letter is not from home. It has come from the edge of town, and it is in you
 
 It says, There is not much here. It is quiet and the light is good. You can turn around whenever you like.
 
-There is room at the bottom for an answer. You think about the soup. You write, I am on my way home.
+There is room at the bottom for an answer. You think about the soup, and you write, I am on my way home.
 
 ## recap
 

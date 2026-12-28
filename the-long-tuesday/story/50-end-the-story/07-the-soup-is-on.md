@@ -14,6 +14,6 @@ drawn_from: The prince never gets home. In ours the traveler does, and finds out
 
 You are home. The soup is still on, and it is hot. The kitchen is the color it was when you left.
 
-There is mud on the mat. Next to the mat is a pair of boots, worn almost through.
+There is mud on the mat, and next to it is a pair of boots, worn almost through.
 
 They are your size.

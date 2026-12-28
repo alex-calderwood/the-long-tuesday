@@ -15,7 +15,7 @@ A line of people goes along a wall and around the corner. A woman is walking dow
 
 ## scene
 
-You are at the end of a line. It goes along the wall and around the corner. A woman is walking down it with a pen, writing numbers on people's hands.
+You are at the end of a line that goes along the wall and around the corner. A woman is walking down it with a pen, writing numbers on people's hands.
 
 You ask what the line is for.
 

@@ -27,7 +27,7 @@ You ask her where a house would go.
 
 [stripes] "Out," she says.
 
-She writes it a ticket. There is no door to put it on. She leaves it on the top step, under the newspaper, where the house will find it.
+She writes it a ticket. There is no door, so she leaves it on the top step, under the newspaper, where the house will find it.
 
 ## recap
 

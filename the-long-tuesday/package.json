@@ -11,6 +11,7 @@
     "build": "node build/10-bundle-the-game.js",
     "dev": "node build/15-watch-and-serve.js",
     "serve": "node build/20-serve-it-here.js",
+    "narrate": "node build/72-record-the-narration.mjs",
     "tiles": "node map/10-cut-the-tiles.js"
   }
 }

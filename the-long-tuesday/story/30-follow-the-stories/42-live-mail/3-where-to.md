@@ -34,7 +34,7 @@ She licks a stamp, presses it onto the cat's forehead with her thumb, and screws
 
 ## more
 
-The rattle comes back. The can drops out of the pipe, and the woman opens it. There is no cat. There is a fish bone in a napkin, and a signature card with a paw print on the line.
+The rattle comes back. The can drops out of the pipe, and the woman opens it. Where the cat was there is a fish bone in a napkin, and a signature card with a paw print on the line.
 
 ## recap
 

@@ -25,7 +25,7 @@ You tell him that it is not a street.
 
 [bather] "I was in the bath," he says. "I felt a bump."
 
-There is a tree outside his window. He reaches out and holds a branch.
+He reaches out to the tree beside his window and holds a branch.
 
 [bather] "I've been asking for a view for nine years," he says.
 

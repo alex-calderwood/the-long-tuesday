@@ -15,7 +15,7 @@ A man with a wooden spoon is at the top of two ladders tied together with belts,
 
 ## scene
 
-You are beside a wooden pole as tall as a house. Chalk marks on it show how high the moon was each month. The lowest one says March. April is a little above it. June is near the top.
+You are beside a wooden pole as tall as a house. Chalk marks on it show how high the moon was each month. The lowest one says March, April is a little above it, and June is near the top.
 
 The man with the wooden spoon is on a ladder, higher than June and higher than the pole. He holds one hand flat in the air above his head.
 

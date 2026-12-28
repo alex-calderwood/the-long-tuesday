@@ -12,19 +12,19 @@ A brick house is standing backward between two buildings
 
 ## glimpse
 
-A brick house is standing backward between two buildings. Its kitchen door faces the street. There is grass stuck to the bricks.
+A brick house is standing backward between two buildings, with its kitchen door facing the street. There is grass stuck to the bricks.
 
 ## scene
 
-You are on the sidewalk, in front of number 96. It is home. It has gone in backward. A man with wet hair is standing in the kitchen door, which faces the street now.
+You are on the sidewalk, in front of number 96. It has come home, but it has gone in backward, so the kitchen door faces the street. A man with wet hair is standing in it.
 
 [bather] "Now I look out on the neighbors," he says. "They have a pond."
 
-The woman with stripes on her sleeves measures the house. It is twenty-two feet. She goes through her book of rules, twice.
+The woman with stripes on her sleeves measures the house, and it is twenty-two feet. She goes through her book of rules, twice.
 
 [stripes] "It doesn't say which way," she says.
 
-The corner of a ticket is sticking out from under the kitchen door. She gets down and pulls. It tears.
+The corner of a ticket is sticking out from under the kitchen door. She gets down and pulls, and it tears.
 
 [stripes] "Paid," she says, and writes that down.
 

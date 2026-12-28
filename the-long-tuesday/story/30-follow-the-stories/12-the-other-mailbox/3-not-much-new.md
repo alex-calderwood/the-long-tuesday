@@ -17,7 +17,7 @@ Outside a library, a woman with a clipboard is reading a letter. The page has on
 
 ## scene
 
-You are outside a library. The woman in the rubber gloves takes an envelope from her sack. There is a coffee ring on the back. It is yours.
+You are outside a library. The woman in the rubber gloves takes an envelope from her sack. The coffee ring on the back is yours.
 
 [carrier] "Ines," she says, and a woman with a clipboard puts up her hand.
 

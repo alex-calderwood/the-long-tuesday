@@ -54,7 +54,11 @@ To try a walk without going out, `/admin/` opens the real game with a pretend po
 
 ### `map/`: map the city
 
-OpenStreetMap data for New York City, cut into about 1,200 small static tiles (about 6 MB, 2 MB compressed), so a walk there needs no live map service. Anywhere else the page asks the game's own `/api/area` (`functions/api/area.js`) for the block of map it is in, about 5 km across; that asks Overpass (OpenStreetMap data, free, no key), keeps each block for 30 days, and the page cuts it into the same tiles. The map starts loading as soon as your location is known. Those servers are shared and sometimes busy, so a block is asked for again, more slowly each time, for up to 45 seconds; if it still does not come, the game says so and offers to try again. Map data © OpenStreetMap contributors, ODbL.
+OpenStreetMap data for New York City, cut into about 1,200 small static tiles (about 6 MB, 2 MB compressed), so a walk there needs no live map service. Anywhere else the page asks the game's own `/api/area` (`functions/api/area.js`) for the block of map it is in, about 5 km across; that fetches it from [OpenFreeMap](https://openfreemap.org) (OpenStreetMap data, free, no key), keeps each block for 30 days, and the page cuts it into the same tiles. The map starts loading as soon as your location is known, and is drawn as it comes. If it does not come, the game says so and offers to try again. OpenFreeMap has [terms](https://openfreemap.org/tos/) for whoever runs the site. Map data © OpenStreetMap contributors, ODbL.
+
+### `narration/`: hear the story
+
+The recorded voices, Michael and Fable, and nothing else. The game works without this folder, with the device's own voice, and Git ignores it until `narration/.gitignore` is deleted. `npm run narrate` fills it (see [build/README.md](build/README.md)).
 
 ### `build/`: put it online
 
@@ -65,6 +69,7 @@ A small build copies the page, its scripts and the story into `dist/`, which is 
 - `npm test` runs every test (Node 20 or later, no dependencies).
 - `npm run check` lists missing writing and exits 1 if there is any.
 - `npm run build` makes `dist/`; it refuses to build a story with gaps.
+- `npm run narrate` records the lines that have no recording yet, after the writing has changed.
 - `npm run tiles` remakes the map tiles from OpenStreetMap files (see `map/README.md`).
 - `npm run dev` does the same as `serve` below, and rebuilds and reloads the page whenever a file changes.
 - `npm run serve` shows `dist/` at http://localhost:8787, answers `/api/` with the same functions Cloudflare runs, and saves the writing guide edited at http://localhost:8787/admin/ (from this computer only).

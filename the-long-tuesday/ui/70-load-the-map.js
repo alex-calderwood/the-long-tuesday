@@ -1,7 +1,8 @@
 // Fetches map tiles, once each, and keeps them. New York's are this site's own files. Anywhere else the map comes in blocks from this
-// site's /api/area (functions/api/area.js), which asks OpenStreetMap.
+// site's /api/area (functions/api/area.js), which gets it from OpenFreeMap.
 import { neighborKeys, tileKey, tileUrl, decodeTile, mergeTiles, tilesInBox } from '../navigation/20-read-the-tiles.js';
 import { blockOf, cutBlock } from '../navigation/25-cut-the-map.js';
+import { readBlock } from '../navigation/26-read-the-vector-tiles.js';
 
 export const AREA_URL = '/api/area';
 const AT_ONCE = 2; // blocks asked for at the same time: it is a shared public service
@@ -24,7 +25,9 @@ export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
     asking += 1;
     try {
       const r = await fetchFn(`${AREA_URL}?k=${block}`);
-      return r.ok ? cutBlock(await r.json(), block) : null;
+      if (!r.ok) return null;
+      // A block this site kept from before it asked OpenFreeMap is an Overpass answer, which is JSON.
+      return cutBlock(r.headers && /protobuf/.test(r.headers.get('content-type')) ? readBlock(await r.arrayBuffer()) : await r.json(), block);
     } catch { return null; } finally { asking -= 1; if (queue.length) queue.shift()(); }
   }
   // A block that did not come is asked for again next time.
@@ -55,11 +58,15 @@ export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
       return mergeTiles((await Promise.all(keys.map((k) => loadTile(k, live)))).map((d) => d || empty));
     },
     // The map around you, `meters` out (your tile and its neighbors without it), whether there is one (outside New York it can fail
-    // to come), and whether it is live.
-    async around(lat, lon, meters = 0) {
+    // to come), and whether it is live. onPart: told what there is so far each time more of it has come.
+    async around(lat, lon, meters = 0, { onPart = null } = {}) {
       const live = await isLive([{ lat, lon }]);
       const own = await loadTile(tileKey(lat, lon), live);
-      const data = mergeTiles((await Promise.all((meters ? tilesInBox([{ lat, lon }], meters) : neighborKeys(lat, lon)).map((k) => loadTile(k, live)))).map((d) => d || empty));
+      const got = [];
+      let told = false;
+      const tell = () => { if (!onPart || told) return; told = true; setTimeout(() => { told = false; onPart(mergeTiles(got)); }); };
+      const all = await Promise.all((meters ? tilesInBox([{ lat, lon }], meters) : neighborKeys(lat, lon)).map((k) => loadTile(k, live).then((d) => { if (d) { got.push(d); tell(); } return d; })));
+      const data = mergeTiles(all.map((d) => d || empty));
       return { covered: !!own, live, data };
     },
   };

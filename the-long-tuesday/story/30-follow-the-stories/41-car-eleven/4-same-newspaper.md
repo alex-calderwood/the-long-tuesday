@@ -16,7 +16,7 @@ Forty people are coming out of the subway, all with the same old newspaper. All 
 
 ## scene
 
-You are at the entrance to a subway station, and forty people are coming out. They all have the same newspaper. Their shoes leave wet prints. As each one gets outside, a phone starts to buzz.
+You are at the entrance to a subway station, and forty people are coming out. They all have the same newspaper, and their shoes leave wet prints. As each one gets outside, a phone starts to buzz.
 
 [a nurse] "Six hundred messages," says a nurse. "I've been gone twenty minutes."
 

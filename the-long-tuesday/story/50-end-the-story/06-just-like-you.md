@@ -14,6 +14,6 @@ drawn_from: The telephone that started it rings once more, the other way around.
 
 You are home. On the kitchen table there is a birthday cake with one slice gone.
 
-The telephone rings. Somebody asks for you, by your own name. You tell them there is nobody here called that.
+The telephone rings, and somebody asks for you by your own name. You tell them there is nobody here called that.
 
 They laugh, and say that is just like you.

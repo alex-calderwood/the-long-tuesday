@@ -29,6 +29,13 @@ The Long Tuesday ("running-story") is a new work, licensed **GPL-3.0-only** (see
 
 The music of a Sighting and a scene, `ui/music/quiet-corner.m4a`, was made for this game by `build/60-compose-the-scene-music.mjs`.
 
+## Narration
+
+- **Voices:** "Michael" (`am_michael`) and "Fable" (`bm_fable`) of [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 1.0 by hexgrad, a speech model. They are made by a computer, and read the words exactly as they are written.
+- **Licence:** Apache 2.0. The model is not part of this repository, only the recordings made with it, in `narration/`.
+- **Made by:** `npm run narrate`, on our own computer.
+- The names of the recordings are made with cyrb53, a public-domain hash by bryc.
+
 ## What is new here
 
 The arcs and storylets, the people who come back across them, the rules for when an arc begins, the walk to a place, the moves for lifting, the look of the pages, and the code. It was vibecoded with Claude, as an experiment, by Alex Calderwood and Eric Bolton.

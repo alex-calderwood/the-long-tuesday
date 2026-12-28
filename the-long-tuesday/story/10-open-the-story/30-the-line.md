@@ -13,13 +13,13 @@ drawn_from: The whole novel is the talk of people standing in a line in Moscow. 
 
 ## opening
 
-It is Tuesday $daytime. There is a number on the back of your hand, in blue ink. It is 1,226.
+It is Tuesday $daytime. The number 1,226 is written on the back of your hand, in blue ink.
 
-It is your neighbor's place in a line. She has been standing there since Sunday, and she has gone home to sleep. You asked her what the line is for, and she said she would know when she got to the front. It goes past $destination. You are going there to stand in it for her, and find out.
+It is your neighbor's place in a line. She has been standing there since Sunday, and she has gone home to sleep. You asked her what the line is for, and she said she would know when she got to the front. The line goes past $destination. You are going there to stand in it for her, and find out.
 
 ## with no destination
 
-It is Tuesday $daytime. There is a number on the back of your hand, in blue ink. It is 1,226.
+It is Tuesday $daytime. The number 1,226 is written on the back of your hand, in blue ink.
 
 It is your neighbor's place in a line. She has been standing there since Sunday, and she has gone home to sleep. You asked her what the line is for, and she said she would know when she got to the front. She could not tell you where it is, because it moves. You are going out to find it, and see what is at the front.
 

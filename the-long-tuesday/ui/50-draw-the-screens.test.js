@@ -154,7 +154,7 @@ test('walking, the screen shows each place with its arrow and distance, and no c
   const html = screens.choose({ ...base, session: run(), nav: walking(), canCompass: true });
   assert.equal(count(html, /data-way="/g), 3);
   assert.equal(count(html, /class="arrow"/g), 3);
-  assert.match(html, /id="dist-0">\d+(\.\d)? (ft|mi)</);
+  assert.match(html, /id="dist-0">[\d,]+(\.\d)? (ft|mi)</);
   assert.ok(html.includes('Union Square Park') && html.includes('Subway') && html.includes('Park'));
   assert.doesNotMatch(html, /data-act="pick"/);
   assert.doesNotMatch(html, /Each way leads to something different|Round \d/);
@@ -199,7 +199,7 @@ test('what leaves the phone and the build id are on the credits page, not on the
 });
 
 test('before the first reading, with no map, and with no location each say so plainly and offer Try again and Back', () => {
-  assert.match(screens.choose({ ...base, session: run(), nav: newNav() }), /Finding where you are\./);
+  assert.match(screens.choose({ ...base, session: run(), nav: newNav() }), /Finding your location\./);
   assert.match(screens.choose({ ...base, session: run(), nav: { ...newNav(), pos: { lat: 46.2, lon: -114.2 } } }), /Loading the map around you\./);
   for (const why of ['nomap', 'nogps']) {
     const html = screens.choose({ ...base, session: run(), nav: withNowhere(newNav(), why) });

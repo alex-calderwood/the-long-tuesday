@@ -10,10 +10,10 @@ drawn_from: Gulliver comes home from a country of giants. He bends down to go in
 
 ## ending
 
-You are home, and you feel about nine feet tall. You duck to go in at your own front door, though there is a foot of air above your head. You duck again for the kitchen.
+You are home, and you feel about nine feet tall. You duck to go in at your own front door, though there is a foot of air above your head, and again to go into the kitchen.
 
 The cup on the table looks as if it came with a doll. You pick it up with two fingers and fill it, one drop at a time.
 
-A neighbor says good $daytime from the landing. You look for them down around your knees. They are higher up than that, and the usual size, and they are holding your mail.
+A neighbor says good $daytime from the landing, and you look for them down around your knees. They are higher up than that, and the usual size, and they are holding your mail.
 
 It wears off by supper, except for the cup.

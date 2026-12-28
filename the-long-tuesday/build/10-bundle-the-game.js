@@ -2,9 +2,10 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { execSync } from 'node:child_process';
-import { mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
+import { constants, existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { readStory } from '../check/10-read-the-writing.js';
 import { findTheGaps } from '../check/20-find-the-gaps.js';
+import { READERS } from '../ui/22-find-the-recording.js';
 import { GAME_NAME } from '../ui/05-name-the-game.js';
 import { makeSearchIndex } from '../trip/10-find-the-destination.js';
 
@@ -27,6 +28,15 @@ export function bundle(outDir = join(root, 'dist'), { story = readStory(join(roo
   copyFolder(join(root, 'ui'), join(outDir, 'ui'));
   mkdirSync(join(outDir, 'ui', 'music'), { recursive: true });
   for (const f of readdirSync(join(root, 'ui', 'music'))) if (f.endsWith('.m4a')) copyFileSync(join(root, 'ui', 'music', f), join(outDir, 'ui', 'music', f));
+  // The recorded voices, if they are there. The game reads with the device's own voice without them.
+  const voices = join(root, 'narration');
+  if (existsSync(join(voices, 'lines.json'))) {
+    for (const { id } of READERS) {
+      mkdirSync(join(outDir, 'narration', id), { recursive: true });
+      for (const f of readdirSync(join(voices, id))) if (f.endsWith('.m4a')) copyFileSync(join(voices, id, f), join(outDir, 'narration', id, f), constants.COPYFILE_FICLONE);
+    }
+    copyFileSync(join(voices, 'lines.json'), join(outDir, 'narration', 'lines.json'));
+  }
   copyFolder(join(root, 'engine'), join(outDir, 'engine'));
   copyFolder(join(root, 'language'), join(outDir, 'language'));
   copyFileSync(join(root, 'language', 'LICENSES.txt'), join(outDir, 'language', 'LICENSES.txt'));

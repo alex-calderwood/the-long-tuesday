@@ -38,7 +38,7 @@ export const unitsNow = () => units;
 // Before anybody has chosen: feet where the phone is set to a country that walks in them, meters elsewhere.
 export const unitsFor = (language) => { const place = /-([A-Z]{2})\b/.exec(String(language || '')); return !place || ['US', 'GB', 'LR', 'MM'].includes(place[1]) ? 'feet' : 'meters'; };
 
-// Feet up to about a fifth of a mile, then miles; or meters up to a kilometer. Rounded so the numbers do not flicker.
+// Feet up to half a mile, then miles; or meters up to a kilometer. Rounded so the numbers do not flicker.
 export function formatDistance(meters) {
   if (units === 'meters') {
     if (meters < 995) return `${Math.max(0, Math.round(meters / 5) * 5)} m`;
@@ -49,6 +49,7 @@ export function formatDistance(meters) {
   if (ft < 100) return `${Math.max(0, Math.round(ft / 5) * 5)} ft`;
   if (ft < 1000) return `${Math.round(ft / 10) * 10} ft`;
   const mi = ft / 5280;
+  if (mi <= 0.5) return `${(Math.round(ft / 50) * 50).toLocaleString('en-US')} ft`;
   return `${mi < 10 ? mi.toFixed(1) : Math.round(mi)} mi`;
 }
 

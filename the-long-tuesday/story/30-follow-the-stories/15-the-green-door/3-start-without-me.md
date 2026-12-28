@@ -16,7 +16,7 @@ On a park path a phone is buzzing on top of a briefcase. In a wall behind it, a 
 
 ## scene
 
-You are on the path, next to a briefcase with a phone on top. The phone buzzes. The screen says, Where are you? It buzzes again. The screen says, They have started.
+You are on the path, next to a briefcase with a phone on top. It buzzes, and the screen says, Where are you? It buzzes again, and the screen says, They have started.
 
 Behind it is a white wall, ten feet long. The green door is open a few inches.
 

@@ -16,9 +16,9 @@ A messenger with a beard down to his belt is eating a sandwich. There is a lette
 
 ## scene
 
-You are beside the messenger with the muddy boots, who is eating a sandwich. The last time you saw him he had no beard. Now it comes down to his belt.
+You are beside the messenger with the muddy boots, who is eating a sandwich. The last time you saw him he had no beard, and now it comes down to his belt.
 
-He gives you a letter from home. They have painted the kitchen. Your nephew has a nephew. The soup is still on.
+He gives you a letter from home. It says that they have painted the kitchen, that your nephew has a nephew, and that the soup is still on.
 
 By your watch it is still Tuesday.
 

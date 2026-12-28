@@ -17,7 +17,7 @@ A brass pipe on the front of a building coughs. Out of it comes a steel can as l
 
 You are in front of a building, by a brass pipe as wide as a plate.
 
-It coughs. A steel can shoots out into a basket of straw. A boy in a leather apron unscrews the lid. He takes out a candlestick. He takes out an artificial peach. He takes out an orange cat, with a stamp on its forehead.
+It coughs, and a steel can shoots out into a basket of straw. A boy in a leather apron unscrews the lid. He takes out a candlestick, an artificial peach, and an orange cat with a stamp on its forehead.
 
 The cat gets back into the can.
 

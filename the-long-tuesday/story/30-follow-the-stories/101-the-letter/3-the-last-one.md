@@ -20,7 +20,7 @@ You are at another folding table. The woman with the red pencil turns the last m
 
 [redpencil] "Go on," she says.
 
-You read it the way you have read all the others today. You come to the sentence you were worried about. It is not so bad. You cross out the one before it, and the one after it, and leave it where it is.
+You read it the way you have read all the others today. When you come to the sentence you were worried about, it is not so bad. You cross out the one before it and the one after it, and leave it where it is.
 
 The messenger in the muddy boots holds out his hand. You give him the letter, because that is the job.
 

@@ -17,13 +17,13 @@ A typed notice by a door says that a cat has no powers. People have been writing
 
 You are in front of a building, at a typed notice by the door.
 
-This neighborhood has no mayor. It has never had one. There was no election. The cat has no powers of any kind.
+This neighborhood has no mayor and has never had one. There was no election. The cat has no powers of any kind.
 
 Under that, in pencil, somebody has written, It was very good about the noise.
 
-Under that, in pen, So who is fixing the pothole?
+Somebody else has added, in pen, So who is fixing the pothole?
 
-Under that is a paw print in blue ink.
+At the bottom is a paw print in blue ink.
 
 ## recap
 

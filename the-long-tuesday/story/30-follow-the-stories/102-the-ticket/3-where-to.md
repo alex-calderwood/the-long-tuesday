@@ -20,7 +20,7 @@ You are beside the old man with the lantern. He is swinging it at the empty stre
 
 [lantern] "You are lucky," he says. "Quick, where was it you wanted to go?"
 
-You look at your ticket. You have held it so long that the ink has come off on your hand. You cannot read the name of the town.
+You look at your ticket, but you have held it so long that the ink has come off on your hand, and the name of the town is gone.
 
 So you tell him the name of your own street.
 

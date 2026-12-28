@@ -15,7 +15,7 @@ A man is walking along with somebody else's shadow. It is much too big for him, 
 
 ## scene
 
-You are on the corner, under a streetlight. The man with the fat purse has a shadow now. It is much too big for him. It is wearing a hat, and he isn't.
+You are on the corner, under a streetlight. The man with the fat purse has a shadow now. It is much too big for him, and it is wearing a hat, which he isn't.
 
 He stops at the curb. It takes one more step, and stops.
 

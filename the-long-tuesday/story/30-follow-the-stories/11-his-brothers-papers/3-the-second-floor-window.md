@@ -18,7 +18,7 @@ A crowd is watching a man lower things from a second floor window. Out comes a b
 
 You are at the back of a crowd on the sidewalk, looking up. Teo is at a second floor window, letting things down on a rope. So far: two accordions, a bowling ball in a soup pot, and a baby carriage full of newspapers. An orange cat climbs out and sits on the bowling ball.
 
-The front door opens. A man in slippers feels his way out.
+The front door opens, and a man in slippers feels his way out.
 
 [teo] "That's my brother," Teo tells the crowd. "Luis, there's a step."
 

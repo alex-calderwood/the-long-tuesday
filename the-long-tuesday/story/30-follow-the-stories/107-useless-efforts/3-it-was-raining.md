@@ -16,7 +16,7 @@ A man and a woman are holding on to the two ends of a wooden drawer. Index cards
 
 ## scene
 
-You are on the sidewalk. The woman with the index cards has one end of her drawer. A man in a good suit has the other.
+You are on the sidewalk. The woman with the index cards has one end of her drawer, and a man in a good suit has the other.
 
 [a man in a good suit] "I was seventeen," he says. "I want it back."
 

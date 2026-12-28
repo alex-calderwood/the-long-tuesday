@@ -11,7 +11,7 @@ A building has a rope down the middle of its entrance
 
 ## glimpse
 
-A rope runs down the middle of an entrance. People in brown coats go in on one side. People in blue come out the other.
+A rope runs down the middle of an entrance. People in brown coats go in on one side, and people in blue come out on the other.
 
 ## scene
 

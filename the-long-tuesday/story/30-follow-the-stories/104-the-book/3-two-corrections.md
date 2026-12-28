@@ -16,7 +16,7 @@ A woman with a red pencil is giving back a gray book at a library cart. It has y
 
 ## scene
 
-You are beside a library cart. A woman with a red pencil is giving back a gray book. It has your name on it.
+You are beside a library cart. A woman with a red pencil is giving back a gray book with your name on it.
 
 [redpencil] "I only fixed two things," she tells you. "You had a cold in March. You did not need it."
 
@@ -24,7 +24,7 @@ You ask what the other one was.
 
 [redpencil] "You would not notice," she says.
 
-The woman with the cart stamps the book and gives it to you. It falls open near the end. The page has today's date on it. It says that you went out. Below that it is blank, and the ink is still wet.
+The woman with the cart stamps the book and gives it to you. It falls open near the end, at a page with today's date on it. It says that you went out, and the ink is still wet. Below that it is blank.
 
 ## recap
 

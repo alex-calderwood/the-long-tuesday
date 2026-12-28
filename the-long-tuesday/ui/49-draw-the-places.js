@@ -20,6 +20,7 @@ export function placeAt(places, view, size, pos, x, y, reach = 26) {
   for (const p of places) { const [px, py] = toScreen(view, size, pos, p); const d = Math.hypot(px - x, py - y); if (d < least) { least = d; best = p; } }
   return best;
 }
+const DOT_ROOM = 20; // pixels
 export function placesMap(places, streets, pos, view, size, chosen = null) {
   const at = (p) => toScreen(view, size, pos, p).map((n) => Number(n.toFixed(1)));
   const inside = ([x, y]) => x > -20 && y > -20 && x < size.w + 20 && y < size.h + 20;
@@ -30,7 +31,10 @@ export function placesMap(places, streets, pos, view, size, chosen = null) {
     const on = chosen && placeId(p) === placeId(chosen);
     return on || signs ? `<g class="pin${on ? ' on' : ''}" transform="translate(${x} ${y})"><path d="M-11 -30H11V-8H5L0 0L-5 -8H-11Z"/><g transform="translate(-8 -27) scale(.667)">${kindPicture(p.kind).replace(/<\/?svg[^>]*>/g, '')}</g></g>` : `<rect class="dot" x="${x - 4}" y="${y - 4}" width="8" height="8"/>`;
   };
-  const order = seen.filter(([p]) => !(chosen && placeId(p) === placeId(chosen))).concat(seen.filter(([p]) => chosen && placeId(p) === placeId(chosen)));
   const [mx, my] = at(pos);
+  // In a city there are more places than there is room for: one dot in each small square, counted from where you are so that dragging changes none.
+  const taken = new Set();
+  const room = ([, [x, y]]) => { const k = `${Math.floor((x - mx) / DOT_ROOM)},${Math.floor((y - my) / DOT_ROOM)}`; return signs || (!taken.has(k) && !!taken.add(k)); };
+  const order = seen.filter(room).filter(([p]) => !(chosen && placeId(p) === placeId(chosen))).concat(seen.filter(([p]) => chosen && placeId(p) === placeId(chosen)));
   return `<path class="roads" d="${roads}"/>${order.map(pin).join('')}<g class="you-here" transform="translate(${mx} ${my})"><circle r="10"/><circle class="in" r="4"/></g>`;
 }

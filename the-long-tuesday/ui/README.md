@@ -5,8 +5,10 @@ Show the story on a phone as plain screens, read it aloud, ask for the location,
 - `05-name-the-game.js`: The game's name, in one line. The landing page, the page title and the header all use it.
 - `08-share-the-look.css`: The design library: the colors, type, buttons, Back and parts that the game and `/admin/` both use, each written once. The rules are in `HOW-IT-LOOKS.md`.
 - `10-look-brutal.css`: What only the game's screens have.
-- `20-speak-aloud.js`: Read the pre-written text aloud with the browser's own voice, a sentence at a time, so what is about a place can be dropped when it is behind you. Nothing is sent anywhere.
+- `20-speak-aloud.js`: Read the pre-written text aloud: the story with the recorded voices, and directions with the device's own. What is about a place goes a sentence at a time, so what is about a place can be dropped when it is behind you. Nothing is sent anywhere.
 - `21-choose-the-voice.js`: Which of the device's own voices reads: the most natural one, or the one picked in Settings.
+- `22-find-the-recording.js`: The recording of a passage, found by its exact words, and who reads which arc.
+- `23-play-the-recording.js`: Fetch and play the files in `narration/`, or say that one is not there, so that the device reads instead.
 - `30-feel-the-pace.js`: Run mode: the pace you are asked to hold, and asking for the phone's location and speed.
 - `40-keep-the-session.js`: The only thing kept on the phone is your game in progress and your settings. Nothing is sent anywhere.
 - `26-make-the-sounds.js`: The swoosh when a page moves and the press under a button, made in the browser.

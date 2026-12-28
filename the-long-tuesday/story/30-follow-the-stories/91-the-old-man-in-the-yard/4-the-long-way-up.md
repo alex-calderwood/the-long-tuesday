@@ -18,7 +18,7 @@ An old man with big brown wings is running across the grass with his elbows out.
 
 There is a noise like a wet rug being shaken out. You are at the edge of the grass. The old man with the wings is running, badly, with his elbows out. He falls into a flower bed.
 
-He gets up and runs the other way, into the wind. He clears a trash can. He clears a bench with two people on it. He goes over the trees with his legs still running.
+He gets up and runs the other way, into the wind. This time he clears a trash can, then a bench with two people on it, and then the trees, with his legs still running.
 
 There is a pair of brown shoes on the path. A boy sits down and tries them on.
 

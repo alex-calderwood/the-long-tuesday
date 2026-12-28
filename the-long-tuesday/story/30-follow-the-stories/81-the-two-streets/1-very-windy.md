@@ -11,7 +11,7 @@ Two crowds on one sidewalk are pretending not to see each other
 
 ## glimpse
 
-People in brown coats are hurrying. People in blue coats are strolling. They share one sidewalk, and neither crowd looks at the other.
+People in brown coats are hurrying, and people in blue coats are strolling. They share one sidewalk, and neither crowd looks at the other.
 
 ## scene
 

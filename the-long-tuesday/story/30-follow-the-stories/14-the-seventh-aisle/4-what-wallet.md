@@ -17,9 +17,9 @@ Over one square the sky has gone dark and is full of stars. Thirty people are lo
 
 ## scene
 
-You are at the edge of the square. The sky over it is dark and full of stars. Thirty people are looking up. Nobody is talking. A man with a pretzel has stopped with it halfway to his mouth.
+You are at the edge of the square. The sky over it is dark and full of stars, and thirty people are silently looking up. A man with a pretzel has stopped with it halfway to his mouth.
 
-The boy in the bow tie comes through them at a run, with mud on his shoes. He is holding a tiny wooden horse. He stops beside a man in a long coat.
+The boy in the bow tie comes through them at a run, with mud on his shoes and a tiny wooden horse in his hand. He stops beside a man in a long coat.
 
 [felix] "I couldn't find your wallet," he says.
 

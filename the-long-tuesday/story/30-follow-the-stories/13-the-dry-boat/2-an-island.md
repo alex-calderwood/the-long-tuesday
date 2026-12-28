@@ -19,7 +19,7 @@ You are on the grass, next to the copper boat. Wendell cups his hands around his
 
 [wendell] "This is an island," he calls. "Change here for other islands."
 
-A couple on a picnic blanket look at each other. Wendell takes out a subway map and draws a dot in one of the green parts. He asks them what the island is called. They talk it over.
+A couple on a picnic blanket look at each other. Wendell takes out a subway map, draws a dot in one of the green parts, and asks them what the island is called. They talk it over.
 
 [the woman on the blanket] "Blanket," says the woman.
 

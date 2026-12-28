@@ -123,7 +123,12 @@ The parts below it:
 | `## if ...` | Optional, any number. A paragraph added to the end of the scene when a condition holds. | |
 | `## recap` | One sentence of what happened, for the player's list. | |
 
-A blank line starts a new paragraph. The phone reads every word aloud, so write nothing it would trip over. The check refuses long dashes.
+A blank line starts a new paragraph. The phone reads every word aloud, so write nothing it would trip over. The check refuses long dashes. A line you change is read by the phone's own voice until `npm run narrate` has recorded it again.
+
+Read it aloud before you keep it. It is heard as often as it is read.
+
+- Do not start one sentence after another with the same words ("You hear the kitchen clock. You hear the refrigerator."), and do not put three or four very short sentences in a row. Join them, with "and", "so", "when" or "which", until it sounds like somebody telling it: "Inside, the kitchen clock is ticking and the refrigerator hums."
+- Repeat only when the repeating is the point: a woman counting buses, a list somebody reads out, a cat that answers every question by yawning.
 
 ## The glimpse and the title
 

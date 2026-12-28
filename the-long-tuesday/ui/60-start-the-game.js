@@ -10,7 +10,7 @@ import * as P from '../engine/32-keep-the-places.js';
 import { useRita, sayNow } from '../engine/44-choose-the-words.js';
 import * as H from '../engine/78-pick-a-sighting.js';
 import { addReading, walkOf, steadyCourse } from '../engine/08-log-the-walk.js';
-import { speak, wakeVoice, drop, setMuted, isMuted, stop, isSpeaking, canSpeak, narrator, pickNarrator, nextNarrator } from './20-speak-aloud.js';
+import { speak, wakeVoice, drop, setMuted, isMuted, stop, isSpeaking, canSpeak, narrator, pickNarrator, nextNarrator, loadRecordings, wakeRecordings, readySoon, reader, pickReader, nextReader, readerSample } from './20-speak-aloud.js';
 import { makeUpdater, isSafeMoment } from './80-update-itself.js';
 import { watchSpeed, browserKind, beginLine } from './30-feel-the-pace.js';
 import { GAME_NAME } from './05-name-the-game.js';
@@ -77,7 +77,7 @@ const walking = () => !!(onRun() && ['choose', 'sighting'].includes(screen) && n
 const atScene = () => screen === 'found';
 // Browsers on computers know the event too, but no reading ever comes: a compass is in something you hold.
 const hasCompass = () => typeof window.DeviceOrientationEvent !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches;
-const view = () => ({ units: unitsNow(), pretending, trip: { ...draft, blocked: cannotGo() }, starting: beginSoon && 'Starting once your location is found.', music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass(), browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
+const view = () => ({ units: unitsNow(), pretending, trip: { ...draft, blocked: cannotGo() }, starting: beginSoon && 'Starting once your location is found.', music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), reader: reader(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass(), browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
 // Updating: a newer build reloads the page while nothing is being read, and the session picks up where it was.
 const RESUME_FLAG = testGame ? 'running-story-resume-pretend' : 'running-story-resume';
 const updater = makeUpdater({
@@ -99,7 +99,7 @@ function render() {
   for (const svg of app.querySelectorAll(':is(.place-card, .sighting) .drawing .icon svg')) cropToDrawing(svg);
   // Drawing the screen again must not take the search field away from somebody typing in it.
   if (typing) { const q = document.getElementById('to-q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(...typing); } }
-  if (screen === 'pickMap' && gps.pos) showPickMap(app, { pos: gps.pos, load: async (lat, lon) => (await map.around(lat, lon, SPOT_METERS)).data, onPick: (s) => { spot = s; } });
+  if (screen === 'pickMap' && gps.pos) showPickMap(app, { pos: gps.pos, load: async (lat, lon, onPart) => (await map.around(lat, lon, SPOT_METERS, { onPart })).data, onPick: (s) => { spot = s; } });
 }
 // Every change of page moves (55). While the old page is being covered nothing is drawn, or a location reading would show the new one early.
 const motion = makeDom(document, app);
@@ -196,7 +196,7 @@ const mmss = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(
 const tellHere = (...texts) => speak(texts.filter(Boolean).join(' '), { quiet: true, about: session.last.key, whole: true });
 const speakFound = () => tellHere(session.last.text);
 // Queued, so nothing being told is cut off.
-function speakEnding() { speak([session.ending.before, session.ending.text].filter(Boolean).join(' '), { queue: true }); }
+function speakEnding() { speak([session.ending.before, session.ending.text].filter(Boolean).join('\n\n'), { queue: true }); }
 
 // ---------- effort: workout ----------
 function setUpWorkoutEffort() {
@@ -247,7 +247,9 @@ const actions = {
   music() { music.setOn(!music.isOn()); persist(); tmp.flipped = 'music'; render(); },
   mute() { setMuted(!isMuted()); persist(); tmp.flipped = 'mute'; render(); },
   // The next good voice on this device, which says a line so that it can be heard.
-  narrator() { settings.narrator = nextNarrator(); persist(); render(); speak('This is how the story will sound.'); },
+  narrator() { settings.narrator = nextNarrator(); persist(); render(); speak(reader() ? 'This is how the directions will sound.' : 'This is how the story will sound.'); },
+  // Who reads the story: the recorded voices, or the device's own.
+  reader() { settings.reader = nextReader(); persist(); render(); speak(readerSample()); },
   credits() { tmp.creditsBack = screen; tmp.ericFirst = Math.random() < 0.5; go('credits'); },
   backFromCredits() { go(tmp.creditsBack || 'settings'); },
   runSetup() { go('runSetup'); },
@@ -321,7 +323,7 @@ const actions = {
 };
 
 // The browser allows sound only after a tap, so the first one anywhere starts the music. The voice turns it down.
-document.addEventListener('click', (ev) => { music.tap(); sounds.tap(); if (ev.target.closest('button:not(:disabled), a[href], summary')) sounds.press(); }, true);
+document.addEventListener('click', (ev) => { wakeRecordings(); music.tap(); sounds.tap(); if (ev.target.closest('button:not(:disabled), a[href], summary')) sounds.press(); }, true);
 document.addEventListener('visibilitychange', () => { music.hide(document.hidden); sounds.hide(document.hidden); });
 // A Sighting and a scene have music of their own, which goes on until they have been read. The menu and the settings leave it as it is.
 let inScene = false;
@@ -356,7 +358,7 @@ app.addEventListener('input', (ev) => {
     const results = await routes.find(q, gps.pos, mine.signal);
     if (finding !== mine) return;
     finding = null;
-    showFound(results, results.length ? '' : results.failed ? 'Address search is not available right now. Try again, or pick a spot on the map.' : gps.pos ? 'No results within 20 km of you.' : 'No results.');
+    showFound(results, results.length ? '' : results.failed ? 'Address search is not available right now. Try again, or choose on the map.' : gps.pos ? 'No results within 20 km of you.' : 'No results.');
   }, looksLikeAddress(q) ? 700 : 400); // an address goes to a shared public service, so wait for a pause in typing
 });
 // A destination has been picked, by name or on the map.
@@ -485,6 +487,7 @@ function followSighting(fix) {
     if (w.late) session = P.noteAt(session, 'turned back', seen);
     session = G.setGoal(H.chooseSighting(session, story), story, [seen], { fresh: true });
     watching = null; showWays(); go('choose');
+    const b = S.beatOf(story, seen.thing); readySoon(sayNow(session, story, b.story, b.scene)); // on the way there is time to fetch it
     const o = nav.options.find((x) => x.thing === seen.thing);
     speak(sayMilestone(o, o.dist), { queue: true, about: seen.thing });
   }
@@ -617,7 +620,7 @@ function reloadWithFiles() {
 
 async function boot() {
   try {
-    const [written, { RiTa }] = await Promise.all([fetch('./story.json').then((r) => r.json()), import('../language/rita.js')]);
+    const [written, { RiTa }] = await Promise.all([fetch('./story.json').then((r) => r.json()), import('../language/rita.js'), loadRecordings()]);
     useRita(RiTa);
     story = written;
   } catch (e) {
@@ -641,7 +644,7 @@ async function boot() {
     // A walk saved with a destination keeps it, and nothing else about it.
     if (up) { const trip = upgradeTrip(up.trip); const { trip: _old, ...rest } = up; saved = { ...g, session: trip ? { ...rest, trip } : rest }; }
     if (g.tripDraft && typeof g.tripDraft === 'object') draft = { ...draft, dest: g.tripDraft.dest || null };
-    if (g.settings) pickNarrator(g.settings.narrator);
+    if (g.settings) { pickNarrator(g.settings.narrator); pickReader(g.settings.reader); }
     if (typeof g.music === 'boolean') music.setOn(g.music);
     if (typeof g.sounds === 'boolean') sounds.setOn(g.sounds);
   }

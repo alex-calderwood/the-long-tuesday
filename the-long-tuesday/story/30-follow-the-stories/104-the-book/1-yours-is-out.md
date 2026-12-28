@@ -29,7 +29,7 @@ She looks at you for a moment longer.
 
 ## more
 
-She lets you hold the one about the man who runs the laundry. You open it in the middle. He is asleep. You put it back quietly.
+She lets you hold the one about the man who runs the laundry. You open it in the middle and he is asleep, so you put it back quietly.
 
 ## recap
 

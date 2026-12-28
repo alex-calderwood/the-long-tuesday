@@ -17,7 +17,7 @@ On the sidewalk an old man with a lantern is looking down the street, as if a tr
 
 You are on the sidewalk, beside an old man with a lantern. He is looking down the street, as if a train were about to come along it.
 
-He asks to see your ticket. He holds it up to the light and whistles.
+He asks to see your ticket, holds it up to the light, and whistles.
 
 [lantern] "People frame these," he says.
 

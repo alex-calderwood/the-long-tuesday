@@ -21,7 +21,7 @@ A woman pulls off a pair of yellow boots and goes up first. On the top rung she 
 
 A man with a wooden spoon goes up after her. He digs, and white lumps like cream cheese come down into the boat.
 
-The woman taps the man on the back and signs to him. They both jump. The boat rocks, and does not tip over.
+The woman taps the man on the back and signs to him. They both jump, and the boat rocks but does not tip over.
 
 She puts her boots back on.
 

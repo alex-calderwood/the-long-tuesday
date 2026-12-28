@@ -12,7 +12,7 @@ A man is letting the air out of a giant balloon
 
 ## glimpse
 
-A giant yellow balloon is sinking slowly onto a park. A man is letting the air out of it. A woman with a suitcase has stopped in front of him, as if she knows him.
+A giant yellow balloon is sinking slowly onto a park while a man lets the air out of it. A woman with a suitcase has stopped in front of him, as if she knows him.
 
 ## scene
 

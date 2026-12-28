@@ -9,10 +9,10 @@ drawn_from: Somebody comes home, where a cat is lying in wait on the banister, a
 
 ## ending
 
-You are at your own front door with the key in your hand. You don't go in yet. You put your ear to the door and listen.
+You are at your own front door with the key in your hand, but you don't go in yet. You put your ear to the door and listen.
 
-You hear the kitchen clock. You hear the refrigerator. Close to the floor, right behind the door, you hear something breathing.
+Inside, the kitchen clock is ticking and the refrigerator hums. Close to the floor, right behind the door, something is breathing.
 
-You open the door. An orange cat is sitting on the mat with its head on one side. It was listening to you.
+When you open the door, an orange cat is sitting on the mat with its head on one side. It was listening to you.
 
-You go in. The cat goes out, sits down on the other side of the door, and waits for you to close it.
+You go in, and the cat goes out. It sits down on the other side of the door and waits for you to close it.

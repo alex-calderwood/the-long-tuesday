@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { goalOfTheWalk, pickOpening, openingsFor, openingText, nameTheDestination, arcsOfTheWalk } from './76-pick-the-opening.js';
+import { goalOfTheWalk, pickOpening, openingsFor, openingText, nameTheDestination, UNNAMED, arcsOfTheWalk } from './76-pick-the-opening.js';
 import { startSession, available, holds, begin, finishStory } from './30-play-the-session.js';
 import { nextSighting } from './78-pick-a-sighting.js';
 import { pickEnding } from './50-pick-the-ending.js';
@@ -25,6 +25,7 @@ test('it is picked at random, and one that names the kind of place comes up abou
 });
 test('it says the name of the destination, whatever is in the name', () => {
   assert.equal(nameTheDestination(openingText(openings[1], { name: 'Joe $1 & Co' }), { name: 'Joe $1 & Co' }), 'To Joe $1 & Co, cafe.');
+  assert.equal(nameTheDestination('It goes past $destination.', { name: UNNAMED }), 'It goes past your destination.', 'chosen on the map, where nothing has a name');
   const s = startSession(story(), { mode: 'run', dest: { name: '12 Elm Street' }, now: 5 });
   assert.deepEqual([s.opener, s.opening], ['call', 'To 12 Elm Street, call.']);
   assert.equal(startSession(story(), { mode: 'workout', now: 5 }).opening, 'Out, call.');

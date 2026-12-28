@@ -21,7 +21,8 @@ export function pickOpening(story, { dest = null, startedAt = 0 } = {}) {
 
 // What is told: the words for a walk with a destination, or with none. $destination is the name of the place.
 export const openingText = (o, dest = null) => (!o ? '' : dest ? o.opening : o.nowhere || o.opening);
-export const nameTheDestination = (text, dest) => (dest ? String(text || '').replace(DESTINATION, () => dest.name) : text);
+export const UNNAMED = 'Selected location'; // what a destination chosen on the map is called where nothing has a name
+export const nameTheDestination = (text, dest) => (dest ? String(text || '').replace(DESTINATION, () => (dest.name === UNNAMED ? 'your destination' : dest.name)) : text);
 export const withoutDestination = (text) => String(text || '').replace(DESTINATION, '');
 
 // The arcs that are seen first, because the walk is about them: the ones its opening opens, and the ones their storylets open.

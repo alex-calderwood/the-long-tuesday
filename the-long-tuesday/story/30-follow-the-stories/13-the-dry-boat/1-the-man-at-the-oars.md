@@ -12,13 +12,13 @@ Two men are rowing a copper boat down the sidewalk
 
 ## glimpse
 
-A copper rowboat is rolling along the sidewalk on wheels. A man in a tie is rowing. A man in a conductor's cap is steering.
+A copper rowboat is rolling along the sidewalk on wheels. A man in a tie is rowing, and a man in a conductor's cap is steering.
 
 ## scene
 
 You are on the sidewalk, and a rowboat has stopped to let you by. It is made of copper mesh, like a long kitchen strainer, and it stands on three steel rollers.
 
-The man with three watches is at the oars. They scrape on the concrete. He has his back to where he is going, so he only gets to apologize to people after he has bumped them.
+The man with three watches is at the oars, which scrape on the concrete. He has his back to where he is going, so he only gets to apologize to people after he has bumped them.
 
 A man in a conductor's cap is steering. His name tag says Wendell.
 

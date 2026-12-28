@@ -16,9 +16,9 @@ A torn sheet of paper as wide as a door is lying beside a work of art. It has a 
 
 ## scene
 
-You are beside a work of art, and there is a piece of paper on the ground, as wide as a door and soft from rain. It is a drawing of the ground. There is a crack on it, and the crack runs off the edge of the paper and goes on.
+You are beside a work of art, and there is a piece of paper on the ground, as wide as a door and soft from rain. It is a drawing of the ground. A crack in the drawing runs off the edge of the paper and goes on across the real ground.
 
-There is a bottle cap on it, in ink. The real bottle cap is an inch away.
+A bottle cap is drawn on it in ink, an inch away from the real one.
 
 At one end is a drawing of a pair of shoes from above, with the toes toward the art. You are here, it says.
 

@@ -25,7 +25,7 @@ You are on the grass, by a bus stop with a bench, a sign and no road. An old wom
 
 [the woman in the yellow cardigan] "Who are they?"
 
-She counts them off on the fingers of her glove, with a story for each. By the second brother she has taken off her hat. By the fourth she has taken off the glove.
+She counts them off on the fingers of her glove, with a story for each. By the second brother she has taken off her hat, and by the fourth, the glove.
 
 ## recap
 

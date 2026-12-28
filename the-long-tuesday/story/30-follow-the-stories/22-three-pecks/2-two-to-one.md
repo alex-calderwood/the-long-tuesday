@@ -17,7 +17,7 @@ A man is bending over three shoeboxes in a row, with a pigeon in each. [pilot] "
 
 You are in front of a building. The man with the shoebox has three of them now, in a row on the ground, with a pigeon in each.
 
-He rings a small bell. The first pigeon pecks left. The second pigeon pecks left. The third pigeon pecks right.
+He rings a small bell. The first two pigeons peck left, and the third one pecks right.
 
 [pilot] "Two to one," says the man. He stacks the boxes, picks them up, turns left, and walks into the wall.
 

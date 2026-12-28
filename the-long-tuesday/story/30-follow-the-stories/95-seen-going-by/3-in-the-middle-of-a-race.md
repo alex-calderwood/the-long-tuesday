@@ -23,11 +23,11 @@ You are on the grass, beside a long table with a white cloth. A man with a numbe
 
 [a woman with a jug] "He stopped in for an hour," says a woman with a jug. "He's in the middle of a race."
 
-[the man with the number] "What year is it?" he says. She tells him. He holds out his glass again.
+[the man with the number] "What year is it?" he says. She tells him, and he holds out his glass again.
 
 She pours one for you. [a woman with a jug] "You missed three stops today," she says. "You must need a rest too."
 
-The man looks at his shoes. He ties one of them.
+The man looks at his shoes, and ties one of them.
 
 ## recap
 

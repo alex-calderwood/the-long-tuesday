@@ -17,7 +17,7 @@ Outside a station, an officer is going through the pockets of a man-sized nose i
 
 ## scene
 
-You are outside a station. An officer is emptying the pockets of the nose in uniform. A passport. A ticket, one way. An invitation to a dance.
+You are outside a station. An officer is emptying the pockets of the nose in uniform. So far there is a passport, a one-way ticket, and an invitation to a dance.
 
 [reader] "Is that tonight?" says a girl with a book. "Oh, no."
 

@@ -26,7 +26,7 @@ You are on the sidewalk, in the middle of an argument. The woman with the big ba
 
 [an old man] "It's farther than it was," says an old man.
 
-They all point. The woman turns to the last page of her notebook. It is blank. She asks you where you began.
+They all point. The woman turns to the last page of her notebook, which is blank, and asks you where you began.
 
 You point back the way you came. She looks, and writes it down. It is the only line in the notebook that happened before she wrote it.
 

@@ -21,7 +21,7 @@ You are in a library, at a table with a big old book of maps on it. Every house 
 
 The gray man comes in sideways, with a street rolled up under his arm. He unrolls it over the white part and brushes down the edges.
 
-There is a gap. He takes the thin map out of your hand, and it fits. He smooths out the tailor's shop with his sleeve.
+That leaves a gap. He takes the thin map out of your hand, and it fits. He smooths out the tailor's shop with his sleeve.
 
 He puts the lid on the glue. Then he shuts the book, from the inside.
 

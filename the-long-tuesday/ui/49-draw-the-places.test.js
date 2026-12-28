@@ -25,10 +25,12 @@ test('north is up, dragging moves the ground with the finger, and zoom stops at 
   assert.ok(firstView([]).across >= 500);
 });
 test('a few places are drawn as signs, many as dots, and the one tapped always as a sign', () => {
-  const many = Array.from({ length: 100 }, (_, i) => ({ ...place(0), lon: pos.lon + i / 1e5, name: `P${i}` })), view = { x: 0, y: 0, across: 3000 };
+  const many = Array.from({ length: 100 }, (_, i) => ({ ...place(0), lat: pos.lat + (Math.floor(i / 10) - 4.5) / 450, lon: pos.lon + ((i % 10) - 4.5) / 300, name: `P${i}` })), view = { x: 0, y: 0, across: 3000 };
   assert.equal(count(placesMap(many, [], pos, view, size), /class="dot"/g), 100);
   assert.equal(count(placesMap(many, [], pos, view, size, many[3]), /class="pin on"/g), 1);
   assert.equal(count(placesMap(many.slice(0, 5), [], pos, view, size), /class="pin"/g), 5);
+  const heap = many.map((p) => ({ ...p, lat: pos.lat, lon: pos.lon }));
+  assert.equal(count(placesMap(heap, [], pos, view, size), /class="dot"/g), 1, 'where there is no room for all of them, one');
 });
 
 test('each tag has one color, the same everywhere, and no two share one until the colors run out', () => {
@@ -72,6 +74,6 @@ test('a tap on the map picks the ground under the finger, named for its place, i
   const data = { streets: [{ name: 'Elm Street', points: [[39.1, -94.61], [39.1, -94.59]] }], corners: [], places: [] };
   assert.equal(spotAt(pos, place(3), data).name, 'Place 3');
   assert.deepEqual(spotAt(pos, null, data), { name: 'Elm Street', lat: pos.lat, lon: pos.lon, kind: 'dest' });
-  assert.equal(spotAt({ lat: 39.2, lon: -94.6 }, null, data).name, 'the spot you picked');
+  assert.equal(spotAt({ lat: 39.2, lon: -94.6 }, null, data).name, 'Selected location');
   assert.match(spotHtml({ ...place(1), name: '<b>' }, pos), /&lt;b&gt;[\s\S]*data-act="useSpot">Go here/);
 });

@@ -18,7 +18,7 @@ A man with three watches is taping up a notice about falling meat. On the ledge 
 
 You are in front of a notice taped to the wall. It says:
 
-Found on Tuesday, around eleven. Meat. Two pieces were lung. Three were muscle. Two were gristle. An exploding planet has been ruled out. The owner may claim it at the side door. Bring a bag.
+Found on Tuesday, around eleven. Meat. Two pieces were lung, three were muscle, and two were gristle. An exploding planet has been ruled out. The owner may claim it at the side door. Bring a bag.
 
 A man with three watches smooths down a corner. On the ledge above him are three turkey vultures, shoulder to shoulder. One of them hiccups.
 

@@ -12,8 +12,8 @@ drawn_from: The narrator wakes up and writes down what she read. In ours somebod
 
 ## ending
 
-You are home. You put the gray book on the chair beside your bed. You do not read it.
+You are home. You put the gray book on the chair beside your bed, and you do not read it.
 
-In the night you hear a small scratching, like a pen. When you sit up, it stops. When you lie down, it starts.
+In the night you hear a small scratching, like a pen. It stops when you sit up, and starts again when you lie down.
 
 In the morning the book is one page thicker.

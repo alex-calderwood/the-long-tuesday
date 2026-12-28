@@ -22,9 +22,9 @@ You are in a café, next to three people with a loose page from a gray book.
 
 [a woman with wet hair] "Somebody who was nine would," says another.
 
-You did do that with a bicycle. You tell them so.
+You did do that with a bicycle, and you tell them so.
 
-They look at you, and at the page, and at you. They move over to make room. Then they ask you what happened next, and you tell them, up to today.
+They look at you, and at the page, and at you again. Then they move over to make room and ask you what happened next, and you tell them, up to today.
 
 ## recap
 

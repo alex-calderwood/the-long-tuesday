@@ -52,7 +52,7 @@ function navScreen(v) {
   const top = header(v, { inGame: true });
   if (n.phase === 'finding') {
     return n.pos ? `${top}${opening(v)}<p class="you">Loading the map around you.</p><p class="walk-note">This can take up to a minute. You can start walking.</p>`
-      : `${top}${opening(v)}<p class="you">Finding where you are.</p><p class="walk-note">Stand still for a few seconds.</p>`;
+      : `${top}${opening(v)}<p class="you">Finding your location.</p><p class="walk-note">Stand still for a few seconds.</p>`;
   }
   if (n.phase === 'nowhere') {
     const title = { nomap: 'No map yet', nogps: 'Location not available' }[n.why];
@@ -148,7 +148,7 @@ ${v.starting ? `<p id="starting">${esc(v.starting)}</p>\n` : ''}<div class="row"
 
   settings(v) { return `${header(v, { settings: false })}\n${settingsHtml(v)}`; },
 
-  credits(v) { return `${header(v, { settings: false })}\n${creditsHtml(v.build, v.story, v.tmp && v.tmp.ericFirst)}`; },
+  credits(v) { return `${header(v, { settings: false })}\n${creditsHtml(v.build, v.story, v.tmp && v.tmp.ericFirst, !!v.reader)}`; },
 
   workoutSetup(v) {
     const st = v.settings;
@@ -231,7 +231,7 @@ export function tripBlock(v) {
   return `<h2>To</h2>
 ${t.dest ? `<p id="to-dest">${esc(t.dest.name)} <button class="link" data-act="clearDest">Clear</button></p>` : `<input type="search" id="to-q" aria-label="Destination" placeholder="Place, street or address" value="${esc(t.query || '')}" autocomplete="off">
 <ul class="lines" id="to-list">${foundHtml(t)}</ul>
-<p><button class="link" data-act="pickMap">Pick a spot on the map</button></p>`}${t.blocked ? `\n<p id="cannot-go">${CANNOT_GO[t.blocked]}</p>` : ''}`;
+<p><button class="link" data-act="pickMap">Choose on the map</button></p>`}${t.blocked ? `\n<p id="cannot-go">${CANNOT_GO[t.blocked]}</p>` : ''}`;
 }
 
 const addPlayerForm = () => `<div class="row"><input type="text" id="newname" placeholder="A name" aria-label="Player name" maxlength="20"><button data-act="addPlayer">Add</button></div>`;

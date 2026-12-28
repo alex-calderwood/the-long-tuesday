@@ -47,7 +47,9 @@ test('distances read in feet, then miles, rounded', () => {
   assert.equal(formatDistance(30), '100 ft');
   assert.equal(formatDistance(100), '330 ft');
   assert.equal(formatDistance(300), '980 ft');
-  assert.equal(formatDistance(500), '0.3 mi');
+  assert.equal(formatDistance(500), '1,650 ft');
+  assert.equal(formatDistance(804), '2,650 ft', 'half a mile is still in feet');
+  assert.equal(formatDistance(815), '0.5 mi', 'and anything over it is in miles');
   assert.equal(formatDistance(1609), '1.0 mi');
   assert.equal(formatDistance(20000), '12 mi');
 });

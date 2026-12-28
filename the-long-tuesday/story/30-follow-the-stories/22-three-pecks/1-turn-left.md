@@ -15,9 +15,9 @@ A man is crossing a square with a pigeon in an open shoebox. The pigeon pecks at
 
 ## scene
 
-You are in the square. A man is walking toward you with an open shoebox. The pigeon in it is facing a phone. The phone shows a map, with three red dots painted on the glass.
+You are in the square. A man is walking toward you with an open shoebox. The pigeon in it is facing a phone that shows a map, with three red dots painted on the glass.
 
-The pigeon pecks the dot on the left. The man turns left.
+The pigeon pecks the dot on the left, and the man turns left.
 
 It pecks left again, and now he is walking between two people who are playing chess.
 

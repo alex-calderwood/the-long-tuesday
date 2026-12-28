@@ -11,11 +11,11 @@ Eight people are carrying a very tall man on a ladder
 
 ## glimpse
 
-By the water, eight people are lifting a very tall man on a ladder. He is covered with tablecloths. Nobody is talking.
+By the water, eight people are lifting a very tall man on a ladder, without talking. He is covered with tablecloths.
 
 ## scene
 
-You are near the water, at the edge of a crowd. A man has drowned and been brought in. He is very tall. It has taken two tablecloths to cover him.
+You are near the water, at the edge of a crowd. A man has drowned and been brought in, and he is so tall that it has taken two tablecloths to cover him.
 
 Two women are taking the seaweed out of his hair with their fingers. [one of the two women] "He's not from here," one of them says. "We would know him."
 

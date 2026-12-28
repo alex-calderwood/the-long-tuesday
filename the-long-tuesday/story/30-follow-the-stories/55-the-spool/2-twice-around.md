@@ -17,11 +17,11 @@ A flat wooden spool is running down the sidewalk on two legs, trailing red threa
 
 Rattle, rattle, rattle. You are on the corner. The spool comes around it on its two legs, with a yard of red thread behind it.
 
-A cat comes around after the thread. A small boy comes after the cat. A woman with one shoe comes after the boy.
+A cat comes around after the thread. A small boy comes after the cat, and a woman with one shoe comes after the boy.
 
 They go twice around a lamppost.
 
-At the crosswalk the spool stops for the light. They all do, in order. It changes. They go.
+At the crosswalk the spool stops for the light, and they all stop behind it, in order. When the light changes, they go.
 
 ## recap
 
