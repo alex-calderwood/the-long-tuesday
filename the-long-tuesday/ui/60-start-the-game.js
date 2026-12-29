@@ -1,5 +1,5 @@
 // Wires the screens to the story engine. All the writing comes from story.json, built from story.
-import { screens, esc } from './50-draw-the-screens.js';
+import { screens, esc, MAP_BUSY } from './50-draw-the-screens.js';
 import { cropToDrawing } from './48-draw-the-parts.js';
 import { barLength, turnDial } from './44-draw-the-compass.js';
 import * as S from '../engine/30-play-the-session.js';
@@ -402,7 +402,7 @@ app.addEventListener('input', (ev) => {
     const results = await routes.find(q, gps.pos, mine.signal);
     if (finding !== mine) return;
     finding = null;
-    showFound(results, results.length ? '' : results.failed ? 'Address search is not available right now. Try again, or choose on the map.' : gps.pos ? 'No results within 20 km of you.' : 'No results.');
+    showFound(results, results.length ? '' : results.busy ? 'A lot of addresses have been looked up today. Try again later, or choose on the map.' : results.failed ? 'Address search is not available right now. Try again, or choose on the map.' : gps.pos ? 'No results within 20 km of you.' : 'No results.');
   }, looksLikeAddress(q) ? 700 : 400); // an address goes to a shared public service, so wait for a pause in typing
 });
 // A destination has been picked, by name or on the map.
@@ -486,14 +486,36 @@ function arriveDest() {
 const AROUND_METERS = 1400; // how much map is kept around the player
 const WIDE_WAIT_MS = 8000;
 const FEW_PLACES = 10;
-async function loadMapAndStart() {
+const BUSY_AGAIN_MS = 5 * 60000;
+function loadMapAndStart() {
+  // The destination needs no map: it is there at once, and the map comes while you run.
+  if (session.trip) {
+    nav = withOptions(nav, [destWay(nav.pos, session.trip.dest)]);
+    render();
+    if (nav.round === 1) sayWay(nav.options[0].name, nav.options[0].bearing);
+  }
+  loadMapHere();
+}
+
+// A refusal can come at the start or as the walker crosses into a new block. Keep the ways already offered.
+// The timer belongs to this navigation only. A new walk or round leaves it behind, and it never goes in a save.
+function waitForMap() {
+  if (!nav.busy) speak(MAP_BUSY, { queue: true });
+  mapData = null;
+  const retry = setTimeout(() => {
+    if (nav?.retry === retry && session?.phase === 'choose') loadMapHere();
+  }, BUSY_AGAIN_MS);
+  nav = { ...withWays(nav, walkOptions()), loose: null, busy: true, retry };
+  if (walking()) render();
+}
+
+async function loadMapHere() {
   const { round, pos: { lat, lon } } = nav, { startedAt } = session;
   const still = () => nav && nav.round === round && session && session.startedAt === startedAt && session.phase === 'choose';
   const show = () => { if (walking()) render(); };
-  // The destination needs no map: it is there at once, and the map comes while you run.
-  if (session.trip) { nav = withOptions(nav, [destWay(nav.pos, session.trip.dest)]); show(); if (round === 1) sayWay(nav.options[0].name, nav.options[0].bearing); }
-  let { covered, live, data } = await map.around(lat, lon);
+  let { covered, live, data, busy } = await map.around(lat, lon);
   if (!still()) return;
+  if (busy || (!covered && nav.busy)) { waitForMap(); return; }
   // Out of town there may be little close by: look at all the map within reach.
   if (covered && live && candidates(nav.pos, data, { min: 60, max: AROUND_METERS }).length < FEW_PLACES) {
     // The rest of the map can be slow to come. Past this long, the walk starts with what there is.
@@ -501,6 +523,7 @@ async function loadMapAndStart() {
     if (!still()) return;
   }
   if (!covered) { if (nav.phase !== 'ready') nav = withNowhere(nav, 'nomap'); show(); return; }
+  if (nav.busy) nav = { ...nav, busy: false, retry: null };
   mapData = data; mapIsLive = !!live; navCell = tileKey(lat, lon);
   session = P.forgetFar(session, nav.pos);
   if (nav.phase !== 'ready') nav = withOptions(nav, []);
@@ -509,11 +532,15 @@ async function loadMapAndStart() {
 const sayWay = (name, bearing, about) => speak(`${name}, ${compassWord(bearing)}.`, { queue: true, ...(about ? { about } : {}) });
 
 // What the player can walk to: the destination, and what they have seen. The engine offers the same.
-function showWays() {
-  if (H.sightingOf(session) && !S.available(session, story).includes(session.sighting.thing)) session = H.clearSighting(session);
+function walkOptions() {
   const seen = H.sightingOf(session), t = session.trip;
-  session = S.setOffer(session, story, seen ? [seen.thing] : []);
-  nav = withWays(nav, [...(t ? [destWay(nav.pos, t.dest)] : []), ...(seen ? [{ ...seen, fit: true }] : [])]);
+  return [...(t ? [destWay(nav.pos, t.dest)] : []), ...(seen ? [{ ...seen, fit: true }] : [])];
+}
+function showWays() {
+  const seen = H.sightingOf(session);
+  if (seen && !S.available(session, story).includes(seen.thing)) session = H.clearSighting(session);
+  session = S.setOffer(session, story, session.sighting ? [session.sighting.thing] : []);
+  nav = withWays(nav, walkOptions());
   persist();
 }
 
@@ -600,7 +627,9 @@ function onFix(c) {
       navCell = cell;
       const startedAt = session.startedAt;
       map.around(nav.pos.lat, nav.pos.lon, mapIsLive ? AROUND_METERS : undefined).then((d) => {
-        if (!d.covered || session?.startedAt !== startedAt || cell !== navCell) return;
+        if (session?.startedAt !== startedAt || cell !== navCell) return;
+        if (d.busy && nav && session.phase === 'choose') { waitForMap(); return; }
+        if (!d.covered) return;
         mapData = d.data;
         showMap();
       });

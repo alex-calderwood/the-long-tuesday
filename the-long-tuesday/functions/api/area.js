@@ -2,7 +2,8 @@
 // this site fetches the tiles over it from OpenFreeMap (OpenStreetMap data, free, no key), leaves out what the game does not read, such as the shapes of
 // buildings, and hands them on in one piece. The page reads them (navigation/26) and cuts its own tiles. Only the block's number leaves the phone,
 // never a position. A block is kept for 30 days.
-// Overpass, asked before, turns away requests from this site (seen 2026-12-27).
+// One new block counts once, before asking for the tile list or any of its tiles.
+import { overLimit } from '../count-lookups.js';
 import { packTiles, thinTile, tilesOver } from '../../navigation/26-read-the-vector-tiles.js';
 
 const TILES = 'https://tiles.openfreemap.org/planet'; // says where the newest tiles are
@@ -46,6 +47,8 @@ export async function onRequestGet({ request, waitUntil, deps = {} }) {
   const cache = deps.cache || (typeof caches !== 'undefined' ? caches.default : null);
   const key = new Request(`${url.origin}/api/area?k=${k}`);
   if (cache) { const hit = await cache.match(key); if (hit) return hit; }
+  const no = await overLimit('area', { request, waitUntil, deps });
+  if (no) return no;
   const bytes = await askForMap(box, deps);
   if (!bytes) return json('{"error":"unavailable"}', 502);
   const res = new Response(bytes, { status: 200, headers: { 'content-type': 'application/x-protobuf', 'cache-control': `public, max-age=${KEEP}` } }); // a type Cloudflare sends compressed

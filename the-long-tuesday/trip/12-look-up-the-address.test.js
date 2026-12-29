@@ -164,3 +164,16 @@ test('typing on gives up the lookup under way, and it asks nothing more', async 
   assert.deepEqual([...await r], []);
   assert.equal(log.length, 1);
 });
+
+test('too many lookups (429) is an empty list marked busy, and the lookup stops asking', async () => {
+  let calls = 0;
+  const r = await findDestination(null, '424 Arrow Hill Drive', { fetchFn: async () => { calls++; return { ok: false, status: 429 }; } });
+  assert.deepEqual([r.length, r.failed, r.busy, calls], [0, true, true, 1]);
+  const down = await findDestination(null, '424 Arrow Hill Drive', { fetchFn: async () => ({ ok: false, status: 502 }) });
+  assert.deepEqual([down.failed, down.busy], [true, undefined]);
+});
+test('a limit met halfway through one lookup says busy, not that there is no such address', async () => {
+  let calls = 0;
+  const r = await findDestination(null, '424 Arrow Hill Drive', { fetchFn: async () => (calls++ ? { ok: false, status: 429 } : { ok: true, status: 200, json: async () => ({ features: [] }) }) });
+  assert.deepEqual([r.length, r.busy, calls], [0, true, 2]);
+});

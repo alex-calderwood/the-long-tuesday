@@ -7,6 +7,8 @@ import { readBlock } from '../navigation/26-read-the-vector-tiles.js';
 export const AREA_URL = '/api/area';
 const AT_ONCE = 2; // blocks asked for at the same time: it is a shared public service
 
+const REFUSED = Symbol('busy');
+
 export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
   const tiles = new Map(); // key -> decoded tile (or the empty tile)
   const blocks = new Map(); // block -> a promise of its tiles, or of null when it did not come
@@ -25,6 +27,7 @@ export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
     asking += 1;
     try {
       const r = await fetchFn(`${AREA_URL}?k=${block}`);
+      if (r.status === 429) return REFUSED;
       if (!r.ok) return null;
       // A block this site kept from before it asked OpenFreeMap is an Overpass answer, which is JSON.
       return cutBlock(r.headers && /protobuf/.test(r.headers.get('content-type')) ? readBlock(await r.arrayBuffer()) : await r.json(), block);
@@ -32,16 +35,17 @@ export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
   }
   // A block that did not come is asked for again next time.
   function loadBlock(block) {
-    if (!blocks.has(block)) blocks.set(block, askForBlock(block).then((b) => { if (!b) blocks.delete(block); return b; }));
+    if (!blocks.has(block)) blocks.set(block, askForBlock(block).then((b) => { if (!b || b === REFUSED) blocks.delete(block); return b; }));
     return blocks.get(block);
   }
   // live: also ask for tiles that are not among this site's files. null when one was asked for and did not come.
-  async function loadTile(key, live) {
+  async function loadTile(key, live, onBusy) {
     if (tiles.has(key)) return tiles.get(key);
     const idx = await loadIndex();
     if (!idx.has(key)) {
       if (!live) return empty;
       const block = await loadBlock(blockOf(key));
+      if (block === REFUSED) { onBusy?.(); return null; }
       return block ? block.get(key) || empty : null;
     }
     let d = empty;
@@ -61,13 +65,22 @@ export function makeMap(fetchFn = (...a) => fetch(...a), base = './map/') {
     // to come), and whether it is live. onPart: told what there is so far each time more of it has come.
     async around(lat, lon, meters = 0, { onPart = null } = {}) {
       const live = await isLive([{ lat, lon }]);
-      const own = await loadTile(tileKey(lat, lon), live);
+      // Only a refusal where you stand delays a walk. Still draw whatever comes from other blocks.
+      let busy = false;
+      const here = tileKey(lat, lon);
+      const own = await loadTile(here, live, () => { busy = true; });
       const got = [];
       let told = false;
       const tell = () => { if (!onPart || told) return; told = true; setTimeout(() => { told = false; onPart(mergeTiles(got)); }); };
-      const all = await Promise.all((meters ? tilesInBox([{ lat, lon }], meters) : neighborKeys(lat, lon)).map((k) => loadTile(k, live).then((d) => { if (d) { got.push(d); tell(); } return d; })));
+      const keys = meters ? tilesInBox([{ lat, lon }], meters) : neighborKeys(lat, lon);
+      const all = await Promise.all(keys.map(async (k) => {
+        if (busy && blockOf(k) === blockOf(here)) return null;
+        const d = await loadTile(k, live);
+        if (d) { got.push(d); tell(); }
+        return d;
+      }));
       const data = mergeTiles(all.map((d) => d || empty));
-      return { covered: !!own, live, data };
+      return { covered: !!own, live, data, busy };
     },
   };
 }

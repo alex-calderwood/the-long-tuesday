@@ -3,7 +3,10 @@
 // Photon refuses browsers on other origins (403 with no CORS header, 2026-12-20), which is why the page cannot call it itself.
 // The page adds `near`, where the player is to a tenth of a degree (about 10 km), and the box is drawn around that. Without it the whole
 // world is searched: no city is assumed. OpenStreetMap lacks many house numbers outside cities, so one it does not have is looked up with
-// the US Census Bureau (free, no key, the United States only). Answers are kept a day.
+// the US Census Bureau (free, no key, the United States only). Answers are kept a day. A lookup
+// that is not kept yet counts toward a limit (../count-lookups.js); past it the answer is 429.
+import { overLimit } from '../count-lookups.js';
+
 const PHOTON = 'https://photon.komoot.io/api/';
 const PHOTON_REVERSE = 'https://photon.komoot.io/reverse';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
@@ -133,6 +136,8 @@ export async function onRequestGet({ request, waitUntil, deps = {} }) {
   const cache = deps.cache || (typeof caches !== 'undefined' ? caches.default : null);
   const key = new Request(`${new URL(request.url).origin}/api/geocode?q=${encodeURIComponent(q.toLowerCase())}${area ? `&near=${area.lat},${area.lon}` : ''}`);
   if (cache) { const hit = await cache.match(key); if (hit) return hit; }
+  const no = await overLimit('geocode', { request, waitUntil, deps });
+  if (no) return no;
   const got = await geocode(q, { ...deps, area });
   if (!got) return json({ error: 'unavailable' }, 502, { 'cache-control': 'no-store' });
   const res = json(got.body, 200, { 'cache-control': got.partial ? 'no-store' : `public, max-age=${DAY}`, 'x-geocoder': got.source });

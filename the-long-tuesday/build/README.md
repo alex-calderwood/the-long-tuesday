@@ -14,6 +14,7 @@ Turn the repo into plain files a phone can open from a link, and publish them.
 - `30-walk-it-headless.mjs`: Plays a walk in a headless browser at 390 px with a pretend phone, against a running copy of the game (needs Playwright; see the top of the file).
 - `80-answer-addresses.test.js`: The test of the Pages Function behind street addresses (`functions/api/geocode.js`): Photon first, Nominatim when it fails, a day's cache, bad input refused.
 - `82-answer-the-map.test.js`: The test of the Pages Function behind the live map (`functions/api/area.js`): only a block of the grid is accepted, at most four tiles are asked for at once, a map with a hole in it is refused, a block is kept 30 days.
+- `84-limit-the-lookups.test.js` checks the hourly visitor limits and daily totals for both functions, including how they handle kept answers and protect network addresses.
 - `45-walk-the-admin.mjs`: Plays the test walk in one tab and reads `/admin/` in another: states change, a trigger is marked, the map has the path, nothing is written and nothing leaves the site. Screenshots at 390 and 1280 px.
 - `40-walk-to-a-destination.mjs`: Walks to a destination and ends there, refuses one that is too far or where you already stand, and carries on saves from when a walk had an end time.
 - `50-show-the-screens.mjs`: Pictures of every screen at 390 px and on a laptop, with an address typed into "To" (answered from the saved fixture).

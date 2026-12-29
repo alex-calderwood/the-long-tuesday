@@ -84,3 +84,34 @@ test('in New York nothing is asked for live, not even past the edge of the tiles
   await m.load(['4073_-7400', '4000_-7400'], [{ lat: 40.7308, lon: -73.9973 }]);
   assert.equal(f.asked.length, 0);
 });
+
+test('when this site says a lot has been asked for (429), the map says it is busy; a block that comes later clears it', async () => {
+  let status = 429;
+  const f = away(async () => (status === 200 ? { ok: true, status, json: async () => answer } : { ok: false, status }));
+  const m = makeMap(f);
+  const first = await m.around(SF.lat, SF.lon);
+  assert.deepEqual([first.covered, first.busy], [false, true]);
+  status = 502;
+  assert.equal((await m.around(SF.lat, SF.lon)).busy, false, 'down is not busy');
+  status = 200;
+  const then = await m.around(SF.lat, SF.lon);
+  assert.deepEqual([then.covered, then.busy], [true, false]);
+});
+
+test('a refused block is tried once per load, while nearby blocks still draw and a binary answer clears the refusal', async () => {
+  let refused = true;
+  const f = away(async (url) => {
+    if (!url.endsWith('755_-2449')) return { ok: true, json: async () => ({ elements: [] }) };
+    return refused ? { ok: false, status: 429 } : new Response(new Uint8Array(), { headers: { 'content-type': 'application/x-protobuf' } });
+  });
+  const m = makeMap(f);
+  const parts = [];
+  const first = await m.around(SF.lat, SF.lon, 3000, { onPart: (d) => parts.push(d) });
+  await new Promise((go) => setTimeout(go, 0));
+  assert.equal(f.asked.filter((u) => u.endsWith('755_-2449')).length, 1);
+  assert.equal(first.busy, true);
+  assert.ok(parts.length > 0);
+  refused = false;
+  const next = await m.around(SF.lat, SF.lon);
+  assert.deepEqual([next.covered, next.busy], [true, false]);
+});

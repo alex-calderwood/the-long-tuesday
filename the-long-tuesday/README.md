@@ -56,6 +56,8 @@ A player who does not share a location walks the same way, with a shorter strip:
 
 OpenStreetMap data for New York City, cut into about 1,200 small static tiles (about 6 MB, 2 MB compressed), so a walk there needs no live map service. Anywhere else the page asks the game's own `/api/area` (`functions/api/area.js`) for the block of map it is in, about 5 km across; that fetches it from [OpenFreeMap](https://openfreemap.org) (OpenStreetMap data, free, no key), keeps each block for 30 days, and the page cuts it into the same tiles. The map starts loading as soon as your location is known, and is drawn as it comes. If it does not come, the game says so and offers to try again. OpenFreeMap has [terms](https://openfreemap.org/tos/) for whoever runs the site. Map data © OpenStreetMap contributors, ODbL.
 
+The site counts only lookups it has to send outside (`functions/count-lookups.js`). Each visitor can ask for 90 new map blocks and 200 address lookups per hour. Each Cloudflare data center allows about 1,000 new blocks and 3,000 address lookups per day. Kept answers are free. Each block counts once, including all its tiles. Past a limit the site answers 429. If the block you are in has to wait, the game says so, the walk continues, and the game tries again every five minutes.
+
 ### `narration/`: hear the story
 
 The recorded voices, Michael and Fable, and nothing else. The game works without this folder, with the device's own voice, and Git ignores it until `narration/.gitignore` is deleted. `npm run narrate` fills it (see [build/README.md](build/README.md)).

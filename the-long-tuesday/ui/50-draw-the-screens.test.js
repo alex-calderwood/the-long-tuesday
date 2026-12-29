@@ -523,3 +523,27 @@ test('no screen names a city the player may not be in', () => {
     assert.doesNotMatch(said, /New York|Manhattan/, f);
   }
 });
+
+test('when a lot of map has been asked for, the walk goes on: the screen says so kindly and has no button to press', () => {
+  const s = run();
+  const html = screens.choose({ ...base, session: s, nav: { ...withOptions({ ...newNav(), pos: { lat: 46.2, lon: -114.2 } }, []), busy: true } });
+  assert.match(html, /<p class="walk-note">Go in any direction\.<\/p>/);
+  assert.match(html, /<p class="walk-note" id="map-busy">[^<]*later[^<]*keep walking\.<\/p>/i);
+  assert.doesNotMatch(html, /tryAgain|No map yet|did not load/);
+  assert.doesNotMatch(screens.choose({ ...base, session: s, nav: withOptions({ ...newNav(), pos: { lat: 46.2, lon: -114.2 } }, []) }), /map-busy/);
+});
+
+test('a delayed map leaves the destination, its arrow and the walking map slot in place', () => {
+  const nav = withOptions(walking(), [{ ...opts[0], thing: '@destination', kind: 'dest' }]);
+  const html = screens.choose({ ...base, session: run(), nav: { ...nav, busy: true } });
+  assert.match(html, /id="map-busy"/);
+  assert.match(html, /Union Square Park/);
+  assert.match(html, /class="arrow"/);
+  assert.match(html, /id="tilt-slot"/);
+  assert.doesNotMatch(html, /Go in any direction|tryAgain/);
+});
+
+test('credits explain the hourly count alongside the live map and recorded voices', () => {
+  const html = screens.credits({ ...base, reader: 'Michael and Fable' });
+  assert.match(html, /Michael and Fable[\s\S]*OpenFreeMap[\s\S]*scrambled form of your network address, used for an hour at most/);
+});

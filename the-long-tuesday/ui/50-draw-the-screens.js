@@ -47,6 +47,9 @@ const opening = (v) => (v.session.round === 1 ? paras(v.session.opening) : '');
 // The scene you walked away from, under what is next: walking on brings up the arrows, and never takes away what you were reading.
 const stillReading = (v) => { const r = v.session.reading; return r ? `<section class="still-reading" id="still-reading"><h2>${esc(r.name)}</h2>${paras(r.text)}</section>` : ''; };
 
+export const MAP_BUSY = 'A lot of map has been asked for today, so the places near you will come later. Keep walking.';
+const busyNote = (n) => n.busy ? `<p class="walk-note" id="map-busy">${MAP_BUSY}</p>\n` : '';
+
 function navScreen(v) {
   const n = v.nav;
   const top = header(v, { inGame: true });
@@ -77,7 +80,7 @@ ${bottomBar('<button class="primary" data-act="tryAgain">Try again</button>', ba
     : '<p class="walk-note">Go in any direction.</p>';
   return `${top}
 ${opening(v)}
-${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
+${busyNote(n)}${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
 ${there}${ways}
 <div id="tilt-slot" hidden></div>
 ${stillReading(v)}
@@ -108,7 +111,7 @@ ${bottomBar('<button class="primary big-button" data-act="enter">Start</button>'
     const s = v.session.sighting, n = v.nav || { options: [] };
     const i = n.options.findIndex((o) => o.thing === s.thing), o = n.options[i];
     return `${header(v, { inGame: true })}
-<section class="sighting" id="sighting" data-way="${i}"><span class="drawing">${storyIcon(v, s.thing, 'small')}</span>
+${busyNote(n)}<section class="sighting" id="sighting" data-way="${i}"><span class="drawing">${storyIcon(v, s.thing, 'small')}</span>
 <p class="where">${esc(sayWhere(s))}</p><div class="told">${paras(s.text)}</div>
 <div class="to-do">${o ? dial(turnFor(o, n.heading), northFor(n.heading)) : ''}<p>${s.turn && n.pos ? `<span class="num" id="to-turn">${formatDistance(distanceMeters(n.pos, s.turn))}</span>` : ''}${esc(sayChoice(s))}</p></div></section>${stillReading(v)}`;
   },
