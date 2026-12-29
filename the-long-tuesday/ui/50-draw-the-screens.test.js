@@ -603,3 +603,12 @@ test('the map is right under the cards, the waiting places under the map, and th
   const order = ['place-card way', 'id="tilt-slot"', 'class="options"', 'Words that open it.'].map((x) => html.indexOf(x));
   assert.ok(order.every((at, i) => at >= 0 && (!i || at > order[i - 1])), order.join());
 });
+
+test('the route page offers routes walked before, under the field and before the search’s own results', () => {
+  const past = { v: 1, routes: [[{ name: '10 Alpha Street, New York', lat: 40.001, lon: -74 }, { name: 'Bravo <Cafe>', lat: 40.004, lon: -74 }]] };
+  const v = { ...base, shared: false, past, trip: { places: [], loop: true, query: '', results: [{ name: 'Found' }], note: '' } };
+  const html = screens.stepRoute(v);
+  assert.match(html, /id="to-list"><li class="again"><button class="link" data-act="pickAgain" data-i="0"><span class="marks" aria-hidden="true"><i><\/i><i><\/i><\/span><span class="words">10 Alpha Street, Bravo &lt;Cafe&gt;<\/span><\/button><\/li><li><button class="link" data-act="pickDest"/);
+  assert.doesNotMatch(screens.stepRoute({ ...v, past: null }), /class="again"/, 'no history, nothing');
+  assert.match(screens.credits(v), /last 100 walks stay on this phone/);
+});

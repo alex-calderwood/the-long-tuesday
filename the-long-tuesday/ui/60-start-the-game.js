@@ -1,5 +1,6 @@
 // Wires the screens to the story engine. All the writing comes from story.json, built from story.
-import { screens, esc } from './50-draw-the-screens.js';
+import { screens, esc, againFor } from './50-draw-the-screens.js';
+import { addRoute } from '../trip/60-suggest-from-past-routes.js';
 import { cropToDrawing } from './48-draw-the-parts.js';
 import { barLength, turnDial } from './44-draw-the-compass.js';
 import * as S from '../engine/30-play-the-session.js';
@@ -16,7 +17,7 @@ import { speak, wakeVoice, drop, setMuted, isMuted, stop, isSpeaking, canSpeak, 
 import { makeUpdater, isSafeMoment } from './80-update-itself.js';
 import { watchSpeed, browserKind, beginLine } from './30-feel-the-pace.js';
 import { GAME_NAME } from './05-name-the-game.js';
-import { saveGame, loadGame, forgetGame, usePretendKey, loadOpeningHistory, saveOpeningHistory } from './40-keep-the-session.js';
+import { saveGame, loadGame, forgetGame, usePretendKey, loadOpeningHistory, saveOpeningHistory, loadRoutes, saveRoutes } from './40-keep-the-session.js';
 import { makeMap } from './70-load-the-map.js';
 import { newNav, step, withOptions, withWays, withNowhere, withHeading } from '../navigation/60-follow-the-walk.js';
 import { tileKey } from '../navigation/20-read-the-tiles.js';
@@ -99,7 +100,8 @@ const walking = () => !!(onRun() && ['choose', 'sighting'].includes(screen) && n
 const atScene = () => screen === 'found';
 // Browsers on computers know the event too, but no reading ever comes: a compass is in something you hold.
 const hasCompass = () => typeof window.DeviceOrientationEvent !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches;
-const view = () => ({ units: unitsNow(), pretending, shared, noLocation, trip: draft, music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), reader: reader(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass() && !pretending, browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
+let past = null; // the places of earlier walks, as the phone keeps them
+const view = () => ({ past, units: unitsNow(), pretending, shared, noLocation, trip: draft, music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), reader: reader(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass() && !pretending, browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
 // Updating: a newer build reloads the page while nothing is being read, and the session picks up where it was.
 const RESUME_FLAG = testGame ? 'running-story-resume-pretend' : 'running-story-resume';
 const updater = makeUpdater({
@@ -335,6 +337,7 @@ const actions = {
     session = S.startSession(story, { mode: 'run', dest, now: startedAt, opening });
     if (start) session = { ...session, chair: start };
     saveOpeningHistory(history);
+    past = addRoute(loadRoutes(), draft.places); if (draft.places.length) saveRoutes(past);
     mapData = null; tiltMap = null; nav = null;
     if (trip) session = { ...session, trip: newTrip(trip.dest, trip.stops) };
     passing = null; watching = null; comingBack = new Set();
@@ -358,6 +361,12 @@ const actions = {
     const d = await routes.resolve(r, gps.pos || startAt());
     if (!d) { draft.note = 'No results.'; render(); return; }
     headTo(d);
+  },
+  pickAgain(el) {
+    const c = againFor(view())[Number(el.dataset.i)];
+    if (!c) return;
+    stopFinding();
+    draft = { ...draft, places: [...draft.places, ...c.places].slice(0, MOST_PLACES), results: [], note: '', query: '' }; persist(); render();
   },
   pickMap() { spot = null; go('pickMap'); },
   backToSetup() { go('stepRoute'); },
@@ -411,13 +420,13 @@ app.addEventListener('change', (ev) => {
 // Typing a destination: up to five results, nearest first, without redrawing the field you are typing in.
 // One lookup at a time: typing on gives up the one before, so a slow service is never left answering old questions while yours waits.
 let findTimer = null, finding = null;
-const showFound = (results, note) => { draft.results = results; draft.note = note; const list = document.getElementById('to-list'); if (list) list.innerHTML = foundHtml(draft); fieldToTop(); };
+const showFound = (results, note) => { draft.results = results; draft.note = note; const list = document.getElementById('to-list'); if (list) list.innerHTML = foundHtml(draft, againFor(view())); fieldToTop(); };
+// A lookup still to come, or on its way, is given up: what it would have said is no longer wanted.
+function stopFinding() { clearTimeout(findTimer); if (finding) finding.abort(); finding = null; }
 app.addEventListener('input', (ev) => {
   if (ev.target.id !== 'to-q') return;
   const q = draft.query = ev.target.value;
-  clearTimeout(findTimer);
-  if (finding) finding.abort();
-  finding = null;
+  stopFinding();
   if (stillTyping(q)) { showFound([], ''); return; }
   showFound([], 'Searching.');
   findTimer = setTimeout(async () => {
@@ -770,6 +779,7 @@ async function boot() {
   fetch('./version.json', { cache: 'no-store' }).then((r) => r.json()).then((v) => { build = v.sha; dev = !!v.dev; if (screen === 'credits') render(); if (v.live) reloadWithFiles(); }).catch(() => {});
   if (testGame) usePretendKey();
   const g = loadGame();
+  past = loadRoutes();
   // A simulated walk can run its clock fast. The game goes on from the time it had reached, also after the page is loaded again.
   if (g && g.ahead > 1000 && g.session) Date.now = () => wallNow() + g.ahead;
   if (g) {

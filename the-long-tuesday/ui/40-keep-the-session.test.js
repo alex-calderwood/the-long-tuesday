@@ -121,3 +121,14 @@ test('a game saved while the old writing was in loads: what is gone is let go, w
     assert.equal(S.finishStory(t, story).phase, 'ended');
   }
 });
+
+test('past routes are kept under their own name, and the test walk’s under its own', async () => {
+  const k = await import('./40-keep-the-session.js?routes');
+  const kept = new Map(), storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, x) => kept.set(key, x) };
+  assert.equal(k.loadRoutes(storage), null);
+  k.saveRoutes({ v: 1, routes: [] }, storage);
+  k.usePretendKey(); k.saveRoutes({ v: 1, routes: [[]] }, storage);
+  assert.deepEqual([...kept.keys()], ['running-story-game-routes', 'running-story-pretend-routes']);
+  kept.set('running-story-pretend-routes', '{broken');
+  assert.equal(k.loadRoutes(storage), null);
+});

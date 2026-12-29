@@ -6,6 +6,7 @@ import { fillTheMenu } from '../engine/70-fill-the-menu.js';
 import { distanceMeters, formatDistance, turnNeeded } from '../navigation/10-measure-the-ground.js';
 import { DEST, STOP, metersInAll } from '../trip/40-keep-the-destination.js';
 import { routeLegs, routeTrouble, loopNow, canOneWay, orderCanMatter, marked, meters, MOST_PLACES } from '../trip/50-lay-out-the-route.js';
+import { readRoutes, suggest } from '../trip/60-suggest-from-past-routes.js';
 import { placeLabel } from '../navigation/30-pick-the-targets.js';
 import { listGoals } from '../engine/80-keep-the-goals.js';
 import { goalOfTheWalk } from '../engine/76-pick-the-opening.js';
@@ -232,8 +233,11 @@ ${bottomBar('<button class="primary" data-act="again">Again</button>')}`;
   },
 };
 
-// What the search has to show: its results, or one line that says where it stands.
-export const foundHtml = (t) => (t.results || []).map((r, i) => `<li><button class="link" data-act="pickDest" data-i="${i}">${esc(r.name)}</button></li>`).join('') || (t.note ? `<li class="note">${esc(t.note)}</li>` : '');
+// The routes walked before that fit what is typed and the route so far. v.past: what the phone keeps of them.
+export const againFor = (v) => suggest(readRoutes(v.past), { ...routeOf(v), query: v.trip && v.trip.query });
+const againLine = (c, i) => `<li class="again"><button class="link" data-act="pickAgain" data-i="${i}"><span class="marks" aria-hidden="true">${'<i></i>'.repeat(c.places.length)}</span><span class="words">${esc(c.places.map((p) => p.name.split(',')[0]).join(', '))}</span></button></li>`;
+// What shows under the field: those routes, then the search's results, or one line that says where it stands.
+export const foundHtml = (t, again = []) => again.map(againLine).join('') + ((t.results || []).map((r, i) => `<li><button class="link" data-act="pickDest" data-i="${i}">${esc(r.name)}</button></li>`).join('') || (t.note ? `<li class="note">${esc(t.note)}</li>` : ''));
 
 // The route: { places: [{ name, lat, lon }], loop, query, results, note }. With the location the walk starts where you are, and with no
 // places it is a loop from there; without it, at the first place.
@@ -246,7 +250,7 @@ function routeBlock(v) {
   if (loop && places.length > (r.shared ? 0 : 1)) rows.push(stop('dest', r.shared ? 'Back where you started' : `Back to ${places[0].name}`, ''));
   const list = rows.length ? `<ol class="stops to-places">${rows.join('')}</ol>\n` : '';
   const field = r.places.length >= MOST_PLACES ? `<p>${MOST_PLACES} places is the most.</p>` : `<input type="search" id="to-q" aria-label="Address" placeholder="Place, street or address" value="${esc(r.query || '')}" autocomplete="off">
-<ul class="lines" id="to-list">${foundHtml(r)}</ul>
+<ul class="lines" id="to-list">${foundHtml(r, againFor(v))}</ul>
 <p><button class="link" data-act="pickMap">Choose on the map</button></p>`;
   const wrong = wrongWords(r);
   return `${list}${field}${wrong ? `\n<p id="cannot-go">${esc(wrong)}</p>` : ''}`;

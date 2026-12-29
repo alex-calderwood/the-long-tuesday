@@ -30,5 +30,6 @@ Up to ten places, as a loop back to the start or one way. The trip of a walk is 
 - `12-look-up-the-address.js`: Street addresses from Photon, and the destination list that joins them to the offline matches.
 - `40-keep-the-destination.js`: The next place as one of the ways on the screen, reaching a stop, whether a leg can be walked, and what a save keeps.
 - `50-lay-out-the-route.js`: The route chosen before a walk: its legs, its limits, its trip and its best order.
+- `60-suggest-from-past-routes.js`: Routes to suggest from the places of earlier walks on this phone, and their ranking.
 
 The page's side is `ui/75-find-a-destination.js`, which fetches the index. The simulated walk is `build/40-walk-to-a-destination.mjs`.

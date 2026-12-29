@@ -80,6 +80,11 @@ main:has(.sighting) { padding-bottom: 0; }
 .who .levels button { min-height: 4rem; padding: 0.5rem 0.6rem; border: 0; font-size: 1rem; }
 ul.lines { list-style: none; padding: 0; margin: 0; }
 ul.lines li { padding: 0.6rem 0; border-bottom: 1px solid var(--ink); }
+/* A route walked before: a small square for each of its stops, and its places on one line. */
+ul.lines .again .link { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; }
+.again .marks { display: flex; flex: none; gap: 3px; }
+.again .marks i { width: 0.5rem; height: 0.5rem; background: currentColor; }
+.again .words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 
 /* Icons: one drawing per thing, in the ink tone, always beside its words. */
