@@ -74,6 +74,7 @@ button.back:active::after, a.band.back:active::after { background: var(--ink); }
 .place-card .drawing .icon svg { height: auto; max-height: var(--picture); }
 .place-card .drawing .kind-sign { width: var(--picture); height: var(--picture); }
 .place-card .drawing .kind-sign svg { width: 3rem; height: 3rem; }
+.place-card .drawing .mark { width: var(--picture); height: var(--picture); }
 .place-card .between { min-width: 0; align-self: center; }
 .place-card .promise { margin: 0; font-size: clamp(1.2rem, 5.2vw, 1.6rem); letter-spacing: -0.03em; line-height: 1.08; text-wrap: pretty; overflow-wrap: break-word; }
 .place-card .where { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: -0.35rem; }

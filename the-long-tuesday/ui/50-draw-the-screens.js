@@ -81,11 +81,12 @@ ${bottomBar('<button class="primary" data-act="tryAgain">Try again</button>', ba
   const there = n.options.some((o) => o.thing === DEST || o.thing === STOP) ? '' : n.loose
     ? `${directionCard({ turn: turnFor(n.loose, n.heading), north: northFor(n.heading), way: headWay(n.loose), ...(goal ? { goal: goal.goal, icon: icon(goal.arc, 'small') } : {}) })}${v.session.round === 1 ? `<p class="any-way">${beginLine(v.settings.pace)}</p>` : ''}`
     : '<p class="walk-note">Go in any direction.</p>';
+  // The map is right under the cards, so that it is on the screen without scrolling; what there is to read comes under it.
   return `${top}
-${opening(v)}
-${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
 ${there}${ways}
-${lines ? `<ol class="options">${lines}</ol>\n` : ''}<div id="tilt-slot" hidden></div>
+<div id="tilt-slot" hidden></div>
+${lines ? `<ol class="options">${lines}</ol>\n` : ''}${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
+${opening(v)}
 ${stillReading(v)}
 ${bottomBar(n.headingFrom === 'compass' || !v.canCompass ? '' : '<button data-act="compass">Turn on compass</button>')}`;
 }

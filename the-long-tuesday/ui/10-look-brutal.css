@@ -158,10 +158,10 @@ body.keyboard #pretend { display: none; }
 @media (prefers-reduced-motion: reduce) { .step-up { animation: none; } .how-far i, button::after, button::before, a.band::after, a.band::before { transition: none !important; } }
 
 /* The walking map: the streets around you on a ground that leans back toward a horizon, fading there and at the near edge. It takes the height
-   that is free between the cards and the bottom bar, at least 20rem. You are 62% of the way down, and higher, seen from higher up, when that is
+   that is free under the cards above the bottom bar (59, mapHeight). You are 62% of the way down, and higher, seen from higher up, when that is
    what it takes to show every place you can walk to (59). */
-#tilt-slot:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 20rem; }
-.tilt-map { position: relative; flex: 1 1 0; min-height: 20rem; margin: 0 calc(-1 * var(--edge)); overflow: hidden; container-type: size; }
+#tilt-slot:not([hidden]) { display: flex; flex-direction: column; flex: none; }
+.tilt-map { position: relative; flex: 1 1 0; min-height: 0; margin: 0 calc(-1 * var(--edge)); overflow: hidden; container-type: size; }
 .tilt-far { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to top, transparent, var(--a) 14%, var(--a) 62%, transparent 100%); mask-image: linear-gradient(to top, transparent, var(--a) 14%, var(--a) 62%, transparent 100%); }
 .tilt-view { position: absolute; inset: 0; perspective: 178cqh; perspective-origin: 50% var(--me, 62.2cqh); }
 .tilt-plane { position: absolute; left: 50%; top: var(--me, 62.2cqh); width: 0; height: 0; transform-origin: 0 0; will-change: transform; }

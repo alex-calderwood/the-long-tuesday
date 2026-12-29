@@ -594,3 +594,12 @@ test('what waits is a line each under the next place: its number, what and where
   assert.doesNotMatch(line, /<button|class="promise"/);
   assert.equal((html.match(/class="place-card way/g) || []).length, 1);
 });
+
+test('the map is right under the cards, the waiting places under the map, and the opening after them, so that the map is on the first screen', () => {
+  const s = begin(startSession(story, { mode: 'run' }), story);
+  const way = { thing: '@destination', kind: 'dest', name: 'Pier', lat: 40.003, lon: -74, dist: 300, bearing: 0, no: 1 };
+  const wait = { thing: 'x/1', kind: 'food', name: 'Diner', lat: 40.001, lon: -74, dist: 111, bearing: 90, no: 2, waiting: true };
+  const html = screens.choose({ ...base, session: { ...s, round: 1, opening: 'Words that open it.' }, nav: { phase: 'ready', pos: { lat: 40, lon: -74 }, heading: 0, options: [way, wait], loose: null } });
+  const order = ['place-card way', 'id="tilt-slot"', 'class="options"', 'Words that open it.'].map((x) => html.indexOf(x));
+  assert.ok(order.every((at, i) => at >= 0 && (!i || at > order[i - 1])), order.join());
+});

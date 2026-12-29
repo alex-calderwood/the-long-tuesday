@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { streetLines, headedFor, mapShows, arrowLength, arrowShape, makeTiltMap, project, fitView, spread, AROUND, REDRAW_METERS } from './59-show-mini-maps.js';
+import { streetLines, headedFor, mapShows, arrowLength, arrowShape, makeTiltMap, project, fitView, spread, mapHeight, AROUND, REDRAW_METERS } from './59-show-mini-maps.js';
 import { turnFor, northFor } from './50-draw-the-screens.js';
 import { dial } from './44-draw-the-compass.js';
 
@@ -131,4 +131,10 @@ test('every option has its mark with its number; stops further on are small and 
   assert.deepEqual(pins(map.pins.innerHTML).map((p) => p.type + p.no), ['dest1']);
   map.show(slot, { ...nav, options: [waiting(1, 100, 0)] }, streets, { still: true });
   assert.equal(slot.hidden, false, 'with only places waiting there is a map too');
+});
+test('the map takes what is left above the bar at the top of the page, and never less than it needs', () => {
+  assert.equal(mapHeight({ view: 844, top: 240, bar: 60 }), 544);
+  assert.equal(mapHeight({ view: 844, top: 500, bar: 60 }), 320);
+  assert.equal(mapHeight({ view: 844, top: 240, bar: 60, opening: true }), 256, 'under it the opening starts');
+  assert.equal(mapHeight({ view: 568, top: 400, bar: 60, strip: 200 }), 256);
 });

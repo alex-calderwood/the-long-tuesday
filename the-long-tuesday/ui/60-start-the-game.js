@@ -31,7 +31,7 @@ import { turnFor, northFor, headWay, foundHtml } from './50-draw-the-screens.js'
 import { makeMusic } from './25-play-music.js';
 import { makeSounds } from './26-make-the-sounds.js';
 import { showPickMap } from './58-pick-on-the-map.js';
-import { makeTiltMap } from './59-show-mini-maps.js';
+import { makeTiltMap, mapHeight } from './59-show-mini-maps.js';
 import { locationAnswer, planWalk, keyboardInset, isStep } from './52-set-up-a-run.js';
 import { SAMPLE } from '../backstage/10-pretend-a-walker.js';
 import { stillTyping, looksLikeAddress } from '../trip/12-look-up-the-address.js';
@@ -67,7 +67,11 @@ let navCell = null;
 let tiltMap = null; // the walking map, one for each walk
 function showMap({ still = reducedMotion() } = {}) {
   const slot = walking() && screen === 'choose' && app.querySelector('#tilt-slot');
-  if (slot) (tiltMap ||= makeTiltMap(document)).show(slot, nav, mapData && mapData.streets, { still });
+  if (!slot) return;
+  slot.hidden = false; // to be measured
+  const strip = parseFloat(document.documentElement.style.getPropertyValue('--strip')) || 0, bar = app.querySelector('.bottom-bar');
+  slot.style.height = `${mapHeight({ view: window.innerHeight, top: slot.getBoundingClientRect().top + window.scrollY, bar: bar ? bar.offsetHeight : 0, strip, opening: session.round === 1 && !!session.opening })}px`;
+  (tiltMap ||= makeTiltMap(document)).show(slot, nav, mapData && mapData.streets, { still });
 }
 let passing = null; // the places already told near you (navigation/65)
 let watching = null; // what you are doing about the Sighting (navigation/66)

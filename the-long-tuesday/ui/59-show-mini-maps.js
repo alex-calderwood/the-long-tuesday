@@ -67,6 +67,10 @@ function largest(W, H, tilt) {
   for (let i = 0; i < 24; i++) { const r = (low + high) / 2, at = fits(r); if (at == null) high = r; else { low = r; me = at; } }
   return { r: low, me, tilt };
 }
+// The map's height on the walking screen: what is left above the bottom bar at the top of the page, so that all of it shows, and never less than
+// 20rem; less, 16rem, while the story's opening is there to start under it, or on a small phone, where the page scrolls to the rest.
+export const mapHeight = ({ view, top, bar = 0, strip = 0, opening = false }) => (opening ? 256 : Math.max(view < 700 ? 256 : 320, Math.floor(view - top - bar - strip)));
+
 // The view for places up to `far` meters off: the usual one when they fit in it, else from higher up, with you higher on the map and, if it
 // takes that, the ground leaning back less. The same at every heading, so that nothing jumps as you turn.
 export function fitView(far, W, H) {
