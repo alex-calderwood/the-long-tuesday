@@ -26,7 +26,7 @@ export const INSTANT_MS = 400;
 export const LOCATION_WORDS = {
   asking: 'If your phone asks, tap Allow.',
   granted: 'Your location is on and working.',
-  declined: 'Location was not allowed. To be asked again, tap Share my location.',
+  declined: 'Location was not allowed. To be asked again, go back and tap Share my location.',
   blocked: 'Location is off for this browser, or for this site. To turn it on:',
   unavailable: 'Your phone could not determine its location. Try again outdoors.',
   timeout: 'Your phone took too long to determine its location. Try again outdoors.',
