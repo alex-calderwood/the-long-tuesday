@@ -1,10 +1,11 @@
 // Dragging a row of a list to another place in it, by its handle: the row moves with the finger, the others make room, and it drops on release.
 // The handle also takes the up and down arrow keys. A list is ol[data-sort] with li[data-i] rows, each with a button[data-drag].
 export const moveItem = (list, from, to) => { const out = [...list]; out.splice(to, 0, ...out.splice(from, 1)); return out; };
-// rows: [{ top, height }] as they stood. dy: how far the row `from` has been moved. It goes after each row whose middle its own has passed.
+// rows: [{ top, height }] as they stood. dy: how far the row `from` has been moved. Going down it has passed a row when its bottom edge is below
+// that row's middle, going up when its top edge is above it: so a row stopped at either end of the list is last or first.
 export function dropAt(rows, from, dy) {
-  const middle = (r) => r.top + r.height / 2, at = middle(rows[from]) + dy;
-  return rows.filter((r, i) => i !== from && middle(r) < at).length;
+  const top = rows[from].top + dy, bottom = top + rows[from].height;
+  return rows.filter((r, i) => (i < from ? top >= r.top + r.height / 2 : i > from && bottom > r.top + r.height / 2)).length;
 }
 export const shifts = (rows, from, to) => rows.map((_, i) => (i > from && i <= to ? -rows[from].height : i < from && i >= to ? rows[from].height : 0));
 

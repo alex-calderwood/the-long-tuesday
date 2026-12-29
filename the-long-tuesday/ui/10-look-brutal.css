@@ -143,13 +143,14 @@ hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 .step-up { animation: step-up 360ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 @keyframes step-up { from { transform: translateY(100%); } }
 /* With the keyboard up, the address step is as tall as what still shows (visualViewport): the field, the results under it, which scroll, and
-   the bar just above the keys. Nothing covers anything. */
+   the bar just above the keys, with only the solid button and Back, so that the field has room on the smallest phone. Nothing covers anything. */
 body.keyboard main:has(.find) { position: fixed; top: var(--shown-top); left: 0; right: 0; height: var(--shown-height); min-height: 0; overflow: hidden; padding-bottom: 0; background: var(--paper); }
 body.keyboard main:has(.find) > :is(header, h1, #no-location) { display: none; }
 body.keyboard main .find { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
 body.keyboard main .find input { min-height: 2.8rem; padding-top: 0.3rem; }
 body.keyboard main .find #to-list .link { padding: 0.6rem 0; }
 body.keyboard main .bottom-bar { position: static; margin-top: 0; padding-bottom: 0; }
+body.keyboard main:has(.find) .bottom-bar > button:not(.primary, .back) { display: none; }
 body.keyboard main .bottom-bar > button { min-height: 3rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 body.keyboard #pretend { display: none; }
 @media (prefers-reduced-motion: reduce) { .step-up { animation: none; } .how-far i, button::after, button::before, a.band::after, a.band::before { transition: none !important; } }
