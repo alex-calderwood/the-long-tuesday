@@ -158,6 +158,18 @@ button:active .settings-sign .b { transform: translateX(-8px); }
 .places-map .trip-mark.from { fill: var(--ink); stroke: var(--paper); }
 .places-map .trip-no { fill: var(--ink); font-size: 16px; }
 .kind-sign svg .no { fill: var(--ink); stroke: none; }
+/* The marks of the places to walk to: one look on the map, the card and the lines. */
+.pin-next :is(circle, rect), .pin-dest rect, .pin-laterstop circle, .pin-laterdest rect { fill: var(--ink); }
+.pin-next text, .pin-dest text { fill: var(--paper); }
+.pin-waiting circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.pin-waiting text { fill: var(--ink); }
+.mark { flex: none; width: 1.9rem; height: 1.9rem; }
+.where .mark { width: 1.4rem; height: 1.4rem; vertical-align: middle; }
+/* The other kind of walk says its length on one line: where that does not fit beside Back, it takes the next one. */
+.bottom-bar > button[data-act="goRoute"]:not(.primary) { flex: 1 1 auto; white-space: nowrap; }
+.options { list-style: none; margin: 1rem 0; padding: 0; }
+.options > li { display: flex; align-items: center; gap: 0.8rem; min-height: 2.8rem; line-height: 1.25; }
+.options .at { flex: none; margin-left: auto; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .places-map .you-here circle { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
 .places-map .you-here .in { fill: var(--paper); stroke: none; }
 .places-zoom { position: absolute; right: 0; top: 0; display: grid; gap: 1px; }

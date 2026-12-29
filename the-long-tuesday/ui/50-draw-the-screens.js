@@ -12,7 +12,7 @@ import { goalOfTheWalk } from '../engine/76-pick-the-opening.js';
 import { moveFor, beatOf, storyOf, closedStories, MAX_PLAYERS } from '../engine/30-play-the-session.js';
 import { planTurns } from '../engine/10-judge-the-group.js';
 import { dial } from './44-draw-the-compass.js';
-import { esc, placeCard, directionCard, stop, steps, roadLine, pickOne, backButton, bottomBar } from './48-draw-the-parts.js';
+import { optionMark, esc, placeCard, directionCard, stop, steps, roadLine, pickOne, backButton, bottomBar } from './48-draw-the-parts.js';
 
 import { wordsFor } from '../engine/78-pick-a-sighting.js';
 import { sayWhere, sayChoice } from '../navigation/50-say-it-short.js';
@@ -68,11 +68,14 @@ ${bottomBar('<button class="primary" data-act="tryAgain">Try again</button>', ba
   // Each way shows what waits there: the storylet's icon, and what they saw there.
   const what = (o) => { let b = null; try { b = beatOf(v.story, o.thing); } catch { /* not a storylet */ } return { b, promise: o.says || (b && wordsFor(v.story, o.thing)) || '' }; };
   const ways = n.options.map((o, i) => {
+    if (o.waiting) return '';
     const w = what(o);
-    const card = { i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, kind: o.kind, label: o.home ? '' : placeLabel(o), name: o.name, n: o.n, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise };
+    const card = { i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, kind: o.kind, label: o.home ? '' : placeLabel(o), name: o.name, n: o.n, no: o.no, mark: o.thing === STOP ? 'next' : o.thing === DEST ? 'dest' : o.no ? 'waiting' : '', icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise };
     // A stop: its number for a headline, and under it what comes after and the distance over every leg still ahead.
     return placeCard(o.thing === STOP ? { ...card, words: `Stop ${o.n} of ${o.of}: ${o.name}`, icon: '', after: `Then ${esc(o.then)}, <span id="all-${i}">${formatDistance(metersInAll(o))}</span> in all` } : card);
   }).join('');
+  // What waits: a short line each, its mark, what and where it is, and how far. What is there is told when you get there.
+  const lines = n.options.map((o, i) => (o.waiting ? `<li data-way="${i}">${optionMark('waiting', o.no)}<span>${esc([placeLabel(o), o.name].join(', '))}</span><span class="at" id="dist-${i}">${formatDistance(o.dist)}</span></li>` : '')).join('');
   // With no destination there is a direction instead, and what the player set out to do. It names no place, because there is none to get to.
   const goal = goalOfTheWalk(v.session, v.story);
   const there = n.options.some((o) => o.thing === DEST || o.thing === STOP) ? '' : n.loose
@@ -82,7 +85,7 @@ ${bottomBar('<button class="primary" data-act="tryAgain">Try again</button>', ba
 ${opening(v)}
 ${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
 ${there}${ways}
-<div id="tilt-slot" hidden></div>
+${lines ? `<ol class="options">${lines}</ol>\n` : ''}<div id="tilt-slot" hidden></div>
 ${stillReading(v)}
 ${bottomBar(n.headingFrom === 'compass' || !v.canCompass ? '' : '<button data-act="compass">Turn on compass</button>')}`;
 }

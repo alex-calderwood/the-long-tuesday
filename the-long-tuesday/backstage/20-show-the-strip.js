@@ -5,7 +5,7 @@ import { makeWalker, makeClock, PACES, FIRST_SPEED, TIMES, SAMPLE } from './10-p
 const TICK_MS = 250;
 
 // What the buttons walk to: the name of each place on screen, or nothing.
-export const walkButtons = (ways) => [0, 1, 2, 3].map((i) => (ways[i] ? ways[i].name : ''));
+export const walkButtons = (ways) => [0, 1, 2, 3, 4].map((i) => (ways[i] ? (ways[i].no ? `${ways[i].no}, ${ways[i].name}` : ways[i].name) : ''));
 
 // Which button is the one in use: 'stand', 'away', or the number of the place it walks to.
 export const inUse = (doing, ways) => (doing.what === 'toward' ? String(ways.findIndex((w) => w.lat === doing.lat && w.lon === doing.lon)) : doing.what);
@@ -42,7 +42,7 @@ export function stripHtml({ player = false } = {}) {
   const title = `<div class="pretend-title"><span class="pretend-name">Simulated walk</span><span class="pretend-doing" role="status"></span><span class="pretend-speed"><span class="pretend-bars" aria-hidden="true">${PACES.map((_, i) => `<i style="height:${Math.round(25 + (75 * i) / (PACES.length - 1))}%"></i>`).join('')}</span><span class="pretend-pace"></span></span></div>
 `;
   const speed = `<select data-pretend="speed" aria-label="Walking speed">${PACES.map(([v, name]) => `<option value="${v}"${v === FIRST_SPEED ? ' selected' : ''}>${name}</option>`).join('')}</select>`;
-  return `${player ? '' : title}<div class="pretend-places">${[0, 1, 2, 3].map((i) => `<button data-pretend="${i}" disabled hidden></button>`).join('')}</div>
+  return `${player ? '' : title}<div class="pretend-places">${[0, 1, 2, 3, 4].map((i) => `<button data-pretend="${i}" disabled hidden></button>`).join('')}</div>
 <div class="pretend-choice" hidden><button data-pretend="there">Go there</button><button data-pretend="on">Keep going</button></div>
 <div class="pretend-rest">${player ? '<button data-pretend="forward">Walk on</button>' : '<button data-pretend="away">Walk away</button>'}<button data-pretend="stand">Stand still</button>
 ${speed}${player ? '' : `

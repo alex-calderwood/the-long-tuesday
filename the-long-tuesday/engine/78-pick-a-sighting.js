@@ -35,7 +35,7 @@ export const isDue = (session, { speaking = false } = {}) => sinceLast(session) 
 
 // Grass and water cannot be put on a street corner: a storylet that only happens there waits for them, however long.
 const canMove = (kinds) => kinds.some((k) => k !== 'green' && k !== 'water');
-const underWay = (session, arc) => !arc.loose && (session.done || []).some((d) => d.story === arc.id);
+export const underWay = (session, arc) => !arc.loose && (session.done || []).some((d) => d.story === arc.id);
 // The same walk gives the same picks, so a test can be repeated; two walks do not. salt: one draw does not decide the next.
 const chance = (session, salt = 0) => { let h = Math.floor((session.startedAt || 0) % 2147483647) + 7919 * ((session.done || []).length + 1) + 104729 * (session.seen || 0) + 15485863 * salt; h = Math.imul(h ^ (h >>> 15), 2246822519); h = Math.imul(h ^ (h >>> 13), 3266489917); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -45,12 +45,18 @@ export function sawSomething(session) {
   return { ...session, sinceMark: walkedMeters(session), sightAfter: Math.round(SHORTEST_METERS + chance(session, 1) * (LONGEST_METERS - SHORTEST_METERS)) };
 }
 
+// Where a storylet may happen: at its own kind of place, or, when `anywhere` allows, at any, never moving grass or water to a corner.
+export const placeFor = (session, { arc, kinds }, anywhere, find) => find(kinds) || (anywhere && (canMove(kinds) || (beginsAnywhere(arc) && !underWay(session, arc))) ? find(null) : null);
+
 // What is seen now: { key, place, why }, or null. find(kinds): the best real place of those kinds to turn toward, or null; kinds null is any.
 export function nextSighting(session, story, { find, now = Date.now(), random = () => chance(session) }) {
   if (sightingOf(session) || !isDue(session)) return null;
-  const any = offerFor(session, story, now, { size: Infinity }).map((key) => ({ key, arc: storyOf(story, key), kinds: beatOf(story, key).livesAt || [] }));
+  // A storylet waiting at a place, and its arc, are reached on foot and are not seen as well.
+  const held = (session.waiting || []).map((w) => w.key), heldArcs = new Set(held.map((k) => storyOf(story, k)).filter((a) => !a.loose).map((a) => a.id));
+  const any = offerFor(session, story, now, { size: Infinity }).filter((key) => !held.includes(key)).map((key) => ({ key, arc: storyOf(story, key), kinds: beatOf(story, key).livesAt || [] }))
+    .filter((x) => !heldArcs.has(x.arc.id));
   const walk = arcsOfTheWalk(story, session.opener), start = startingArcs(story, session.opener), last = session.lastArc;
-  const at = (x, anywhere, why) => { const place = find(x.kinds) || (anywhere && (canMove(x.kinds) || (beginsAnywhere(x.arc) && !underWay(session, x.arc))) ? find(null) : null); return place && { key: x.key, place, why }; };
+  const at = (x, anywhere, why) => { const place = placeFor(session, x, anywhere, find); return place && { key: x.key, place, why }; };
   const first = (list, anywhere, why) => { for (const x of list) { const hit = at(x, anywhere(x), why); if (hit) return hit; } return null; };
   const mine = any.filter((x) => underWay(session, x.arc)), own = any.filter((x) => walk.has(x.arc.id) && !underWay(session, x.arc));
   const waited = (x) => walkedMeters(session) - ((session.arcAt || {})[x.arc.id] || 0) >= ANY_PLACE_METERS;

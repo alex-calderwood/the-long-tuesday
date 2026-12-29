@@ -49,10 +49,17 @@ const whereText = (label, name) => (label === 'Corner' ? `Corner of ${name}` : [
 export const placeCard = (o) => {
   const going = o.kind === 'dest' || o.meters == null; // "To" a destination, "Toward" something: the headline says it whole
   const headline = o.words || (going ? [o.label, o.name].filter(Boolean).join(' ') : o.name || o.label);
-  const where = o.after ? o.after : esc(o.words ? whereText(o.label, o.name) : going ? '' : o.label);
+  const said = o.after ? o.after : esc(o.words ? whereText(o.label, o.name) : going ? '' : o.label);
+  // A card that shows a drawing has its mark in the small line.
+  const where = o.mark && o.words && o.icon ? `${optionMark(o.mark, o.no)} ${said}` : said;
   const num = `<span class="num" id="dist-${o.i}">${esc(o.distance)}</span>`;
-  return `<div class="place-card way" data-way="${o.i}"><span class="drawing">${o.words && o.icon ? o.icon : kindSign(o.kind, o.n)}</span><div class="between"><p class="promise">${esc(headline)}</p>${where ? '' : num}</div>${dial(o.turn, o.north)}${where ? `<div class="where"><span>${where}</span>${num}</div>` : ''}${o.meters == null ? '' : `<span class="how-far" aria-hidden="true"><i id="length-${o.i}" style="width:${barLength(o.meters)}%"></i></span>`}</div>`;
+  return `<div class="place-card way" data-way="${o.i}"><span class="drawing">${o.words && o.icon ? o.icon : o.mark ? optionMark(o.mark, o.no) : kindSign(o.kind, o.n)}</span><div class="between"><p class="promise">${esc(headline)}</p>${where ? '' : num}</div>${dial(o.turn, o.north)}${where ? `<div class="where"><span>${where}</span>${num}</div>` : ''}${o.meters == null ? '' : `<span class="how-far" aria-hidden="true"><i id="length-${o.i}" style="width:${barLength(o.meters)}%"></i></span>`}</div>`;
 };
+
+// The mark of a place you can walk to, the same on the map, the card and the lines: a solid disc for the next stop, a solid square for the
+// destination or home, a ringed disc for what waits, each with its number; small and without one for the places after the next. Around 0,0.
+export const optionShape = (type, r, no) => `${type === 'dest' || type === 'laterdest' ? `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}"/>` : `<circle r="${type === 'waiting' ? r - 1.5 : r}"/>`}${no ? `<text dy="0.36em" text-anchor="middle" font-size="${r + 3}">${no}</text>` : ''}`;
+export const optionMark = (type, no) => `<svg class="mark pin-${type}" viewBox="-16 -16 32 32" role="img" aria-label="Number ${no}">${optionShape(type, 16, no)}</svg>`;
 
 // Which way to go, when there is no place to get to: what the player set out to do, if that is not done, and the way under it.
 export const directionCard = ({ turn, north, way, goal = '', icon = '' }) => `<div class="place-card way${goal ? '' : ' plain'}" data-way="loose">${goal ? `<span class="drawing">${icon}</span>` : ''}<div class="between"><p class="promise"${goal ? '' : ' id="dist-loose"'}>${esc(goal || way)}</p>${goal ? `<span class="num" id="dist-loose">${esc(way)}</span>` : ''}</div>${dial(turn, north)}</div>`;

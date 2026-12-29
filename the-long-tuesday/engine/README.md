@@ -17,6 +17,7 @@ Keep the rules of one play-through (rounds, which storylets are on offer, what e
 - `44-choose-the-words.js`: Puts a word where a storylet says `$color`: one from a shared set, or what is true now. Uses RiTa.
 - `76-pick-the-opening.js`: Why the player set out: one of the openings that fit the destination, and the arcs that come with it.
 - `78-pick-a-sighting.js`: When something new is seen, and what: the distance to the next Sighting, which storylet goes first, and what is gone once you keep going.
+- `79-keep-places-waiting.js`: The places near you where a storylet waits, their numbers, and reaching one.
 - `77-open-the-arcs.js`: Each arc's state (not open, open, in progress, finished), who opened it and its next storylets.
 - `80-keep-the-goals.js`: The goal of each walk, and the goal's own sentence for how it went.
 - `85-explain-a-storylet.js`: Why a storylet can or cannot come up right now: each condition, whether it holds, and whether it is a trigger.

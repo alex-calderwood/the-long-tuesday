@@ -570,14 +570,27 @@ test('at ten places there is no field', () => {
 });
 
 test('the walking card of a stop has its own mark, its number, what comes after and the distance in all', () => {
-  const way = { thing: '@stop', kind: 'stop', name: 'Cafe', lat: 40.003, lon: -74, dist: 300, bearing: 0, n: 1, of: 2, then: 'Park', later: [{ lat: 40.006, lon: -74 }] };
+  const way = { thing: '@stop', kind: 'stop', name: 'Cafe', lat: 40.003, lon: -74, dist: 300, bearing: 0, no: 1, n: 1, of: 2, then: 'Park', later: [{ lat: 40.006, lon: -74 }] };
   const s = begin(startSession(story, { mode: 'run' }), story);
   const html = screens.choose({ ...base, session: s, nav: { phase: 'ready', pos: { lat: 40, lon: -74 }, heading: 0, options: [way], loose: null } });
-  assert.match(html, /data-kind="stop"/);
+  assert.match(html, /class="mark pin-next"[\s\S]*>1<\/text>/);
   assert.match(html, /class="promise">Stop 1 of 2: Cafe</);
   assert.match(words(html), /Then Park\b[\s\S]*in all/);
   assert.match(html, /id="all-0"/);
   assert.doesNotMatch(html, /Go in any direction|data-kind="dest"/);
   assert.notEqual(kindPicture('stop'), kindPicture('dest'));
   assert.notEqual(kindPicture('stop'), kindPicture('no such kind'));
+});
+
+test('what waits is a line each under the next place: its number, what and where, and how far, with no story words and no button', () => {
+  const s = begin(startSession(story, { mode: 'run' }), story);
+  const way = { thing: '@destination', kind: 'dest', name: 'Pier', lat: 40.003, lon: -74, dist: 300, bearing: 0, no: 1 };
+  const wait = { thing: s.offer?.[0] || 'x/1', kind: 'food', name: 'Joe\'s <Diner>', lat: 40.001, lon: -74, dist: 111, bearing: 90, no: 2, waiting: true };
+  const html = screens.choose({ ...base, session: s, nav: { phase: 'ready', pos: { lat: 40, lon: -74 }, heading: 0, options: [way, wait], loose: null } });
+  assert.match(html, /class="mark pin-dest"[\s\S]*To Pier/);
+  const line = html.match(/<ol class="options">([\s\S]*?)<\/ol>/)[1];
+  assert.match(line, /<li data-way="1">[\s\S]*pin-waiting[\s\S]*>2<\/text>[\s\S]*Cafe, Joe&#39;s &lt;Diner&gt;|Cafe, Joe's &lt;Diner&gt;/);
+  assert.match(line, /id="dist-1"/);
+  assert.doesNotMatch(line, /<button|class="promise"/);
+  assert.equal((html.match(/class="place-card way/g) || []).length, 1);
 });

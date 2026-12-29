@@ -2,6 +2,7 @@
 // scene is told. An arc closes
 // at its last storylet, and a storylet can open other arcs (77-open-the-arcs). Only arriving moves an arc on, teaches a name, or hands over a thing. People carry over from story to story. Every function returns a new state; nothing
 // is changed in place. Every word comes from story: the sentences as written, and the $words in them from its word sets (44-choose-the-words).
+import { loadWaiting } from './79-keep-places-waiting.js';
 import { LEVELS } from '../check/20-find-the-gaps.js';
 import { pickEnding } from './50-pick-the-ending.js';
 import { pickWords, fillIn, sayNow } from './44-choose-the-words.js';
@@ -254,6 +255,7 @@ export function upgradeSave(saved, story, now = Date.now()) {
     for (const k of ['spots', 'seenAt', 'hooks']) delete s[k];
     if (!s.sighting || !['left', 'right'].includes(s.sighting.side) || !(s.sighting.turn || s.sighting.chosen) || !known.has(s.sighting.thing) || done.some((d) => d.key === s.sighting.thing)) s.sighting = null;
     s.walk = walkOf(saved);
+    if (saved.waiting) s.waiting = loadWaiting(saved.waiting, known, done);
     if (saved.phase === 'opening' && !done.length) return { ...s, round: 0, phase: 'opening', offer: [], current: null, last: null };
     if (saved.phase === 'ended') { const { settled: _s, ...ending } = saved.ending || {}; return { ...s, round: saved.round, phase: 'ended', last: null, ending }; }
     const lastOk = saved.last && known.has(saved.last.key);

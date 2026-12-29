@@ -151,32 +151,33 @@ body.keyboard main .find input { min-height: 2.8rem; padding-top: 0.3rem; }
 body.keyboard main .find #to-list .link { padding: 0.6rem 0; }
 body.keyboard main .bottom-bar { position: static; margin-top: 0; padding-bottom: 0; }
 body.keyboard main:has(.find) .bottom-bar > button:not(.primary, .back) { display: none; }
-body.keyboard main:has(.find) .bottom-bar > .primary { flex: 1 1 0; order: 0; white-space: nowrap; }
-body.keyboard main:has(.find) .bottom-bar > button.back { min-width: 0; }
+body.keyboard main:has(.find) .bottom-bar > .primary { flex: 1 1 0; order: 0; white-space: nowrap; font-size: 1rem; }
+body.keyboard main:has(.find) .bottom-bar > button.back { min-width: 0; font-size: 0; } /* its arrow alone, so that the length fits beside it */
 body.keyboard main .bottom-bar > button { min-height: 3rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 body.keyboard #pretend { display: none; }
 @media (prefers-reduced-motion: reduce) { .step-up { animation: none; } .how-far i, button::after, button::before, a.band::after, a.band::before { transition: none !important; } }
 
 /* The walking map: the streets around you on a ground that leans back toward a horizon, fading there and at the near edge. It takes the height
-   that is free between the cards and the bottom bar, and is the same view at every height: you are 62% of the way down, with the eye far enough
-   from the ground that the streets drawn reach the top. */
-#tilt-slot:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 12rem; }
-.tilt-map { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0 calc(-1 * var(--edge)); overflow: hidden; container-type: size; }
+   that is free between the cards and the bottom bar, at least 20rem. You are 62% of the way down, and higher, seen from higher up, when that is
+   what it takes to show every place you can walk to (59). */
+#tilt-slot:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 20rem; }
+.tilt-map { position: relative; flex: 1 1 0; min-height: 20rem; margin: 0 calc(-1 * var(--edge)); overflow: hidden; container-type: size; }
 .tilt-far { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to top, transparent, var(--a) 14%, var(--a) 62%, transparent 100%); mask-image: linear-gradient(to top, transparent, var(--a) 14%, var(--a) 62%, transparent 100%); }
-.tilt-view { position: absolute; inset: 0; perspective: 178cqh; perspective-origin: 50% 62.2cqh; }
-.tilt-plane { position: absolute; left: 50%; top: 62.2cqh; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.tilt-view { position: absolute; inset: 0; perspective: 178cqh; perspective-origin: 50% var(--me, 62.2cqh); }
+.tilt-plane { position: absolute; left: 50%; top: var(--me, 62.2cqh); width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
 .tilt-plane svg { position: absolute; display: block; max-width: none; overflow: hidden; }
 .tilt-ground { will-change: transform; }
 .tilt-ground path { fill: none; stroke: var(--ink); stroke-width: calc(4.5px * var(--thin, 1)); stroke-linecap: round; stroke-linejoin: round; }
 /* Dimmer than the arrow, where the phone can mix the two tones (iOS 16.2 on). */
 @supports (color: color-mix(in srgb, currentcolor 48%, currentcolor)) { .tilt-ground path { stroke: color-mix(in srgb, var(--ink) 48%, var(--paper)); } }
 .tilt-ground path.busy { stroke-width: calc(8px * var(--thin, 1)); }
-.tilt-place { fill: var(--ink); stroke: var(--paper); stroke-width: 4; }
-.tilt-marks :is(circle, rect) { fill: var(--ink); stroke: var(--paper); stroke-width: 4; }
-.tilt-marks text { fill: var(--paper); transform-box: fill-box; transform-origin: center; transform: rotate(var(--upright, 0deg)); }
 .tilt-arrow { fill: var(--ink); stroke: var(--paper); stroke-width: 7; stroke-linejoin: miter; paint-order: stroke; }
 .tilt-tail, .tilt-tip { fill: none; }
 .tilt-me { fill: var(--paper); stroke: var(--ink); stroke-width: 5; }
+/* The marks stand upright over the map, one unit to a pixel (59 places them). */
+.tilt-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tilt-pins .pin :is(circle, rect) { stroke: var(--paper); stroke-width: 2; }
+.tilt-pins .pin-waiting circle { stroke: var(--ink); }
 
 /* Walking: where you are, three ways to go, how far each is. */
 .you { margin: 1.4rem 0 0; }
