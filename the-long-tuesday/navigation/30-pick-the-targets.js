@@ -2,7 +2,7 @@
 import { distanceMeters, bearingDegrees } from './10-measure-the-ground.js';
 
 export const MAX_RADIUS = 3000; // the furthest anything is looked for, in meters
-export const KIND_LABEL = { green: 'Park', water: 'Water', transit: 'Subway', faith: 'Faith', books: 'Library', civic: 'Civic', food: 'Cafe', square: 'Square', art: 'Art', corner: 'Corner', dest: 'To' };
+export const KIND_LABEL = { green: 'Park', water: 'Water', transit: 'Subway', faith: 'Faith', books: 'Library', civic: 'Civic', food: 'Cafe', square: 'Square', art: 'Art', corner: 'Corner', dest: 'To', stop: 'Stop' };
 // The word shown for a place: its own when it has one (a viewpoint, a beach), else its kind's.
 export const placeLabel = (o) => o.label || KIND_LABEL[o.kind] || 'Place';
 

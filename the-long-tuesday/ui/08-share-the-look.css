@@ -56,6 +56,10 @@ button.back:active::after, a.band.back:active::after { background: var(--ink); }
 .bottom-bar > .primary { order: -2; }
 .bottom-bar:not(:has(> button:not(.primary, .back), > a)) > button.back { flex-grow: 1; } /* nothing shares its row */
 .bottom-bar:has(> .back) > button:not(.primary, .back) { justify-content: flex-end; } /* at the far end of the row, so it is not read as part of Back */
+/* The route page can have three quieter things, which do not fit in a row on a phone: each takes the width, Back last. */
+@media (max-width: 40rem) {
+  .bottom-bar:has(> [data-act="bestOrder"]):has(> [data-act="goRoute"]:not(.primary)) > button:not(.primary) { flex: 1 1 100%; order: 0; justify-content: flex-start; }
+}
 
 /* What kind of place it is: a small square picture, as on a park or subway sign. */
 .kind-sign { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; background: var(--ink); color: var(--paper); }
@@ -150,6 +154,10 @@ button:active .settings-sign .b { transform: translateX(-8px); }
 .places-map .pin g { fill: none; stroke: var(--ink); stroke-width: 2.2; }
 .places-map .pin.on > path { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
 .places-map .pin.on g { stroke: var(--paper); }
+.places-map .trip-mark { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.places-map .trip-mark.from { fill: var(--ink); stroke: var(--paper); }
+.places-map .trip-no { fill: var(--ink); font-size: 16px; }
+.kind-sign svg .no { fill: var(--ink); stroke: none; }
 .places-map .you-here circle { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
 .places-map .you-here .in { fill: var(--paper); stroke: none; }
 .places-zoom { position: absolute; right: 0; top: 0; display: grid; gap: 1px; }

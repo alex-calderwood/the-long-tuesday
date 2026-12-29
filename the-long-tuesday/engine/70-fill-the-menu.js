@@ -17,7 +17,11 @@ export function fillTheMenu(session, story) {
   const arcOf = new Map(story.stories.flatMap((s) => s.beats.map((b) => [b.key, s.id])));
   const nameOf = new Map(story.stories.map((s) => [s.id, s.name]));
   const carrying = (session.carrying || []).map((id) => (story.things || []).find((t) => t.id === id)).filter(Boolean).map(({ id, name, text, icon }) => ({ id, name, text, icon }));
-  const happened = (session.done || []).map((d) => byKey.get(d.key)).filter((b) => b && b.recap).map((b) => { const t = told.find((x) => x.key === b.key && x.kind === 'scene'); return { key: b.key, text: fillIn(b.recap, { ...pickWords(session, story, arcOf.get(b.key), [b.recap]), ...((t && t.words) || {}) }), where: placeName(t), kind: (t && t.place) || null }; });
+  const recap = (b) => { const t = told.find((x) => x.key === b.key && x.kind === 'scene'); return { key: b.key, text: fillIn(b.recap, { ...pickWords(session, story, arcOf.get(b.key), [b.recap]), ...((t && t.words) || {}) }), where: placeName(t), kind: (t && t.place) || null }; };
+  // The stops reached are listed among the scenes: each says how many had been played by then.
+  const trip = session.trip || {}, stops = (trip.stops || []).slice(0, trip.reached || 0).map((p, i) => ({ after: p.after || 0, key: `stop-${i + 1}`, text: `Stop ${i + 1}, ${p.name}`, where: '', kind: 'stop', n: i + 1 }));
+  const done = session.done || [], at = (n) => stops.filter((x) => Math.min(x.after, done.length) === n).map(({ after: _, ...x }) => x);
+  const happened = [...at(0), ...done.flatMap((d, i) => { const b = byKey.get(d.key); return [...(b && b.recap ? [recap(b)] : []), ...at(i + 1)]; })];
   const { current } = listGoals(session, story), setOut = goalOfTheWalk(session, story);
 
   // The opening first, then everything in the order it was shown. What follows at the same place goes under the same heading.

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { placesMap, placeAt, toScreen, firstView, zoomed, moved, fromScreen } from './49-draw-the-places.js';
-import { spotAt, spotHtml } from './58-pick-on-the-map.js';
+import { spotAt, spotHtml, pickMapHtml } from './58-pick-on-the-map.js';
 import { tagColors, tag, steps, cropToDrawing, placeCard, TAG_COLORS } from './48-draw-the-parts.js';
 import { barLength } from './44-draw-the-compass.js';
 
@@ -76,4 +76,14 @@ test('a tap on the map picks the ground under the finger, named for its place, i
   assert.deepEqual(spotAt(pos, null, data), { name: 'Elm Street', lat: pos.lat, lon: pos.lon, kind: 'dest' });
   assert.equal(spotAt({ lat: 39.2, lon: -94.6 }, null, data).name, 'Selected location');
   assert.match(spotHtml({ ...place(1), name: '<b>' }, pos), /class="place-name">&lt;b&gt;</);
+});
+
+test('the places already chosen are on the map you pick from: a disc for a stop, a square for the destination', () => {
+  const marks = [{ lat: pos.lat + 0.001, lon: pos.lon, kind: 'stop', n: 3 }, { lat: pos.lat, lon: pos.lon + 0.001, kind: 'dest' }];
+  const html = placesMap([], [], pos, { x: 0, y: 0, across: 1000 }, { w: 400, h: 400 }, null, marks);
+  assert.match(html, /<circle class="trip-mark"[^>]*r="\d+"/);
+  assert.match(html, />3<\/text>/);
+  assert.match(html, /<rect class="trip-mark"/);
+  assert.match(pickMapHtml(true, false), /<h1>Choose a place<\/h1>[\s\S]*Add to the route/);
+  assert.match(pickMapHtml(true, true), /<h1>Choose a start<\/h1>/);
 });

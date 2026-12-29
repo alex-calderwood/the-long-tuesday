@@ -22,7 +22,7 @@ import { tileKey } from '../navigation/20-read-the-tiles.js';
 import { candidates, MAX_RADIUS, hasArrived } from '../navigation/30-pick-the-targets.js';
 import { watchPlaces } from '../navigation/65-pass-the-places.js';
 import { watchSighting } from '../navigation/66-watch-a-sighting.js';
-import { sayMilestone, sayWhere, sayChoice, HERE_METERS } from '../navigation/50-say-it-short.js';
+import { sayMilestone, sayStop, sayWhere, sayChoice, HERE_METERS } from '../navigation/50-say-it-short.js';
 import { newTelling, hear, newMove, watchMove, SCENE_METERS } from '../navigation/70-move-on.js';
 import { sightFinder, looseDirection, aimIsOld, aimNow } from '../navigation/32-look-ahead.js';
 import { formatDistance, useUnits, unitsNow, unitsFor } from '../navigation/10-measure-the-ground.js';
@@ -35,9 +35,11 @@ import { locationAnswer, planWalk, keyboardInset, isStep } from './52-set-up-a-r
 import { SAMPLE } from '../backstage/10-pretend-a-walker.js';
 import { stillTyping, looksLikeAddress } from '../trip/12-look-up-the-address.js';
 import * as G from '../engine/80-keep-the-goals.js';
+import { routeLegs, routeTrouble, loopNow, marked, bestOrder, readDraft, MOST_PLACES } from '../trip/50-lay-out-the-route.js';
+import { makeDraggable, moveItem } from './51-drag-to-reorder.js';
 import { makeRoutes } from './75-find-a-destination.js';
 import { makeDom, moveBetween, movesBetween, storyMoves, kindFor } from './55-move-between-screens.js';
-import { destWay, DEST, CLEAR_OF_DEST, whyNot, newTrip, upgradeTrip } from '../trip/40-keep-the-destination.js';
+import { DEST, STOP, CLEAR_OF_DEST, newTrip, upgradeTrip, nextWay, reachedStop, armedHome, nameAhead, placeKept, placesAhead, metersInAll } from '../trip/40-keep-the-destination.js';
 import { distanceMeters, bearingDegrees, compassWord } from '../navigation/10-measure-the-ground.js';
 
 const app = document.getElementById('app');
@@ -73,8 +75,12 @@ let compassOn = false;
 const map = makeMap();
 // Where to, set before a walk. results and note: what the search shows.
 const routes = makeRoutes(map);
-let draft = { query: '', results: [], note: '', dest: null };
-const cannotGo = () => whyNot(gps.pos, draft.dest); // 'far', 'here' or null
+// The route: its places in order, and whether it comes back to the start. loop is what was chosen last.
+let draft = { places: [], loop: true, query: '', results: [], note: '' };
+const fromHere = () => shared || pretending; // the walk starts where you are
+const theRoute = () => ({ shared: fromHere(), places: draft.places, loop: draft.loop, here: gps.pos });
+// Why the route cannot be walked as it stands: 'far', 'here', 'empty' (no location and nowhere to start), or null.
+const cannotGo = () => (!fromHere() && !draft.places.length ? 'empty' : routeTrouble(routeLegs({ ...theRoute(), loop: loopNow(theRoute()) }))?.why ?? null);
 let shared = false, noLocation = ''; // what was answered at the location step, and why a location that was asked for did not come
 let beginning = false;
 let lastAt = null; // where the last walk ended: a walk with no location starts there
@@ -88,7 +94,7 @@ const walking = () => !!(onRun() && ['choose', 'sighting'].includes(screen) && n
 const atScene = () => screen === 'found';
 // Browsers on computers know the event too, but no reading ever comes: a compass is in something you hold.
 const hasCompass = () => typeof window.DeviceOrientationEvent !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches;
-const view = () => ({ units: unitsNow(), pretending, shared, noLocation, trip: { ...draft, blocked: cannotGo() }, music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), reader: reader(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass() && !pretending, browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
+const view = () => ({ units: unitsNow(), pretending, shared, noLocation, trip: draft, music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), reader: reader(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass() && !pretending, browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
 // Updating: a newer build reloads the page while nothing is being read, and the session picks up where it was.
 const RESUME_FLAG = testGame ? 'running-story-resume-pretend' : 'running-story-resume';
 const updater = makeUpdater({
@@ -100,22 +106,23 @@ const updater = makeUpdater({
 const wallNow = Date.now.bind(Date); // taken before the test walk speeds up Date.now
 // savedAt, at (the game's own clock, which runs faster in a simulated walk) and ways are for the page behind the game: which saved game is
 // newer, and what waits where on its map. The game reads neither.
-const ways = () => (nav && nav.phase === 'ready' ? nav.options.filter((o) => o.thing !== DEST).map((o) => ({ key: o.thing, kind: o.kind, name: o.name, lat: o.lat, lon: o.lon })) : []);
-const persist = () => saveGame({ settings, music: music.isOn(), sounds: sounds.isOn(), muted: isMuted(), mode: session && session.mode, savedAt: wallNow(), simulated: pretending && !(session && session.chair), ahead: Math.max(0, Date.now() - wallNow()), at: Date.now(), session: session && { ...session, ways: ways() }, lastAt, tripDraft: draft.dest ? { dest: draft.dest } : null });
+const ways = () => (nav && nav.phase === 'ready' ? nav.options.filter((o) => o.thing !== DEST && o.thing !== STOP).map((o) => ({ key: o.thing, kind: o.kind, name: o.name, lat: o.lat, lon: o.lon })) : []);
+const persist = () => saveGame({ settings, music: music.isOn(), sounds: sounds.isOn(), muted: isMuted(), mode: session && session.mode, savedAt: wallNow(), simulated: pretending && !(session && session.chair), ahead: Math.max(0, Date.now() - wallNow()), at: Date.now(), session: session && { ...session, ways: ways() }, lastAt, tripDraft: { places: draft.places, loop: draft.loop } });
 
 function render() {
+  if (holding) return; // a row is in the player's hand: the page is drawn when it is let go
   if (covering) return; // the old page is still going; the new one is drawn once it is covered
   const typing = document.activeElement && document.activeElement.id === 'to-q' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   document.body.classList.toggle('dark', walking()); app.innerHTML = screens[screen](view());
   showMap();
   for (const svg of app.querySelectorAll(':is(.place-card, .sighting) .drawing .icon svg')) cropToDrawing(svg);
   // Drawing the screen again must not take the search field away from somebody typing in it.
-  if (typing) { const q = document.getElementById('to-q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(...typing); } }
+  if (typing) { const q = document.getElementById('to-q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(...typing); fieldToTop(); } }
   const middle = gps.pos || (shared ? null : startAt());
-  if (screen === 'pickMap' && middle) showPickMap(app, { pos: middle, going: shared, load: async (lat, lon, onPart) => (await map.around(lat, lon, SPOT_METERS, { onPart })).data, onPick: (s) => { spot = s; } });
+  if (screen === 'pickMap' && middle) showPickMap(app, { pos: middle, start: !shared && !draft.places.length, marks: marked(theRoute()), load: async (lat, lon, onPart) => (await map.around(lat, lon, SPOT_METERS, { onPart })).data, onPick: (s) => { spot = s; } });
 }
 // Where a walk with no location would start now.
-const startAt = () => planWalk({ shared: false, picked: draft.dest, last: lastAt, sample: SAMPLE }).start;
+const startAt = () => planWalk({ shared: false, places: draft.places, loop: true, last: lastAt, sample: SAMPLE }).start;
 // A step of setting up slides up into place from below (step-up, in the style sheet).
 function stepUp() { app.classList.remove('step-up'); void app.offsetWidth; app.classList.add('step-up'); }
 app.addEventListener('animationend', (ev) => { if (ev.target === app) app.classList.remove('step-up'); });
@@ -124,10 +131,17 @@ function fitKeyboard() {
   const vv = window.visualViewport;
   if (!vv) return;
   const typing = !!(document.activeElement && document.activeElement.id === 'to-q');
+  const was = document.body.classList.contains('keyboard');
   const up = keyboardInset({ inner: window.innerHeight, height: vv.height, typing, scale: vv.scale }) > 0;
   document.body.classList.toggle('keyboard', up);
   document.documentElement.style.setProperty('--shown-top', `${vv.offsetTop}px`);
   document.documentElement.style.setProperty('--shown-height', `${vv.height}px`);
+  if (up && !was) fieldToTop();
+}
+// With the keyboard up there is little room: the places already chosen scroll away above the field, so that it and its results show.
+function fieldToTop() {
+  const q = document.getElementById('to-q'), find = q && q.closest('.find');
+  if (find && document.body.classList.contains('keyboard')) find.scrollTop += q.getBoundingClientRect().top - find.getBoundingClientRect().top;
 }
 if (window.visualViewport) for (const type of ['resize', 'scroll']) window.visualViewport.addEventListener(type, fitKeyboard);
 // Every change of page moves (55). While the old page is being covered nothing is drawn, or a location reading would show the new one early.
@@ -271,9 +285,9 @@ const actions = {
     startGps(); render();
   },
   notNow() { located({ shared: !!pretending }); }, // on the test page the pretend position is the location
-  skipAddress() { draft = { ...draft, dest: null, results: [], note: '', query: '' }; persist(); go('stepPace'); },
-  toPace() { if (draft.dest && !cannotGo()) go('stepPace'); },
-  toAddress() { go('stepAddress'); },
+  // The solid button takes the route as it stands; the quieter one takes the other kind of walk. A route that cannot be walked stays, and says why.
+  goRoute(el) { draft.loop = el.dataset.loop === '1'; persist(); if (cannotGo()) render(); else go('stepPace'); },
+  toAddress() { go('stepRoute'); },
   compass() { compassOn = false; startCompass(); },
   tryAgain() { startGps(); if (!pretending) startCompass(); nav = { ...newNav(), round: session.round }; render(); },
   settings() { if (screen === 'settings') return; tmp.flipped = null; tmp.settingsBack = screen; tmp.settingsRunning = !!timer; go('settings'); },
@@ -306,15 +320,18 @@ const actions = {
   async beginRun() {
     if (beginning || cannotGo()) return;
     wakeVoice(); // in the tap, before anything is waited for
-    const { dest, start } = planWalk({ shared: shared || pretending, picked: draft.dest, last: lastAt, sample: SAMPLE });
+    if (shared && !pretending && !gps.pos) return;
+    const { trip, start } = planWalk({ ...theRoute(), here: gps.pos || lastAt || SAMPLE, last: lastAt, sample: SAMPLE });
     if (start && !await takeChair(start)) return;
+    // A loop has no place to name in the opening: it is told as a walk with no destination is.
+    const dest = trip && !trip.dest.home ? trip.dest : null;
     const startedAt = Date.now();
     const { opening, history } = nextWalkOpening(story, { dest, startedAt }, loadOpeningHistory());
     session = S.startSession(story, { mode: 'run', dest, now: startedAt, opening });
     if (start) session = { ...session, chair: start };
     saveOpeningHistory(history);
     mapData = null; tiltMap = null; nav = null;
-    if (dest) session = { ...session, trip: newTrip(dest) };
+    if (trip) session = { ...session, trip: newTrip(trip.dest, trip.stops) };
     passing = null; watching = null; comingBack = new Set();
     beginStory();
   },
@@ -338,9 +355,10 @@ const actions = {
     headTo(d);
   },
   pickMap() { spot = null; go('pickMap'); },
-  backToSetup() { go('stepAddress'); },
-  useSpot() { if (!spot) return; go('stepAddress'); headTo(newTrip(spot).dest); },
-  clearDest() { draft = { ...draft, dest: null, results: [], note: '', query: '' }; persist(); render(); },
+  backToSetup() { go('stepRoute'); },
+  useSpot() { if (!spot) return; go('stepRoute'); headTo(placeKept(spot)); },
+  removePlace(el) { draft.places = draft.places.filter((_, i) => i !== Number(el.dataset.i)); persist(); render(); },
+  bestOrder() { draft.places = bestOrder(theRoute()); persist(); render(); },
   startEffort() {
     const e = tmp.effort;
     e.started = true; e.between = false; e.last = performance.now(); e.spoken = 0; e.said = [];
@@ -388,7 +406,7 @@ app.addEventListener('change', (ev) => {
 // Typing a destination: up to five results, nearest first, without redrawing the field you are typing in.
 // One lookup at a time: typing on gives up the one before, so a slow service is never left answering old questions while yours waits.
 let findTimer = null, finding = null;
-const showFound = (results, note) => { draft.results = results; draft.note = note; const list = document.getElementById('to-list'); if (list) list.innerHTML = foundHtml(draft); };
+const showFound = (results, note) => { draft.results = results; draft.note = note; const list = document.getElementById('to-list'); if (list) list.innerHTML = foundHtml(draft); fieldToTop(); };
 app.addEventListener('input', (ev) => {
   if (ev.target.id !== 'to-q') return;
   const q = draft.query = ev.target.value;
@@ -406,7 +424,14 @@ app.addEventListener('input', (ev) => {
   }, looksLikeAddress(q) ? 700 : 400); // an address goes to a shared public service, so wait for a pause in typing
 });
 // A destination has been picked, by name or on the map.
-function headTo(dest) { draft = { ...draft, dest, results: [], note: '', query: '' }; persist(); render(); }
+function headTo(place) {
+  draft = { ...draft, places: [...draft.places, place].slice(0, MOST_PLACES), results: [], note: '', query: '' }; persist(); render();
+}
+let holding = false; // a row of the route is being dragged
+makeDraggable(app, {
+  move: (from, to) => { draft.places = moveItem(draft.places, from, to); persist(); render(); },
+  hold: (on) => { holding = on; if (!on) render(); },
+});
 app.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && ev.target.id === 'newname') {
     const b = app.querySelector('[data-act="addSetupPlayer"], [data-act="addPlayer"]');
@@ -444,7 +469,7 @@ function startGps() {
 function located({ shared: yes, why = '' }) {
   shared = yes; noLocation = why;
   if (!yes) endGps();
-  go('stepAddress');
+  go('stepRoute');
 }
 // Starts the walker for a walk with no location. Until it is there no other tap starts a walk, and without it none does: the phone is never asked
 // for a location the player did not offer.
@@ -465,7 +490,7 @@ async function simulate(on, from, { player = false } = {}) {
   try {
     if (on) {
       const { startPretend } = await import('../backstage/20-show-the-strip.js');
-      phone = startPretend(() => (nav ? [...nav.options, ...(nav.loose ? [nav.loose] : [])] : []), () => ({ found: 'scene', sighting: 'sighting' }[screen] || ''), { from, player, loose: () => (nav && nav.loose) || null, choosing: () => (screen === 'sighting' && nav ? nav.options.findIndex((o) => o.thing !== DEST) : -1), turn: () => (H.sightingOf(session) || {}).turn || null, streets: () => mapData && mapData.streets });
+      phone = startPretend(() => (nav ? [...nav.options, ...(nav.loose ? [nav.loose] : [])] : []), () => ({ found: 'scene', sighting: 'sighting' }[screen] || ''), { from, player, loose: () => (nav && nav.loose) || null, choosing: () => (screen === 'sighting' && nav ? nav.options.findIndex((o) => o.thing !== DEST && o.thing !== STOP) : -1), turn: () => (H.sightingOf(session) || {}).turn || null, streets: () => mapData && mapData.streets });
     } else { phone.stop(); phone = {}; }
     pretending = on;
     if (stopGps) startGps();
@@ -491,7 +516,8 @@ async function loadMapAndStart() {
   const still = () => nav && nav.round === round && session && session.startedAt === startedAt && session.phase === 'choose';
   const show = () => { if (walking()) render(); };
   // The destination needs no map: it is there at once, and the map comes while you run.
-  if (session.trip) { nav = withOptions(nav, [destWay(nav.pos, session.trip.dest)]); show(); if (round === 1) sayWay(nav.options[0].name, nav.options[0].bearing); }
+  const way = session.trip && nextWay(nav.pos, session.trip);
+  if (way) { nav = withOptions(nav, [way]); show(); if (round === 1) sayWay(way.name, way.bearing); }
   let { covered, live, data } = await map.around(lat, lon);
   if (!still()) return;
   // Out of town there may be little close by: look at all the map within reach.
@@ -511,9 +537,9 @@ const sayWay = (name, bearing, about) => speak(`${name}, ${compassWord(bearing)}
 // What the player can walk to: the destination, and what they have seen. The engine offers the same.
 function showWays() {
   if (H.sightingOf(session) && !S.available(session, story).includes(session.sighting.thing)) session = H.clearSighting(session);
-  const seen = H.sightingOf(session), t = session.trip;
+  const seen = H.sightingOf(session), way = session.trip && nextWay(nav.pos, session.trip);
   session = S.setOffer(session, story, seen ? [seen.thing] : []);
-  nav = withWays(nav, [...(t ? [destWay(nav.pos, t.dest)] : []), ...(seen ? [{ ...seen, fit: true }] : [])]);
+  nav = withWays(nav, [...(way ? [way] : []), ...(seen ? [{ ...seen, fit: true }] : [])]);
   persist();
 }
 
@@ -522,12 +548,12 @@ let lookedAt = -1;
 function lookForMore() {
   if (nav.phase !== 'ready' || !mapData || screen !== 'choose') return;
   const t = session.trip, meters = H.walkedMeters(session);
-  if (!t) pointSomewhere();
+  if (!t || !nextWay(nav.pos, t)) pointSomewhere(); // also a loop with no way home yet
   if (meters === lookedAt || H.sightingOf(session) || !H.isDue(session, { speaking: isSpeaking() })) return;
   lookedAt = meters;
   const find = sightFinder(nav.pos, mapData, {
     course: steadyCourse(session, nav.pos, nav.headingFrom === 'gps' ? nav.heading : null), pace: settings.pace, taken: P.knownNear(session, nav.pos), roads: mapIsLive,
-    ...(t ? { keep: (c) => distanceMeters(c, t.dest) > CLEAR_OF_DEST } : {}),
+    ...(t ? { keep: (c) => placesAhead(t).every((p) => distanceMeters(c, p) > CLEAR_OF_DEST) } : {}),
   });
   const next = H.nextSighting(session, story, { find });
   if (!next) return;
@@ -579,6 +605,7 @@ function onFix(c) {
     const points = walkOf(session).path.at(-1);
     session = { ...session, walk: addReading(walkOf(session), fix, session.startedAt) };
     if (walkOf(session).path.at(-1) !== points) { const { lat, lon } = walkOf(session).path.at(-1); lastAt = { lat, lon }; persist(); } // each new point of the path, so the page behind the game can follow the walk
+    keepTrip(fix);
   }
   if (onRun() && atScene() && scene) {
     const m = watchMove(scene.move, fix, SCENE_METERS);
@@ -614,8 +641,30 @@ function onFix(c) {
   if (r.arrived) arrive(r.arrived, r.level);
 }
 
+// The trip as you move, on whatever screen the walk is showing. At the next stop the next place takes its card and is said, and the walk
+// goes on. It is not a place reached to the story: no scene, no entry in the log of the walk, no goal met. Nothing being told is cut off.
+// Well away from the start of a loop, the way home is there to be offered.
+function keepTrip(fix) {
+  if (!session.trip || !(nav || atScene())) return; // nav: a walk is on, also under the menu or the settings
+  const reached = reachedStop(fix, session.trip, fix.accuracy, session.done.length);
+  const away = armedHome(fix, reached || session.trip, fix.accuracy);
+  const trip = away || reached;
+  if (!trip) return;
+  session = { ...session, trip };
+  const way = nextWay(fix, trip);
+  if (nav && nav.phase === 'ready') {
+    nav = withWays(nav, [...(way ? [way] : []), ...nav.options.filter((o) => o.thing !== STOP && o.thing !== DEST)]);
+    if (way) nav = { ...nav, loose: null };
+  }
+  persist();
+  const [next] = placesAhead(trip);
+  if (reached) speak(sayStop(trip.reached, trip.stops[trip.reached - 1].name, nameAhead(next), bearingDegrees(fix, next)), { queue: true, keep: true });
+  else if (way && way.thing === DEST) sayWay(way.name, way.bearing);
+  if (walking()) render();
+}
+
 // Nothing else is said while something new is on the screen, nor the last distance before a scene that will tell you itself.
-const hushed = (o, meters) => screen === 'sighting' || (o.thing !== DEST && meters <= 50);
+const hushed = (o, meters) => screen === 'sighting' || (o.thing !== DEST && o.thing !== STOP && meters <= 50);
 
 // Coming back to a place whose scene you have had: more of it, if there is more.
 function lookAround(fix) {
@@ -664,6 +713,7 @@ function paintNav() {
     if (seen && seen.turn) setText('to-turn', formatDistance(distanceMeters(nav.pos, seen.turn)));
     nav.options.forEach((o, i) => {
       setText(`dist-${i}`, formatDistance(o.dist));
+      if (o.thing === STOP) setText(`all-${i}`, formatDistance(metersInAll(o)));
       const el = app.querySelector(`[data-way="${i}"] .dial`);
       if (el) turnDial(el, turnFor(o, nav.heading), northFor(nav.heading), { still: reducedMotion() });
       const bar = document.getElementById(`length-${i}`);
@@ -689,7 +739,7 @@ function startCompass() {
 
 // npm run dev: the server says when it has built the game again. Unlike an update, this does not wait for a leg to be over.
 function reloadWithFiles() {
-  new EventSource('/live').addEventListener('built', () => { persist(); try { if (session && session.phase !== 'ended' && !['landing', 'home', 'stepLocation', 'stepAddress', 'stepPace', 'workoutSetup'].includes(screen)) sessionStorage.setItem(RESUME_FLAG, '1'); } catch { /* fine */ } location.reload(); });
+  new EventSource('/live').addEventListener('built', () => { persist(); try { if (session && session.phase !== 'ended' && !['landing', 'home', 'stepLocation', 'stepRoute', 'stepPace', 'workoutSetup'].includes(screen)) sessionStorage.setItem(RESUME_FLAG, '1'); } catch { /* fine */ } location.reload(); });
 }
 
 async function boot() {
@@ -717,7 +767,7 @@ async function boot() {
     const up = g.session && g.session.phase !== 'ended' ? S.upgradeSave(g.session, story) : null;
     // A walk saved with a destination keeps it, and nothing else about it.
     if (up) { const trip = upgradeTrip(up.trip); const { trip: _old, ...rest } = up; saved = { ...g, session: trip ? { ...rest, trip } : rest }; }
-    if (g.tripDraft && typeof g.tripDraft === 'object') draft = { ...draft, dest: g.tripDraft.dest || null };
+    draft = { ...draft, ...readDraft(g.tripDraft) };
     lastAt = g.lastAt || walkEnd(g.session);
     if (g.settings) { pickNarrator(g.settings.narrator); pickReader(g.settings.reader); }
     if (typeof g.music === 'boolean') music.setOn(g.music);

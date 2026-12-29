@@ -4,10 +4,10 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 
 ## What the player is shown
 
-- **One destination, or none.** A walk starts with the place the player chose. With no destination it starts with a direction, "Head north", under what the player set out to do, such as "Get your letter back". It names no place and has no bar, because there is nothing to arrive at. The game used to start with three places to choose from. That was three things to understand before anything had happened.
+- **A route, one place at a time** (Eric, December 29, 2026). He asked for loops and stops again. Alex had taken loops with a time to be back by out on December 25; there is still no time in it. The walking screen shows only the next place: a stop (a numbered disc) or the destination (a flag on the card, a square on the map). A stop is not a place reached to the story. A loop with no places starts with a direction, "Head north", under what the player set out to do, such as "Get your letter back". It names no place and has no bar, because there is nothing to arrive at. The game used to start with three places to choose from. That was three things to understand before anything had happened.
 - **Show only what the player needs, and know why they need it.** The list of 300 nearby places is gone: a player has no use for it. The search for places still finds hundreds, because the game needs them.
-- **Begin always works.** A destination is optional.
-- **The player never picks an end time.** A walk ends at the destination, or when the player ends it. The game used to ask for a time to arrive by, count the minutes to spare and offer timed loops. All of that is gone.
+- **Begin always works.** With a location, places are optional. Without one a walk needs a place to start from.
+- **The player never picks an end time.** A walk ends at the destination or back at the start of a loop, or when the player ends it. The game used to ask for a time to arrive by, count the minutes to spare and offer timed loops. All of that is gone; the loops that came back have no time in them.
 - **A destination can be typed or picked on a map.** Typing finds street addresses as well as names, in small towns as well as cities.
 - **Setting up a run is one thing to a screen** (Eric, December 28, 2026): location, then a place, then the pace. Every button is at the bottom of the screen, within reach of a thumb, and pressing it brings up the next thing. It used to be one page with everything on it.
 - **Sharing a location and choosing a place can both be passed over** (Eric, December 28, 2026), and the game adapts. With no location, or a refused one, the walk is simulated: the browser is never asked, a strip at the bottom is how the player walks, and the address, if given, is where they start. Without one they start where their last walk ended, or at a sample place, Washington Square in New York.
@@ -21,7 +21,7 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 ## When stories begin
 
 - **Nothing just appears.** Something new is a Sighting. It takes over the whole screen, and says where it is and what can be seen there, before anything else happens. The game used to add a row to a list without a word.
-- **One thing at a time, and the player answers it.** Turn toward it, or keep going. The list of up to three places is gone: the walking screen has the destination and at most the one place the player turned toward.
+- **One thing at a time, and the player answers it.** Turn toward it, or keep going. The list of up to three places is gone: the walking screen has the next place of the route and at most the one place the player turned toward.
 - **The choice is made by walking.** A Sighting has no buttons and no timer. Standing still decides nothing.
 - **The choice counts.** Turn toward it and the arc goes on. Keep going and that arc is gone for this walk. An arc the player has already been to gets one more chance. The arc they set out for always comes back later, so that it can end.
 - **It is a very short walk away**, and always off to one side, so that going there and keeping going are different things. Accepting is always a turn, and doing nothing is always going straight on. A place straight ahead is never picked, and neither is one on the road they are on, even around a bend. The nearest place comes first, and it is at most 160 m from the corner where they turn.

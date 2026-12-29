@@ -123,3 +123,8 @@ test('a distance can be hushed, and what is said names the place it is about', (
   const hushed = step(start, fix, { pace: 2, hush: (o, m) => { asked.push([o.thing, m]); return true; } });
   assert.deepEqual([hushed.say, hushed.about, asked], [[], null, [['a/1', 200]]]);
 });
+
+test('a stop is not something that step arrives at: the trip keeps count of them', () => {
+  const nav = withOptions({ ...newNav(), pos: { lat: 40, lon: -74, t: 0 } }, [{ thing: '@stop', kind: 'stop', name: 'Cafe', lat: 40, lon: -74 }]);
+  assert.equal(step(nav, { lat: 40, lon: -74, t: 1000, accuracy: 5 }, { pace: 2 }).arrived, null);
+});

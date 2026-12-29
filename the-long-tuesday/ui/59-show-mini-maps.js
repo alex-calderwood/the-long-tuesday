@@ -4,7 +4,7 @@
 import { meters, streetPath } from './49-draw-the-places.js';
 import { makeGlide, whole } from './44-draw-the-compass.js';
 import { distanceMeters } from '../navigation/10-measure-the-ground.js';
-import { DEST } from '../trip/40-keep-the-destination.js';
+import { DEST, STOP } from '../trip/40-keep-the-destination.js';
 
 export const AROUND = 700; // meters of streets drawn each way: far enough to reach the top of the map, where they fade out
 const DESIGNED = 225; // the height, in pixels, the view is drawn for. A taller or lower map is the same view, larger or smaller.
@@ -20,9 +20,10 @@ export function streetLines(center, streets) {
   return roads || busy ? { roads, busy } : null;
 }
 
-// Where you are going: the place you turned toward, else the destination, else the loose direction.
+// Where you are going: the place you turned toward, else the next stop or the destination, else the loose direction.
+const onTheTrip = (o) => o.thing === DEST || o.thing === STOP;
 export function headedFor(nav) {
-  return nav.options.find((o) => o.thing !== DEST && o.chosen !== false) || nav.options.find((o) => o.thing === DEST) || nav.loose || null;
+  return nav.options.find((o) => !onTheTrip(o) && o.chosen !== false) || nav.options.find(onTheTrip) || nav.loose || null;
 }
 // The same numbers the compass is turned by: how far the ground turns (north is up with no heading), and the bearing the arrow lies along.
 export function mapShows(nav) {
@@ -38,9 +39,18 @@ export const arrowShape = (length) => `M${-SHAFT} ${-GAP}V${-(length - HEAD_LONG
 
 const NEAR = AHEAD + 20; // the box of the drawing that holds you and the arrow
 const PLACE = 34;
+// The marks of places on the ground, in the streets' own meters: a numbered disc for a stop, a square for the destination. side: the square's.
+export function tripMarks(center, places, side) {
+  const n = (v) => Number(v.toFixed(1));
+  return places.map((p) => {
+    const [east, north] = meters(center, p), x = n(AROUND + east), y = n(AROUND - north);
+    if (p.kind !== 'stop') return `<rect x="${n(x - side / 2)}" y="${n(y - side / 2)}" width="${n(side)}" height="${n(side)}"/>`;
+    return `<circle cx="${x}" cy="${y}" r="${n(side * 0.62)}"/><text x="${x}" y="${y}" dy="0.36em" text-anchor="middle" font-size="${n(side * 0.82)}">${p.n}</text>`;
+  }).join('');
+}
 // The streets and, over them, you and the arrow: two layers on the same ground, so that only the streets fade toward the horizon.
 const MARKUP = `<div class="tilt-far"><div class="tilt-view"><div class="tilt-plane tilt-streets">
-<svg class="tilt-ground" viewBox="0 0 ${2 * AROUND} ${2 * AROUND}" width="${2 * AROUND * SHARP}" height="${2 * AROUND * SHARP}" style="left:${-AROUND * SHARP}px;top:${-AROUND * SHARP}px"><path class="roads"/><path class="busy"/><rect class="tilt-place" visibility="hidden"/></svg>
+<svg class="tilt-ground" viewBox="0 0 ${2 * AROUND} ${2 * AROUND}" width="${2 * AROUND * SHARP}" height="${2 * AROUND * SHARP}" style="left:${-AROUND * SHARP}px;top:${-AROUND * SHARP}px"><path class="roads"/><path class="busy"/><rect class="tilt-place" visibility="hidden"/><g class="tilt-marks"></g></svg>
 </div></div></div><div class="tilt-view"><div class="tilt-plane tilt-mine">
 <svg class="tilt-you" viewBox="${-NEAR} ${-NEAR} ${2 * NEAR} ${2 * NEAR}" width="${2 * NEAR * SHARP}" height="${2 * NEAR * SHARP}" style="left:${-NEAR * SHARP}px;top:${-NEAR * SHARP}px"><g class="tilt-toward"><path class="tilt-arrow"/><circle class="tilt-tail" cy="${-GAP}" r="1"/><circle class="tilt-tip" r="1"/></g><circle class="tilt-me" r="10"/></svg>
 </div></div>`;
@@ -54,9 +64,10 @@ export function makeTiltMap(doc = globalThis.document) {
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', 'The streets around you, the way you face up, with an arrow to where you are going');
   const q = (s) => el.querySelector(s);
-  const map = { plane: q('.tilt-streets'), mine: q('.tilt-mine'), ground: q('.tilt-ground'), place: q('.tilt-place'), drawings: 0 };
+  const map = { plane: q('.tilt-streets'), mine: q('.tilt-mine'), ground: q('.tilt-ground'), place: q('.tilt-place'), marks: q('.tilt-marks'), drawings: 0 };
   const roads = q('.roads'), busy = q('.busy'), toward = q('.tilt-toward'), arrow = q('.tilt-arrow'), tip = q('.tilt-tip');
   let center = null, drawnFrom = null, glide = null, lines = null;
+  let drawnMarks = '';
   let zoom = 1, mine = 1; // how much larger than drawn the ground shows, and you with the arrow on it
 
   const draw = ({ spin, bearing, x, y }) => {
@@ -64,6 +75,7 @@ export function makeTiltMap(doc = globalThis.document) {
     map.plane.style.transform = lean(zoom);
     map.mine.style.transform = lean(mine);
     map.ground.style.transform = `translate(${(-x * SHARP).toFixed(1)}px, ${(-y * SHARP).toFixed(1)}px)`;
+    el.style.setProperty?.('--upright', `${(-spin).toFixed(1)}deg`); // the numbers on the ground stay upright
     const length = arrowLength(whole(bearing + spin));
     toward.setAttribute('transform', `rotate(${bearing.toFixed(1)})`);
     arrow.setAttribute('d', arrowShape(length));
@@ -94,8 +106,12 @@ export function makeTiltMap(doc = globalThis.document) {
     const target = { spin, bearing, x: east, y: -north };
     if (!glide) { glide = makeGlide(target, draw, { angles: ['spin', 'bearing'], alive: () => el.isConnected }); draw(target); }
     else glide.to(target, { still });
-    // A place to get to has its square on the ground, when it is near enough to be on the map.
-    const near = typeof to.thing === 'string' && distanceMeters(nav.pos, to) <= AROUND;
+    // With stops, every place still ahead that is near enough has its mark.
+    const next = nav.options.find((o) => o.thing === STOP);
+    const marks = next ? tripMarks(center, [next, ...next.later].filter((p) => distanceMeters(nav.pos, p) <= AROUND), side) : '';
+    if (marks !== drawnMarks) map.marks.innerHTML = drawnMarks = marks;
+    // The destination, or a place turned toward, has its square on the ground, when it is near enough to be on the map.
+    const near = typeof to.thing === 'string' && to.thing !== STOP && distanceMeters(nav.pos, to) <= AROUND;
     if (near) { const [px, py] = meters(center, to); for (const [name, v] of [['x', AROUND + px - side / 2], ['y', AROUND - py - side / 2], ['width', side], ['height', side]]) map.place.setAttribute(name, v.toFixed(1)); }
     map.place.setAttribute('visibility', near ? 'visible' : 'hidden');
   };

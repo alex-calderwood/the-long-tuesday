@@ -85,3 +85,22 @@ test('the destination has its square when it is near enough, and a loose directi
   map.show(slot, { pos, heading: 0, options: [], loose: { lat: 40.001, lon: -74, bearing: 0 } }, streets, { still: true });
   assert.equal(map.place.attrs.visibility, 'hidden');
 });
+
+const stopWay = { thing: '@stop', kind: 'stop', n: 1, lat: 40.001, lon: -74, bearing: 0, dist: 111, later: [{ lat: 40.002, lon: -74, kind: 'stop', n: 2 }, { lat: 40.001, lon: -73.999, kind: 'dest' }, { lat: 40.05, lon: -74, kind: 'stop' }] };
+const count = (h, re) => (h.match(re) || []).length;
+test('the arrow goes to the next stop, and to a place you turned toward before it', () => {
+  const seen = { thing: 'hub/1', lat: 40, lon: -73.99, bearing: 90, chosen: true };
+  assert.equal(headedFor({ options: [stopWay], loose: null }), stopWay);
+  assert.equal(headedFor({ options: [stopWay, seen], loose: null }), seen);
+  assert.equal(headedFor({ options: [stopWay, { ...seen, chosen: false }], loose: null }), stopWay);
+});
+test('every stop still ahead that is near enough has a disc, the destination its square', () => {
+  const map = makeTiltMap(fake()), slot = { hidden: true, appendChild() {} };
+  map.show(slot, { pos, heading: 0, options: [stopWay], loose: null }, streets, { still: true });
+  assert.deepEqual([count(map.marks.innerHTML, /<circle/g), count(map.marks.innerHTML, /<rect/g)], [2, 1], 'two discs, one square; the far stop is left out');
+  assert.match(map.marks.innerHTML, />1<\/text>[\s\S]*>2<\/text>/);
+  assert.equal(map.place.attrs.visibility, 'hidden', 'the next place is one of the marks');
+  map.show(slot, { pos, heading: 0, options: [dest], loose: null }, streets, { still: true });
+  assert.equal(map.marks.innerHTML, '');
+  assert.equal(map.place.attrs.visibility, 'visible');
+});

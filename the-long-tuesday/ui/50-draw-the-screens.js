@@ -4,7 +4,8 @@ import { logo } from './46-draw-the-logo.js';
 import { landingPicture } from './45-draw-the-landing.js';
 import { fillTheMenu } from '../engine/70-fill-the-menu.js';
 import { distanceMeters, formatDistance, turnNeeded } from '../navigation/10-measure-the-ground.js';
-import { DEST } from '../trip/40-keep-the-destination.js';
+import { DEST, STOP, metersInAll } from '../trip/40-keep-the-destination.js';
+import { routeLegs, routeTrouble, loopNow, canOneWay, orderCanMatter, marked, meters, MOST_PLACES } from '../trip/50-lay-out-the-route.js';
 import { placeLabel } from '../navigation/30-pick-the-targets.js';
 import { listGoals } from '../engine/80-keep-the-goals.js';
 import { goalOfTheWalk } from '../engine/76-pick-the-opening.js';
@@ -68,11 +69,13 @@ ${bottomBar('<button class="primary" data-act="tryAgain">Try again</button>', ba
   const what = (o) => { let b = null; try { b = beatOf(v.story, o.thing); } catch { /* not a storylet */ } return { b, promise: o.says || (b && wordsFor(v.story, o.thing)) || '' }; };
   const ways = n.options.map((o, i) => {
     const w = what(o);
-    return placeCard({ i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, kind: o.kind, label: placeLabel(o), name: o.name, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise });
+    const card = { i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, kind: o.kind, label: o.home ? '' : placeLabel(o), name: o.name, n: o.n, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise };
+    // A stop: its number for a headline, and under it what comes after and the distance over every leg still ahead.
+    return placeCard(o.thing === STOP ? { ...card, words: `Stop ${o.n} of ${o.of}: ${o.name}`, icon: '', after: `Then ${esc(o.then)}, <span id="all-${i}">${formatDistance(metersInAll(o))}</span> in all` } : card);
   }).join('');
   // With no destination there is a direction instead, and what the player set out to do. It names no place, because there is none to get to.
   const goal = goalOfTheWalk(v.session, v.story);
-  const there = n.options.some((o) => o.thing === DEST) ? '' : n.loose
+  const there = n.options.some((o) => o.thing === DEST || o.thing === STOP) ? '' : n.loose
     ? `${directionCard({ turn: turnFor(n.loose, n.heading), north: northFor(n.heading), way: headWay(n.loose), ...(goal ? { goal: goal.goal, icon: icon(goal.arc, 'small') } : {}) })}${v.session.round === 1 ? `<p class="any-way">${beginLine(v.settings.pace)}</p>` : ''}`
     : '<p class="walk-note">Go in any direction.</p>';
   return `${top}
@@ -120,7 +123,7 @@ ${bottomBar('<button class="primary big-button" data-act="enter">Start</button>'
     return `${header(v)}
 <h1>Menu</h1>
 ${part('carry', 'What you carry', m.carrying.length && `<ul class="things">${m.carrying.map((t) => `<li class="thing found" data-thing="${esc(t.id)}">${icon(t)}<span class="label"><strong>${esc(t.name)}</strong><span class="small">${esc(t.text)}</span></span></li>`).join('')}</ul>`)}${
-  part('happened', 'What has happened', m.happened.length && `<ol class="stops">${m.happened.map((h) => stop(h.kind, h.text, h.where)).join('')}</ol>`)}${
+  part('happened', 'What has happened', m.happened.length && `<ol class="stops">${m.happened.map((h) => stop(h.kind, h.text, h.where, { n: h.n })).join('')}</ol>`)}${
   part('headed', 'Where you are headed', m.goal && paras(m.goal))}${
   part('script', 'Script', m.script.length && scriptHtml(m.script))}${bottomBar(backButton('backFromMenu'), v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : '')}`;
   },
@@ -140,15 +143,14 @@ ${bottomBar('<button class="primary" data-act="runSetup">Run</button>', '<button
 ${said ? `<p id="asking">${esc(said)}</p>\n` : ''}${bottomBar(`<button class="primary" data-act="useLocation"${asking ? ' disabled' : ''}>Share my location</button>`, '<button data-act="notNow">Not now</button>', backButton('home'))}`;
   },
 
-  // Then an address: where to go, or with no location where the simulated walk starts. A location that was asked for and did not come is said here.
-  stepAddress(v) {
-    const t = v.trip || {};
+  // Then the route: the places to walk to, in order. A location that was asked for and did not come is said here.
+  stepRoute(v) {
     const why = v.noLocation && LOCATION_WORDS[v.noLocation];
     const how = why ? locationSteps(v.noLocation, v.browser) : [];
     return `${header(v)}
 <h1>${v.shared ? 'Where to?' : 'Start where?'}</h1>
-${why ? `<div id="no-location"><p>${esc(why)}</p>${how.length ? `<ol>${how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}</div>\n` : ''}<div class="find">${tripBlock(v)}</div>
-${bottomBar(`<button class="primary" data-act="toPace"${t.dest && !t.blocked ? '' : ' disabled'}>Next</button>`, '<button data-act="skipAddress">Skip</button>', backButton('runSetup'))}`;
+${why ? `<div id="no-location"><p>${esc(why)}</p>${how.length ? `<ol>${how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}</div>\n` : ''}<div class="find">${routeBlock(v)}</div>
+${routeBar(v)}`;
   },
 
   // Then the pace, the one thing that stays optional: today's choice is already picked.
@@ -161,7 +163,7 @@ ${bottomBar('<button class="primary" data-act="beginRun">Begin</button>', backBu
   },
 
   // A destination, by tapping it.
-  pickMap(v) { return `${header(v, { settings: false })}\n${pickMapHtml(!!(v.shared === false || (v.gps && v.gps.pos)), v.shared !== false)}`; },
+  pickMap(v) { return `${header(v, { settings: false })}\n${pickMapHtml(!!(v.shared === false || (v.gps && v.gps.pos)), v.shared === false && !(v.trip && v.trip.places && v.trip.places.length))}`; },
 
   settings(v) { return `${header(v, { settings: false })}\n${settingsHtml(v)}`; },
 
@@ -229,14 +231,40 @@ ${bottomBar('<button class="primary" data-act="again">Again</button>')}`;
 // What the search has to show: its results, or one line that says where it stands.
 export const foundHtml = (t) => (t.results || []).map((r, i) => `<li><button class="link" data-act="pickDest" data-i="${i}">${esc(r.name)}</button></li>`).join('') || (t.note ? `<li class="note">${esc(t.note)}</li>` : '');
 
-// The address, typed or picked on a map. It can stay empty.
-// v.trip: { query, results: [{ name, kind, placeKind }], dest: { name }, blocked: 'far', 'here' or null }
-const CANNOT_GO = { far: 'Too far to walk. Pick a closer destination.', here: 'You are already here. Pick another destination.' };
-export function tripBlock(v) {
-  const t = v.trip || {};
-  return `${t.dest ? `<p id="to-dest">${esc(t.dest.name)} <button class="link" data-act="clearDest">Clear</button></p>` : `<input type="search" id="to-q" aria-label="Address" placeholder="Place, street or address" value="${esc(t.query || '')}" autocomplete="off">
-<ul class="lines" id="to-list">${foundHtml(t)}</ul>
-<p><button class="link" data-act="pickMap">Choose on the map</button></p>`}${t.blocked ? `\n<p id="cannot-go">${CANNOT_GO[t.blocked]}</p>` : ''}`;
+// The route: { places: [{ name, lat, lon }], loop, query, results, note }. With the location the walk starts where you are, and with no
+// places it is a loop from there; without it, at the first place.
+const routeOf = (v) => ({ places: [], loop: true, ...v.trip, shared: !!v.shared, here: v.gps && v.gps.pos });
+const HANDLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M4 12H20M4 17H20"/></svg>';
+function routeBlock(v) {
+  const r = routeOf(v), loop = loopNow(r), places = marked(r);
+  const rows = places.map((p, i) => stop(p.kind, p.name, '', { n: p.n, row: i, more: ` <button class="link" data-act="removePlace" data-i="${i}">Remove</button><button class="drag" data-drag="${i}" aria-label="Move ${esc(p.name)}, ${i + 1} of ${places.length}. Up and down arrow keys move it.">${HANDLE}</button>` }));
+  // A loop ends where it began.
+  if (loop && places.length > (r.shared ? 0 : 1)) rows.push(stop('dest', r.shared ? 'Back where you started' : `Back to ${places[0].name}`, ''));
+  const list = rows.length ? `<ol class="stops to-places">${rows.join('')}</ol>\n` : '';
+  const field = r.places.length >= MOST_PLACES ? `<p>${MOST_PLACES} places is the most.</p>` : `<input type="search" id="to-q" aria-label="Address" placeholder="Place, street or address" value="${esc(r.query || '')}" autocomplete="off">
+<ul class="lines" id="to-list">${foundHtml(r)}</ul>
+<p><button class="link" data-act="pickMap">Choose on the map</button></p>`;
+  const wrong = wrongWords(r);
+  return `${list}${field}${wrong ? `\n<p id="cannot-go">${esc(wrong)}</p>` : ''}`;
+}
+// One line about the leg that cannot be walked.
+function wrongWords(r) {
+  if (!r.shared && !r.places.length) return 'Add a place to start from.';
+  const t = routeTrouble(routeLegs({ ...r, loop: loopNow(r) }));
+  if (!t) return '';
+  const { from, to } = t.leg;
+  if (t.why === 'far') return `Too far to walk from ${from.name ?? 'here'} ${to.home ? 'back ' : ''}to ${to.name}.`;
+  return from.name == null ? `You are already at ${to.name}.` : `${from.name} and ${to.name} are too close together.`;
+}
+// The route as it stands is the solid button; the other kind of walk and Best order are under it.
+function routeBar(v) {
+  const r = routeOf(v), loop = loopNow(r), can = r.shared || r.places.length > 0;
+  const words = (asLoop) => {
+    const legs = routeLegs({ ...r, loop: asLoop }), word = asLoop ? 'Loop' : 'One way';
+    return legs.length ? `${word}, ${formatDistance(meters(legs))}` : r.shared && r.places.length ? word : `${word} from here`;
+  };
+  const go = (asLoop, cls = '') => `<button${cls} data-act="goRoute" data-loop="${asLoop ? 1 : 0}"${cls && (!can || routeTrouble(routeLegs({ ...r, loop: asLoop }))) ? ' disabled' : ''}>${words(asLoop)}</button>`;
+  return bottomBar(go(loop, ' class="primary"'), canOneWay(r) ? go(!loop) : '', orderCanMatter(r) && (!r.shared || r.here) ? '<button data-act="bestOrder">Best order</button>' : '', backButton('runSetup'));
 }
 
 const addPlayerForm = () => `<div class="row"><input type="text" id="newname" placeholder="A name" aria-label="Player name" maxlength="20"><button data-act="addPlayer">Add</button></div>`;

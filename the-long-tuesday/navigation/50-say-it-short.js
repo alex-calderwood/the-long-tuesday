@@ -1,8 +1,8 @@
 // What the phone says out loud while you walk: as few words as possible.
-import { formatDistance } from './10-measure-the-ground.js';
+import { formatDistance, compassWord } from './10-measure-the-ground.js';
 import { placeLabel } from './30-pick-the-targets.js';
 
-const kindWord = (o) => (o.kind === 'dest' ? o.name : placeLabel(o)); // the destination says its own name
+const kindWord = (o) => (o.kind === 'dest' || o.kind === 'stop' ? o.name : placeLabel(o)); // the destination and a stop say their own names
 
 export const MILESTONES_METERS = [200, 100, 50]; // about 650, 330 and 160 feet
 
@@ -11,6 +11,8 @@ export function milestoneCrossed(before, now) {
   return MILESTONES_METERS.find((m) => before > m && now <= m) ?? null;
 }
 export const sayMilestone = (option, meters) => `${kindWord(option)}, ${formatDistance(meters)}.`;
+// A stop has been reached: which one, and where to now.
+export const sayStop = (n, name, next, bearing) => `Stop ${n}, ${name}. Next, ${next}, ${compassWord(bearing)}.`;
 
 // ---- a Sighting ----
 // Where it is, seen from the way they are going, and what they can do. angle: how far off that way, in degrees.
