@@ -134,10 +134,10 @@ ${bottomBar('<button class="primary" data-act="runSetup">Run</button>', '<button
 
   // Setting up a run, one thing to a screen (52). First the location.
   stepLocation(v) {
-    const asking = v.gps.status === 'asking';
+    const asking = v.gps.status === 'asking', said = asking || ['unavailable', 'timeout'].includes(v.gps.status) ? LOCATION_WORDS[v.gps.status] : '';
     return `${header(v)}
 <h1>Location</h1>
-${asking ? `<p id="asking">${esc(LOCATION_WORDS.asking)}</p>\n` : ''}${bottomBar(`<button class="primary" data-act="useLocation"${asking ? ' disabled' : ''}>Share my location</button>`, '<button data-act="notNow">Not now</button>', backButton('home'))}`;
+${said ? `<p id="asking">${esc(said)}</p>\n` : ''}${bottomBar(`<button class="primary" data-act="useLocation"${asking ? ' disabled' : ''}>Share my location</button>`, '<button data-act="notNow">Not now</button>', backButton('home'))}`;
   },
 
   // Then an address: where to go, or with no location where the simulated walk starts. A location that was asked for and did not come is said here.

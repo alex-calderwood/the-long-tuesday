@@ -164,7 +164,9 @@ body.keyboard #pretend { display: none; }
 .tilt-plane { position: absolute; left: 50%; top: 62.2cqh; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
 .tilt-plane svg { position: absolute; display: block; max-width: none; overflow: hidden; }
 .tilt-ground { will-change: transform; }
-.tilt-ground path { fill: none; stroke: color-mix(in srgb, var(--ink) 48%, var(--paper)); stroke-width: calc(4.5px * var(--thin, 1)); stroke-linecap: round; stroke-linejoin: round; }
+.tilt-ground path { fill: none; stroke: var(--ink); stroke-width: calc(4.5px * var(--thin, 1)); stroke-linecap: round; stroke-linejoin: round; }
+/* Dimmer than the arrow, where the phone can mix the two tones (iOS 16.2 on). */
+@supports (color: color-mix(in srgb, currentcolor 48%, currentcolor)) { .tilt-ground path { stroke: color-mix(in srgb, var(--ink) 48%, var(--paper)); } }
 .tilt-ground path.busy { stroke-width: calc(8px * var(--thin, 1)); }
 .tilt-place { fill: var(--ink); stroke: var(--paper); stroke-width: 4; }
 .tilt-arrow { fill: var(--ink); stroke: var(--paper); stroke-width: 7; stroke-linejoin: miter; paint-order: stroke; }
@@ -247,7 +249,7 @@ body.moving { overflow-x: clip; } /* not hidden: that takes the scroll bar away 
 #pretend .pretend-rest { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px; background: var(--ink); border: solid var(--ink); border-width: 1px 0; }
 #pretend button, #pretend select { display: block; width: 100%; min-height: 3rem; padding: 0.3rem 0.6rem; border: 0; background: var(--paper); color: var(--ink); font-size: 0.8rem; letter-spacing: 0; line-height: 1.2; }
 #pretend button[data-pretend] b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 400; }
-#pretend.own .pretend-rest { grid-template-columns: 1fr 1fr 1fr; border-top: 0; }
+#pretend.own .pretend-rest { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 0; }
 #pretend.own button, #pretend.own select { min-height: 3.4rem; font-size: 1rem; }
 body.pretending main { padding-bottom: var(--strip, 15rem); }
 body.pretending .bottom-bar { padding-bottom: 0; }

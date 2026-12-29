@@ -3,8 +3,10 @@ export const STEPS = ['stepLocation', 'stepAddress', 'stepPace'];
 export const isStep = (screen) => STEPS.includes(screen);
 
 // What has come of asking for the location: null while there is no answer, { shared: true } with a position, or { shared: false, why }.
+// A phone often says that it cannot find itself just before it does, so that is no answer yet: it goes on looking.
+const NO_ANSWER = ['idle', 'asking', 'unavailable', 'timeout'];
 export function locationAnswer(status, hasPosition) {
-  if (status === 'idle' || status === 'asking') return null;
+  if (NO_ANSWER.includes(status)) return null;
   if (status === 'granted') return hasPosition ? { shared: true } : null;
   return { shared: false, why: status };
 }

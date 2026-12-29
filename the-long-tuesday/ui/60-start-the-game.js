@@ -433,7 +433,7 @@ function startGps() {
   }, (status) => {
     if (gps.status === status) return; // said again with every reading: nothing on the screen has changed
     gps.status = status;
-    // Refused or failed at the first step: the setup carries on without a location, and says so on the next step.
+    // Refused at the first step: the setup carries on without a location, and says so on the next step.
     const answer = locationAnswer(status, false);
     if (screen === 'stepLocation' && answer) { located(answer); return; }
     if (walking() && nav.phase === 'finding' && !nav.pos && !['asking', 'granted'].includes(status)) { nav = withNowhere(nav, 'nogps'); }

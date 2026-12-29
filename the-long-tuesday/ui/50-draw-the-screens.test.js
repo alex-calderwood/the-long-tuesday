@@ -140,6 +140,13 @@ test('the first step asks for the location: share it or not, and it says so whil
   assert.ok(asking.includes(LOCATION_WORDS.asking));
   assert.match(asking, /data-act="useLocation" disabled/);
   assert.match(asking, /data-act="notNow"/, 'never a dead end');
+  // A phone that has not found itself yet goes on looking: the page says so, and both buttons can be tapped.
+  for (const status of ['unavailable', 'timeout']) {
+    const looking = screens.stepLocation({ ...base, gps: { status, speed: null, at: 0 } });
+    assert.ok(looking.includes(LOCATION_WORDS[status]), status);
+    assert.doesNotMatch(looking, /disabled/, status);
+    assert.deepEqual(barActs(looking), ['useLocation', 'notNow', 'home']);
+  }
 });
 
 test('a location that was refused or failed is said on the next step, with how to turn it on, and nothing is lost', () => {

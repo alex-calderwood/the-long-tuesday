@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { locationAnswer, planWalk, keyboardInset, isStep, STEPS } from './52-set-up-a-run.js';
 
-test('while the phone is asking there is no answer; granted with a position is yes; anything else is carried on without', () => {
-  for (const status of ['idle', 'asking']) assert.equal(locationAnswer(status, false), null);
+test('while the phone is asking or still looking there is no answer; granted with a position is yes; a no is carried on without', () => {
+  for (const status of ['idle', 'asking', 'unavailable', 'timeout']) assert.equal(locationAnswer(status, false), null);
   assert.equal(locationAnswer('granted', false), null, 'no position yet');
   assert.deepEqual(locationAnswer('granted', true), { shared: true });
-  for (const status of ['declined', 'blocked', 'unavailable', 'timeout', 'insecure', 'unsupported']) assert.deepEqual(locationAnswer(status, false), { shared: false, why: status });
+  for (const status of ['declined', 'blocked', 'insecure', 'unsupported']) assert.deepEqual(locationAnswer(status, false), { shared: false, why: status });
 });
 
 const sample = { lat: 1, lon: 2, name: 'Sample' }, address = { name: 'Library', lat: 3, lon: 4 }, last = { lat: 5, lon: 6 };
