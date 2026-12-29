@@ -81,10 +81,17 @@ main:has(.sighting) { padding-bottom: 0; }
 ul.lines { list-style: none; padding: 0; margin: 0; }
 ul.lines li { padding: 0.6rem 0; border-bottom: 1px solid var(--ink); }
 /* A route walked before: a small square for each of its stops, and its places on one line. */
-ul.lines .again .link { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; }
+#to-list .again .link { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; justify-content: flex-start; }
 .again .marks { display: flex; flex: none; gap: 3px; }
 .again .marks i { width: 0.5rem; height: 0.5rem; background: currentColor; }
 .again .words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A small phone with the keyboard up: one route walked before, so that the first of the search's results shows under it. */
+@media (max-height: 600px) {
+  body.keyboard #to-list:has([data-act="pickDest"]) .again ~ .again { display: none; }
+  body.keyboard #to-list li { padding: 0; }
+  body.keyboard main .find input { margin-block: 0; }
+  body.keyboard main .find #to-list .again .link { min-height: 0; }
+}
 hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 
 /* Icons: one drawing per thing, in the ink tone, always beside its words. */
@@ -157,7 +164,7 @@ body.keyboard main .find #to-list .link { padding: 0.6rem 0; }
 body.keyboard main .bottom-bar { position: static; margin-top: 0; padding-bottom: 0; }
 body.keyboard main:has(.find) .bottom-bar > button:not(.primary, .back) { display: none; }
 body.keyboard main:has(.find) .bottom-bar > .primary { flex: 1 1 0; order: 0; white-space: nowrap; font-size: 1rem; }
-body.keyboard main:has(.find) .bottom-bar > button.back { min-width: 0; font-size: 0; } /* its arrow alone, so that the length fits beside it */
+body.keyboard main:has(.find) .bottom-bar > button.back { flex-grow: 0; width: 4.2rem; min-width: 0; padding: 0; font-size: 0; } /* its arrow alone, so that the length fits beside it */
 body.keyboard main .bottom-bar > button { min-height: 3rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 body.keyboard #pretend { display: none; }
 @media (prefers-reduced-motion: reduce) { .step-up { animation: none; } .how-far i, button::after, button::before, a.band::after, a.band::before { transition: none !important; } }
