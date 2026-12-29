@@ -151,6 +151,8 @@ body.keyboard main .find input { min-height: 2.8rem; padding-top: 0.3rem; }
 body.keyboard main .find #to-list .link { padding: 0.6rem 0; }
 body.keyboard main .bottom-bar { position: static; margin-top: 0; padding-bottom: 0; }
 body.keyboard main:has(.find) .bottom-bar > button:not(.primary, .back) { display: none; }
+body.keyboard main:has(.find) .bottom-bar > .primary { flex: 1 1 0; order: 0; white-space: nowrap; }
+body.keyboard main:has(.find) .bottom-bar > button.back { min-width: 0; }
 body.keyboard main .bottom-bar > button { min-height: 3rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 body.keyboard #pretend { display: none; }
 @media (prefers-reduced-motion: reduce) { .step-up { animation: none; } .how-far i, button::after, button::before, a.band::after, a.band::before { transition: none !important; } }
