@@ -63,6 +63,7 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 - **Every change of page is animated, and slowly enough to see.** Going on is a wipe to the right, going back the same wipe to the left. Nothing is redrawn until the old page is covered. A phone set to reduced motion gets none of it.
 - **A distance is a bar first and a number second.** Settings has feet and miles, or meters and kilometers.
 - **A title says only what you could see or hear from the street.** What somebody wants, or what is in a letter, is for the scene to tell.
+- **The opening now starts under the map,** because Eric wants every option on the first screen (December 29, 2026). It is still told once, and stays until the first scene.
 - **The script in the menu holds every word of the story the player has been shown**, in order: the opening, what was seen, each title and whole scenes.
 - **A walk begins with a motivation**: where you are going and why, picked by the kind of place the destination is. On this device, each kind of walk uses all its fitting openings before repeating one, with a different opening on the next walk when there is a choice. It opens its own arc, and that arc leads to its own ending.
 - **Credits have one page, linked from the opening page and Settings.** They appear nowhere else in the game. The list of inspirations is made from the story files, so nobody has to keep it up to date. What leaves the phone and the build number are there too, so no other screen needs a small "i".

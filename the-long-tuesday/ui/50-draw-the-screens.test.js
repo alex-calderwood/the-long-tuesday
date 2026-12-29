@@ -279,7 +279,7 @@ test('the opening is told over the first thing there is to do, and stays until t
   const s = run(), nav = walking(), begins = /<p>It begins\.<\/p>/;
   assert.equal(screens.opening, undefined, 'no screen of its own, with nothing on it to do');
   const loose = { ...nav, options: [], loose: { word: 'north', bearing: 0, name: 'the park', kind: 'green' } };
-  assert.match(screens.choose({ ...base, session: s, nav: loose }), /<p>It begins\.<\/p>[\s\S]*place-card[\s\S]*Go ahead and begin/);
+  assert.match(screens.choose({ ...base, session: s, nav: loose }), /place-card[\s\S]*Go ahead and begin[\s\S]*<p>It begins\.<\/p>/);
   assert.match(screens.choose({ ...base, session: s, nav: { ...nav, phase: 'finding', pos: null } }), begins);
   assert.match(screens.choose({ ...base, session: s, nav }), begins, 'a storylet coming up takes nothing away');
   assert.doesNotMatch(screens.choose({ ...base, session: { ...s, round: 2 }, nav: loose }), begins);
