@@ -40,7 +40,7 @@ test('a waiting update survives an offline check', async () => {
   assert.equal(await u.check(), 'reloading'); assert.equal(calls.reload, 1);
 });
 test('safe moments: resting screens, choose before walking; never mid-stretch, mid-walk or mid-speech', () => {
-  for (const screen of ['home', 'menu', 'settings', 'runSetup']) assert.equal(isSafeMoment({ screen }), true);
+  for (const screen of ['home', 'menu', 'settings', 'stepLocation', 'stepAddress', 'stepPace']) assert.equal(isSafeMoment({ screen }), true);
   for (const screen of ['found', 'ended']) assert.equal(isSafeMoment({ screen }), false, 'a page is never reloaded under somebody reading a scene');
   assert.equal(isSafeMoment({ screen: 'choose', walkingFix: false }), true);
   assert.equal(isSafeMoment({ screen: 'choose', walkingFix: true }), false);

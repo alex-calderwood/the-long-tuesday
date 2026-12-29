@@ -1,6 +1,6 @@
 // The settings: what is on, as bands that are solid while they are on, and the credits page. Pure.
 // The link to the page behind the game is there only in dev mode (DEV_SITE in build/10-bundle-the-game.js).
-import { esc, backButton } from './48-draw-the-parts.js';
+import { esc, backButton, bottomBar } from './48-draw-the-parts.js';
 
 // Three bars, each with a block on it that slides (08-share-the-look.css).
 export const settingsSign = (moving = false) => `<svg class="settings-sign${moving ? ' moving' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4H22V6H2ZM2 11H22V13H2ZM2 18H22V20H2Z"/><path class="block a" d="M4 1H10V9H4Z"/><path class="block b" d="M14 8H20V16H14Z"/><path class="block c" d="M7 15H13V23H7Z"/></svg>`;
@@ -9,7 +9,7 @@ const onOff = (act, name, on, flipped) => `<button data-act="${act}" aria-presse
 export const settingsHtml = ({ music = true, sounds = true, muted = false, narrator = '', reader = '', units = 'feet', dev = false, pretending = false, tmp = {} } = {}) => `<h1 class="big-sign" aria-label="Settings">${settingsSign(!tmp.flipped)}</h1>
 <div class="row">${onOff('music', 'Music', music, tmp.flipped)}${onOff('sounds', 'Sounds', sounds, tmp.flipped)}${onOff('mute', 'Voice', !muted, tmp.flipped)}${reader && !muted ? `<button data-act="reader"><span>Narrator</span><span>${esc(reader)}</span></button>` : ''}${narrator && !muted ? `<button data-act="narrator"><span>${reader ? 'Device voice' : 'Narrator'}</span><span>${esc(narrator)}</span></button>` : ''}<button data-act="units"><span>Distance</span><span>${units === 'meters' ? 'Meters' : 'Feet'}</span></button>${dev ? onOff('pretend', 'Simulated walk', pretending, tmp.flipped) : ''}</div>
 <div class="row apart"><button class="onward" data-act="credits">Credits</button>${dev ? '<a class="band" href="./admin/">Admin</a>' : ''}</div>
-<div class="row">${backButton('backFromSettings')}</div>`;
+${bottomBar(backButton('backFromSettings'))}`;
 
 // Everybody whose work is in the game, what leaves the phone, and the licence. None of it is anywhere else in the game.
 const link = (words, url) => `<a href="${url}">${words}</a>`;
@@ -44,4 +44,4 @@ export const creditsHtml = (build, story, ericFirst = false, narrated = false) =
 <h2>Storylet Inspiration</h2>
 <ul class="works">${inspirationsOf(story).map(inspirationHtml).join('')}</ul>
 <p class="small">GPL-3.0-only. ${link('Licence', './LICENSE.txt')}, ${link('attribution', './ATTRIBUTION.txt')}, ${link('source code', 'https://github.com/alex-calderwood/propper')}.${build ? ` Build ${build}.` : ''}</p></section>
-<div class="row">${backButton('backFromCredits')}</div>`;
+${bottomBar(backButton('backFromCredits'))}`;

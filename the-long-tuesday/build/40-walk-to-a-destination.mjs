@@ -47,12 +47,12 @@ async function walk(p, from, to) {
 const p = await page();
 await p.click('[data-act=runSetup]'); await p.click('[data-act=useLocation]'); await fix(p, START);
 await pick(p, 'Yankee Stadium');
-check('a destination over 8 km away is refused', /Too far to walk/.test(await p.innerText('#cannot-go')) && await p.locator('[data-act=beginRun]').isDisabled());
+check('a destination over 8 km away is refused', /Too far to walk/.test(await p.innerText('#cannot-go')) && await p.locator('[data-act=toPace]').isDisabled());
 await pick(p, 'Washington Square Park');
 check('a destination where you stand is refused, or is far enough to walk to', (await p.locator('#cannot-go').count()) === 0 || /already here/.test(await p.innerText('#cannot-go')));
 await pick(p, PARK.name);
 check('no time is asked for', await p.locator('input[type=time]').count() === 0);
-await p.click('[data-act=beginRun]'); 
+await p.click('[data-act=toPace]'); await p.click('[data-act=beginRun]');
 await fix(p, START); await fix(p, between(START, PARK, 0.03)); await p.clock.runFor(20000);
 await p.waitForSelector('.way');
 const t = (await trip(p)).trip;
@@ -65,7 +65,7 @@ await p.clock.runFor(3000); await p.screenshot({ path: join(SHOTS, 'arrived.png'
 // Saves from before: one with a time, long past, and one loop.
 for (const [name, loop] of [['a save with an end time long past', false], ['a saved loop', true]]) {
   const a = await page(); await a.click('[data-act=runSetup]'); await a.click('[data-act=useLocation]'); await fix(a, START);
-  await a.click('[data-act=beginRun]'); await fix(a, START); await fix(a, between(START, PARK, 0.03)); await a.clock.runFor(20000); await a.waitForSelector('.way, .sighting');
+  await a.click('[data-act=skipAddress]'); await a.click('[data-act=beginRun]'); await fix(a, START); await fix(a, between(START, PARK, 0.03)); await a.clock.runFor(20000); await a.waitForSelector('.way, .sighting');
   await a.evaluate(({ park, loop }) => {
     const key = Object.keys(localStorage).find((k) => { try { return !!JSON.parse(localStorage[k]).session; } catch { return false; } }), g = JSON.parse(localStorage[key]);
     g.session.trip = { dest: park, by: Date.now() - 86400000, setting: 1.4, legs: [], stops: [], slackLog: [], leg: null, direct: false, over: {}, gone: [], loop }; g.tripDraft = { dest: loop ? null : park, by: '18:30' };

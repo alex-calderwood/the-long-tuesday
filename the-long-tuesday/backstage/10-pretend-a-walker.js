@@ -60,6 +60,8 @@ export function makeWalker(start = SAMPLE, { streets = () => null } = {}) {
       if (!path.length) bearing = bearingDegrees(pos, target);
     },
     away(ways) { target = null; path = []; bearing = wanted = clearBearing(pos, ways, bearing); walking = true; },
+    // Walks on the way a direction says.
+    head(way) { target = null; path = []; bearing = wanted = way; walking = true; },
     stand() { if (walking) before = { target, named }; walking = false; target = null; },
     // Goes on the way it was going, to the same place if there was one. past: a corner to go straight on at first.
     goOn(past = null) {

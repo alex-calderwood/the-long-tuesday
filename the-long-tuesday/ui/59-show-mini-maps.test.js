@@ -1,69 +1,87 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeCard, directionCard } from './48-draw-the-parts.js';
+import { streetLines, headedFor, mapShows, arrowLength, arrowShape, makeTiltMap, AROUND, REDRAW_METERS } from './59-show-mini-maps.js';
+import { turnFor, northFor } from './50-draw-the-screens.js';
+import { dial } from './44-draw-the-compass.js';
 
 const pos = { lat: 40, lon: -74 };
-const place = { thing: 'here', kind: 'dest', lat: 40.001, lon: -73.999 };
-const data = { streets: [{ points: [[39.95, -73.9995], [40.05, -73.9995]] }] };
+const streets = [{ points: [[39.999, -74], [40.001, -74]] }, { points: [[40, -74.001], [40, -73.999]], mark: 'busy' }];
+const DEST = '@destination';
+const dest = { thing: DEST, lat: 40.001, lon: -73.999, bearing: 37, dist: 140 };
 
-test('a map goes beneath a place compass, with no space until it draws, and no map for a loose direction', () => {
-  const html = placeCard({ i: 0, kind: 'dest', turn: 0, meters: 100, miniMap: true });
-  assert.match(html, /class="dial"[\s\S]*<div class="mini-map" hidden><\/div>/);
-  assert.doesNotMatch(directionCard({ turn: 0 }), /mini-map/);
+test('the streets within reach are drawn north up around a point, busy ones apart; none near, nothing', () => {
+  const l = streetLines(pos, streets);
+  assert.match(l.roads, new RegExp(`^M${AROUND} [\\d.]+L${AROUND} [\\d.]+$`), 'the north-south street runs down the middle');
+  assert.match(l.busy, new RegExp(`^M[\\d.]+ ${AROUND}L[\\d.]+ ${AROUND}$`));
+  assert.equal(streetLines(pos, []), null);
+  assert.equal(streetLines(pos, [{ points: [[41, -74], [41.01, -74]] }]), null);
 });
 
-test('a map has streets and distinct markers for you and the place, or nothing if the streets are missing', async () => {
-  const { miniMap } = await import('./59-show-mini-maps.js');
-  assert.equal(miniMap(pos, place, []), '');
-  assert.equal(miniMap(pos, place, [{ points: [[0, 0], [0, 1]] }]), '');
-  const html = miniMap(pos, place, data.streets);
-  assert.match(html, /role="img"[\s\S]*class="roads" d="M[^"]+"[\s\S]*class="mini-you"[\s\S]*class="mini-place"/);
-  assert.match(html, /<circle class="mini-you"[^>]+r="6"/);
-  assert.match(html, /<rect class="mini-place"[^>]+width="12" height="12"/);
-  assert.match(html, /<text class="mini-label"[^>]+>You<\/text>/);
-  assert.doesNotMatch(html, /button|data-zoom/);
+test('the arrow goes to the place you turned toward, else the destination, else the loose direction', () => {
+  const seen = { thing: 'hub/1', lat: 40, lon: -73.99, bearing: 90, chosen: true }, loose = { bearing: 180 };
+  assert.equal(headedFor({ options: [dest, seen], loose }), seen);
+  assert.equal(headedFor({ options: [dest], loose }), dest);
+  assert.equal(headedFor({ options: [dest, { ...seen, chosen: false }], loose }), dest);
+  assert.equal(headedFor({ options: [], loose }), loose);
+  assert.equal(headedFor({ options: [], loose: null }), null);
 });
 
-test('the map spans the measured card and shows streets beyond both markers', async () => {
-  const { miniMap } = await import('./59-show-mini-maps.js');
-  const size = { w: 350, h: 126 };
-  const streets = [
-    { points: [[39.999, -74.003], [40.002, -74.003]] },
-    { points: [[39.999, -73.997], [40.002, -73.997]], mark: 'busy' },
-  ];
-  const html = miniMap(pos, place, streets, size);
-  assert.match(html, /viewBox="0 0 350 126"/);
-  assert.match(html, /class="roads" d="M[^"]+"/);
-  assert.match(html, /class="roads busy" d="M[^"]+"/);
-});
-
-test('a card draws only when it becomes visible and reuses its snapshot after a redraw', async () => {
-  const { watchMiniMaps } = await import('./59-show-mini-maps.js');
-  let callback, watched, stopped = 0;
-  class Observer {
-    constructor(fn) { callback = fn; }
-    observe(card) { watched = card; }
-    unobserve() {}
-    disconnect() { stopped++; }
+test('the map and the compass come from the same numbers: north, and the bearing less the heading', () => {
+  for (const heading of [null, 0, 45, 90, 180, 270, 350]) {
+    const nav = { pos, heading, options: [dest], loose: null }, m = mapShows(nav);
+    const html = dial(turnFor(dest, heading), northFor(heading));
+    const [north, turn] = html.match(/data-north="([-\d.]+)" data-turn="([-\d.]+)"/).slice(1).map(Number);
+    const near = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180) < 0.11;
+    assert.ok(near(m.spin, north), `north at ${heading}: ${m.spin} ${north}`);
+    assert.ok(near(m.bearing + m.spin, turn), `arrow at ${heading}`);
+    assert.ok(near(turn, dest.bearing - (heading || 0)));
   }
-  const slot = { hidden: true, innerHTML: '', clientWidth: 350, clientHeight: 126 };
-  const card = { isConnected: true, dataset: { way: '0' }, querySelector: () => slot };
-  const app = { querySelectorAll: () => [{ parentElement: card }] }, cache = new Map();
-  const nav = { pos, options: [place] };
-  watchMiniMaps(app, () => nav, { streets: [] }, cache, Observer);
-  assert.equal(watched, undefined);
+});
+
+test('the arrow is one solid shape from just ahead of you, shorter the more it points behind you, so that it stays in view', () => {
+  assert.ok(arrowLength(0) > arrowLength(90) && arrowLength(90) > arrowLength(180));
+  assert.equal(arrowLength(-90), arrowLength(90));
+  assert.match(arrowShape(150), /^M-?\d+ -\d+V-\d+H-\d+L0 -150L\d+ -\d+H\d+V-\d+Z$/);
+});
+
+// Enough of a page to hold the map.
+const fake = () => {
+  const el = (cls = '') => {
+    const parts = new Map();
+    return { className: cls, hidden: false, style: {}, attrs: {}, html: '', isConnected: true, set innerHTML(h) { this.html = h; }, get innerHTML() { return this.html; }, setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.child = c; }, querySelector(s) { if (!parts.has(s)) parts.set(s, el(s)); return parts.get(s); } };
+  };
+  return { createElement: () => el() };
+};
+const spin = (m) => Number(m.plane.style.transform.match(/rotateZ\(([-\d.]+)deg/)[1]);
+const slide = (m) => m.ground.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px/).slice(1).map(Number);
+
+test('no streets, no map at all; with them it shows, turns the short way, and redraws only after 15 m or new streets', () => {
+  const map = makeTiltMap(fake()), slot = { hidden: true, appendChild() {} };
+  const nav = { pos, heading: 350, options: [dest], loose: null };
+  map.show(slot, nav, [], { still: true });
   assert.equal(slot.hidden, true);
-  const stop = watchMiniMaps(app, () => nav, data, cache, Observer);
-  assert.equal(watched, card);
-  callback([{ target: card, isIntersecting: false }]);
-  assert.equal(cache.size, 0);
-  callback([{ target: card, isIntersecting: true }]);
+  map.show(slot, nav, streets, { still: true });
   assert.equal(slot.hidden, false);
-  assert.equal(cache.size, 1);
-  const html = slot.innerHTML;
-  stop();
-  assert.equal(stopped, 1);
-  watchMiniMaps(app, () => ({ ...nav, pos: place }), data, cache, Observer);
-  callback([{ target: card, isIntersecting: true }]);
-  assert.equal(slot.innerHTML, html);
+  assert.equal(spin(map), 10, 'north is 10 degrees to the right of ahead');
+  const drawn = map.drawings;
+  map.show(slot, { ...nav, heading: 10 }, streets, { still: true });
+  assert.equal(spin(map), -10, 'the short way, through 0');
+  map.show(slot, { ...nav, pos: { lat: pos.lat + 0.00009, lon: pos.lon } }, streets, { still: true }); // about 10 m north
+  assert.equal(map.drawings, drawn);
+  assert.ok(slide(map)[1] > 0, 'the streets slide down as you go north');
+  map.show(slot, { ...nav, pos: { lat: pos.lat + 0.0002, lon: pos.lon } }, streets, { still: true }); // about 22 m
+  assert.equal(map.drawings, drawn + 1);
+  assert.deepEqual(slide(map).map(Math.abs), [0, 0]);
+  map.show(slot, { ...nav, pos: { lat: pos.lat + 0.0002, lon: pos.lon } }, [...streets], { still: true });
+  assert.equal(map.drawings, drawn + 2, 'new map data');
+  assert.ok(REDRAW_METERS >= 10 && REDRAW_METERS <= 20);
+});
+test('the destination has its square when it is near enough, and a loose direction has none', () => {
+  const map = makeTiltMap(fake()), slot = { hidden: true, appendChild() {} };
+  map.show(slot, { pos, heading: 0, options: [dest], loose: null }, streets, { still: true });
+  assert.equal(map.place.attrs.visibility, 'visible');
+  map.show(slot, { pos, heading: 0, options: [{ ...dest, lat: 40.05 }], loose: null }, streets, { still: true });
+  assert.equal(map.place.attrs.visibility, 'hidden');
+  map.show(slot, { pos, heading: 0, options: [], loose: { lat: 40.001, lon: -74, bearing: 0 } }, streets, { still: true });
+  assert.equal(map.place.attrs.visibility, 'hidden');
 });

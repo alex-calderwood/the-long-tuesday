@@ -51,7 +51,8 @@ const setUpWalk = async (p) => {
   await p.click('[data-act=enter]'); await p.click('[data-act=runSetup]');
   await p.click('[data-act=useLocation]');
   await fix(p, START, 0);
-  await p.waitForFunction(() => /is on/.test(document.getElementById('gps-status').textContent));
+  await p.waitForSelector('.find');
+  await p.click('[data-act=skipAddress]'); // no destination: on to the pace
 };
 // Walk along a path (or straight to a place) in steps of 7 m every 5 seconds until the screen says so.
 const town = streetsAround([START]);
@@ -204,7 +205,7 @@ await q.route('**/api/area?*', (r) => (mapUp ? r.fulfill({ json: { elements: [
 const SF = { lat: 37.7749, lon: -122.4194 };
 await q.goto(BASE + '/'); await q.click('[data-act=enter]'); await q.click('[data-act=runSetup]');
 await q.click('[data-act=useLocation]'); await fix(q, SF, 0);
-await q.waitForFunction(() => /is on/.test(document.getElementById('gps-status').textContent));
+await q.waitForSelector('.find'); await q.click('[data-act=skipAddress]');
 await q.click('[data-act=beginRun]');
 await until(q, async () => (await screenNow(q)) === 'choose');
 await fix(q, SF, 0);
@@ -262,8 +263,8 @@ await a.evaluate(() => localStorage.setItem('running-story-game', '{"mine":true}
 await a.click('text=Play with a simulated location');
 await a.waitForSelector('#pretend');
 await a.click('[data-act=enter]'); await a.click('[data-act=runSetup]'); await a.click('[data-act=useLocation]');
-await until(a, () => a.evaluate(() => /is on/.test(document.getElementById('gps-status').textContent)));
-await a.click('[data-act=beginRun]');
+await until(a, async () => (await a.locator('.find').count()) === 1);
+await a.click('[data-act=skipAddress]'); await a.click('[data-act=beginRun]');
 await a.selectOption('[data-pretend=factor]', '10');
 await a.selectOption('[data-pretend=speed]', '3.5');
 await until(a, () => a.locator('.way').count(), 600);

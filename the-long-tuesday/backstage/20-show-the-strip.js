@@ -36,10 +36,23 @@ const realPlace = () => new Promise((done) => {
 });
 const saved = () => { try { return ['running-story-pretend', 'running-story-game'].map((k) => localStorage.getItem(k)); } catch { return []; } };
 
+// The strip's buttons. A player, who said "Not now" to sharing their location, gets only what walking needs: on or to a place, standing still and
+// the speed. The page behind the game keeps all of it.
+export function stripHtml({ player = false } = {}) {
+  const title = `<div class="pretend-title"><span class="pretend-name">Simulated walk</span><span class="pretend-doing" role="status"></span><span class="pretend-speed"><span class="pretend-bars" aria-hidden="true">${PACES.map((_, i) => `<i style="height:${Math.round(25 + (75 * i) / (PACES.length - 1))}%"></i>`).join('')}</span><span class="pretend-pace"></span></span></div>
+`;
+  const speed = `<select data-pretend="speed" aria-label="Walking speed">${PACES.map(([v, name]) => `<option value="${v}"${v === FIRST_SPEED ? ' selected' : ''}>${name}</option>`).join('')}</select>`;
+  return `${player ? '' : title}<div class="pretend-places">${[0, 1, 2, 3].map((i) => `<button data-pretend="${i}" disabled hidden></button>`).join('')}</div>
+<div class="pretend-choice" hidden><button data-pretend="there">Go there</button><button data-pretend="on">Keep going</button></div>
+<div class="pretend-rest">${player ? '<button data-pretend="forward">Walk on</button>' : '<button data-pretend="away">Walk away</button>'}<button data-pretend="stand">Stand still</button>
+${speed}${player ? '' : `
+<select data-pretend="factor" aria-label="How fast time runs while walking">${TIMES.map((n) => `<option value="${n}">${n}x time</option>`).join('')}</select>`}</div>`;
+}
+
 // ways: the places on screen now. atPlace: 'scene' while the game tells one, 'sighting' while something new has the screen, else ''. choosing: which
 // of the ways is that new thing, or -1. turn: the corner it is seen from. streets: the ones on the map, which the walker keeps to. from: where to start, when the player is already somewhere. Returns what watchSpeed wants
 // in place of the browser, and stop(), which takes the strip away. The clock goes on from the time it had reached, so nothing in the walk is ever in the future.
-export function startPretend(ways, atPlace = () => '', { from = null, choosing = () => -1, turn = () => null, streets = () => null } = {}) {
+export function startPretend(ways, atPlace = () => '', { from = null, choosing = () => -1, turn = () => null, streets = () => null, player = false, loose = () => null } = {}) {
   const realNow = Date.now.bind(Date);
   const clock = makeClock(realNow);
   Date.now = () => Math.round(clock.now()); // every timer in the game reads this clock
@@ -64,21 +77,21 @@ export function startPretend(ways, atPlace = () => '', { from = null, choosing =
 
   const strip = document.createElement('div');
   strip.id = 'pretend';
-  strip.innerHTML = `<div class="pretend-title"><span class="pretend-name">Simulated walk</span><span class="pretend-doing" role="status"></span><span class="pretend-speed"><span class="pretend-bars" aria-hidden="true">${PACES.map((_, i) => `<i style="height:${Math.round(25 + (75 * i) / (PACES.length - 1))}%"></i>`).join('')}</span><span class="pretend-pace"></span></span></div>
-<div class="pretend-places">${[0, 1, 2, 3].map((i) => `<button data-pretend="${i}" disabled hidden></button>`).join('')}</div>
-<div class="pretend-choice" hidden><button data-pretend="there">Go there</button><button data-pretend="on">Keep going</button></div>
-<div class="pretend-rest"><button data-pretend="away">Walk away</button><button data-pretend="stand">Stand still</button>
-<select data-pretend="speed" aria-label="Walking speed">${PACES.map(([v, name]) => `<option value="${v}"${v === FIRST_SPEED ? ' selected' : ''}>${name}</option>`).join('')}</select>
-<select data-pretend="factor" aria-label="How fast time runs while walking">${TIMES.map((n) => `<option value="${n}">${n}x time</option>`).join('')}</select></div>`;
+  strip.innerHTML = stripHtml({ player });
+  if (player) strip.className = 'own';
+  // A direction names no place, so for a player it has no button of its own: "Walk on" goes that way.
+  const places = () => (player ? ways().filter((w) => w !== loose()) : ways());
   strip.addEventListener('click', (ev) => {
     const button = ev.target.closest('button');
     const what = button && button.dataset.pretend;
     arrive(atPlace()); // a button pressed the moment something comes up counts after the stop, not before it
     if (what === 'stand') walker.stand();
     else if (what === 'away') walker.away(ways());
+    else if (what === 'forward') { const way = loose(); if (way) walker.head(way.bearing); else { walker.goOn(); if (!walker.walking) walker.away([]); } }
     else if (what === 'on') walker.goOn(turn());
-    else if (what === 'there') walker.toward(choosing(), ways(), turn());
-    else if (/^\d$/.test(what || '')) walker.toward(Number(what), ways());
+    // "Go there" goes by the corner, so a second press would turn a player back to it. While they are on the way it does nothing.
+    else if (what === 'there') { if (!(player && button.getAttribute('aria-pressed') === 'true')) walker.toward(choosing(), ways(), turn()); }
+    else if (/^\d$/.test(what || '')) walker.toward(Number(what), places());
     setTime(); show();
   });
   strip.addEventListener('change', (ev) => {
@@ -89,11 +102,13 @@ export function startPretend(ways, atPlace = () => '', { from = null, choosing =
   // Each button is named for the place it walks to, and changes with the places on screen. One with nothing to walk to is not shown.
   let shown = '';
   const nameThem = () => {
-    const pick = choosing() >= 0, names = pick ? walkButtons([]) : walkButtons(ways()), all = [pick, ways().length > 0, ...names].join('|');
+    const pick = choosing() >= 0, names = pick ? walkButtons([]) : walkButtons(places()), all = [pick, ways().length > 0, ...names].join('|');
     if (all === shown) return;
     shown = all;
     strip.querySelector('.pretend-choice').hidden = !pick;
-    strip.querySelector('[data-pretend=away]').textContent = ways().length ? 'Walk away' : 'Walk on';
+    const away = strip.querySelector('[data-pretend=away]'), on = strip.querySelector('[data-pretend=forward]');
+    if (away) away.textContent = ways().length ? 'Walk away' : 'Walk on';
+    if (on) on.hidden = pick;
     names.forEach((name, i) => {
       const b = strip.querySelector(`[data-pretend="${i}"]`);
       const strong = document.createElement('b');
@@ -105,22 +120,31 @@ export function startPretend(ways, atPlace = () => '', { from = null, choosing =
   // The button in use is filled in, and the bars fill up with the speed. Written only when something changed.
   let drawn = '';
   const showDoing = () => {
-    const d = walker.doing, on = inUse(d, ways()), [what, pace] = sayDoing(d, fast, ways().length), all = [on, what, pace, sample].join('|');
+    const d = walker.doing, at = inUse(d, places());
+    // For a player, the button they pressed stays filled in: "Walk on", and "Go there" while the walk is going to what was offered.
+    const on = !player ? at : d.what === 'toward' && choosing() >= 0 ? 'there' : at === 'away' ? 'forward' : at, [what, pace] = sayDoing(d, fast, ways().length), all = [on, what, pace, sample].join('|');
     if (all === drawn) return;
     drawn = all;
-    strip.querySelector('.pretend-name').textContent = `Simulated walk${sample}`;
-    strip.querySelector('.pretend-doing').textContent = what;
-    strip.querySelector('.pretend-pace').textContent = pace;
-    [...strip.querySelectorAll('.pretend-bars i')].forEach((bar, i) => bar.classList.toggle('on', PACES[i][0] <= d.speed));
+    if (!player) {
+      strip.querySelector('.pretend-name').textContent = `Simulated walk${sample}`;
+      strip.querySelector('.pretend-doing').textContent = what;
+      strip.querySelector('.pretend-pace').textContent = pace;
+      [...strip.querySelectorAll('.pretend-bars i')].forEach((bar, i) => bar.classList.toggle('on', PACES[i][0] <= d.speed));
+    }
     for (const b of strip.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pretend === on));
   };
   const show = () => { nameThem(); showDoing(); };
   show(); const showing = setInterval(show, TICK_MS);
   document.body.append(strip);
   document.body.classList.add('pretending');
+  // The page, and its bottom bar, end where the strip begins.
+  const room = () => document.documentElement.style.setProperty('--strip', `${strip.offsetHeight}px`);
+  const sized = typeof ResizeObserver === 'function' ? new ResizeObserver(room) : null;
+  if (sized) sized.observe(strip);
+  room();
 
   return {
-    stop() { clearInterval(ticking); clearInterval(showing); listeners.clear(); clock.setFactor(1); strip.remove(); document.body.classList.remove('pretending'); },
+    stop() { clearInterval(ticking); clearInterval(showing); listeners.clear(); clock.setFactor(1); if (sized) sized.disconnect(); strip.remove(); document.body.classList.remove('pretending'); document.documentElement.style.removeProperty('--strip'); },
     isSecureContext: true,
     permissions: undefined,
     geolocation: {

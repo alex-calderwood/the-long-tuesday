@@ -11,7 +11,7 @@ import { goalOfTheWalk } from '../engine/76-pick-the-opening.js';
 import { moveFor, beatOf, storyOf, closedStories, MAX_PLAYERS } from '../engine/30-play-the-session.js';
 import { planTurns } from '../engine/10-judge-the-group.js';
 import { dial } from './44-draw-the-compass.js';
-import { esc, placeCard, directionCard, stop, steps, roadLine, pickOne, backButton } from './48-draw-the-parts.js';
+import { esc, placeCard, directionCard, stop, steps, roadLine, pickOne, backButton, bottomBar } from './48-draw-the-parts.js';
 
 import { wordsFor } from '../engine/78-pick-a-sighting.js';
 import { sayWhere, sayChoice } from '../navigation/50-say-it-short.js';
@@ -62,13 +62,13 @@ function navScreen(v) {
     }[n.why];
     return `${top}<h1>${title}</h1>
 <p>${esc(words)}</p>
-<div class="row"><button class="primary" data-act="tryAgain">Try again</button>${backButton('home')}</div>`;
+${bottomBar('<button class="primary" data-act="tryAgain">Try again</button>', backButton('home'))}`;
   }
   // Each way shows what waits there: the storylet's icon, and what they saw there.
   const what = (o) => { let b = null; try { b = beatOf(v.story, o.thing); } catch { /* not a storylet */ } return { b, promise: o.says || (b && wordsFor(v.story, o.thing)) || '' }; };
   const ways = n.options.map((o, i) => {
     const w = what(o);
-    return placeCard({ i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, miniMap: o.thing === DEST, kind: o.kind, label: placeLabel(o), name: o.name, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise });
+    return placeCard({ i, turn: turnFor(o, n.heading), north: northFor(n.heading), distance: formatDistance(o.dist), meters: o.dist, kind: o.kind, label: placeLabel(o), name: o.name, icon: w.b ? storyIcon(v, o.thing, 'small') : '', words: w.promise });
   }).join('');
   // With no destination there is a direction instead, and what the player set out to do. It names no place, because there is none to get to.
   const goal = goalOfTheWalk(v.session, v.story);
@@ -79,8 +79,9 @@ function navScreen(v) {
 ${opening(v)}
 ${n.seen ? `<div class="seen" id="seen" data-seen="${esc(n.seen.key)}">${paras(n.seen.text)}</div>` : ''}
 ${there}${ways}
-${n.headingFrom === 'compass' || !v.canCompass ? '' : '<p><button class="link" data-act="compass">Turn on compass</button></p>'}
-${stillReading(v)}`;
+<div id="tilt-slot" hidden></div>
+${stillReading(v)}
+${bottomBar(n.headingFrom === 'compass' || !v.canCompass ? '' : '<button data-act="compass">Turn on compass</button>')}`;
 }
 
 // A storylet's own drawing when it has one, else its story's.
@@ -97,9 +98,8 @@ export const screens = {
     return `<div class="landing">
 ${landingPicture()}
 <h1 class="name">${logo()}</h1>
-<div class="row"><button class="primary big-button" data-act="enter">Start</button></div>
-<div class="to-credits"><button class="link" data-act="credits">Credits</button></div>
-</div>`;
+</div>
+${bottomBar('<button class="primary big-button" data-act="enter">Start</button>', '<button class="link" data-act="credits">Credits</button>')}`;
   },
 
   // Something new, close by, on the whole screen: its drawing, where it is, what can be seen, how to get there, and what the player can do.
@@ -122,29 +122,46 @@ ${landingPicture()}
 ${part('carry', 'What you carry', m.carrying.length && `<ul class="things">${m.carrying.map((t) => `<li class="thing found" data-thing="${esc(t.id)}">${icon(t)}<span class="label"><strong>${esc(t.name)}</strong><span class="small">${esc(t.text)}</span></span></li>`).join('')}</ul>`)}${
   part('happened', 'What has happened', m.happened.length && `<ol class="stops">${m.happened.map((h) => stop(h.kind, h.text, h.where)).join('')}</ol>`)}${
   part('headed', 'Where you are headed', m.goal && paras(m.goal))}${
-  part('script', 'Script', m.script.length && scriptHtml(m.script))}<div class="row">${backButton('backFromMenu')}${v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : ''}</div>`;
+  part('script', 'Script', m.script.length && scriptHtml(m.script))}${bottomBar(backButton('backFromMenu'), v.session && v.session.phase !== 'ended' ? `<button data-act="endWalk">${v.session.mode === 'run' ? 'End the walk' : 'Stop lifting'}</button>` : '')}`;
   },
 
   home(v) {
     const s = v.saved;
     return `${header(v)}
 <h1 class="name">${logo()}</h1>
-<div class="row"><button class="primary" data-act="runSetup">Run</button><button data-act="workoutSetup">Lift</button></div>
-${s ? `<p><button class="link" data-act="resume">${s.mode === 'run' ? 'Continue your walk' : 'Continue lifting'}</button></p>` : ''}`;
+${bottomBar('<button class="primary" data-act="runSetup">Run</button>', '<button data-act="workoutSetup">Lift</button>', s ? `<button class="link" data-act="resume">${s.mode === 'run' ? 'Continue your walk' : 'Continue lifting'}</button>` : '')}`;
   },
 
-  runSetup(v) {
+  // Setting up a run, one thing to a screen (52). First the location.
+  stepLocation(v) {
+    const asking = v.gps.status === 'asking';
+    return `${header(v)}
+<h1>Location</h1>
+${asking ? `<p id="asking">${esc(LOCATION_WORDS.asking)}</p>\n` : ''}${bottomBar(`<button class="primary" data-act="useLocation"${asking ? ' disabled' : ''}>Share my location</button>`, '<button data-act="notNow">Not now</button>', backButton('home'))}`;
+  },
+
+  // Then an address: where to go, or with no location where the simulated walk starts. A location that was asked for and did not come is said here.
+  stepAddress(v) {
+    const t = v.trip || {};
+    const why = v.noLocation && LOCATION_WORDS[v.noLocation];
+    const how = why ? locationSteps(v.noLocation, v.browser) : [];
+    return `${header(v)}
+<h1>${v.shared ? 'Where to?' : 'Start where?'}</h1>
+${why ? `<div id="no-location"><p>${esc(why)}</p>${how.length ? `<ol>${how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}</div>\n` : ''}<div class="find">${tripBlock(v)}</div>
+${bottomBar(`<button class="primary" data-act="toPace"${t.dest && !t.blocked ? '' : ' disabled'}>Next</button>`, '<button data-act="skipAddress">Skip</button>', backButton('runSetup'))}`;
+  },
+
+  // Then the pace, the one thing that stays optional: today's choice is already picked.
+  stepPace(v) {
     const st = v.settings;
     return `${header(v)}
-<h1>Run</h1>
-<h2>Pace</h2>
+<h1>Pace</h1>
 ${PACES.map((p, i) => pickOne({ name: 'pace', set: 'pace', value: p.speed, checked: st.pace === p.speed, title: p.label, note: paceText(p.speed), level: i + 1, of: PACES.length })).join('')}
-${locationBlock(v)}${tripBlock(v)}
-${v.starting ? `<p id="starting">${esc(v.starting)}</p>\n` : ''}<div class="row"><button class="primary" data-act="beginRun" ${v.trip && v.trip.blocked ? 'disabled' : ''}>Begin</button>${backButton('home')}</div>`;
+${bottomBar('<button class="primary" data-act="beginRun">Begin</button>', backButton('toAddress'))}`;
   },
 
   // A destination, by tapping it.
-  pickMap(v) { return `${header(v, { settings: false })}\n${pickMapHtml(!!(v.gps && v.gps.pos))}`; },
+  pickMap(v) { return `${header(v, { settings: false })}\n${pickMapHtml(!!(v.shared === false || (v.gps && v.gps.pos)), v.shared !== false)}`; },
 
   settings(v) { return `${header(v, { settings: false })}\n${settingsHtml(v)}`; },
 
@@ -159,7 +176,7 @@ ${v.starting ? `<p id="starting">${esc(v.starting)}</p>\n` : ''}<div class="row"
 ${st.setupPlayers.length < MAX_PLAYERS ? `<div class="row"><input type="text" id="newname" placeholder="A name" aria-label="Player name" maxlength="20"><button data-act="addSetupPlayer">Add</button></div>` : ''}
 <h2>Dumbbells</h2>
 <span class="pick-from"><select data-set="dumbbells" aria-label="Number of dumbbells">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${st.dumbbells === n ? 'selected' : ''}>${n}</option>`).join('')}</select></span>${st.dumbbells < st.setupPlayers.length ? '\n<p class="small">Fewer dumbbells than players: take turns, and copy the move without weight while you wait.</p>' : ''}
-<div class="row"><button class="primary" data-act="beginWorkout" ${st.setupPlayers.length ? '' : 'disabled'}>Begin</button>${backButton('home')}</div>`;
+${bottomBar(`<button class="primary" data-act="beginWorkout" ${st.setupPlayers.length ? '' : 'disabled'}>Begin</button>`, backButton('home'))}`;
   },
 
   // Choosing is walking: the destination, and each place whose hook has been told. Where there is nothing to walk to (lifting) the page never
@@ -182,8 +199,8 @@ ${st.setupPlayers.length < MAX_PLAYERS ? `<div class="row"><input type="text" id
 <h1>${esc(ex.name)}</h1>
 ${s.players.map((p) => `<div class="who"><span class="name">${esc(p.name)}</span><span class="levels">${SET_SAID.map(([l, said]) => `<button data-act="report" data-player="${p.id}" data-level="${l}" aria-pressed="${reports[p.id] === l}">${said}</button>`).join('')}</span></div>`).join('')}
 ${s.players.length < MAX_PLAYERS ? `<p><button class="link" data-act="addPlayerPrompt">Add a player</button></p>${v.tmp.addingPlayer ? addPlayerForm() : ''}` : ''}
-${all ? '<div class="row"><button class="primary" data-act="doneReport">Go on with the story</button></div>' : ''}
-${linesSaid(v.tmp.effort)}`;
+${linesSaid(v.tmp.effort)}
+${bottomBar(all ? '<button class="primary" data-act="doneReport">Go on with the story</button>' : '')}`;
   },
 
   found(v) {
@@ -192,7 +209,7 @@ ${linesSaid(v.tmp.effort)}`;
     return `${header(v, { inGame: true })}
 <h1${f.closes ? ' data-closed="true"' : ''}>${storyIcon(v, f.key, 'inline')}${esc(f.storyName)}</h1>
 ${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}
-<div class="row"><button class="primary" data-act="moveOn">Continue</button></div>`;
+${bottomBar('<button class="primary" data-act="moveOn">Continue</button>')}`;
   },
 
   ended(v) {
@@ -204,32 +221,20 @@ ${goalOutcome(v)}${paras(f.text)}${f.more ? paras(f.more) : ''}
 <h1>${esc(e.name)}</h1>
 ${goalOutcome(v, (x) => x.why === 'ended')}${here}${e.before ? `<div id="unfinished">${paras(e.before)}</div>` : ''}${paras(e.text)}
 ${closed.length ? `${roadLine()}<ul class="things">${closed.map((x) => `<li class="thing found">${icon(x)}<span class="label"><strong>${esc(x.name)}</strong></span></li>`).join('')}</ul>` : ''}
-<div class="row"><button class="primary" data-act="again">Again</button></div>
-${stillReading(v)}`;
+${stillReading(v)}
+${bottomBar('<button class="primary" data-act="again">Again</button>')}`;
   },
 };
-
-function locationBlock(v) {
-  const g = v.gps;
-  const words = LOCATION_WORDS[g.status];
-  const steps = locationSteps(g.status, v.browser);
-  return `<div id="gps-status" class="location">
-${words ? `<p>${esc(words)}</p>` : ''}
-${steps.length ? `<ol>${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-${g.status === 'asking' || g.status === 'granted' ? '' : `<div class="row"><button class="primary" data-act="useLocation">${g.status === 'idle' ? 'Use my location' : 'Try again'}</button></div>`}
-</div>`;
-}
 
 // What the search has to show: its results, or one line that says where it stands.
 export const foundHtml = (t) => (t.results || []).map((r, i) => `<li><button class="link" data-act="pickDest" data-i="${i}">${esc(r.name)}</button></li>`).join('') || (t.note ? `<li class="note">${esc(t.note)}</li>` : '');
 
-// Where to. It can stay empty.
+// The address, typed or picked on a map. It can stay empty.
 // v.trip: { query, results: [{ name, kind, placeKind }], dest: { name }, blocked: 'far', 'here' or null }
 const CANNOT_GO = { far: 'Too far to walk. Pick a closer destination.', here: 'You are already here. Pick another destination.' };
 export function tripBlock(v) {
   const t = v.trip || {};
-  return `<h2>To</h2>
-${t.dest ? `<p id="to-dest">${esc(t.dest.name)} <button class="link" data-act="clearDest">Clear</button></p>` : `<input type="search" id="to-q" aria-label="Destination" placeholder="Place, street or address" value="${esc(t.query || '')}" autocomplete="off">
+  return `${t.dest ? `<p id="to-dest">${esc(t.dest.name)} <button class="link" data-act="clearDest">Clear</button></p>` : `<input type="search" id="to-q" aria-label="Address" placeholder="Place, street or address" value="${esc(t.query || '')}" autocomplete="off">
 <ul class="lines" id="to-list">${foundHtml(t)}</ul>
 <p><button class="link" data-act="pickMap">Choose on the map</button></p>`}${t.blocked ? `\n<p id="cannot-go">${CANNOT_GO[t.blocked]}</p>` : ''}`;
 }
@@ -255,14 +260,12 @@ ${shared ? `<p class="meta" id="turn">Turn ${e.turn + 1} of ${e.turns.length}: $
 ${e.started ? `
 <div class="big" id="clock">${mmss(e.remaining)}</div>
 ${steps(10 - Math.ceil((e.remaining / ex.seconds) * 10), 10, { id: 'set-done' })}
-<div class="row"><button data-act="setDone">Set done</button></div>
 ${linesSaid(e)}
-` : e.between ? `
+${bottomBar('<button class="primary" data-act="setDone">Set done</button>')}` : e.between ? `
 <p class="say">Pass the weights.</p>
-<div class="row"><button class="primary" data-act="startEffort">Start turn ${e.turn + 1}</button></div>
 ${linesSaid(e)}
-` : `
-<div class="row"><button class="primary" data-act="startEffort">Start</button></div>`}`;
+${bottomBar(`<button class="primary" data-act="startEffort">Start turn ${e.turn + 1}</button>`)}` : `
+${bottomBar('<button class="primary" data-act="startEffort">Start</button>')}`}`;
 }
 
 export { planTurns };

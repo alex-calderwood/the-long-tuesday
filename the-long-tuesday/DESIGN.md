@@ -9,7 +9,10 @@ The decisions behind The Long Tuesday, each with its reason. They are Alex's unl
 - **Begin always works.** A destination is optional.
 - **The player never picks an end time.** A walk ends at the destination, or when the player ends it. The game used to ask for a time to arrive by, count the minutes to spare and offer timed loops. All of that is gone.
 - **A destination can be typed or picked on a map.** Typing finds street addresses as well as names, in small towns as well as cities.
-- **A map shows where the player is, or is not shown.** On a laptop with no location the game does not fall back to a map of New York. The destination card gets one still map under its compass, drawn from the streets already loaded when the card is on screen.
+- **Setting up a run is one thing to a screen** (Eric, December 28, 2026): location, then a place, then the pace. Every button is at the bottom of the screen, within reach of a thumb, and pressing it brings up the next thing. It used to be one page with everything on it.
+- **Sharing a location and choosing a place can both be passed over** (Eric, December 28, 2026), and the game adapts. With no location, or a refused one, the walk is simulated: the browser is never asked, a strip at the bottom is how the player walks, and the address, if given, is where they start. Without one they start where their last walk ended, or at a sample place, Washington Square in New York.
+- **The compass has one plain arrow and an N outside its ring** (Eric, December 28, 2026). It used to draw a line to north inside the ring, which read as a second arrow.
+- **A tilted map shows the way** (Eric, December 28, 2026). The walking screen has the streets around the player, leaning back toward a horizon and turning as they turn, with a yellow arrow where to go. It is drawn from the streets already loaded. It replaces the still map on the destination card. Where there are no streets there is no map. The game never guesses where a player is: the sample place above is only where a simulated walk starts, and the strip is there to say it is one.
 
 ## Where it works
 

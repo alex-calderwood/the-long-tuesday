@@ -66,7 +66,8 @@ await shoot('01-no-game');
 const game = await newPage();
 await game.goto(`${BASE}/?pretend=1`);
 await game.click('[data-act=enter]'); await game.click('[data-act=runSetup]'); await game.click('[data-act=useLocation]');
-await until(game, () => /is on/.test(document.getElementById('gps-status').textContent));
+await until(game, () => !!document.querySelector('.find'));
+await game.click('[data-act=skipAddress]');
 await game.evaluate(() => scrollTo(0, 1e4)); // clear of the strip
 await game.click('[data-act=beginRun]');
 await game.selectOption('[data-pretend=factor]', '10');

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkButtons, stopOnArrival, lastPlace, inUse, sayDoing } from './20-show-the-strip.js';
+import { walkButtons, stopOnArrival, lastPlace, inUse, sayDoing, stripHtml } from './20-show-the-strip.js';
 import { makeWalker } from './10-pretend-a-walker.js';
 
 test('each button of the simulated walk is named for the place it walks to; with fewer places the rest have no name', () => {
@@ -33,4 +33,20 @@ test('the strip says what the walker is doing and how fast, and which button is 
   assert.equal(inUse(w.doing, [ways[1], ways[0]]), '0', 'the same place, wherever its button is now');
   w.away(ways); assert.deepEqual([inUse(w.doing, ways), sayDoing(w.doing, 1)], ['away', ['Going away from every place', 'Run, 3.5 m/s']]);
   w.toward(0, ways); w.tick(1000); assert.equal(inUse(w.doing, ways), 'stand', 'it stands when it gets there');
+});
+
+test('for a player the strip has only what walking needs; the test page keeps all of it', () => {
+  const full = stripHtml(), own = stripHtml({ player: true });
+  for (const what of ['data-pretend="0"', 'data-pretend="there"', 'data-pretend="on"', 'data-pretend="stand"', 'data-pretend="speed"']) for (const html of [full, own]) assert.ok(html.includes(what), what);
+  assert.ok(full.includes('data-pretend="factor"') && full.includes('data-pretend="away"') && full.includes('pretend-title'));
+  assert.ok(!/data-pretend="(factor|away)"|pretend-title|Simulated|time</.test(own), own);
+  assert.match(own, /data-pretend="forward">Walk on</);
+});
+
+test('walking on goes the way the direction says', () => {
+  const w = makeWalker({ lat: 40.73, lon: -74 });
+  w.head(90);
+  const c = w.tick(10);
+  assert.ok(c.longitude > -74 && Math.abs(c.latitude - 40.73) < 1e-6);
+  assert.equal(c.heading, 90);
 });

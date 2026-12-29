@@ -99,7 +99,7 @@ try {
   await p.goto(`http://localhost:${PORT}/`);
   await p.click('[data-act=enter]'); await p.click('[data-act=runSetup]'); await p.click('[data-act=useLocation]');
   await p.evaluate(([a]) => window.__fix(a.lat, a.lon, 0), [pos]);
-  await p.click('[data-act=beginRun]');
+  await p.click('[data-act=skipAddress]'); await p.click('[data-act=beginRun]');
   await until(async () => (await screenNow()) === 'choose', 20);
   const start = pos;
 

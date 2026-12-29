@@ -4,7 +4,7 @@
    Everything is drawn in --ink on --paper, so a part looks right on yellow, on black and on white: a page, or a piece of one, sets the two. */
 
 /* The two colors, the edge of the page, the arrow, and the two typefaces. */
-:root { --a: #0a0a0a; --b: #ffe500; --edge: 1.1rem; --arrow: polygon(100% 50%, 56.5% 100%, 40.3% 81.5%, 56.5% 63%, 35.5% 63%, 35.5% 50%, 29.8% 50%, 29.8% 63%, 17.7% 63%, 17.7% 50%, 12.1% 50%, 12.1% 63%, 0 63%, 0 37%, 12.1% 37%, 12.1% 50%, 17.7% 50%, 17.7% 37%, 29.8% 37%, 29.8% 50%, 35.5% 50%, 35.5% 37%, 56.5% 37%, 40.3% 18.5%, 56.5% 0); --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
+:root { --a: #0a0a0a; --b: #ffe500; --edge: max(1.1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --arrow: polygon(100% 50%, 56.5% 100%, 40.3% 81.5%, 56.5% 63%, 35.5% 63%, 35.5% 50%, 29.8% 50%, 29.8% 63%, 17.7% 63%, 17.7% 50%, 12.1% 50%, 12.1% 63%, 0 63%, 0 37%, 12.1% 37%, 12.1% 50%, 17.7% 50%, 17.7% 37%, 29.8% 37%, 29.8% 50%, 35.5% 50%, 35.5% 37%, 56.5% 37%, 40.3% 18.5%, 56.5% 0); --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; }
 h1, h2, h3 { font-weight: 400; }
@@ -43,6 +43,20 @@ button.back:active::after, a.band.back:active::after { background: var(--ink); }
 @media (hover: hover) { button.back:hover::after, a.band.back:hover::after { background: var(--ink); transform: translateX(-0.3rem) scaleX(-1); } }
 .primary:not(:disabled) + .back { border-top-color: var(--paper); } /* a cut between two solid blocks */
 
+/* Every button of a screen sits in one bar at the bottom of it, above the phone's own edge, and what there is to read scrolls above the bar: it is
+   the last thing on the page (48), and stays at the bottom of what shows. One solid button, the width of the page; the quieter choices and Back
+   share the lines under it. */
+.bottom-bar { position: sticky; bottom: var(--strip, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: stretch; margin: auto calc(-1 * var(--edge)) 0; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--paper); border-top: 2px solid var(--ink); }
+.bottom-bar > * { flex: 1 1 7rem; min-width: 0; }
+.bottom-bar > .primary { flex-basis: 100%; border-top: 0; }
+.bottom-bar > button:not(.primary) { width: auto; min-height: 3.4rem; border-top: 0; }
+.bottom-bar > .primary ~ button:not(.primary) { border-top: 2px solid var(--ink); }
+.bottom-bar > button.link { display: flex; align-items: center; min-height: 3rem; padding: 0.5rem var(--edge); font-size: 1rem; }
+.bottom-bar > button.back { flex: 0 0 auto; min-width: 8.5rem; order: -1; }
+.bottom-bar > .primary { order: -2; }
+.bottom-bar:not(:has(> button:not(.primary, .back), > a)) > button.back { flex-grow: 1; } /* nothing shares its row */
+.bottom-bar:has(> .back) > button:not(.primary, .back) { justify-content: flex-end; } /* at the far end of the row, so it is not read as part of Back */
+
 /* What kind of place it is: a small square picture, as on a park or subway sign. */
 .kind-sign { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; background: var(--ink); color: var(--paper); }
 .kind-sign svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: miter; stroke-linecap: square; }
@@ -63,13 +77,6 @@ button.back:active::after, a.band.back:active::after { background: var(--ink); }
 .place-card .num { display: block; flex: none; font-variant-numeric: tabular-nums; }
 .place-card .between .num { margin-top: 0.35rem; }
 .place-card .how-far { grid-column: 1 / -1; }
-.place-card .mini-map { grid-column: 1 / -1; height: 7rem; color: var(--ink); }
-.mini-map svg { display: block; width: 100%; height: 100%; }
-.mini-map .roads { fill: none; stroke: currentColor; stroke-width: 0.85; }
-.mini-map .roads.busy { stroke-width: 1.35; }
-.mini-map .mini-you { fill: var(--paper); stroke: currentColor; stroke-width: 2; }
-.mini-map .mini-place { fill: currentColor; stroke: var(--paper); stroke-width: 2; }
-.mini-map .mini-label { fill: currentColor; font-size: 12px; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
 .place-card.plain { grid-template-columns: 1fr var(--picture); }
 /* How far a place is: a pill that shortens on the way there. The filled part covers the outline, so there is no seam between them. */
 .how-far { display: block; height: 0.75rem; border: 2px solid var(--ink); border-radius: 1rem; }
@@ -93,12 +100,12 @@ button:active .settings-sign .b { transform: translateX(-8px); }
 @keyframes uncover { from { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .settings-sign.moving .block, .flipped::before { animation: none; } .settings-sign .block { transition: none; } }
 
-/* The compass. */
-.dial { --hair: 1.6; display: block; width: 5.8rem; height: 5.8rem; }
+/* The compass: a ring, one solid arrow, and the N that goes round outside the ring. */
+.dial { display: block; width: 5.8rem; height: 5.8rem; }
 .dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.dial .rim { fill: none; stroke: var(--ink); stroke-width: var(--hair); }
-.dial .north, .dial .arrow { fill: none; stroke: var(--ink); stroke-width: var(--hair); }
-.dial .arrow { stroke-width: 2.5; stroke-linejoin: round; }
+.dial .rim { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.dial .arrow { fill: var(--ink); }
+.dial .north-mark { fill: var(--ink); font-size: 16px; }
 
 /* Progress: a thin line that is thick as far as you have come. */
 .steps { display: flex; align-items: flex-end; height: 0.6rem; }

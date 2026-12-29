@@ -30,7 +30,9 @@ import { turnFor, northFor, headWay, foundHtml } from './50-draw-the-screens.js'
 import { makeMusic } from './25-play-music.js';
 import { makeSounds } from './26-make-the-sounds.js';
 import { showPickMap } from './58-pick-on-the-map.js';
-import { watchMiniMaps } from './59-show-mini-maps.js';
+import { makeTiltMap } from './59-show-mini-maps.js';
+import { locationAnswer, planWalk, keyboardInset, isStep } from './52-set-up-a-run.js';
+import { SAMPLE } from '../backstage/10-pretend-a-walker.js';
 import { stillTyping, looksLikeAddress } from '../trip/12-look-up-the-address.js';
 import * as G from '../engine/80-keep-the-goals.js';
 import { makeRoutes } from './75-find-a-destination.js';
@@ -59,11 +61,10 @@ let saved = null;
 let nav = null; // the walk, while you are choosing by walking
 let mapData = null, mapIsLive = false; // the map around you, and whether it is the live one, outside the game's own
 let navCell = null;
-const miniMaps = new Map();
-let stopMiniMaps = () => {};
-function showMiniMaps() {
-  stopMiniMaps();
-  if (walking() && screen === 'choose') stopMiniMaps = watchMiniMaps(app, () => nav, mapData, miniMaps);
+let tiltMap = null; // the walking map, one for each walk
+function showMap({ still = reducedMotion() } = {}) {
+  const slot = walking() && screen === 'choose' && app.querySelector('#tilt-slot');
+  if (slot) (tiltMap ||= makeTiltMap(document)).show(slot, nav, mapData && mapData.streets, { still });
 }
 let passing = null; // the places already told near you (navigation/65)
 let watching = null; // what you are doing about the Sighting (navigation/66)
@@ -74,7 +75,9 @@ const map = makeMap();
 const routes = makeRoutes(map);
 let draft = { query: '', results: [], note: '', dest: null };
 const cannotGo = () => whyNot(gps.pos, draft.dest); // 'far', 'here' or null
-let beginSoon = false; // Begin was tapped before there was a location : the walk starts when it comes
+let shared = false, noLocation = ''; // what was answered at the location step, and why a location that was asked for did not come
+let beginning = false;
+let lastAt = null; // where the last walk ended: a walk with no location starts there
 let spot = null; // what was tapped on the map a destination is picked from
 let build = ''; // the commit this page was made from, for the credits
 let dev = false; // dev mode: the settings link to the page behind the game
@@ -85,7 +88,7 @@ const walking = () => !!(onRun() && ['choose', 'sighting'].includes(screen) && n
 const atScene = () => screen === 'found';
 // Browsers on computers know the event too, but no reading ever comes: a compass is in something you hold.
 const hasCompass = () => typeof window.DeviceOrientationEvent !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches;
-const view = () => ({ units: unitsNow(), pretending, trip: { ...draft, blocked: cannotGo() }, starting: beginSoon && 'Starting once your location is found.', music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), reader: reader(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass(), browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
+const view = () => ({ units: unitsNow(), pretending, shared, noLocation, trip: { ...draft, blocked: cannotGo() }, music: music.isOn(), sounds: sounds.isOn(), narrator: narrator(), reader: reader(), dev, build, nav: walking() ? nav : null, canCompass: hasCompass() && !pretending, browser: browserKind(navigator.userAgent), story, session, settings, tmp, gps, saved, muted: isMuted() });
 // Updating: a newer build reloads the page while nothing is being read, and the session picks up where it was.
 const RESUME_FLAG = testGame ? 'running-story-resume-pretend' : 'running-story-resume';
 const updater = makeUpdater({
@@ -98,18 +101,35 @@ const wallNow = Date.now.bind(Date); // taken before the test walk speeds up Dat
 // savedAt, at (the game's own clock, which runs faster in a simulated walk) and ways are for the page behind the game: which saved game is
 // newer, and what waits where on its map. The game reads neither.
 const ways = () => (nav && nav.phase === 'ready' ? nav.options.filter((o) => o.thing !== DEST).map((o) => ({ key: o.thing, kind: o.kind, name: o.name, lat: o.lat, lon: o.lon })) : []);
-const persist = () => saveGame({ settings, music: music.isOn(), sounds: sounds.isOn(), muted: isMuted(), mode: session && session.mode, savedAt: wallNow(), simulated: pretending, ahead: Math.max(0, Date.now() - wallNow()), at: Date.now(), session: session && { ...session, ways: ways() }, tripDraft: draft.dest ? { dest: draft.dest } : null });
+const persist = () => saveGame({ settings, music: music.isOn(), sounds: sounds.isOn(), muted: isMuted(), mode: session && session.mode, savedAt: wallNow(), simulated: pretending && !(session && session.chair), ahead: Math.max(0, Date.now() - wallNow()), at: Date.now(), session: session && { ...session, ways: ways() }, lastAt, tripDraft: draft.dest ? { dest: draft.dest } : null });
 
 function render() {
   if (covering) return; // the old page is still going; the new one is drawn once it is covered
   const typing = document.activeElement && document.activeElement.id === 'to-q' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   document.body.classList.toggle('dark', walking()); app.innerHTML = screens[screen](view());
-  showMiniMaps();
+  showMap();
   for (const svg of app.querySelectorAll(':is(.place-card, .sighting) .drawing .icon svg')) cropToDrawing(svg);
   // Drawing the screen again must not take the search field away from somebody typing in it.
   if (typing) { const q = document.getElementById('to-q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(...typing); } }
-  if (screen === 'pickMap' && gps.pos) showPickMap(app, { pos: gps.pos, load: async (lat, lon, onPart) => (await map.around(lat, lon, SPOT_METERS, { onPart })).data, onPick: (s) => { spot = s; } });
+  const middle = gps.pos || (shared ? null : startAt());
+  if (screen === 'pickMap' && middle) showPickMap(app, { pos: middle, going: shared, load: async (lat, lon, onPart) => (await map.around(lat, lon, SPOT_METERS, { onPart })).data, onPick: (s) => { spot = s; } });
 }
+// Where a walk with no location would start now.
+const startAt = () => planWalk({ shared: false, picked: draft.dest, last: lastAt, sample: SAMPLE }).start;
+// A step of setting up slides up into place from below (step-up, in the style sheet).
+function stepUp() { app.classList.remove('step-up'); void app.offsetWidth; app.classList.add('step-up'); }
+app.addEventListener('animationend', (ev) => { if (ev.target === app) app.classList.remove('step-up'); });
+// The keyboard covers the page without shrinking it: the address step is fitted to what still shows.
+function fitKeyboard() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const typing = !!(document.activeElement && document.activeElement.id === 'to-q');
+  const up = keyboardInset({ inner: window.innerHeight, height: vv.height, typing, scale: vv.scale }) > 0;
+  document.body.classList.toggle('keyboard', up);
+  document.documentElement.style.setProperty('--shown-top', `${vv.offsetTop}px`);
+  document.documentElement.style.setProperty('--shown-height', `${vv.height}px`);
+}
+if (window.visualViewport) for (const type of ['resize', 'scroll']) window.visualViewport.addEventListener(type, fitKeyboard);
 // Every change of page moves (55). While the old page is being covered nothing is drawn, or a location reading would show the new one early.
 const motion = makeDom(document, app);
 const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -120,7 +140,6 @@ const painted = () => new Promise((r) => { setTimeout(r, 200); requestAnimationF
 const settle = () => { if (covering) return; render(); window.scrollTo(0, 0); };
 const SPOT_METERS = 1500; // how much map is loaded around the middle of the map a destination is picked from
 function go(name) {
-  if (name !== 'runSetup') beginSoon = false;
   clearTimer(); tmp.addingPlayer = false;
   // There is nothing to walk to in lifting: the engine puts forward the beat it ranks first. No button picks.
   if (name === 'choose' && !onRun() && session && session.phase === 'choose' && session.offer && session.offer.length) {
@@ -142,6 +161,8 @@ function go(name) {
   const back = cameFrom[from] === name;
   if (back) delete cameFrom[from]; else if (from !== name) cameFrom[name] = from;
   if (moving || !movesBetween(from, name)) { settle(); return; } // while the old page is being covered this waits, and the last page asked for is drawn
+  app.classList.remove('step-up');
+  if (isStep(name)) { settle(); stepUp(); return; }
   moving = true;
   const reduced = reducedMotion();
   covering = !reduced;
@@ -192,6 +213,7 @@ setInterval(() => {
 // The story ends: by "End the walk", at the destination, or with nothing left to tell.
 // reading: the scene you were in the middle of, if walking on from it is what ended the story.
 function endStory(reading = null) {
+  endChair();
   session = { ...S.finishStory(G.dropGoal(session, story), story), reading };
   scene = null; persist(); go('ended'); speakEnding();
 }
@@ -235,22 +257,30 @@ function runTheClock() { tmp.effort.last = performance.now(); keepAwake(); timer
 const actions = {
   enter() { go('home'); },
   home() {
-    stop(); endGps(); nav = null;
+    stop(); endGps(); endChair(); nav = null;
     // Left in the middle: "Continue" picks up from here, not from how the page first loaded.
     if (session && session.phase !== 'ended') saved = { mode: session.mode, session };
     go('home');
   },
   menu() { if (screen === 'menu') return; tmp.menuBack = screen; tmp.setRunning = !!timer; go('menu'); },
   backFromMenu() { go(tmp.menuBack || 'home'); if (tmp.setRunning && screen === 'effort') runTheClock(); }, // a set waits while you look
-  // The only place the phone's location is first asked for: a tap on "Use my location".
-  useLocation() { startGps(); startCompass(); render(); },
+  // The only place the phone's location is first asked for: a tap on "Share my location". The same tap asks an iPhone for its motion.
+  useLocation() {
+    startCompass();
+    if (gps.pos) { located({ shared: true }); return; }
+    startGps(); render();
+  },
+  notNow() { located({ shared: !!pretending }); }, // on the test page the pretend position is the location
+  skipAddress() { draft = { ...draft, dest: null, results: [], note: '', query: '' }; persist(); go('stepPace'); },
+  toPace() { if (draft.dest && !cannotGo()) go('stepPace'); },
+  toAddress() { go('stepAddress'); },
   compass() { compassOn = false; startCompass(); },
-  tryAgain() { startGps(); startCompass(); nav = { ...newNav(), round: session.round }; render(); },
+  tryAgain() { startGps(); if (!pretending) startCompass(); nav = { ...newNav(), round: session.round }; render(); },
   settings() { if (screen === 'settings') return; tmp.flipped = null; tmp.settingsBack = screen; tmp.settingsRunning = !!timer; go('settings'); },
   backFromSettings() { go(tmp.settingsBack || 'home'); if (tmp.settingsRunning && screen === 'effort') runTheClock(); },
   // flipped: the switch just tapped, which draws itself changing.
   // The same walk goes on, on the same screen. Only where the location comes from changes.
-  async pretend() { await simulate(!pretending, gps.pos); persist(); tmp.flipped = 'pretend'; render(); },
+  async pretend() { if (pretending && session && session.chair) session = { ...session, chair: null }; await simulate(!pretending, gps.pos); persist(); tmp.flipped = 'pretend'; render(); },
   units() { useUnits(unitsNow() === 'meters' ? 'feet' : 'meters'); settings.units = unitsNow(); persist(); render(); },
   sounds() { sounds.setOn(!sounds.isOn()); sounds.press(); persist(); tmp.flipped = 'sounds'; render(); },
   music() { music.setOn(!music.isOn()); persist(); tmp.flipped = 'music'; render(); },
@@ -261,30 +291,30 @@ const actions = {
   reader() { settings.reader = nextReader(); persist(); render(); speak(readerSample()); },
   credits() { tmp.creditsBack = screen; tmp.ericFirst = Math.random() < 0.5; go('credits'); },
   backFromCredits() { go(tmp.creditsBack || 'settings'); },
-  runSetup() { go('runSetup'); },
+  runSetup() { noLocation = ''; go('stepLocation'); },
   workoutSetup() { go('workoutSetup'); },
-  resume() {
+  async resume() {
+    if (beginning) return;
     session = S.carryOn(saved.session);
-    if (session.mode === 'run') { startGps(); startCompass(); }
+    // A simulated walk carries on where the walker was, and the phone is asked for nothing.
+    if (session.mode === 'run' && session.chair) { if (!await takeChair(walkEnd(session) || session.chair)) return; }
+    else if (session.mode === 'run') { startGps(); startCompass(); }
     if (session.phase === 'opening') { beginStory(); return; } // saved by an older build, which stopped at the opening
     go({ choose: onRun() && H.undecided(session) ? 'sighting' : 'choose', found: 'found', ended: 'ended' }[session.phase]);
   },
-  // Nothing has to be set first. With no location yet, this tap asks for it, and the walk starts when it comes.
-  beginRun() {
-    if (cannotGo()) return;
-    if (!gps.pos) {
-      beginSoon = true; wakeVoice();
-      if (gps.status !== 'asking') { startGps(); startCompass(); }
-      render(); return;
-    }
-    beginSoon = false;
-    const startedAt = Date.now(), dest = draft.dest;
+  // The last step. With a location the walk is real; without one it is simulated, and the phone is asked for nothing.
+  async beginRun() {
+    if (beginning || cannotGo()) return;
+    wakeVoice(); // in the tap, before anything is waited for
+    const { dest, start } = planWalk({ shared: shared || pretending, picked: draft.dest, last: lastAt, sample: SAMPLE });
+    if (start && !await takeChair(start)) return;
+    const startedAt = Date.now();
     const { opening, history } = nextWalkOpening(story, { dest, startedAt }, loadOpeningHistory());
     session = S.startSession(story, { mode: 'run', dest, now: startedAt, opening });
+    if (start) session = { ...session, chair: start };
     saveOpeningHistory(history);
-    mapData = null;
-    miniMaps.clear();
-    if (draft.dest) session = { ...session, trip: newTrip(draft.dest) };
+    mapData = null; tiltMap = null; nav = null;
+    if (dest) session = { ...session, trip: newTrip(dest) };
     passing = null; watching = null; comingBack = new Set();
     beginStory();
   },
@@ -303,13 +333,13 @@ const actions = {
     const r = draft.results[Number(el.dataset.i)];
     if (!r) return;
     draft.note = 'Searching.'; draft.results = []; render();
-    const d = await routes.resolve(r, gps.pos);
+    const d = await routes.resolve(r, gps.pos || startAt());
     if (!d) { draft.note = 'No results.'; render(); return; }
     headTo(d);
   },
-  pickMap() { spot = null; if (!gps.pos && gps.status !== 'asking') { startGps(); startCompass(); } go('pickMap'); },
-  backToSetup() { go('runSetup'); },
-  useSpot() { if (!spot) return; go('runSetup'); headTo(newTrip(spot).dest); },
+  pickMap() { spot = null; go('pickMap'); },
+  backToSetup() { go('stepAddress'); },
+  useSpot() { if (!spot) return; go('stepAddress'); headTo(newTrip(spot).dest); },
   clearDest() { draft = { ...draft, dest: null, results: [], note: '', query: '' }; persist(); render(); },
   startEffort() {
     const e = tmp.effort;
@@ -398,25 +428,44 @@ function startGps() {
     if (first && screen === 'pickMap') render();
     // Searched before anybody knew where you are: look again, near you.
     if (first && draft.query) { const q = document.getElementById('to-q'); if (q) q.dispatchEvent(new Event('input', { bubbles: true })); }
-    if (first && screen === 'runSetup') { if (cannotGo()) { beginSoon = false; render(); } else if (beginSoon) actions.beginRun(); }
+    if (screen === 'stepLocation') located(locationAnswer('granted', true));
     onFix(coords);
   }, (status) => {
     if (gps.status === status) return; // said again with every reading: nothing on the screen has changed
     gps.status = status;
-    if (!['asking', 'granted'].includes(status)) { beginSoon = false; if (screen === 'pickMap') { go('runSetup'); return; } }
+    // Refused or failed at the first step: the setup carries on without a location, and says so on the next step.
+    const answer = locationAnswer(status, false);
+    if (screen === 'stepLocation' && answer) { located(answer); return; }
     if (walking() && nav.phase === 'finding' && !nav.pos && !['asking', 'granted'].includes(status)) { nav = withNowhere(nav, 'nogps'); }
-    if (screen === 'runSetup' || walking()) render();
+    if (screen === 'stepLocation' || walking()) render();
   }, phone);
 }
+// The location step is answered: on to the address.
+function located({ shared: yes, why = '' }) {
+  shared = yes; noLocation = why;
+  if (!yes) endGps();
+  go('stepAddress');
+}
+// Starts the walker for a walk with no location. Until it is there no other tap starts a walk, and without it none does: the phone is never asked
+// for a location the player did not offer.
+async function takeChair(from) {
+  beginning = true;
+  try { await simulate(true, from, { player: true }); } finally { beginning = false; }
+  if (pretending) startGps();
+  return pretending;
+}
+// A simulated walk that was asked for by "Not now" ends with the walk, or when it is left.
+function endChair() { if (pretending && session && session.chair) { endGps(); simulate(false); } }
+const walkEnd = (s) => (s && s.walk && s.walk.path && s.walk.path.at(-1)) || null;
 // Turns the simulated location on or off. from: where the player is, so that a walk goes on from there.
 let changing = false;
-async function simulate(on, from) {
+async function simulate(on, from, { player = false } = {}) {
   if (changing || on === pretending) return;
   changing = true;
   try {
     if (on) {
       const { startPretend } = await import('../backstage/20-show-the-strip.js');
-      phone = startPretend(() => (nav ? [...nav.options, ...(nav.loose ? [nav.loose] : [])] : []), () => ({ found: 'scene', sighting: 'sighting' }[screen] || ''), { from, choosing: () => (screen === 'sighting' && nav ? nav.options.findIndex((o) => o.thing !== DEST) : -1), turn: () => (H.sightingOf(session) || {}).turn || null, streets: () => mapData && mapData.streets });
+      phone = startPretend(() => (nav ? [...nav.options, ...(nav.loose ? [nav.loose] : [])] : []), () => ({ found: 'scene', sighting: 'sighting' }[screen] || ''), { from, player, loose: () => (nav && nav.loose) || null, choosing: () => (screen === 'sighting' && nav ? nav.options.findIndex((o) => o.thing !== DEST) : -1), turn: () => (H.sightingOf(session) || {}).turn || null, streets: () => mapData && mapData.streets });
     } else { phone.stop(); phone = {}; }
     pretending = on;
     if (stopGps) startGps();
@@ -529,7 +578,7 @@ function onFix(c) {
   if (onRun() && session.phase !== 'ended') {
     const points = walkOf(session).path.at(-1);
     session = { ...session, walk: addReading(walkOf(session), fix, session.startedAt) };
-    if (walkOf(session).path.at(-1) !== points) persist(); // each new point of the path, so the page behind the game can follow the walk
+    if (walkOf(session).path.at(-1) !== points) { const { lat, lon } = walkOf(session).path.at(-1); lastAt = { lat, lon }; persist(); } // each new point of the path, so the page behind the game can follow the walk
   }
   if (onRun() && atScene() && scene) {
     const m = watchMove(scene.move, fix, SCENE_METERS);
@@ -541,6 +590,8 @@ function onFix(c) {
   const first = !nav.pos;
   const r = step(nav, fix, { pace: settings.pace, hush: hushed });
   nav = r.nav;
+  // The simulated walker faces the way it walks, however slowly, and the phone's compass has no say.
+  if (pretending && typeof c.heading === 'number') nav = { ...nav, heading: c.heading, headingFrom: 'gps' };
   if (nav.loose) nav = { ...nav, loose: aimNow(nav.loose, nav.pos) };
   if (first) { render(); loadMapAndStart(); return; }
   if (mapData) {
@@ -551,7 +602,7 @@ function onFix(c) {
       map.around(nav.pos.lat, nav.pos.lon, mapIsLive ? AROUND_METERS : undefined).then((d) => {
         if (!d.covered || session?.startedAt !== startedAt || cell !== navCell) return;
         mapData = d.data;
-        showMiniMaps();
+        showMap();
       });
     }
   }
@@ -607,6 +658,7 @@ function paintNav() {
   requestAnimationFrame(() => {
     paintQueued = false;
     if (!walking() || nav.phase !== 'ready') return;
+    showMap();
     if (nav.loose) { setText('dist-loose', headWay(nav.loose)); const el = app.querySelector('[data-way="loose"] .dial'); if (el) turnDial(el, turnFor(nav.loose, nav.heading), northFor(nav.heading), { still: reducedMotion() }); }
     const seen = H.sightingOf(session);
     if (seen && seen.turn) setText('to-turn', formatDistance(distanceMeters(nav.pos, seen.turn)));
@@ -623,7 +675,7 @@ function paintNav() {
 // The phone's compass. iPhone asks permission, and only from a tap.
 function onOrient(e) {
   const h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : e.absolute && typeof e.alpha === 'number' ? 360 - e.alpha : null;
-  if (h == null || !nav) return;
+  if (h == null || !nav || pretending) return;
   nav = withHeading(nav, h, 'compass');
   paintNav();
 }
@@ -637,7 +689,7 @@ function startCompass() {
 
 // npm run dev: the server says when it has built the game again. Unlike an update, this does not wait for a leg to be over.
 function reloadWithFiles() {
-  new EventSource('/live').addEventListener('built', () => { persist(); try { if (session && session.phase !== 'ended' && !['landing', 'home', 'runSetup', 'workoutSetup'].includes(screen)) sessionStorage.setItem(RESUME_FLAG, '1'); } catch { /* fine */ } location.reload(); });
+  new EventSource('/live').addEventListener('built', () => { persist(); try { if (session && session.phase !== 'ended' && !['landing', 'home', 'stepLocation', 'stepAddress', 'stepPace', 'workoutSetup'].includes(screen)) sessionStorage.setItem(RESUME_FLAG, '1'); } catch { /* fine */ } location.reload(); });
 }
 
 async function boot() {
@@ -666,6 +718,7 @@ async function boot() {
     // A walk saved with a destination keeps it, and nothing else about it.
     if (up) { const trip = upgradeTrip(up.trip); const { trip: _old, ...rest } = up; saved = { ...g, session: trip ? { ...rest, trip } : rest }; }
     if (g.tripDraft && typeof g.tripDraft === 'object') draft = { ...draft, dest: g.tripDraft.dest || null };
+    lastAt = g.lastAt || walkEnd(g.session);
     if (g.settings) { pickNarrator(g.settings.narrator); pickReader(g.settings.reader); }
     if (typeof g.music === 'boolean') music.setOn(g.music);
     if (typeof g.sounds === 'boolean') sounds.setOn(g.sounds);

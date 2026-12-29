@@ -75,5 +75,5 @@ test('a tap on the map picks the ground under the finger, named for its place, i
   assert.equal(spotAt(pos, place(3), data).name, 'Place 3');
   assert.deepEqual(spotAt(pos, null, data), { name: 'Elm Street', lat: pos.lat, lon: pos.lon, kind: 'dest' });
   assert.equal(spotAt({ lat: 39.2, lon: -94.6 }, null, data).name, 'Selected location');
-  assert.match(spotHtml({ ...place(1), name: '<b>' }, pos), /&lt;b&gt;[\s\S]*data-act="useSpot">Go here/);
+  assert.match(spotHtml({ ...place(1), name: '<b>' }, pos), /class="place-name">&lt;b&gt;</);
 });

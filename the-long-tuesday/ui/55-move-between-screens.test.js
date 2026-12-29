@@ -72,5 +72,6 @@ test('the style sheet moves with transform only, in the two tones, and switches 
   assert.match(block, /\.mv/);
   for (const k of KINDS) assert.match(css, new RegExp(`mv-${k}`), k);
   assert.match(css, /@keyframes/);
-  assert.doesNotMatch(css, /opacity|gradient|box-shadow/);
+  // The walking map's fade toward the horizon is a mask (50-draw-the-screens.test.js), and the one gradient.
+  assert.doesNotMatch(css.replace(/(-webkit-)?mask-image: linear-gradient\([^;]*\);/g, ''), /opacity|gradient|box-shadow/);
 });

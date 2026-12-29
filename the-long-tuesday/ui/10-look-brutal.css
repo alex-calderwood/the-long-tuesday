@@ -5,6 +5,9 @@ body.dark { --ink: var(--b); --paper: var(--a); }
 html { font-size: 18px; -webkit-text-size-adjust: 100%; }
 body { background: var(--paper); line-height: 1.4; }
 main { max-width: 34rem; margin: 0 auto; padding: 0 var(--edge) 4rem; }
+/* With a bottom bar the page is at least the height of what shows, so that the bar is at the bottom of it also when there is little to read. */
+main:has(> .bottom-bar), main:has(> [id="tilt-slot"]) { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: var(--strip, 0px); }
+main:has(> .bottom-bar) > :nth-last-child(2):not(#tilt-slot) { margin-bottom: 2rem; }
 h1 { font-size: clamp(2.6rem, 12.5vw, 4.2rem); letter-spacing: -0.05em; line-height: 0.96; margin: 1.5rem 0 1.4rem; overflow-wrap: anywhere; }
 /* A part of a page: a heavy line right across, then its name, well clear of the text on both sides. */
 h2 { font-size: 2.1rem; letter-spacing: -0.04em; line-height: 1; margin: 3.6rem calc(-1 * var(--edge)) 1.4rem; padding: 1.1rem var(--edge) 0; border-top: 0.5rem solid var(--ink); }
@@ -23,6 +26,7 @@ header.bar + p { margin-top: 1.5rem; }
 /* Buttons one under another, edge to edge. With a field in it, the field and its button share a line. */
 .row { display: flex; flex-direction: column; margin: 2rem calc(-1 * var(--edge)) 0; }
 .row > button:not(.primary):last-child { border-bottom: 2px solid var(--ink); }
+.row + .row.apart { margin-bottom: 0; }
 .row:has(input) { flex-direction: row; align-items: stretch; gap: 1rem; margin: 1.2rem 0; }
 .row:has(input) button { width: auto; min-height: 0; border: 0; background: var(--ink); color: var(--paper); font-size: 1rem; }
 
@@ -96,15 +100,14 @@ hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 .location li { margin: 0.3rem 0; }
 
 /* The opening screen: the picture, the name, and one band to press. */
-.landing { min-height: calc(100svh - 4rem); display: flex; flex-direction: column; justify-content: space-between; }
+.landing { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 .name { margin: 1.4rem 0 1.6rem; line-height: 0; }
 .logo { display: block; width: 100%; max-height: 34svh; }
 /* The picture hangs from the top edge and runs to both sides of the phone, so the legs come in from outside the screen. */
 .landing-art { width: calc(100% + 2 * var(--edge)); height: auto; max-height: 56vh; margin: 0 calc(-1 * var(--edge)); color: var(--ink); }
-.to-credits { margin-top: 0.7rem; font-size: 0.9rem; }
 /* On a laptop the picture gives the name some of its height, so that Start is in view. */
 @media (min-width: 600px) { .landing-art { max-height: 45svh; } .landing .logo { max-height: calc(55svh - 15rem); min-height: 6rem; } }
-@media (max-height: 700px) { .landing-art { max-height: 38svh; } .landing .name { margin: 0.6rem 0 0.8rem; } .landing .row { margin-top: 0.8rem; } }
+@media (max-height: 700px) { .landing-art { max-height: 38svh; } .landing .name { margin: 0.6rem 0 0.8rem; } }
 /* The settings: their icon, large, is the title. The links to other pages stand well below the switches. */
 .row.apart { margin-top: 4.5rem; }
 .big-sign { margin: 1.8rem 0 1.6rem; line-height: 0; }
@@ -135,6 +138,38 @@ hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 .works li { margin: 0 0 0.9rem; line-height: 1.25; }
 .works small { display: block; margin-top: 0.15rem; }
 .big-button { min-height: 5.4rem; font-size: 2rem; letter-spacing: -0.04em; }
+
+/* Setting up a run: each step slides up into place from below. */
+.step-up { animation: step-up 360ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes step-up { from { transform: translateY(100%); } }
+/* With the keyboard up, the address step is as tall as what still shows (visualViewport): the field, the results under it, which scroll, and
+   the bar just above the keys. Nothing covers anything. */
+body.keyboard main:has(.find) { position: fixed; top: var(--shown-top); left: 0; right: 0; height: var(--shown-height); min-height: 0; overflow: hidden; padding-bottom: 0; background: var(--paper); }
+body.keyboard main:has(.find) > :is(header, h1, #no-location) { display: none; }
+body.keyboard main .find { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
+body.keyboard main .find input { min-height: 2.8rem; padding-top: 0.3rem; }
+body.keyboard main .find #to-list .link { padding: 0.6rem 0; }
+body.keyboard main .bottom-bar { position: static; margin-top: 0; padding-bottom: 0; }
+body.keyboard main .bottom-bar > button { min-height: 3rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+body.keyboard #pretend { display: none; }
+@media (prefers-reduced-motion: reduce) { .step-up { animation: none; } .how-far i, button::after, button::before, a.band::after, a.band::before { transition: none !important; } }
+
+/* The walking map: the streets around you on a ground that leans back toward a horizon, fading there and at the near edge. It takes the height
+   that is free between the cards and the bottom bar, and is the same view at every height: you are 62% of the way down, with the eye far enough
+   from the ground that the streets drawn reach the top. */
+#tilt-slot:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 12rem; }
+.tilt-map { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0 calc(-1 * var(--edge)); overflow: hidden; container-type: size; }
+.tilt-far { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to top, transparent, var(--a) 14%, var(--a) 62%, transparent 100%); mask-image: linear-gradient(to top, transparent, var(--a) 14%, var(--a) 62%, transparent 100%); }
+.tilt-view { position: absolute; inset: 0; perspective: 178cqh; perspective-origin: 50% 62.2cqh; }
+.tilt-plane { position: absolute; left: 50%; top: 62.2cqh; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.tilt-plane svg { position: absolute; display: block; max-width: none; overflow: hidden; }
+.tilt-ground { will-change: transform; }
+.tilt-ground path { fill: none; stroke: color-mix(in srgb, var(--ink) 48%, var(--paper)); stroke-width: calc(4.5px * var(--thin, 1)); stroke-linecap: round; stroke-linejoin: round; }
+.tilt-ground path.busy { stroke-width: calc(8px * var(--thin, 1)); }
+.tilt-place { fill: var(--ink); stroke: var(--paper); stroke-width: 4; }
+.tilt-arrow { fill: var(--ink); stroke: var(--paper); stroke-width: 7; stroke-linejoin: miter; paint-order: stroke; }
+.tilt-tail, .tilt-tip { fill: none; }
+.tilt-me { fill: var(--paper); stroke: var(--ink); stroke-width: 5; }
 
 /* Walking: where you are, three ways to go, how far each is. */
 .you { margin: 1.4rem 0 0; }
@@ -196,8 +231,8 @@ body.moving { overflow-x: clip; } /* not hidden: that takes the scroll bar away 
 @keyframes mv-slide-in { from { transform: translateX(110%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .mv { display: none; } .mv-slide-out, .mv-slide-in { animation: none; } }
 
-/* The simulated walk's controls (backstage), only with ?pretend=1. */
-#pretend { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--a); color: var(--b); --ink: var(--b); --paper: var(--a); border-top: 2px solid var(--b); font-size: 0.8rem; }
+/* The simulated walk's controls (backstage): for a player with no location, all of it on the test page. */
+#pretend { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--a); color: var(--b); --ink: var(--b); --paper: var(--a); border-top: 2px solid var(--b); font-size: 0.8rem; }
 #pretend > * { max-width: 34rem; margin: 0 auto; }
 #pretend [hidden] { display: none !important; }
 #pretend .pretend-title { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: end; padding: 0.55rem 0.6rem 0.6rem; }
@@ -212,4 +247,7 @@ body.moving { overflow-x: clip; } /* not hidden: that takes the scroll bar away 
 #pretend .pretend-rest { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px; background: var(--ink); border: solid var(--ink); border-width: 1px 0; }
 #pretend button, #pretend select { display: block; width: 100%; min-height: 3rem; padding: 0.3rem 0.6rem; border: 0; background: var(--paper); color: var(--ink); font-size: 0.8rem; letter-spacing: 0; line-height: 1.2; }
 #pretend button[data-pretend] b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 400; }
-body.pretending main { padding-bottom: 15rem; }
+#pretend.own .pretend-rest { grid-template-columns: 1fr 1fr 1fr; border-top: 0; }
+#pretend.own button, #pretend.own select { min-height: 3.4rem; font-size: 1rem; }
+body.pretending main { padding-bottom: var(--strip, 15rem); }
+body.pretending .bottom-bar { padding-bottom: 0; }

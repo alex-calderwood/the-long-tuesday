@@ -17,7 +17,7 @@ export function perKm(metresPerSecond) {
 }
 
 // ---- Location ----
-// The first call to the phone's location always comes from a tap on "Use my location", never on page load.
+// The first call to the phone's location always comes from a tap on "Share my location", never on page load.
 // An answer of "no" that comes back at once, before anyone could have seen a question, means the browser or
 // the phone had already said no (a remembered refusal, or Location Services off for this browser). A "no"
 // that took a while means the player saw the question and said no.
@@ -26,7 +26,7 @@ export const INSTANT_MS = 400;
 export const LOCATION_WORDS = {
   asking: 'If your phone asks, tap Allow.',
   granted: 'Your location is on and working.',
-  declined: 'Location was not allowed. Tap Use my location to be asked again.',
+  declined: 'Location was not allowed. To be asked again, tap Share my location.',
   blocked: 'Location is off for this browser, or for this site. To turn it on:',
   unavailable: 'Your phone could not determine its location. Try again outdoors.',
   timeout: 'Your phone took too long to determine its location. Try again outdoors.',
@@ -38,12 +38,12 @@ const SAFARI_STEPS = [
   'In Settings, go to Privacy & Security > Location Services and make sure Location Services is on.',
   'Settings > Privacy & Security > Location Services > Safari Websites > While Using.',
   'Back in Safari, tap aA in the address bar, then Website Settings > Location > Ask or Allow.',
-  'Reload the page and tap "Use my location" again.',
+  'Reload the page and tap "Share my location" again.',
 ];
 const CHROME_STEPS = [
   'In Settings, go to Privacy & Security > Location Services and make sure Location Services is on.',
   'Settings > Privacy & Security > Location Services > Chrome > While Using.',
-  'In Chrome, tap the three dots, then Settings > Content Settings > Location, and allow it. Then reload the page and tap "Use my location" again.',
+  'In Chrome, tap the three dots, then Settings > Content Settings > Location, and allow it. Then reload the page and tap "Share my location" again.',
 ];
 
 export function locationSteps(state, browser) {
@@ -54,7 +54,7 @@ export function locationSteps(state, browser) {
 const OTHER_STEPS = [
   'Open this site\'s settings in your browser (the lock or settings icon next to the address) and set Location to Allow.',
   'Make sure location is switched on for the device and for this browser.',
-  'Reload the page and tap Use my location again.',
+  'Reload the page and tap Share my location again.',
 ];
 // Chrome on iPhone says CriOS. Anything that is not an iPhone or iPad gets general steps.
 export const browserKind = (ua) => (/CriOS/.test(ua || '') ? 'chrome' : /iPhone|iPad|iPod/.test(ua || '') ? 'safari' : 'other');
