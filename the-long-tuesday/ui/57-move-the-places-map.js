@@ -9,7 +9,7 @@ export function movingMap(app, svg, { pos, view, shown, tap, rest = () => {} }) 
   const draw = () => {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; const s = size(), { places, streets, chosen } = shown(); svg.setAttribute('viewBox', `0 0 ${s.w} ${s.h}`); svg.innerHTML = placesMap(places, streets, pos, view, s, chosen); });
+    requestAnimationFrame(() => { queued = false; const s = size(), { places, streets, chosen, marks } = shown(); svg.setAttribute('viewBox', `0 0 ${s.w} ${s.h}`); svg.innerHTML = placesMap(places, streets, pos, view, s, chosen, marks); });
   };
   const fingers = new Map();
   let dragged = 0;

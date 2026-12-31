@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { streetLines, headedFor, mapShows, arrowLength, arrowShape, makeTiltMap, AROUND, REDRAW_METERS } from './59-show-mini-maps.js';
+import { streetLines, headedFor, mapShows, arrowLength, arrowShape, makeTiltMap, project, fitView, spread, mapHeight, AROUND, REDRAW_METERS } from './59-show-mini-maps.js';
 import { turnFor, northFor } from './50-draw-the-screens.js';
 import { dial } from './44-draw-the-compass.js';
 
@@ -76,12 +76,65 @@ test('no streets, no map at all; with them it shows, turns the short way, and re
   assert.equal(map.drawings, drawn + 2, 'new map data');
   assert.ok(REDRAW_METERS >= 10 && REDRAW_METERS <= 20);
 });
-test('the destination has its square when it is near enough, and a loose direction has none', () => {
+const stopWay = { thing: '@stop', kind: 'stop', n: 1, no: 1, lat: 40.001, lon: -74, bearing: 0, dist: 111, later: [{ lat: 40.002, lon: -74, kind: 'stop', n: 2 }, { lat: 40.001, lon: -73.999, kind: 'dest' }, { lat: 40.05, lon: -74, kind: 'stop' }] };
+const waiting = (no, north, east) => ({ thing: `a/${no}`, kind: 'food', waiting: true, no, lat: pos.lat + north / 111195, lon: pos.lon + east / 85180, bearing: (Math.atan2(east, north) * 180) / Math.PI, dist: Math.hypot(north, east) });
+const count = (h, re) => (h.match(re) || []).length;
+const R = 16, apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+test('the arrow goes to the next stop, and to a place you turned toward before it, never to one that waits', () => {
+  const seen = { thing: 'hub/1', lat: 40, lon: -73.99, bearing: 90, chosen: true };
+  assert.equal(headedFor({ options: [stopWay, waiting(2, 100, 0)], loose: null }), stopWay);
+  assert.equal(headedFor({ options: [stopWay, seen], loose: null }), seen);
+  assert.equal(headedFor({ options: [stopWay, { ...seen, chosen: false }], loose: null }), stopWay);
+  const loose = { bearing: 0 };
+  assert.equal(headedFor({ options: [waiting(2, 100, 0)], loose }), loose);
+});
+test('the ground is seen so that everything within the distance shows, at every heading, also behind you', () => {
+  for (const [W, H] of [[390, 320], [320, 320], [390, 600], [1280, 320]]) for (const far of [100, 250, 420, 600]) {
+    const view = fitView(far, W, H);
+    for (let heading = 0; heading < 360; heading += 15) for (let b = 0; b < 360; b += 15) {
+      const at = project(far * Math.sin((b * Math.PI) / 180), far * Math.cos((b * Math.PI) / 180), { ...view, W, H, spin: -heading });
+      assert.ok(at.x >= R - 1 && at.x <= W - R + 1 && at.y >= R - 1 && at.y <= H - R + 1, `${W}x${H} ${far}m ${heading} ${b}: ${at.x.toFixed(0)},${at.y.toFixed(0)}`);
+    }
+  }
+});
+test('the point you are at is where the eye looks, ahead is up and behind is down', () => {
+  const view = { ...fitView(300, 390, 320), W: 390, H: 320, spin: 0 };
+  assert.deepEqual(project(0, 0, view), { x: 195, y: view.me });
+  assert.ok(project(0, 100, view).y < view.me && project(0, -100, view).y > view.me && project(100, 0, view).x > 195);
+});
+test('no mark covers another or you, and one outside is held at the edge in its true direction', () => {
+  const me = { x: 195, y: 200 };
+  const got = spread([{ x: 195, y: 200 }, { x: 250, y: 100 }, { x: 251, y: 101 }, { x: 252, y: 100 }, { x: 195, y: -900 }, { x: 2000, y: 200 }], me, 390, 320);
+  for (const [i, a] of got.entries()) {
+    assert.ok(a.x >= R && a.x <= 390 - R && a.y >= R && a.y <= 320 - R, `${i} inside`);
+    assert.ok(apart(a, me) >= R + 11.9, `${i} clear of you: ${apart(a, me)}`);
+    for (const b of got.slice(i + 1)) assert.ok(apart(a, b) >= 2 * R - 0.1, `${apart(a, b)}`);
+  }
+  assert.ok(Math.abs(got[4].x - 195) < 1 && got[4].y < 30, 'straight ahead stays straight ahead');
+  assert.ok(got[5].x > 350 && Math.abs(got[5].y - 200) < 1);
+  assert.deepEqual(spread([{ x: 100, y: 100 }], me, 390, 320), [{ x: 100, y: 100 }], 'nothing moves that need not');
+});
+const pins = (html) => [...html.matchAll(/<g class="pin pin-(\w+)" data-no="(\d*)" transform="translate\(([-\d.]+) ([-\d.]+)\)">/g)].map((m) => ({ type: m[1], no: m[2], x: Number(m[3]), y: Number(m[4]) }));
+test('every option has its mark with its number; stops further on are small and have none', () => {
   const map = makeTiltMap(fake()), slot = { hidden: true, appendChild() {} };
-  map.show(slot, { pos, heading: 0, options: [dest], loose: null }, streets, { still: true });
-  assert.equal(map.place.attrs.visibility, 'visible');
-  map.show(slot, { pos, heading: 0, options: [{ ...dest, lat: 40.05 }], loose: null }, streets, { still: true });
-  assert.equal(map.place.attrs.visibility, 'hidden');
-  map.show(slot, { pos, heading: 0, options: [], loose: { lat: 40.001, lon: -74, bearing: 0 } }, streets, { still: true });
-  assert.equal(map.place.attrs.visibility, 'hidden');
+  const nav = { pos, heading: 0, options: [stopWay, waiting(2, -200, 0), waiting(3, 0, 250)], loose: null };
+  map.show(slot, nav, streets, { still: true });
+  const got = pins(map.pins.innerHTML);
+  assert.deepEqual(got.filter((p) => p.no).map((p) => p.type + p.no).sort(), ['next1', 'waiting2', 'waiting3']);
+  assert.deepEqual(got.filter((p) => !p.no).map((p) => p.type).sort(), ['laterdest', 'laterstop'], 'the far stop is left out');
+  const by = (no) => got.find((p) => p.no === no);
+  assert.ok(by('2').y > by('1').y, 'behind you is below');
+  map.show(slot, { ...nav, heading: 180 }, streets, { still: true });
+  const turned = pins(map.pins.innerHTML);
+  assert.ok(turned.find((p) => p.no === '2').y < turned.find((p) => p.no === '1').y, 'turned round, it is ahead');
+  map.show(slot, { ...nav, options: [{ ...dest, no: 1 }] }, streets, { still: true });
+  assert.deepEqual(pins(map.pins.innerHTML).map((p) => p.type + p.no), ['dest1']);
+  map.show(slot, { ...nav, options: [waiting(1, 100, 0)] }, streets, { still: true });
+  assert.equal(slot.hidden, false, 'with only places waiting there is a map too');
+});
+test('the map takes what is left above the bar at the top of the page, and never less than it needs', () => {
+  assert.equal(mapHeight({ view: 844, top: 240, bar: 60 }), 544);
+  assert.equal(mapHeight({ view: 844, top: 500, bar: 60 }), 320);
+  assert.equal(mapHeight({ view: 844, top: 240, bar: 60, opening: true }), 256, 'under it the opening starts');
+  assert.equal(mapHeight({ view: 568, top: 400, bar: 60, strip: 200 }), 256);
 });

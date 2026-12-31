@@ -80,6 +80,18 @@ main:has(.sighting) { padding-bottom: 0; }
 .who .levels button { min-height: 4rem; padding: 0.5rem 0.6rem; border: 0; font-size: 1rem; }
 ul.lines { list-style: none; padding: 0; margin: 0; }
 ul.lines li { padding: 0.6rem 0; border-bottom: 1px solid var(--ink); }
+/* A route walked before: a small square for each of its stops, and its places on one line. */
+#to-list .again .link { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; justify-content: flex-start; }
+.again .marks { display: flex; flex: none; gap: 3px; }
+.again .marks i { width: 0.5rem; height: 0.5rem; background: currentColor; }
+.again .words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A small phone with the keyboard up: one route walked before, so that the first of the search's results shows under it. */
+@media (max-height: 600px) {
+  body.keyboard #to-list:has([data-act="pickDest"]) .again ~ .again { display: none; }
+  body.keyboard #to-list li { padding: 0; }
+  body.keyboard main .find input { margin-block: 0; }
+  body.keyboard main .find #to-list .again .link { min-height: 0; }
+}
 hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 
 /* Icons: one drawing per thing, in the ink tone, always beside its words. */
@@ -143,35 +155,41 @@ hr { border: 0; border-top: 2px solid var(--ink); margin: 1.6rem 0; }
 .step-up { animation: step-up 360ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 @keyframes step-up { from { transform: translateY(100%); } }
 /* With the keyboard up, the address step is as tall as what still shows (visualViewport): the field, the results under it, which scroll, and
-   the bar just above the keys. Nothing covers anything. */
+   the bar just above the keys, with only the solid button and Back, so that the field has room on the smallest phone. Nothing covers anything. */
 body.keyboard main:has(.find) { position: fixed; top: var(--shown-top); left: 0; right: 0; height: var(--shown-height); min-height: 0; overflow: hidden; padding-bottom: 0; background: var(--paper); }
 body.keyboard main:has(.find) > :is(header, h1, #no-location) { display: none; }
 body.keyboard main .find { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; }
 body.keyboard main .find input { min-height: 2.8rem; padding-top: 0.3rem; }
 body.keyboard main .find #to-list .link { padding: 0.6rem 0; }
 body.keyboard main .bottom-bar { position: static; margin-top: 0; padding-bottom: 0; }
+body.keyboard main:has(.find) .bottom-bar > button:not(.primary, .back) { display: none; }
+body.keyboard main:has(.find) .bottom-bar > .primary { flex: 1 1 0; order: 0; white-space: nowrap; font-size: 1rem; }
+body.keyboard main:has(.find) .bottom-bar > button.back { flex-grow: 0; width: 4.2rem; min-width: 0; padding: 0; font-size: 0; } /* its arrow alone, so that the length fits beside it */
 body.keyboard main .bottom-bar > button { min-height: 3rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
 body.keyboard #pretend { display: none; }
 @media (prefers-reduced-motion: reduce) { .step-up { animation: none; } .how-far i, button::after, button::before, a.band::after, a.band::before { transition: none !important; } }
 
 /* The walking map: the streets around you on a ground that leans back toward a horizon, fading there and at the near edge. It takes the height
-   that is free between the cards and the bottom bar, and is the same view at every height: you are 62% of the way down, with the eye far enough
-   from the ground that the streets drawn reach the top. */
-#tilt-slot:not([hidden]) { display: flex; flex-direction: column; flex: 1 0 12rem; }
-.tilt-map { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0 calc(-1 * var(--edge)); overflow: hidden; container-type: size; }
+   that is free under the cards above the bottom bar (59, mapHeight). You are 62% of the way down, and higher, seen from higher up, when that is
+   what it takes to show every place you can walk to (59). */
+#tilt-slot:not([hidden]) { display: flex; flex-direction: column; flex: none; }
+.tilt-map { position: relative; flex: 1 1 0; min-height: 0; margin: 0 calc(-1 * var(--edge)); overflow: hidden; container-type: size; }
 .tilt-far { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to top, transparent, var(--a) 14%, var(--a) 62%, transparent 100%); mask-image: linear-gradient(to top, transparent, var(--a) 14%, var(--a) 62%, transparent 100%); }
-.tilt-view { position: absolute; inset: 0; perspective: 178cqh; perspective-origin: 50% 62.2cqh; }
-.tilt-plane { position: absolute; left: 50%; top: 62.2cqh; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.tilt-view { position: absolute; inset: 0; perspective: 178cqh; perspective-origin: 50% var(--me, 62.2cqh); }
+.tilt-plane { position: absolute; left: 50%; top: var(--me, 62.2cqh); width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
 .tilt-plane svg { position: absolute; display: block; max-width: none; overflow: hidden; }
 .tilt-ground { will-change: transform; }
 .tilt-ground path { fill: none; stroke: var(--ink); stroke-width: calc(4.5px * var(--thin, 1)); stroke-linecap: round; stroke-linejoin: round; }
 /* Dimmer than the arrow, where the phone can mix the two tones (iOS 16.2 on). */
 @supports (color: color-mix(in srgb, currentcolor 48%, currentcolor)) { .tilt-ground path { stroke: color-mix(in srgb, var(--ink) 48%, var(--paper)); } }
 .tilt-ground path.busy { stroke-width: calc(8px * var(--thin, 1)); }
-.tilt-place { fill: var(--ink); stroke: var(--paper); stroke-width: 4; }
 .tilt-arrow { fill: var(--ink); stroke: var(--paper); stroke-width: 7; stroke-linejoin: miter; paint-order: stroke; }
 .tilt-tail, .tilt-tip { fill: none; }
 .tilt-me { fill: var(--paper); stroke: var(--ink); stroke-width: 5; }
+/* The marks stand upright over the map, one unit to a pixel (59 places them). */
+.tilt-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tilt-pins .pin :is(circle, rect) { stroke: var(--paper); stroke-width: 2; }
+.tilt-pins .pin-waiting circle { stroke: var(--ink); }
 
 /* Walking: where you are, three ways to go, how far each is. */
 .you { margin: 1.4rem 0 0; }
@@ -184,6 +202,18 @@ body.keyboard #pretend { display: none; }
 #to-list .note { padding: 0.8rem 0; border: 0; }
 #to-list .link { display: block; width: 100%; padding: 0.8rem 0; text-align: left; text-decoration: none; }
 #cannot-go { margin: 0.8rem 0 0; }
+/* The route: the places in walking order, on the line that the menu lists what has happened on. A row is dragged by its handle. */
+.to-places > li { display: flex; align-items: center; min-height: 3.2rem; padding-top: 0; padding-bottom: 0; line-height: 1.25; }
+.to-places > li > .kind-sign { top: calc(50% - 0.95rem); }
+.to-places > li .link { flex: none; min-height: 2.75rem; margin-left: auto; padding-left: 0.8rem; }
+.to-places > li { overflow-wrap: anywhere; }
+.to-places button.drag { flex: none; width: 2.75rem; min-height: 3.2rem; margin: 0 -0.6rem 0 0.3rem; padding: 0; justify-content: center; border: 0; background: none; color: inherit; cursor: grab; touch-action: none; }
+.to-places button.drag svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.to-places.sorting > li { transition: transform 150ms; }
+.to-places > li.held { z-index: 2; background: var(--paper); transition: none; cursor: grabbing; }
+.to-places > li.held::before { display: none; }
+@media (prefers-reduced-motion: reduce) { .to-places.sorting > li { transition: none; } }
+.for-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Moving between screens (55-move-between-screens.js): transform only, the two tones, no words. */
 :root { --cover: 400ms; --reveal: 460ms; } /* as in 55-move-between-screens.js */

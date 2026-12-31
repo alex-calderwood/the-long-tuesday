@@ -1,5 +1,6 @@
-// Setting up a run, one thing to a screen: the location, an address, the pace. What each answer leads to. Pure.
-export const STEPS = ['stepLocation', 'stepAddress', 'stepPace'];
+// Setting up a run, one thing to a screen: the location, the route, the pace. What each answer leads to. Pure.
+import { planTrip } from '../trip/50-lay-out-the-route.js';
+export const STEPS = ['stepLocation', 'stepRoute', 'stepPace'];
 export const isStep = (screen) => STEPS.includes(screen);
 
 // What has come of asking for the location: null while there is no answer, { shared: true } with a position, or { shared: false, why }.
@@ -11,12 +12,13 @@ export function locationAnswer(status, hasPosition) {
   return { shared: false, why: status };
 }
 
-// With the location, the address is where the walk goes, or there is none and the walk has a direction. Without it the walk is simulated, and the
-// address is where it starts: else where the last walk ended, else the sample place.
-export function planWalk({ shared, picked, last, sample }) {
-  if (shared) return { dest: picked || null, start: null };
-  const { lat, lon } = picked || last || sample;
-  return { dest: null, start: { lat, lon } };
+// The trip of the route chosen, and where a simulated walk starts. Without the location the walk is simulated: it starts at the first place,
+// else where the last walk ended, else the sample place.
+export function planWalk({ shared, places, loop, here, last, sample }) {
+  const trip = planTrip({ here, shared, places, loop });
+  if (shared) return { trip, start: null };
+  const { lat, lon } = places[0] || last || sample;
+  return { trip, start: { lat, lon } };
 }
 
 const KEYBOARD_LEAST = 150; // pixels: less than this is a toolbar

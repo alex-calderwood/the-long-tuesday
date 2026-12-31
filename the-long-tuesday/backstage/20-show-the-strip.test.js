@@ -4,8 +4,9 @@ import { walkButtons, stopOnArrival, lastPlace, inUse, sayDoing, stripHtml } fro
 import { makeWalker } from './10-pretend-a-walker.js';
 
 test('each button of the simulated walk is named for the place it walks to; with fewer places the rest have no name', () => {
-  assert.deepEqual(walkButtons([{ name: 'Union Square Park' }, { name: 'Broadway & East 9th Street' }]), ['Union Square Park', 'Broadway & East 9th Street', '', '']);
-  assert.deepEqual(walkButtons([]), ['', '', '', '']);
+  assert.deepEqual(walkButtons([{ name: 'Union Square Park' }, { name: 'Broadway & East 9th Street' }]), ['Union Square Park', 'Broadway & East 9th Street', '', '', '']);
+  assert.equal(walkButtons([{ name: 'Union Square Park', no: 3 }])[0], '3, Union Square Park');
+  assert.deepEqual(walkButtons([]), ['', '', '', '', '']);
 });
 
 test('the walker stops when a place is reached, stays there, and walks on only when told to', () => {

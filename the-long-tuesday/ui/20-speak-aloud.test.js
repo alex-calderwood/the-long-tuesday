@@ -79,3 +79,12 @@ test('whole: true is told to the end: nothing goes ahead of it, and dropping its
   for (let i = 0; i < 5; i++) synth.finish();
   assert.deepEqual(synth.said, ['One.', 'Two.', 'Three.', 'See this.', 'Later.']);
 });
+
+test('keep: true is not lost when a telling takes the place of what is waiting', () => {
+  const { synth, voice } = rig();
+  voice.speak('Now.');
+  voice.speak('Stop one.', { queue: true, keep: true });
+  voice.speak('You are here.', { quiet: true, about: 'c/1' });
+  synth.finish(); synth.finish();
+  assert.deepEqual(synth.said, ['Now.', 'Stop one.', 'You are here.']);
+});

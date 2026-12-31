@@ -60,3 +60,11 @@ test('a speaker is called what the player could see, until a scene has taught th
   const by = fillTheMenu(s, st).script.map((x) => x.lines.at(-1).by);
   assert.deepEqual(by, ['a man in a green apron', 'Teo']);
 });
+
+test('stops reached are listed in what has happened, among the scenes, in the order it happened; those ahead are not', () => {
+  const place = { name: 'Cafe', lat: 40, lon: -74 };
+  const s = arrive(begin(), 'hub/1', 2000);
+  const trip = { dest: place, stops: [{ ...place, name: 'First', after: 0 }, { ...place, name: 'Second', after: 1 }, { ...place, name: 'Third' }], reached: 2 };
+  const m = fillTheMenu({ ...s, trip }, story);
+  assert.deepEqual(m.happened.map((h) => [h.kind, h.text]).map(([k, t]) => (k === 'stop' ? t : 'scene')), ['Stop 1, First', 'scene', 'Stop 2, Second']);
+});

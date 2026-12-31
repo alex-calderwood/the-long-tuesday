@@ -8,13 +8,13 @@ async function phone(t) {
   const events = {}, list = {}, said = [], stored = new Map(), asked = [];
   const sighting = { thing: 'hub/1', name: 'West Station', lat: 37.675, lon: -122.423, side: 'left', kind: 'transit', text: 'A train.', turn: { lat: 37.675, lon: -122.421 } };
   stored.set('running-story-game', JSON.stringify({ mode: 'run', session: { mode: 'run', phase: 'choose', round: 1, startedAt: 42, done: [], offer: ['hub/1'], sighting } }));
-  const app = { classList: { remove() {}, add() {}, toggle() {} }, addEventListener: (k, fn) => { events[k] = fn; }, querySelector: () => null, querySelectorAll: () => [] };
+  const app = { classList: { remove() {}, add() {}, toggle() {} }, addEventListener: (k, fn) => { events[k] = fn; }, querySelector: () => null, querySelectorAll: () => [], append() {} };
   let reading, error, ready;
   const started = new Promise((go) => { ready = go; });
   const geo = { watchPosition(ok, fail) { reading = ok; error = fail; }, clearWatch() {} };
   const service = { status: 429 };
   const globals = {
-    document: { body: app, getElementById: (id) => ({ app, 'to-list': list })[id], addEventListener() {} },
+    document: { body: app, getElementById: (id) => ({ app, 'to-list': list })[id], addEventListener() {}, createElement: () => ({ setAttribute() {}, classList: { add() {}, remove() {} }, style: {} }) },
     window: { matchMedia: () => ({ matches: true }), scrollTo() {} }, location: { search: '' },
     navigator: { geolocation: geo, language: 'en-US' }, requestAnimationFrame: (fn) => fn(),
     localStorage: { getItem: (k) => stored.get(k), setItem: (k, v) => stored.set(k, v) },
@@ -41,7 +41,7 @@ async function phone(t) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   await import('./60-start-the-game.js');
   await started;
-  const tap = (act) => events.click({ target: { closest: () => ({ dataset: { act } }) } });
+  const tap = (act, more = {}) => events.click({ target: { closest: () => ({ dataset: { act, ...more } }) } });
   const fix = (latitude = 37.775) => reading({ coords: { latitude, longitude: -122.4194, accuracy: 5, speed: 0 } });
   const wait = async (ms) => { t.mock.timers.tick(ms); await settle(); };
   const game = () => JSON.parse(stored.get('running-story-game')).session;
@@ -72,7 +72,7 @@ test('lookup limits during setup and on a walk', async (t) => {
   const start = async (status) => {
     service.status = status;
     tap('runSetup'); tap('useLocation'); fix(); await settle();
-    tap('skipAddress'); tap('beginRun'); await settle();
+    tap('goRoute', { loop: '1' }); tap('beginRun'); await settle();
   };
   await t.test('Try again after a 502 can lead to a 429, then automatic checks even without new readings', async () => {
     await start(502);
@@ -81,7 +81,7 @@ test('lookup limits during setup and on a walk', async (t) => {
     const before = game();
     service.status = 429;
     tap('tryAgain'); fix(); await settle();
-    assert.match(app.innerHTML, /It begins\.[\s\S]*id="map-busy"[\s\S]*Go in any direction/);
+    assert.match(app.innerHTML, /Go in any direction[\s\S]*id="map-busy"[\s\S]*It begins\./);
     const note = busy.exec(app.innerHTML)[1], n = asked.length;
     await wait(299999);
     assert.equal(asked.length, n);

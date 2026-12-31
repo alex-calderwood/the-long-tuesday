@@ -45,7 +45,7 @@ export function step(nav, fix, { pace, hush = () => false }) {
   let arrived = null;
   if (next.phase === 'ready') {
     next.options = nav.options.map((o) => live(o, pos));
-    arrived = next.options.find((o) => hasArrived(pos, o, fix.accuracy)) || null;
+    arrived = next.options.find((o) => o.kind !== 'stop' && hasArrived(pos, o, fix.accuracy)) || null; // a stop is counted by the trip
     if (!arrived) {
       for (let i = 0; i < next.options.length; i++) {
         const m = milestoneCrossed(nav.options[i].dist ?? Infinity, next.options[i].dist);

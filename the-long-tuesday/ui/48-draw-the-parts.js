@@ -15,9 +15,12 @@ const KIND_PICTURE = {
   art: '<path d="M3 5H21V19H3ZM6 16L10 10L13 14L15 12L18 16"/>',
   corner: '<path d="M9 3V9H3M15 3V9H21M9 21V15H3M15 21V15H21"/>',
   dest: '<path d="M6 21V4H18L15 8L18 12H6"/>',
+  stop: '<circle cx="12" cy="12" r="8" fill="currentColor"/>', // a solid disc, as on the maps, with its number cut out of it
+  start: '<circle cx="12" cy="12" r="6"/>', // where a simulated walk starts: the ring that is you on the maps
 };
-export const kindPicture = (kind) => `<svg viewBox="0 0 24 24" aria-hidden="true">${KIND_PICTURE[kind] || '<path d="M12 4L20 12L12 20L4 12Z"/>'}</svg>`;
-export const kindSign = (kind) => `<span class="kind-sign" data-kind="${esc(kind || '')}">${kindPicture(kind)}</span>`;
+const stopNumber = (n) => `<circle cx="12" cy="12" r="11" fill="currentColor"/><text class="no" x="12" y="12" dy="0.36em" text-anchor="middle" font-size="${n > 9 ? 12 : 15}">${n}</text>`;
+export const kindPicture = (kind, n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${kind === 'stop' && n ? stopNumber(n) : KIND_PICTURE[kind] || '<path d="M12 4L20 12L12 20L4 12Z"/>'}</svg>`;
+export const kindSign = (kind, n) => `<span class="kind-sign" data-kind="${esc(kind || '')}">${kindPicture(kind, n)}</span>`;
 
 // A drawing in a file has empty room around it, so that all of them can stand side by side. Where one stands alone it is cut down to its lines,
 // and can be as big as its space. line: how thick they are.
@@ -38,22 +41,31 @@ export function steps(done, total, { short = false, id = '', most = 12 } = {}) {
 // Back. What is not there is left out, and with nothing there is no bar. It is the last thing on a page.
 export const bottomBar = (...parts) => { const inside = parts.filter(Boolean).join(''); return inside ? `<div class="bottom-bar">${inside}</div>` : ''; };
 
-// A place to go to. o: { i, turn, distance, meters, kind, label, name, icon, words }.
+// A place to go to. o: { i, turn, distance, meters, kind, label, name, icon, words, after }.
 // What waits there (or else the kind of place) is drawn at the top left, and the compass is at the top right. The headline is between
-// them. Under all three, one small line has the place and how far it is, and the bar runs along the bottom.
+// them. Under all three, one small line has the place and how far it is, and the bar runs along the bottom. after: for a stop, HTML that takes
+// the place of the small line's words.
 const whereText = (label, name) => (label === 'Corner' ? `Corner of ${name}` : [label, name].filter(Boolean).join(', '));
 export const placeCard = (o) => {
   const going = o.kind === 'dest' || o.meters == null; // "To" a destination, "Toward" something: the headline says it whole
   const headline = o.words || (going ? [o.label, o.name].filter(Boolean).join(' ') : o.name || o.label);
-  const where = o.words ? whereText(o.label, o.name) : going ? '' : o.label;
+  const said = o.after ? o.after : esc(o.words ? whereText(o.label, o.name) : going ? '' : o.label);
+  // A card that shows a drawing has its mark in the small line.
+  const where = o.mark && o.words && o.icon ? `${optionMark(o.mark, o.no)} ${said}` : said;
   const num = `<span class="num" id="dist-${o.i}">${esc(o.distance)}</span>`;
-  return `<div class="place-card way" data-way="${o.i}"><span class="drawing">${o.words && o.icon ? o.icon : kindSign(o.kind)}</span><div class="between"><p class="promise">${esc(headline)}</p>${where ? '' : num}</div>${dial(o.turn, o.north)}${where ? `<div class="where"><span>${esc(where)}</span>${num}</div>` : ''}${o.meters == null ? '' : `<span class="how-far" aria-hidden="true"><i id="length-${o.i}" style="width:${barLength(o.meters)}%"></i></span>`}</div>`;
+  return `<div class="place-card way" data-way="${o.i}"><span class="drawing">${o.words && o.icon ? o.icon : o.mark ? optionMark(o.mark, o.no) : kindSign(o.kind, o.n)}</span><div class="between"><p class="promise">${esc(headline)}</p>${where ? '' : num}</div>${dial(o.turn, o.north)}${where ? `<div class="where"><span>${where}</span>${num}</div>` : ''}${o.meters == null ? '' : `<span class="how-far" aria-hidden="true"><i id="length-${o.i}" style="width:${barLength(o.meters)}%"></i></span>`}</div>`;
 };
+
+// The mark of a place you can walk to, the same on the map, the card and the lines: a solid disc for the next stop, a solid square for the
+// destination or home, a ringed disc for what waits, each with its number; small and without one for the places after the next. Around 0,0.
+export const optionShape = (type, r, no) => `${type === 'dest' || type === 'laterdest' ? `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}"/>` : `<circle r="${type === 'waiting' ? r - 1.5 : r}"/>`}${no ? `<text dy="0.36em" text-anchor="middle" font-size="${r + 3}">${no}</text>` : ''}`;
+export const optionMark = (type, no) => `<svg class="mark pin-${type}" viewBox="-16 -16 32 32" role="img" aria-label="Number ${no}">${optionShape(type, 16, no)}</svg>`;
 
 // Which way to go, when there is no place to get to: what the player set out to do, if that is not done, and the way under it.
 export const directionCard = ({ turn, north, way, goal = '', icon = '' }) => `<div class="place-card way${goal ? '' : ' plain'}" data-way="loose">${goal ? `<span class="drawing">${icon}</span>` : ''}<div class="between"><p class="promise"${goal ? '' : ' id="dist-loose"'}>${esc(goal || way)}</p>${goal ? `<span class="num" id="dist-loose">${esc(way)}</span>` : ''}</div>${dial(turn, north)}</div>`;
 
-export const stop = (kind, words, where) => `<li>${kindSign(kind)}${where ? `<span class="at">${esc(where)}</span>` : ''}${esc(words)}</li>`;
+// n: the number of a stop. more: HTML after the words. row: its place in a list that can be sorted.
+export const stop = (kind, words, where, { n, more = '', row } = {}) => `<li${row == null ? '' : ` data-i="${row}"`}>${kindSign(kind, n)}${where ? `<span class="at">${esc(where)}</span>` : ''}${esc(words)}${more}</li>`;
 export const roadLine = () => '<hr class="road-line">';
 // One of a few to pick. level of `of`: how hard it is, as bars.
 export const pickOne = ({ name, set, value, checked, title, note, level, of }) => `<label class="pick-one"><input type="radio" name="${esc(name)}" data-set="${esc(set)}" value="${esc(value)}"${checked ? ' checked' : ''}><span class="effort-bars" aria-hidden="true">${Array.from({ length: of }, (_, i) => `<i style="height:${Math.round(((i + 1) / of) * 100)}%"${i < level ? ' class="on"' : ''}></i>`).join('')}</span><span class="pick-name">${esc(title)}</span><span class="pick-note">${esc(note)}</span></label>`;

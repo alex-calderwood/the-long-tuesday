@@ -38,7 +38,8 @@ export function streetPath(streets, at, size) {
 }
 
 const DOT_ROOM = 20; // pixels
-export function placesMap(places, streets, pos, view, size, chosen = null) {
+// marks: the places already chosen, [{ lat, lon, kind: 'start', 'stop' or 'dest', n }]: a ring, a numbered disc and a square.
+export function placesMap(places, streets, pos, view, size, chosen = null, marks = []) {
   const at = (p) => toScreen(view, size, pos, p).map((n) => Number(n.toFixed(1)));
   const inside = ([x, y]) => x > -20 && y > -20 && x < size.w + 20 && y < size.h + 20;
   const roads = streetPath(streets, at, size);
@@ -53,5 +54,10 @@ export function placesMap(places, streets, pos, view, size, chosen = null) {
   const taken = new Set();
   const room = ([, [x, y]]) => { const k = `${Math.floor((x - mx) / DOT_ROOM)},${Math.floor((y - my) / DOT_ROOM)}`; return signs || (!taken.has(k) && !!taken.add(k)); };
   const order = seen.filter(room).filter(([p]) => !(chosen && placeId(p) === placeId(chosen))).concat(seen.filter(([p]) => chosen && placeId(p) === placeId(chosen)));
-  return `<path class="roads" d="${roads}"/>${order.map(pin).join('')}<g class="you-here" transform="translate(${mx} ${my})"><circle r="10"/><circle class="in" r="4"/></g>`;
+  const mark = (p) => {
+    const [x, y] = at(p);
+    if (p.kind === 'dest') return `<rect class="trip-mark" x="${x - 11}" y="${y - 11}" width="22" height="22"/>`;
+    return `<circle class="trip-mark${p.kind === 'start' ? ' from' : ''}" cx="${x}" cy="${y}" r="13"/>${p.n ? `<text class="trip-no" x="${x}" y="${y}" dy="0.36em" text-anchor="middle">${p.n}</text>` : ''}`;
+  };
+  return `<path class="roads" d="${roads}"/>${order.map(pin).join('')}${marks.map(mark).join('')}<g class="you-here" transform="translate(${mx} ${my})"><circle r="10"/><circle class="in" r="4"/></g>`;
 }

@@ -7,7 +7,7 @@ import { tinyHub } from '../engine/05-a-tiny-hub.fixture.js';
 import { tinyStory } from '../engine/05-a-tiny-story.fixture.js';
 import { startSession, begin, chooseLead, finishEffort, nextRound, finishStory } from '../engine/30-play-the-session.js';
 import { screens } from './50-draw-the-screens.js';
-import { esc } from './48-draw-the-parts.js';
+import { esc, kindPicture } from './48-draw-the-parts.js';
 import { GAME_NAME } from './05-name-the-game.js';
 import { LOCATION_WORDS } from './30-feel-the-pace.js';
 
@@ -81,7 +81,7 @@ test('no screen explains the game: home, setups, choosing, finding, lifting, the
   const w = played(['one/1'], 'workout');
   const pages = {
     home: screens.home(base),
-    stepAddress: screens.stepAddress(base),
+    stepRoute: screens.stepRoute(base),
     stepPace: screens.stepPace(base),
     workoutSetup: screens.workoutSetup(base),
     choose: screens.choose({ ...base, session: begin(startSession(story, { mode: 'run' }), story) }),
@@ -151,24 +151,12 @@ test('the first step asks for the location: share it or not, and it says so whil
 
 test('a location that was refused or failed is said on the next step, with how to turn it on, and nothing is lost', () => {
   for (const status of ['declined', 'blocked', 'unavailable', 'timeout', 'insecure', 'unsupported']) {
-    const html = screens.stepAddress({ ...base, shared: false, noLocation: status, browser: 'safari' });
+    const html = screens.stepRoute({ ...base, shared: false, noLocation: status, browser: 'safari' });
     assert.ok(html.includes(esc(LOCATION_WORDS[status])), status);
     assert.doesNotMatch(html, /practice|Stretch|refused|Use my location/i, status);
   }
-  assert.match(screens.stepAddress({ ...base, noLocation: 'blocked', browser: 'safari' }), /id="no-location">[\s\S]*<ol>[\s\S]*Location Services[\s\S]*Share my location/);
-  assert.doesNotMatch(screens.stepAddress({ ...base, shared: false }), /no-location/, 'Not now says nothing more');
-});
-
-test('the address step: a field, the map, and in the bar Next, which waits for a place, Skip and Back', () => {
-  const html = screens.stepAddress({ ...base, shared: true, trip: {} });
-  assert.match(html, /<h1>Where to\?<\/h1>/);
-  assert.match(html, /<div class="find">[\s\S]*id="to-q"[\s\S]*id="to-list"[\s\S]*data-act="pickMap">Choose on the map</);
-  assert.deepEqual(barActs(html), ['toPace', 'skipAddress', 'runSetup']);
-  assert.match(html, /class="primary" data-act="toPace" disabled>Next</);
-  assert.match(html, />Skip</);
-  const picked = screens.stepAddress({ ...base, shared: true, trip: { dest: { name: 'The library' } } });
-  assert.match(picked, /id="to-dest">The library [\s\S]*class="primary" data-act="toPace">Next</);
-  assert.match(screens.stepAddress({ ...base, shared: false, trip: {} }), /<h1>Start where\?<\/h1>/, 'with no location the address is where the walk starts');
+  assert.match(screens.stepRoute({ ...base, noLocation: 'blocked', browser: 'safari' }), /id="no-location">[\s\S]*<ol>[\s\S]*Location Services[\s\S]*Share my location/);
+  assert.doesNotMatch(screens.stepRoute({ ...base, shared: false }), /no-location/, 'Not now says nothing more');
 });
 
 test('the last step is the pace, already picked, and Begin', () => {
@@ -183,7 +171,7 @@ test('every screen that has buttons puts them in the one bar at the bottom, last
   const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
   const effort = { ex: story.exercises[0], turns: [{ holders: ['p1'], mirrors: [] }], turn: 0, remaining: 30, started: false };
   const pages = {
-    landing: base, home: { ...base, saved: { mode: 'run', session: s } }, stepLocation: base, stepAddress: base, stepPace: base, workoutSetup: base, pickMap: base, credits: base, settings: base,
+    landing: base, home: { ...base, saved: { mode: 'run', session: s } }, stepLocation: base, stepRoute: base, stepPace: base, workoutSetup: base, pickMap: base, credits: base, settings: base,
     menu: { ...base, session: s }, effort: { ...base, session: lift, tmp: { effort } }, report: { ...base, session: lift, tmp: { reports: { p1: 'slip' } } }, found: { ...base, session: s },
     ended: { ...base, session: { ...finishStory(s, story), reading: { name: 'One', text: 'Kept.' } } }, choose: { ...base, session: run(), nav: withNowhere(newNav(), 'nomap') },
   };
@@ -291,7 +279,7 @@ test('the opening is told over the first thing there is to do, and stays until t
   const s = run(), nav = walking(), begins = /<p>It begins\.<\/p>/;
   assert.equal(screens.opening, undefined, 'no screen of its own, with nothing on it to do');
   const loose = { ...nav, options: [], loose: { word: 'north', bearing: 0, name: 'the park', kind: 'green' } };
-  assert.match(screens.choose({ ...base, session: s, nav: loose }), /<p>It begins\.<\/p>[\s\S]*place-card[\s\S]*Go ahead and begin/);
+  assert.match(screens.choose({ ...base, session: s, nav: loose }), /place-card[\s\S]*Go ahead and begin[\s\S]*<p>It begins\.<\/p>/);
   assert.match(screens.choose({ ...base, session: s, nav: { ...nav, phase: 'finding', pos: null } }), begins);
   assert.match(screens.choose({ ...base, session: s, nav }), begins, 'a storylet coming up takes nothing away');
   assert.doesNotMatch(screens.choose({ ...base, session: { ...s, round: 2 }, nav: loose }), begins);
@@ -342,7 +330,7 @@ test('no screen has a button that picks a story, in any mode, at any point of a 
   const lift = () => begin(startSession(story, { mode: 'workout', players: ['A'] }), story);
   const s = played(['one/1', 'two/1', 'three/1']);
   const views = [
-    ['landing', base], ['home', base], ['stepLocation', base], ['stepAddress', base], ['stepPace', base], ['workoutSetup', base],
+    ['landing', base], ['home', base], ['stepLocation', base], ['stepRoute', base], ['stepPace', base], ['workoutSetup', base],
     ['choose', { ...base, session: run() }], ['choose', { ...base, session: lift() }],
     ['found', { ...base, session: s }], ['menu', { ...base, session: s }],
     ['ended', { ...base, session: finishStory(s, story) }],
@@ -435,7 +423,7 @@ test('the settings are their icon alone, at the end of the bar of every screen, 
   const s = played(['one/1']);
   const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
   const effort = { ex: story.exercises[0], turns: [{ holders: ['p1'], mirrors: [] }], turn: 0, remaining: 30, started: false };
-  const pages = { stepLocation: base, stepAddress: base, stepPace: base, workoutSetup: base, choose: { ...base, session: run(), nav: walking() }, effort: { ...base, session: lift, tmp: { effort } }, report: { ...base, session: lift }, found: { ...base, session: s }, menu: { ...base, session: s }, ended: { ...base, session: finishStory(s, story) } };
+  const pages = { stepLocation: base, stepRoute: base, stepPace: base, workoutSetup: base, choose: { ...base, session: run(), nav: walking() }, effort: { ...base, session: lift, tmp: { effort } }, report: { ...base, session: lift }, found: { ...base, session: s }, menu: { ...base, session: s }, ended: { ...base, session: finishStory(s, story) } };
   for (const [name, v] of Object.entries(pages)) {
     assert.match(screens[name](v), /data-act="settings" aria-label="Settings"><svg class="settings-sign"[^>]*>(<path[^>]*>)+<\/svg><\/button><\/header>/, name);
   }
@@ -444,7 +432,7 @@ test('the settings are their icon alone, at the end of the bar of every screen, 
 test('the menu button is on every game screen, and only there', () => {
   const lift = chooseLead(begin(startSession(story, { mode: 'workout', players: ['A'] }), story), 'one/1', 'rank');
   assert.match(screens.report({ ...base, session: lift }), /data-act="menu"/);
-  for (const name of ['home', 'stepLocation', 'stepAddress', 'stepPace', 'workoutSetup']) assert.doesNotMatch(screens[name](base), /data-act="menu"/, name);
+  for (const name of ['home', 'stepLocation', 'stepRoute', 'stepPace', 'workoutSetup']) assert.doesNotMatch(screens[name](base), /data-act="menu"/, name);
 });
 test('on the lifting report the way on appears once everybody has answered, and nothing disabled looks struck out', () => {
   let s = begin(startSession(story, { mode: 'workout', players: ['A', 'B'] }), story);
@@ -468,14 +456,8 @@ test('running past, the ways screen shows what you can see from there, and nothi
   assert.doesNotMatch(screens.choose({ ...base, session: run(), nav }), /id="seen"/);
 });
 
-test('only a destination that cannot work stops the address step, and the line above says why', () => {
-  const html = screens.stepAddress({ ...base, shared: true, trip: { dest: { name: 'Far' }, blocked: 'far' } });
-  assert.match(html, /Too far to walk\. Pick a closer destination\./);
-  assert.match(html, /data-act="toPace" disabled/);
-  assert.match(screens.stepAddress({ ...base, shared: true, trip: { dest: { name: 'Here' }, blocked: 'here' } }), /You are already here\. Pick another destination\./);
-});
 test('no screen asks for a time to arrive by', () => {
-  for (const trip of [{}, { dest: { name: 'The library' } }]) assert.doesNotMatch(screens.stepAddress({ ...base, trip }) + screens.stepPace({ ...base, trip }), /type="time"|<h2>By<|to spare|arrival/i);
+  for (const trip of [{}, { places: [{ name: 'The library', lat: 40, lon: -74 }], loop: true }]) assert.doesNotMatch(screens.stepRoute({ ...base, trip }) + screens.stepPace({ ...base, trip }), /type="time"|<h2>By<|to spare|arrival/i);
 });
 test('the settings turn the music and the voice on and off, and link to the page behind the game only in dev mode', () => {
   const html = screens.settings({ ...base, music: true, muted: true });
@@ -515,7 +497,7 @@ test('every credit is on the credits page, reached from the settings, and on no 
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.match(html, /data-act="backFromCredits">Back</);
   const s = played(['one/1']);
-  for (const [name, v] of [['landing', base], ['home', base], ['stepLocation', base], ['stepAddress', base], ['stepPace', base], ['workoutSetup', base], ['settings', base], ['pickMap', base], ['menu', { ...base, session: s }], ['found', { ...base, session: s }], ['ended', { ...base, session: finishStory(s, story) }]]) assert.doesNotMatch(screens[name](v), /tricksntraps|OpenStreetMap|ODbL|GPL|CC0|RiTa/, name);
+  for (const [name, v] of [['landing', base], ['home', base], ['stepLocation', base], ['stepRoute', base], ['stepPace', base], ['workoutSetup', base], ['settings', base], ['pickMap', base], ['menu', { ...base, session: s }], ['found', { ...base, session: s }], ['ended', { ...base, session: finishStory(s, story) }]]) assert.doesNotMatch(screens[name](v), /tricksntraps|OpenStreetMap|ODbL|GPL|CC0|RiTa/, name);
 });
 test('no screen names a city the player may not be in', () => {
   for (const f of readdirSync(new URL('.', import.meta.url)).filter((x) => /^\d.*\.js$/.test(x) && !/test/.test(x))) {
@@ -546,4 +528,111 @@ test('a delayed map leaves the destination, its arrow and the walking map slot i
 test('credits explain the hourly count alongside the live map and recorded voices', () => {
   const html = screens.credits({ ...base, reader: 'Michael and Fable' });
   assert.match(html, /Michael and Fable[\s\S]*OpenFreeMap[\s\S]*scrambled form of your network address, used for an hour at most/);
+});
+
+// ---- the route ----
+const at = (name, m) => ({ name, lat: 40 + m / 111195, lon: -74 });
+const route = (places = [at('Cafe', 300), at('The <park>', 600)], more = {}, v = {}) => screens.stepRoute({ ...base, shared: true, gps: { status: 'granted', pos: { lat: 40, lon: -74 } }, trip: { places, loop: true, ...more }, ...v });
+const rows = (html) => [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]).filter((i) => i.includes('data-kind'));
+const marks = (html) => rows(html).map((i) => i.match(/data-kind="(\w+)"/)[1]);
+const inBar = (html) => [...barOf(html).matchAll(/<button[^>]*>([^<]*)</g)].map((m) => m[1]);
+test('with a location and no places the default is one tap: a loop from here, with the field there', () => {
+  const html = route([]);
+  assert.match(html, /<h1>Where to\?<\/h1>/);
+  assert.match(html, /<div class="find">[\s\S]*id="to-q"[\s\S]*id="to-list"[\s\S]*data-act="pickMap">Choose on the map</);
+  assert.deepEqual(barActs(html), ['goRoute', 'runSetup']);
+  assert.match(html, /class="primary" data-act="goRoute" data-loop="1">Loop from here</);
+  assert.doesNotMatch(html, /Skip|Next|data-drag/);
+});
+test('the places are listed in walking order with their numbers, a Remove and a handle; a loop ends back where you started', () => {
+  const html = route();
+  assert.deepEqual(marks(html), ['stop', 'stop', 'dest']);
+  assert.match(rows(html)[0], />1<\/text>[\s\S]*Cafe[\s\S]*data-act="removePlace" data-i="0">Remove<[\s\S]*data-drag="0" aria-label="Move Cafe, 1 of 2/);
+  assert.match(rows(html)[1], />2<\/text>[\s\S]*The &lt;park&gt;/);
+  assert.match(rows(html)[2], /Back where you started/);
+  assert.doesNotMatch(rows(html)[2], /data-drag|Remove/);
+  assert.match(html, /id="to-q"/, 'adding the next one is typing again');
+  assert.doesNotMatch(html, /Add a stop/);
+});
+test('the bar has the route as it stands, the other kind, Best order when order can matter, and Back', () => {
+  const two = route();
+  assert.deepEqual(barActs(two), ['goRoute', 'goRoute', 'runSetup']);
+  assert.match(inBar(two)[0], /^Loop, (0\.7 mi|3,?9\d\d ft)$/);
+  assert.match(inBar(two)[1], /^One way, /);
+  assert.deepEqual(barActs(route([at('a', 300), at('b', 600), at('c', 900)])), ['goRoute', 'goRoute', 'bestOrder', 'runSetup']);
+  const one = route(undefined, { loop: false });
+  assert.match(one, /class="primary" data-act="goRoute" data-loop="0">One way, /);
+  assert.match(inBar(one)[1], /^Loop, /);
+  assert.deepEqual(marks(one), ['stop', 'dest'], 'the last place is the destination');
+});
+test('without a location a place is needed, the first is the start, and one way needs two', () => {
+  const none = route([], {}, { shared: false, gps: base.gps });
+  assert.match(none, /<h1>Start where\?<\/h1>/);
+  assert.match(none, /class="primary" data-act="goRoute" data-loop="1" disabled>/);
+  assert.match(none, /Add a place to start from\./);
+  const one = route([at('Library', 0)], { loop: false }, { shared: false, gps: base.gps });
+  assert.deepEqual(marks(one), ['start']);
+  assert.deepEqual(barActs(one), ['goRoute', 'runSetup']);
+  assert.doesNotMatch(one, /disabled/);
+  const two = route([at('Library', 0), at('Pier', 500)], {}, { shared: false, gps: base.gps });
+  assert.deepEqual(marks(two), ['start', 'stop', 'dest']);
+  assert.match(rows(two)[2], /Back to Library/);
+  assert.match(rows(two)[1], />1<\/text>/);
+});
+test('one line says which leg is wrong, and the route cannot be taken as it stands', () => {
+  const far = route([at('Cafe', 300), at('Far', 9000)]);
+  assert.match(words(far), /Too far to walk from Cafe to Far\./);
+  assert.match(far, /class="primary" data-act="goRoute" data-loop="1" disabled/);
+  assert.match(words(route([at('Cafe', 20)])), /You are already at Cafe\./);
+  assert.match(words(route([at('Cafe', 300), at('Door', 320)])), /Cafe and Door are too close together\./);
+  assert.match(words(route([at('a', 7000), at('b', 14000)])), /Too far to walk from b back to the start\./);
+});
+test('at ten places there is no field', () => {
+  const html = route(Array.from({ length: 10 }, (_, i) => at(`p${i}`, 100 * (i + 1))));
+  assert.doesNotMatch(html, /id="to-q"/);
+  assert.match(html, /10 places is the most\./);
+});
+
+test('the walking card of a stop has its own mark, its number, what comes after and the distance in all', () => {
+  const way = { thing: '@stop', kind: 'stop', name: 'Cafe', lat: 40.003, lon: -74, dist: 300, bearing: 0, no: 1, n: 1, of: 2, then: 'Park', later: [{ lat: 40.006, lon: -74 }] };
+  const s = begin(startSession(story, { mode: 'run' }), story);
+  const html = screens.choose({ ...base, session: s, nav: { phase: 'ready', pos: { lat: 40, lon: -74 }, heading: 0, options: [way], loose: null } });
+  assert.match(html, /class="mark pin-next"[\s\S]*>1<\/text>/);
+  assert.match(html, /class="promise">Stop 1 of 2: Cafe</);
+  assert.match(words(html), /Then Park\b[\s\S]*in all/);
+  assert.match(html, /id="all-0"/);
+  assert.doesNotMatch(html, /Go in any direction|data-kind="dest"/);
+  assert.notEqual(kindPicture('stop'), kindPicture('dest'));
+  assert.notEqual(kindPicture('stop'), kindPicture('no such kind'));
+});
+
+test('what waits is a line each under the next place: its number, what and where, and how far, with no story words and no button', () => {
+  const s = begin(startSession(story, { mode: 'run' }), story);
+  const way = { thing: '@destination', kind: 'dest', name: 'Pier', lat: 40.003, lon: -74, dist: 300, bearing: 0, no: 1 };
+  const wait = { thing: s.offer?.[0] || 'x/1', kind: 'food', name: 'Joe\'s <Diner>', lat: 40.001, lon: -74, dist: 111, bearing: 90, no: 2, waiting: true };
+  const html = screens.choose({ ...base, session: s, nav: { phase: 'ready', pos: { lat: 40, lon: -74 }, heading: 0, options: [way, wait], loose: null } });
+  assert.match(html, /class="mark pin-dest"[\s\S]*To Pier/);
+  const line = html.match(/<ol class="options">([\s\S]*?)<\/ol>/)[1];
+  assert.match(line, /<li data-way="1">[\s\S]*pin-waiting[\s\S]*>2<\/text>[\s\S]*Cafe, Joe&#39;s &lt;Diner&gt;|Cafe, Joe's &lt;Diner&gt;/);
+  assert.match(line, /id="dist-1"/);
+  assert.doesNotMatch(line, /<button|class="promise"/);
+  assert.equal((html.match(/class="place-card way/g) || []).length, 1);
+});
+
+test('the map is right under the cards, the waiting places under the map, and the opening after them, so that the map is on the first screen', () => {
+  const s = begin(startSession(story, { mode: 'run' }), story);
+  const way = { thing: '@destination', kind: 'dest', name: 'Pier', lat: 40.003, lon: -74, dist: 300, bearing: 0, no: 1 };
+  const wait = { thing: 'x/1', kind: 'food', name: 'Diner', lat: 40.001, lon: -74, dist: 111, bearing: 90, no: 2, waiting: true };
+  const html = screens.choose({ ...base, session: { ...s, round: 1, opening: 'Words that open it.' }, nav: { phase: 'ready', pos: { lat: 40, lon: -74 }, heading: 0, options: [way, wait], loose: null } });
+  const order = ['place-card way', 'id="tilt-slot"', 'class="options"', 'Words that open it.'].map((x) => html.indexOf(x));
+  assert.ok(order.every((at, i) => at >= 0 && (!i || at > order[i - 1])), order.join());
+});
+
+test('the route page offers routes walked before, under the field and before the search’s own results', () => {
+  const past = { v: 1, routes: [[{ name: '10 Alpha Street, New York', lat: 40.001, lon: -74 }, { name: 'Bravo <Cafe>', lat: 40.004, lon: -74 }]] };
+  const v = { ...base, shared: false, past, trip: { places: [], loop: true, query: '', results: [{ name: 'Found' }], note: '' } };
+  const html = screens.stepRoute(v);
+  assert.match(html, /id="to-list"><li class="again"><button class="link" data-act="pickAgain" data-i="0"><span class="marks" aria-hidden="true"><i><\/i><i><\/i><\/span><span class="words">10 Alpha Street, Bravo &lt;Cafe&gt;<\/span><\/button><\/li><li><button class="link" data-act="pickDest"/);
+  assert.doesNotMatch(screens.stepRoute({ ...v, past: null }), /class="again"/, 'no history, nothing');
+  assert.match(screens.credits(v), /last 100 walks stay on this phone/);
 });

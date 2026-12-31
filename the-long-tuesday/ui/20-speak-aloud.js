@@ -25,6 +25,7 @@ export function chunk(text, max = 220) {
 // is behind you, and the sentence being spoken still finishes.
 //   about: the storylet whose place this is about; it goes a sentence at a time.
 //   whole: told to the end whatever comes, so nothing goes ahead of it and drop leaves it.
+//   keep: still said when a telling takes the place of what is waiting.
 //   queue: after everything already waiting. first: ahead of it (but not of a telling that is to be whole). quiet: instead of it. With none of these it cuts in at once.
 export const RATE = 0.95; // a little slower than the browser's own, for a story heard outdoors
 const QUIET_MS = 1500; // some phones never say that a piece has ended: this long after it began, silence means it has
@@ -55,13 +56,13 @@ export function makeVoice(synth, { Utterance = typeof SpeechSynthesisUtterance =
   const canRead = () => !!synth || !!(recordings && recordings.any());
   const cut = (text, about, whole) => (recordings && recordings.any() ? piecesOf(text, { has: recordings.has, split: chunk, short: !!about && !whole }) : (about ? sentencesOf(text) : chunk(text)).map((t) => ({ text: t })));
   return {
-    speak(text, { queue = false, first = false, quiet = false, about = null, whole = false } = {}) {
+    speak(text, { queue = false, first = false, quiet = false, about = null, whole = false, keep = false } = {}) {
       if (!canRead() || muted || !text) return;
-      const pieces = cut(text, about, whole).map((p) => ({ ...p, about, whole }));
+      const pieces = cut(text, about, whole).map((p) => ({ ...p, about, whole, keep }));
       for (const p of pieces) if (p.clip) recordings.ready(p.text);
       if (!queue && !first && !quiet) stop();
       const i = waiting.findLastIndex((p) => p.whole) + 1;
-      waiting = first ? [...waiting.slice(0, i), ...pieces, ...waiting.slice(i)] : quiet ? pieces : [...waiting, ...pieces];
+      waiting = first ? [...waiting.slice(0, i), ...pieces, ...waiting.slice(i)] : quiet ? [...waiting.filter((p) => p.keep), ...pieces] : [...waiting, ...pieces];
       next();
     },
     // Forget what is still waiting about a place. Returns it, so it can be said if the player turns around.

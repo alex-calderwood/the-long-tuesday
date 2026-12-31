@@ -25,3 +25,11 @@ export function loadOpeningHistory(storage) {
 export function saveOpeningHistory(history, storage) {
   try { store(storage)?.setItem(`${KEY}-openings`, JSON.stringify(history)); } catch { /* private mode: carry on */ }
 }
+
+// The places of earlier walks, for suggesting them again (trip/60 says what is in it).
+export function loadRoutes(storage) {
+  try { return JSON.parse(store(storage)?.getItem(`${KEY}-routes`) || 'null'); } catch { return null; }
+}
+export function saveRoutes(routes, storage) {
+  try { store(storage)?.setItem(`${KEY}-routes`, JSON.stringify(routes)); } catch { /* private mode: carry on */ }
+}

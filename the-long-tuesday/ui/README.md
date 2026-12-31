@@ -17,7 +17,8 @@ Show the story on a phone as plain screens, read it aloud, ask for the location,
 - `48-draw-the-parts.js`: The shared parts: the direction dial, the sign for each kind of place, the card for a place, the card for a direction, steps done, tags.
 - `46-draw-the-logo.js`: The name on the opening page and the start page, drawn in square letters with a stretched o.
 - `47-draw-the-settings.js`: The settings, their icon, and the credits page.
-- `49-draw-the-places.js`: The map for picking a destination.
+- `49-draw-the-places.js`: The map for picking a place.
+- `51-drag-to-reorder.js`: Dragging a row of the route to another place in it, by touch, mouse or arrow keys.
 - `57-move-the-places-map.js`: Dragging, zooming and tapping that map.
 - `50-draw-the-screens.js`: Every screen is a plain function from the game's current state to HTML text, with no copy that explains the game.
 - `70-load-the-map.js`: Fetches map tiles, once each, and keeps them: New York's from this site's own files, anywhere else in blocks from `/api/area`.

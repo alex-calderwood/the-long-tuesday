@@ -16,15 +16,20 @@ Arriving at the destination ends the story. The destination is kept in `trip` in
 
 ## 3. Edge cases
 
-- More than 8 km away in a straight line, the setup says "Too far to walk. Pick a closer destination."
-- Under 50 m away, it says "You are already here. Pick another destination."
+- A leg of more than 8 km in a straight line, or under 50 m, cannot be walked, and the route page says which leg. The length of the whole route has no limit.
 - Without a location yet, Begin waits for the first reading and then starts by itself.
-- A save with a time in it keeps its destination and loses the time. A saved loop, which had a time and no destination, carries on with no destination.
+- A save with a time in it keeps its destination and loses the time. A saved loop, which had a time and no destination, carries on with no destination. A destination saved before there were routes is one place in a loop.
+
+## 4. Routes
+
+Up to ten places, as a loop back to the start or one way. The trip of a walk is `{ dest, stops, reached }`; a loop's `dest` is its start, marked `home`, and is not offered until every stop is behind the player and they have been 100 m from it (`away`). Best order is exact (Held-Karp) over straight-line distances, with the start fixed, and one way the destination too.
 
 ## Files
 
 - `10-find-the-destination.js`: Search the index for a place, a street or two cross streets.
 - `12-look-up-the-address.js`: Street addresses from Photon, and the destination list that joins them to the offline matches.
-- `40-keep-the-destination.js`: The destination as one of the ways on the screen, whether it can be walked to, and what a save keeps.
+- `40-keep-the-destination.js`: The next place as one of the ways on the screen, reaching a stop, whether a leg can be walked, and what a save keeps.
+- `50-lay-out-the-route.js`: The route chosen before a walk: its legs, its limits, its trip and its best order.
+- `60-suggest-from-past-routes.js`: Routes to suggest from the places of earlier walks on this phone, and their ranking.
 
 The page's side is `ui/75-find-a-destination.js`, which fetches the index. The simulated walk is `build/40-walk-to-a-destination.mjs`.
